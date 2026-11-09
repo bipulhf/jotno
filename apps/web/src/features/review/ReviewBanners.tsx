@@ -12,6 +12,9 @@ export function ReviewBanners({
   onJump,
   onChangeMember,
   onRevertType,
+  nameMatch,
+  onUseMember,
+  hideMismatch,
 }: {
   draft: ReviewDraft
   memberName: string
@@ -19,6 +22,11 @@ export function ReviewBanners({
   onJump: (path: string) => void
   onChangeMember: () => void
   onRevertType: () => void
+  /** Family member whose name appears in the name on the paper. */
+  nameMatch?: { id: string; name: string } | null | undefined
+  onUseMember?: ((id: string) => void) | undefined
+  /** The chosen member already matches the name on the paper. */
+  hideMismatch?: boolean | undefined
 }) {
   const { t } = useI18n()
   const w = draft.warnings
@@ -37,15 +45,22 @@ export function ReviewBanners({
           ))}
         </Card>
       ) : null}
-      {w.nameMismatch ? (
+      {w.nameMismatch && !hideMismatch ? (
         <Card tone="tinted" className="space-y-3 p-4">
           <p className="flex items-start gap-2">
             <Info size={20} aria-hidden className="mt-0.5 shrink-0 text-primary" />
             <span>{t('review.nameMismatch', { docName: w.nameMismatch.docName, member: memberName })}</span>
           </p>
-          <Button variant="secondary" size="sm" onClick={onChangeMember}>
-            {t('review.changeMember')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {nameMatch && onUseMember ? (
+              <Button size="sm" onClick={() => onUseMember(nameMatch.id)}>
+                {t('review.useMember', { name: nameMatch.name })}
+              </Button>
+            ) : null}
+            <Button variant="secondary" size="sm" onClick={onChangeMember}>
+              {t('review.changeMember')}
+            </Button>
+          </div>
         </Card>
       ) : null}
       {draft.typeOverridden ? (
@@ -73,6 +88,10 @@ export function ReviewBanners({
                 >
                   {labelFor(c.path)}
                 </button>
+                <span className="text-ink-2">
+                  {' '}
+                  — {t(`review.reason.${c.path === 'documentDate' ? 'date' : c.kind}`)}
+                </span>
               </li>
             ))}
           </ul>

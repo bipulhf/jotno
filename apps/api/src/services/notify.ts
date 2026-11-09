@@ -1,6 +1,7 @@
 import { users } from '@jotno/db/schema/identity'
 import { pushSink } from '@jotno/db/schema/notifications'
 import { clock } from '@jotno/shared/clock'
+import { toBanglaDigits } from '@jotno/shared/digits'
 import { and, desc, eq, gt } from 'drizzle-orm'
 import { env } from '../config'
 import { db } from '../db'
@@ -34,7 +35,7 @@ export async function notify(userId: string, payload: PushPayload): Promise<void
 const COPY = {
   bn: (n: number) => ({
     title: 'যত্ন',
-    body: n > 1 ? `${n}টি ডকুমেন্ট দেখে নেওয়ার জন্য তৈরি` : 'একটি ডকুমেন্ট দেখে নেওয়ার জন্য তৈরি',
+    body: n > 1 ? `${toBanglaDigits(n)}টি ডকুমেন্ট দেখে নেওয়ার জন্য তৈরি` : 'একটি ডকুমেন্ট দেখে নেওয়ার জন্য তৈরি',
   }),
   en: (n: number) => ({
     title: 'Jotno',

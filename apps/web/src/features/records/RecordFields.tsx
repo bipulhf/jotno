@@ -99,6 +99,7 @@ export function RecordFields({
           <TextField
             label={t('records.followUpDays')}
             optionalLabel={t('common.optional')}
+            hint={t('records.followUpHint')}
             inputMode="numeric"
             value={s.followUpDays}
             onChange={(e) => set('followUpDays', e.target.value)}
@@ -112,6 +113,12 @@ export function RecordFields({
             optionalLabel={t('common.optional')}
             value={s.facilityName}
             onChange={(e) => set('facilityName', e.target.value)}
+          />
+          <TextField
+            label={t('records.referredBy')}
+            optionalLabel={t('common.optional')}
+            value={s.doctorName}
+            onChange={(e) => set('doctorName', e.target.value)}
           />
           <LabRowsEditor value={s.tests} onChange={(v) => set('tests', v)} />
           <TextArea

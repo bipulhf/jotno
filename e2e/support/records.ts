@@ -32,3 +32,16 @@ export async function chooseMenuItem(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: /আরও অপশন|More options/ }).click()
   await page.locator('[role=menuitem], [role=dialog] button').filter({ hasText: name }).first().click()
 }
+
+/** Phase 3+: uploads wait in To review. "Save without details" every ready draft so it lands in the timeline as a file. */
+export async function saveDraftsAsFiles(page: Page): Promise<void> {
+  const base = process.env.E2E_BASE_URL ?? 'http://localhost:3100'
+  const headers = { 'x-jotno': '1', origin: base }
+  const inbox = (await (await page.request.get('/api/v1/review/inbox')).json()) as {
+    items: { id: string; status: string }[]
+  }
+  for (const it of inbox.items.filter((i) => i.status === 'needs_review' || i.status === 'failed')) {
+    const r = await page.request.post(`/api/v1/review/${it.id}/file-only`, { headers })
+    if (!r.ok()) throw new Error(`file-only failed: ${r.status()}`)
+  }
+}

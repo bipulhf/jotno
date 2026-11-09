@@ -17,6 +17,8 @@ export type Fx = {
   ammuRecord: string
   abbuPrivateRecord: string
   ammuEpisode: string
+  /** Upload for Ammu by the owner, read by the fake extractor → needs_review. */
+  ammuDraft: string
   fileId: string
 }
 
@@ -289,6 +291,31 @@ export const CASES: Case[] = [
   },
   { route: 'GET /api/v1/drugs', path: () => '/api/v1/drugs?q=napa', expect: same(200) },
   { route: 'GET /api/v1/review/inbox', path: () => '/api/v1/review/inbox', expect: same(200) },
+  // review (drafts: family admins and the record's own member act on them)
+  {
+    route: 'GET /api/v1/review/:id',
+    path: (f) => `/api/v1/review/${f.ammuDraft}`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/review/:id/confirm',
+    path: (f) => `/api/v1/review/${f.ammuDraft}/confirm`,
+    body: () => ({ type: 'other', recordDate: '2026-11-01' }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/review/:id/file-only',
+    path: (f) => `/api/v1/review/${f.ammuDraft}/file-only`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/review/:id/retry',
+    path: (f) => `/api/v1/review/${f.ammuDraft}/retry`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
   { route: 'GET /api/v1/family/usage', path: () => '/api/v1/family/usage', expect: same(200) },
   // episodes
   { route: 'GET /api/v1/episodes', path: () => '/api/v1/episodes', expect: same(200) },

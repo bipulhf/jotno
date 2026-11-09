@@ -68,13 +68,18 @@ async function buildWorld(opts: { withFile?: boolean } = {}): Promise<World> {
     startDate: '2026-11-01',
   })
   await owner.post(`/api/v1/episodes/${ep.body.id}/records`, { recordIds: [ammuRec.body.id] })
+  const [ammuDraft] = await uploadFiles(owner, fam.members.ammu.memberId, [
+    { name: 'page-a.jpg', bytes: await fixture('page-a.jpg'), mime: 'image/jpeg' },
+  ])
+  await runJobs()
   let fileId = '00000000-0000-4000-8000-000000000000'
   if (opts.withFile) {
     const [rid] = await uploadFiles(owner, fam.members.bipul.memberId, [
       { name: 'page-a.jpg', bytes: await fixture('page-a.jpg'), mime: 'image/jpeg' },
     ])
     await runJobs()
-    fileId = (await owner.get<{ files: { id: string }[] }>(`/api/v1/records/${rid}`)).body.files[0]?.id ?? fileId
+    fileId =
+      (await owner.get<{ files: { id: string }[] }>(`/api/v1/records/${rid}?draft=1`)).body.files[0]?.id ?? fileId
   }
   void solo
   return {
@@ -91,6 +96,7 @@ async function buildWorld(opts: { withFile?: boolean } = {}): Promise<World> {
       ammuRecord: ammuRec.body.id,
       abbuPrivateRecord: abbuRec.body.id,
       ammuEpisode: ep.body.id,
+      ammuDraft: ammuDraft as string,
       fileId,
     },
     clients: {

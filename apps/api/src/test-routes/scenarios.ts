@@ -19,6 +19,7 @@ export const SCENARIOS = [
   'quota_storage_full',
   'family_with_records',
   'quota_almost_full',
+  'review_drafts',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -157,6 +158,8 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
     }
     case 'family_with_records':
       return (await import('./scenario-records')).seedFamilyWithRecords()
+    case 'review_drafts':
+      return (await import('./scenario-drafts')).seedReviewDrafts()
     case 'quota_almost_full': {
       // First family (family_basic) on Free with 19/20 AI reads and 29/30 questions this month (06 §3).
       const [fam] = await db().select({ id: families.id }).from(families).limit(1)

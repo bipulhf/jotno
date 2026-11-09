@@ -1,6 +1,6 @@
 import type { FamilyDto } from '../../packages/shared/src/types/api'
 import { expect, test } from '../support/fixtures'
-import { chooseFiles, chooseMenuItem, DOCS, openAddSheet } from '../support/records'
+import { chooseFiles, chooseMenuItem, DOCS, openAddSheet, saveDraftsAsFiles } from '../support/records'
 import { loginViaApi, PHONES, setLang } from '../support/session'
 
 type Fam = { familyId: string; members: Record<'bipul' | 'nusrat' | 'abbu' | 'ammu' | 'ayaan', { memberId: string }> }
@@ -63,6 +63,7 @@ test.describe('@phase2 records core', () => {
     await expect(page.getByRole('heading', { name: 'পড়া হচ্ছে' })).toBeVisible()
     await expect(page.locator('li', { hasText: 'পড়া হচ্ছে…' })).toHaveCount(3)
     await testApi.runJobs()
+    await saveDraftsAsFiles(page)
     await page.goto('/app/records')
     await expect(page.getByRole('link', { name: /অন্যান্য/ })).toHaveCount(3)
   })
@@ -73,8 +74,12 @@ test.describe('@phase2 records core', () => {
     await chooseFiles(page, /ছবি বা PDF আপলোড করুন/, ['lab-3page.pdf'])
     await expect(page.getByText(/পড়া হচ্ছে… দেখতে চাপুন/)).toBeVisible({ timeout: 20_000 })
     await testApi.runJobs()
+    await saveDraftsAsFiles(page)
     await page.goto('/app/records')
-    await page.getByRole('link', { name: /অন্যান্য/ }).first().click()
+    await page
+      .getByRole('link', { name: /টেস্ট রিপোর্ট/ })
+      .first()
+      .click()
     await expect(page.getByText('১ / ৩')).toBeVisible()
   })
 
@@ -84,8 +89,12 @@ test.describe('@phase2 records core', () => {
     await chooseFiles(page, /ছবি বা PDF আপলোড করুন/, ['lab-10page.pdf'])
     await expect(page.getByText(/পড়া হচ্ছে… দেখতে চাপুন/)).toBeVisible({ timeout: 30_000 })
     await testApi.runJobs()
+    await saveDraftsAsFiles(page)
     await page.goto('/app/records')
-    await page.getByRole('link', { name: /অন্যান্য/ }).first().click()
+    await page
+      .getByRole('link', { name: /টেস্ট রিপোর্ট/ })
+      .first()
+      .click()
     await expect(page.getByText('১ / ১০')).toBeVisible()
   })
 
@@ -148,6 +157,7 @@ test.describe('@phase2 records core', () => {
     })
     await page.request.post('/api/v1/uploads/complete', { headers: H, data: { recordIds: [rec.recordId] } })
     await testApi.runJobs()
+    await saveDraftsAsFiles(page)
     await visit(`/app/records/${rec.recordId}`)
     await expect(page.getByText('১ / ৩')).toBeVisible()
     await page.getByRole('button', { name: 'পরের পাতা' }).click()
@@ -222,6 +232,7 @@ test.describe('@phase2 records core', () => {
     await chooseFiles(page, /ছবি বা PDF আপলোড করুন/, ['photo-1.jpg'])
     await expect(page.getByText(/পড়া হচ্ছে… দেখতে চাপুন/)).toBeVisible({ timeout: 20_000 })
     await testApi.runJobs()
+    await saveDraftsAsFiles(page)
     await page.goto('/app/settings')
     const meter = page.getByRole('meter', { name: 'স্টোরেজ' })
     await expect(meter).toBeVisible()

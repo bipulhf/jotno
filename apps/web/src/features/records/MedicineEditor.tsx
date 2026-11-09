@@ -2,7 +2,7 @@ import { toBanglaDigits, toLatinDigits } from '@jotno/shared/digits'
 import { parseDosePattern } from '@jotno/shared/rx/dose'
 import type { MedicineInput } from '@jotno/shared/schemas/records'
 import type { DrugSuggestion } from '@jotno/shared/types/review'
-import { Trash2 } from 'lucide-react'
+import { Check, Trash2, TriangleAlert } from 'lucide-react'
 import { Card } from '~/components/ui/Card'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { ChoiceChip } from '~/components/ui/Chip'
@@ -39,6 +39,9 @@ export function MedicineEditor({
   const localDigits = (v: string) => (locale === 'bn' ? toBanglaDigits(v) : toLatinDigits(v))
   const parsed = parseDosePattern(value.dosePattern ?? '')
   const parts = parsed?.parts.length === 3 ? parsed.parts : [0, 0, 0]
+  // matched drug: show the clean name; the line as written on the paper stays as a hint
+  // unmatched lines read by AI still show the parsed name, not the whole line with dose and duration
+  const matchedName = value.brand ? `${value.brand}${value.strength ? ` ${value.strength}` : ''}` : null
   const toggle = (i: number) => {
     const next = [...parts]
     next[i] = (next[i] ?? 0) > 0 ? 0 : 1
@@ -46,12 +49,18 @@ export function MedicineEditor({
   }
   return (
     <Card tone={needsCheck ? 'warning' : 'plain'} className="space-y-4 p-4" data-testid={`medicine-${index}`}>
+      {needsCheck ? (
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-amber">
+          <TriangleAlert size={16} aria-hidden />
+          {value.matched === false ? t('review.reason.unmatched') : t('review.reason.medicine')}
+        </p>
+      ) : null}
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
           <DrugAutocomplete
             label={t('records.med.name')}
-            value={value.rawText}
-            onChange={(v) => onChange({ ...value, rawText: v, drugId: null })}
+            value={matchedName ?? value.rawText}
+            onChange={(v) => onChange({ ...value, rawText: v, drugId: null, brand: null, generic: null })}
             onPick={(d) =>
               onChange({
                 ...value,
@@ -73,6 +82,12 @@ export function MedicineEditor({
       </div>
       {value.generic ? (
         <p className="-mt-2 text-sm text-ink-2">{t('records.med.generic', { generic: value.generic })}</p>
+      ) : null}
+      {matchedName && value.rawText && value.rawText !== matchedName ? (
+        <p className="-mt-2 text-sm break-words text-ink-2">{t('review.asWritten', { raw: value.rawText })}</p>
+      ) : null}
+      {!value.drugId && value.matched === false && !value.suggestions?.length ? (
+        <p className="-mt-2 text-sm text-ink-2">{t('review.notInList')}</p>
       ) : null}
       {!value.drugId && value.suggestions?.length ? (
         <div className="-mt-1 space-y-2">
@@ -113,10 +128,11 @@ export function MedicineEditor({
               className={cn(
                 'press min-h-12 rounded-input border font-medium',
                 (parts[i] ?? 0) > 0
-                  ? 'border-primary bg-tint text-primary'
+                  ? 'inline-flex items-center justify-center gap-1 border-primary bg-primary text-on-primary'
                   : 'border-line-strong/60 bg-surface text-ink-2',
               )}
             >
+              {(parts[i] ?? 0) > 0 ? <Check size={16} aria-hidden strokeWidth={2.5} /> : null}
               {t(`records.slot.${s}`)}
             </button>
           ))}

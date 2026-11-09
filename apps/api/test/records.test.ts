@@ -37,9 +37,10 @@ describe('uploads', () => {
     const inbox = await owner.get<{ items: RecordSummaryDto[]; counts: { processing: number } }>('/api/v1/review/inbox')
     expect(inbox.body.counts.processing).toBe(1)
     await runJobs()
-    const d = await detail(owner, ids[0] ?? '')
+    // phase 3: the fake extractor reads every upload, so it waits in To review as a draft
+    const d = await detail(owner, ids[0] ?? '', true)
     expect(d.status).toBe(200)
-    expect(d.body.status).toBe('file_only')
+    expect(d.body.status).toBe('needs_review')
     expect(d.body.files).toHaveLength(2)
     expect(d.body.files.every((f) => f.ready)).toBe(true)
     const url = await owner.get<{ url: string }>(`/api/v1/files/${d.body.files[0]?.id}/url?variant=preview`)
@@ -62,7 +63,7 @@ describe('uploads', () => {
       { enhanced: false },
     )
     await runJobs()
-    const d = await detail(owner, id ?? '')
+    const d = await detail(owner, id ?? '', true)
     const url = await owner.get<{ url: string }>(`/api/v1/files/${d.body.files[0]?.id}/url?variant=original`)
     const meta = await sharp(new Uint8Array(await (await fetch(url.body.url)).arrayBuffer())).metadata()
     expect(meta.format).toBe('jpeg')
@@ -74,7 +75,7 @@ describe('uploads', () => {
       { name: 'lab-3page.pdf', bytes: await fixture('lab-3page.pdf'), mime: 'application/pdf' },
     ])
     await runJobs()
-    const d = await detail(owner, id ?? '')
+    const d = await detail(owner, id ?? '', true)
     expect(d.body.files).toHaveLength(3)
     expect(d.body.files.every((f) => f.ready && f.mime === 'application/pdf')).toBe(true)
     const orig = await owner.get<{ url: string }>(
@@ -312,7 +313,7 @@ describe('privacy, edit, move, delete', () => {
     ])
     await runJobs()
     const before = (await owner.get<UsageDto>('/api/v1/family/usage')).body.storageBytes
-    const d = await detail(owner, id ?? '')
+    const d = await detail(owner, id ?? '', true)
     const url = await owner.get<{ url: string }>(`/api/v1/files/${d.body.files[0]?.id}/url?variant=thumb`)
     expect((await fetch(url.body.url)).ok).toBe(true)
     expect((await owner.delete(`/api/v1/records/${id}`)).status).toBe(200)

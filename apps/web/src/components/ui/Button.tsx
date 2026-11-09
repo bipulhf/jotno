@@ -18,6 +18,16 @@ const SIZE: Record<ButtonSize, string> = {
   sm: 'min-h-11 px-4 text-sm',
 }
 
+/** Button look for links that act as buttons (e.g. "Review now"). */
+export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', block = false): string {
+  return cn(
+    'press inline-flex items-center justify-center gap-2 rounded-input font-semibold',
+    VARIANT[variant],
+    SIZE[size],
+    block && 'w-full',
+  )
+}
+
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize

@@ -20,6 +20,8 @@ export type Shot = {
   keyboard?: boolean
   widths?: number[]
   fullPage?: boolean
+  /** Re-seed the scenario before every variant (prepare mutates data). */
+  reseed?: boolean
 }
 
 /** Every route & key state, grows each phase. */
@@ -254,5 +256,40 @@ export const SHOTS: Shot[] = [
   { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  // ── phase 3 ──
+  { name: 'review', state: 'inbox', path: '/app/review', scenario: 'review_drafts', loginAs: '01711000001', widths: [320, 360, 768] },
+  { name: 'home', state: 'to-review', path: '/app', scenario: 'review_drafts', loginAs: '01711000001', widths: [360] },
+  { name: 'review-screen', state: 'prescription', path: (s) => `/app/review/${s.drafts.rx}`, scenario: 'review_drafts', loginAs: '01711000001', fullPage: true },
+  {
+    name: 'review-screen',
+    state: 'keyboard',
+    path: (s) => `/app/review/${s.drafts.rx}`,
+    scenario: 'review_drafts',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    keyboard: true,
+    prepare: async (p) => {
+      await p.getByTestId('medicine-3').getByRole('combobox').focus()
+      await p.waitForTimeout(400)
+    },
+  },
+  { name: 'review-screen', state: 'lab', path: (s) => `/app/review/${s.drafts.lab}`, scenario: 'review_drafts', loginAs: '01711000001', widths: [320, 360, 1366], fullPage: true },
+  { name: 'review-screen', state: 'allergy', path: (s) => `/app/review/${s.drafts.allergy}`, scenario: 'review_drafts', loginAs: '01711000001', widths: [360] },
+  { name: 'review-screen', state: 'name-mismatch', path: (s) => `/app/review/${s.drafts.mismatch}`, scenario: 'review_drafts', loginAs: '01711000001', widths: [360] },
+  { name: 'review-screen', state: 'failed', path: (s) => `/app/review/${s.drafts.failed}`, scenario: 'review_drafts', loginAs: '01711000001', widths: [320, 360] },
+  {
+    name: 'review-screen',
+    state: 'after-confirm',
+    path: (s) => `/app/review/${s.drafts.lab}`,
+    scenario: 'review_drafts',
+    loginAs: '01711000001',
+    widths: [360],
+    reseed: true,
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /তথ্য নিশ্চিত করুন|Confirm details/ }).click()
+      await p.waitForURL(/\/app\/records\//)
+      await p.waitForTimeout(600)
+    },
+  },
   { name: 'settings', state: 'usage', path: '/app/settings', scenario: 'family_with_records', loginAs: '01711000001', widths: [360] },
 ]

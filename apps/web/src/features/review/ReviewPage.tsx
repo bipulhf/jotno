@@ -20,9 +20,11 @@ import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyAction
 import { EpisodeFormSheet } from '~/features/records/EpisodeFormSheet'
 import { RecordFields } from '~/features/records/RecordFields'
 import { type RecordFormState, stateToDetails } from '~/features/records/RecordForm'
+import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
+import { FEATURES } from '~/lib/features'
 import { haptic } from '~/lib/haptics'
 import { useFamily } from '~/lib/queries'
 import { EpisodeSuggestSheet } from './PostConfirmSheets'
@@ -37,6 +39,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const family = useFamily()
+  const isDesktop = useIsDesktop()
   const q = useQuery({
     queryKey: ['review', recordId],
     queryFn: () => api.get<ReviewDto>(`/review/${recordId}`),
@@ -58,6 +61,18 @@ export function ReviewPage({ recordId }: { recordId: string }) {
 
   const set = <K extends keyof RecordFormState>(k: K, v: RecordFormState[K]) => setS((x) => (x ? { ...x, [k]: v } : x))
   const member = family.data?.members.find((m) => m.id === s?.memberId)
+  // name on the paper names another family member → offer them in one tap
+  const docName = draft?.warnings.nameMismatch?.docName.toLowerCase() ?? ''
+  const nameMatch = docName
+    ? (family.data?.members.find(
+        (m) =>
+          m.id !== s?.memberId &&
+          m.name.length >= 3 &&
+          docName.split(/\s+/).includes((m.name.toLowerCase().split(/\s+/)[0] ?? '').trim()),
+      ) ?? null)
+    : null
+  const firstName = (n: string) => n.toLowerCase().split(/\s+/)[0] ?? ''
+  const mismatchResolved = Boolean(member && docName.split(/\s+/).includes(firstName(member.name)))
   const checkPaths = new Set((draft?.checks ?? []).map((c) => c.path))
   const needsCheck = (p: string) => checkPaths.has(p)
 
@@ -69,7 +84,8 @@ export function ReviewPage({ recordId }: { recordId: string }) {
     const m = /^(medicines|tests)\.(\d+)$/.exec(path)
     if (m?.[1] === 'medicines') {
       const md = s?.medicines[Number(m[2])]
-      return t('review.checkMedicine', { name: md?.rawText ?? '' })
+      const name = md?.brand ? `${md.brand}${md.strength ? ` ${md.strength}` : ''}` : (md?.rawText ?? '')
+      return t('review.checkMedicine', { name })
     }
     if (m?.[1] === 'tests') return t('review.checkTest', { name: s?.tests[Number(m[2])]?.rawName ?? '' })
     return path
@@ -104,6 +120,8 @@ export function ReviewPage({ recordId }: { recordId: string }) {
       })
       haptic(10)
       setResult(r)
+      // reminder step (phase 6) comes first when enabled; until then only "add to an illness"
+      if (FEATURES.reminderSuggestions && r.suggestedReminders.length) return
       if (!r.episodeSuggestions.length) await done()
     } catch (e) {
       toast.error(errorMessage(e, t))
@@ -124,6 +142,8 @@ export function ReviewPage({ recordId }: { recordId: string }) {
     }
   }
 
+  const saveFile = () => void act(() => api.post(`/review/${recordId}/file-only`), t('review.savedFile'), 'record')
+  const retry = () => void act(() => api.post(`/review/${recordId}/retry`), t('review.retrying'), 'inbox')
   const overflow = (
     <OverflowMenu
       items={[
@@ -131,13 +151,13 @@ export function ReviewPage({ recordId }: { recordId: string }) {
           key: 'file',
           label: t('review.saveFileOnly'),
           icon: <Save size={20} aria-hidden />,
-          onSelect: () => void act(() => api.post(`/review/${recordId}/file-only`), t('review.savedFile'), 'record'),
+          onSelect: saveFile,
         },
         {
           key: 'retry',
           label: t('review.retry'),
           icon: <RefreshCw size={20} aria-hidden />,
-          onSelect: () => void act(() => api.post(`/review/${recordId}/retry`), t('review.retrying'), 'inbox'),
+          onSelect: retry,
         },
         {
           key: 'del',
@@ -153,7 +173,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
   return (
     <>
       <AppBar
-        title={t('review.screenTitle')}
+        title={data?.status === 'failed' ? t('review.failedTitle') : t('review.screenTitle')}
         onBack={() => void navigate({ to: '/app/review' })}
         overflow={data && data.status !== 'processing' ? overflow : null}
       />
@@ -178,7 +198,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
             <div className={cn('px-4 pt-3 lg:px-0', hideImage && 'pb-1')}>
               {hideImage ? null : (
                 <Suspense fallback={<Skeleton className="h-60 rounded-card" />}>
-                  <FileViewer files={data.files} title={t('review.screenTitle')} />
+                  <FileViewer files={data.files} title={t('review.screenTitle')} tall={isDesktop} />
                 </Suspense>
               )}
               <Button
@@ -193,7 +213,20 @@ export function ReviewPage({ recordId }: { recordId: string }) {
             </div>
           </div>
           <div className="mx-auto w-full max-w-md space-y-6 px-4 py-4 lg:max-w-none">
-            {data.status === 'failed' ? <ErrorState message={t('review.failedBody')} /> : null}
+            {data.status === 'failed' ? (
+              <div className="space-y-2">
+                <ErrorState message={t('review.failedBody')} />
+                <div className="grid gap-2">
+                  <Button variant="secondary" block icon={<RefreshCw size={18} aria-hidden />} onClick={retry}>
+                    {t('review.retry')}
+                  </Button>
+                  <Button variant="ghost" block icon={<Save size={18} aria-hidden />} onClick={saveFile}>
+                    {t('review.saveFileOnly')}
+                  </Button>
+                </div>
+                <p className="text-sm text-ink-2">{t('review.manualHint')}</p>
+              </div>
+            ) : null}
             {draft ? (
               <ReviewBanners
                 draft={draft}
@@ -202,6 +235,9 @@ export function ReviewPage({ recordId }: { recordId: string }) {
                 onJump={jump}
                 onChangeMember={() => setMemberSheet(true)}
                 onRevertType={() => set('type', draft.modelType === s.type ? 'other' : s.type)}
+                nameMatch={nameMatch}
+                hideMismatch={mismatchResolved}
+                onUseMember={(id) => set('memberId', id)}
               />
             ) : null}
             <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
@@ -240,7 +276,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
             <StickyActionsSpacer />
             <StickyActions>
               <Button block loading={busy} loadingLabel={t('action.saving')} onClick={confirm}>
-                {t('review.confirm')}
+                {data.status === 'failed' ? t('review.saveManual') : t('review.confirm')}
               </Button>
             </StickyActions>
           </div>

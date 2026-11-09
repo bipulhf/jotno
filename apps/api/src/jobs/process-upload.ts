@@ -199,7 +199,8 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
         .set({ storageBytes: sql`${families.storageBytes} + ${totalBytes - rec.fileBytes}` })
         .where(eq(families.id, rec.familyId))
     })
-    await afterFilesReady(rec.id)
+    // seeds that already hold confirmed data pass `skipAi` (test scenarios only)
+    if (payload.skipAi !== true) await afterFilesReady(rec.id)
   } catch (e) {
     if (e instanceof BadFile) {
       logger().warn('upload rejected', { recordId, reason: e.message })

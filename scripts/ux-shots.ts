@@ -46,13 +46,19 @@ for (const shot of SHOTS.filter((s) => !only || only.split(',').includes(s.name)
     seedResult = scenario !== 'empty' ? ((await api('seed', { scenario })) as Record<string, unknown>) : {}
     lastScenario = scenario
   }
-  const path = typeof shot.path === 'function' ? shot.path(seedResult) : shot.path
+  let path = typeof shot.path === 'function' ? shot.path(seedResult) : shot.path
   const widths = (shot.widths ?? WIDTHS).filter((w) => !widthFilter || widthFilter.includes(w))
   const variants: { w: number; locale: 'bn' | 'en'; theme: 'light' | 'dark' }[] = []
   for (const w of widths) for (const locale of LOCALES) variants.push({ w, locale, theme: 'light' })
   if (widths.includes(360)) for (const locale of LOCALES) variants.push({ w: 360, locale, theme: 'dark' })
 
-  for (const v of variants) {
+  for (const [vi, v] of variants.entries()) {
+    // `prepare` that changes data (e.g. confirming a draft) needs a fresh world per variant
+    if (shot.reseed && vi > 0) {
+      await api('reset')
+      seedResult = (await api('seed', { scenario })) as Record<string, unknown>
+      path = typeof shot.path === 'function' ? shot.path(seedResult) : shot.path
+    }
     const height = v.w >= 1024 ? 860 : v.w >= 768 ? 1024 : 800
     const ctx = await browser.newContext({
       viewport: { width: v.w, height },

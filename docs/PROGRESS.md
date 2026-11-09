@@ -43,7 +43,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 0 Foundation | done | phase-0 | pass | 14 | 97.6% / n/a (no authz/services yet) | done (15 issues, 14 fixed, 1 minor deferred) | / perf 81, a11y 100, bp 96 (no phase-0 threshold) |
 | 1 Accounts & family | done | phase-1 | pass | 33 | 97% / 95.7% | done (21 issues; 15 fixed, 6 minor deferred) | / perf 90, /login perf 83; a11y 100; bp 96 |
 | 2 Records core | done | phase-2 | pass | 54 | 99.7% / 96.0% | done (25 issues; 2 blocking + 8 major fixed, 10 minor fixed, 5 minor deferred) | / perf 96, /login perf 92; a11y 100; bp 100 |
-| 3 AI extraction & review | not started | | | | | | |
+| 3 AI extraction & review | done | phase-3 | pass | 63 | 99.7% / 94.8% | done (19 issues; 9 major fixed, 2 minor fixed, 6 minor deferred, 2 no change) | / perf 99, /login perf 92; a11y 100; bp 100 (first run 71/72 under load avg ~4.8, re-run) |
 | 4 Search & Ask | not started | | | | | | |
 | 5 Health tracking | not started | | | | | | |
 | 6 Reminders & push | not started | | | | | | |
@@ -58,15 +58,21 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 3 — AI extraction & review. Slices:
+Phase 3 — AI extraction & review — done. Slices:
 - [x] packages/ai: interfaces, fake extractor (fixture by file-name prefix), OpenAI extractor (strict JSON schema), prompts, eval harness (live only)
 - [x] post-processing: dose parser (42 cases), rx tables, drug matching, allergy check, lab normaliser (55 cases), patient-name check, doctor/facility match, low-confidence list
 - [x] usage_counters + atomic `ai_uploads` quota with refund on failure; push sink + coalesced "ready to check"
 - [x] wire extraction into process_upload; review API (get, confirm, file-only, retry) + authz matrix
 - [x] review screen (stacked mobile / split desktop), editors, "Please check these", warnings, post-confirm sheets (reminder step behind flag until phase 6)
-- [ ] e2e 301–307 on all projects, ux-shots incl. keyboard at 320/360, gates
+- [x] e2e 301–307 on all projects, ux-shots incl. keyboard at 320/360, gates
 
 ## Phase log
+### Phase 3 — AI extraction & review (done)
+- Extraction wired into `process_upload`: quota check (atomic `ai_uploads`, refund on failure) → extractor (fake by file-name prefix in tests; OpenAI strict-schema when configured) → post-processing (dose patterns, drug matching against the DGDA register, allergy check, lab normalisation, patient-name check, low-confidence list) → `needs_review`; push sink "ready to check" coalesced per uploader.
+- Review API (get / confirm / file-only / retry) in the authz matrix; review screen (stacked on phones, image | fields on desktop) with "Please check these" + reasons, allergy and name-mismatch banners (one-tap matching member), compact lab rows with high/low flags, couldn't-read actions, post-confirm "add to an illness" sheet; reminder step behind `FEATURES.reminderSuggestions` until phase 6.
+- Owner instruction: DGDA medicine register imported (39,435 drugs) with a refreshable importer.
+- Gate: verify pass (unit 289, web 40, api 75, e2e 63 across 4 projects); coverage 99.7% / 94.8%; UX review `docs/ux-review/phase-3.md`; LHCI / 99, /login 92.
+- Phase-2 tests adjusted for the AI lifecycle (uploads wait in To review) — see DECISIONS.
 ### Phase 2 — Records core (done)
 - Gate: verify pass (unit 272, web 39, api 64, e2e 54 across 4 projects); coverage shared 99.7% / api core 96.0%; UX review `docs/ux-review/phase-2.md`; LHCI / 96, /login 92.
 - Fixed during the gate: PDF rasterising raced its temp-dir cleanup (10-page uploads crashed the API) — regression test added.
@@ -103,6 +109,11 @@ _(item · what was tried · next idea)_
 - ECG summary repeats result text · record detail · phase 2
 - Nav rail "যোগ করুন" label tight at 768 · records · phase 2
 - Slashed zero in Atkinson dates/amounts looks technical · everywhere · phase 2
+- Medicine cards all titled "ওষুধ" (number them by name) · review · phase 3
+- Inbox couldn't-read row: add retry + chevrons · review inbox · phase 3
+- Couldn't-read message should say why (blurry, cut off) · review · phase 3
+- 768 review layout: form narrower than image · review · phase 3
+- Stacked banners push the first field far down · review · phase 3
 - Custom day/month/year picker instead of native date input display · add-member/member-edit · phase 1
 - "+880" adornment + "01XXX" placeholder redundancy · phone fields · phase 1
 - Set-password: log out button indent, link the policies · set-password · phase 1

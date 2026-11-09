@@ -426,7 +426,8 @@
     "review": {
       "ready": "{count, plural, one {# document ready to check} other {# documents ready to check}}",
       "reading": "{count, plural, one {Reading # document…} other {Reading # documents…}}",
-      "failed": "{count, plural, one {# document couldn't be read} other {# documents couldn't be read}}"
+      "failed": "{count, plural, one {# document couldn't be read} other {# documents couldn't be read}}",
+      "open": "Review now"
     }
   },
   "family": {
@@ -652,7 +653,19 @@
     "episodeTitle": "Group this into an illness?",
     "episodeBody": "Keep all the papers for one illness together.",
     "notNow": "Not now",
-    "emptyAction": "Scan a document"
+    "emptyAction": "Scan a document",
+    "failedTitle": "Couldn't read",
+    "saveManual": "Save details",
+    "manualHint": "Or fill in the details yourself below and save.",
+    "notInList": "Not found in the medicine list — it will be kept as written.",
+    "useMember": "Save for {name}",
+    "reason": {
+      "date": "date unclear",
+      "field": "unclear",
+      "medicine": "name or dose unclear",
+      "test": "value unclear",
+      "unmatched": "not in the medicine list"
+    }
   },
   "viewer": {
     "label": "Pages of {title}",
@@ -706,9 +719,9 @@
       "when": "When to take",
       "pattern": "Dose pattern",
       "patternHint": "Like 1+0+1 (morning + noon + night)",
-      "timing": "With food",
+      "timing": "Meal timing",
       "days": "For how many days",
-      "continue": "Keep taking (no end)",
+      "continue": "Keep taking (ongoing)",
       "continuing": "Continue",
       "forDays": "{n, plural, one {# day} other {# days}}",
       "add": "Add medicine",
@@ -732,11 +745,12 @@
       "name": "Test name",
       "value": "Result",
       "unit": "Unit",
-      "refLow": "Normal from",
-      "refHigh": "Normal up to",
+      "refLow": "Normal range: lowest",
+      "refHigh": "Normal range: highest",
       "range": "Normal range",
       "add": "Add test",
-      "remove": "Remove test {n}"
+      "remove": "Remove test {n}",
+      "new": "New test"
     },
     "bill": {
       "title": "Bill",
@@ -846,7 +860,9 @@
       "deleteBody": "The records stay in your family file; only the grouping is removed."
     },
     "detailPane": "Selected record",
-    "pickOne": "Choose a record on the left to see it here."
+    "pickOne": "Choose a record on the left to see it here.",
+    "referredBy": "Referred by (doctor)",
+    "followUpHint": "Number of days, e.g. 7"
   },
   "limits": {
     "storage": {

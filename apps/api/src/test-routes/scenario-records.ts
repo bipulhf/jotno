@@ -340,7 +340,7 @@ export async function seedFamilyWithRecords() {
       .update(records)
       .set({ status: 'processing', extractionMeta: { enhanced: true } })
       .where(eq(records.id, recId))
-    await processUpload({ recordId: recId })
+    await processUpload({ recordId: recId, skipAi: true })
     await db()
       .update(records)
       .set({ status: 'confirmed', source: 'upload', confirmedAt: clock.now() })
