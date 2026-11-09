@@ -1,13 +1,15 @@
 import { join } from 'node:path'
 import { AnthropicChatModel } from '@jotno/ai/anthropic/chat'
+import { AnthropicSummarizer } from '@jotno/ai/anthropic/summarizer'
 import { FakeChatModel } from '@jotno/ai/fake/chat'
 import { FakeEmbedder } from '@jotno/ai/fake/embedder'
 import { FakeExtractor } from '@jotno/ai/fake/extractor'
+import { FakeSummarizer } from '@jotno/ai/fake/summarizer'
 import { FakeTitler } from '@jotno/ai/fake/titler'
 import { OpenAIEmbedder } from '@jotno/ai/openai/embedder'
 import { OpenAIExtractor } from '@jotno/ai/openai/extractor'
 import { OpenAITitler } from '@jotno/ai/openai/titler'
-import type { ChatModel, DocumentExtractor, Embedder, Titler, Usage } from '@jotno/ai/types'
+import type { ChatModel, DocumentExtractor, Embedder, Summarizer, Titler, Usage } from '@jotno/ai/types'
 import { aiModelPrices, aiUsageLog } from '@jotno/db/schema/ai'
 import { aiConfigured } from '@jotno/shared/env'
 import { eq } from 'drizzle-orm'
@@ -73,6 +75,17 @@ export function getTitler(): Titler {
         : new FakeTitler()
   }
   return titler
+}
+
+let summarizer: Summarizer | null = null
+
+export function getSummarizer(): Summarizer {
+  if (!summarizer) {
+    const e = env()
+    summarizer =
+      e.AI_PROVIDER === 'live' ? new AnthropicSummarizer(e.ANTHROPIC_API_KEY, e.ANTHROPIC_MODEL) : new FakeSummarizer()
+  }
+  return summarizer
 }
 
 export function setChatModelForTests(m: ChatModel | null): void {

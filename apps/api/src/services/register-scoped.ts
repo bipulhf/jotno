@@ -13,7 +13,9 @@ import {
 } from '@jotno/db/schema/records'
 import { reminderRecipients, reminders } from '@jotno/db/schema/reminders'
 import { searchChunks } from '@jotno/db/schema/search'
-import { and, eq, inArray, sql } from 'drizzle-orm'
+import { shares } from '@jotno/db/schema/sharing'
+import { clock } from '@jotno/shared/clock'
+import { and, eq, inArray, isNull, or, type SQL, sql } from 'drizzle-orm'
 import type { Tx } from '../db'
 import { registerMemberScopedTable, registerMoveHook } from './member-move'
 
@@ -53,6 +55,14 @@ export function registerRecordTables(): void {
         .update(chatThreads)
         .set({ familyId: move.toFamilyId })
         .where(and(eq(chatThreads.userId, move.userId), eq(chatThreads.familyId, move.fromFamilyId)))
+    // shares made by the person who leaves, and shares of the moved member, stop working (04)
+    const revoke = [eq(shares.memberId, move.memberId)]
+    if (move.userId)
+      revoke.push(and(eq(shares.createdByUserId, move.userId), eq(shares.familyId, move.fromFamilyId)) as SQL)
+    await tx
+      .update(shares)
+      .set({ revokedAt: clock.now() })
+      .where(and(isNull(shares.revokedAt), or(...revoke)))
     await copyDirectory(tx, move)
     await recomputeStorage(tx, [move.fromFamilyId, move.toFamilyId])
   })

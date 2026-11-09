@@ -2,6 +2,7 @@ import { runExtraction } from '../services/extraction'
 import { indexRecord, installIndexing } from '../services/indexing'
 import { installQuotaCounters } from '../services/quota'
 import { reminderTick } from '../services/reminders'
+import { runShareSummary } from '../services/shares'
 import { installWebPush } from '../services/webpush'
 import { cleanupJob, deleteObjectsJob } from './cleanup'
 import { processUpload, setAfterFilesReady } from './process-upload'
@@ -23,6 +24,7 @@ export function registerAllJobs(): void {
   })
   registerScheduledTask({ name: 'reminder_tick', jobType: 'reminder_tick', slot: every.minute })
   installWebPush()
+  registerJob('share_summary', async (p) => runShareSummary(String(p.shareId)))
   installIndexing()
   registerScheduledTask({ name: 'cleanup', jobType: 'cleanup', slot: every.hour })
 }

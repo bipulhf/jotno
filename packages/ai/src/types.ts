@@ -54,3 +54,17 @@ export interface ChatModel {
 export interface Titler {
   title(input: { question: string; answer: string; locale: 'bn' | 'en' }): Promise<string>
 }
+
+/** Input to the doctor share summary (05 §7): structured facts only, never images or free AI text. */
+export type SummaryInput = {
+  patient: { name: string; age: number | null; sex: string | null; bloodGroup: string | null }
+  allergies: string[]
+  conditions: string[]
+  medicines: { name: string; strength: string | null; pattern: string | null; since: string | null }[]
+  abnormalLabs: { date: string; test: string; value: string; range: string | null; flag: string }[]
+  visits: { date: string; doctor: string | null; specialty: string | null; diagnosis: string | null }[]
+}
+
+export interface Summarizer {
+  doctorSummary(input: SummaryInput): Promise<{ markdown: string; usage: Usage }>
+}

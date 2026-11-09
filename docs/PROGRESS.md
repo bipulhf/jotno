@@ -47,7 +47,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 4 Search & Ask | done | phase-4 | pass | 79 | 99.7% / 93.4% | done (23 issues; 8 major fixed, 9 minor fixed, 5 minor deferred, 1 no change) | / perf 99, /login perf 92; a11y 100; bp 100 |
 | 5 Health tracking | done | phase-5 | pass | 88 | 99.7% / 94.1% | done (23 issues; 2 blocking + 11 major fixed or scheduled, 6 minor fixed, 4 minor deferred) | / perf 98, /login perf 89 (median of 3); a11y 100; bp 100 |
 | 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
-| 7 Share, emergency, offline, lock | not started | | | | | | |
+| 7 Share, emergency, offline, lock | in progress | | | | | | |
 | 8 Plans, admin, lifecycle | not started | | | | | | |
 | 9 Polish & deploy | not started | | | | | | |
 
@@ -58,13 +58,15 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 6 — Reminders & push — done. Slices:
-- [x] schema: reminders, recipients, deliveries (unique per occurrence), user notification prefs; record link for visibility
-- [x] shared: schedules (slots / once / repeat, Asia/Dhaka), medicine/follow-up/vaccine schedule builders
-- [x] API: reminders from a record (medicines + follow-up), vaccine, custom/doctor visit; list/pause/resume/delete; snooze (session + signed token); family slot times; push subscribe/test; prefs
-- [x] jobs: reminder_tick every minute with 15 min catch-up; web push (VAPID) or sink in tests; expired subscriptions removed
-- [x] web: post-confirm reminder sheet, record "Set reminders", Medicines/Vaccines actions, Reminders page, create sheet with kind chips, Settings → Notifications, Home Today; permission asked only in context, iOS install guide
-- [x] tests: API + matrix, e2e 601–604, ux-shots, gates
+Phase 7 — Sharing, emergency, offline, app lock — in progress. Slices:
+- [ ] schema: shares, emergency_cards (+ migration)
+- [ ] AI: Summarizer (fake + Claude), `share_summary` job, quota
+- [ ] API: shares create/list/revoke + public share (files via short-lived URLs), emergency card get/edit/public/rotate + list for offline + public card; authz matrix
+- [ ] web: share flow (records → summary → expiry → link + QR), shares list, public `/s/:token` (SSR, printable, expired page)
+- [ ] web: emergency card view/editor, QR screen, wallpaper + wallet card PNG, public `/e/:token` (SSR, bilingual)
+- [ ] web: offline store (IndexedDB: me/family, recently viewed records LRU 30, emergency cards), offline banner + action guards, offline upload queue, wipe on logout
+- [ ] web: app lock (PIN PBKDF2, timeout, WebAuthn biometric, lock screen, 5 wrong → sign out)
+- [ ] tests: API + matrix, e2e 701–708, ux-shots, gates
 
 ## Phase log
 ### Phase 6 — Reminders & push (done)

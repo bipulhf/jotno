@@ -20,6 +20,7 @@ import { recordRoutes } from './routes/records'
 import { reminderRoutes } from './routes/reminders'
 import { reviewRoutes } from './routes/review'
 import { searchRoutes } from './routes/search'
+import { publicRoutes, sharingRoutes } from './routes/sharing'
 import { trackingRoutes } from './routes/tracking'
 import { uploadRoutes } from './routes/uploads'
 import { registerRecordTables } from './services/register-scoped'
@@ -43,6 +44,8 @@ export function buildV1() {
     .route('/chat', chatRoutes)
     .route('/', trackingRoutes)
     .route('/', reminderRoutes)
+    .route('/', sharingRoutes)
+    .route('/public', publicRoutes)
     .route('/review', reviewRoutes)
 }
 

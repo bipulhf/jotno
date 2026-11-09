@@ -455,6 +455,70 @@ export const CASES: Case[] = [
     expect: same(200),
     mutates: true,
   },
+  // sharing & emergency (01 §9–10)
+  {
+    route: 'GET /api/v1/members/:id/shares',
+    path: (f) => `/api/v1/members/${f.ammu}/shares`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/shares',
+    path: () => '/api/v1/shares',
+    body: (f) => ({ memberId: f.ammu, recordIds: [f.ammuRecord], includeSummary: false, expiresIn: '24h' }),
+    expect: { owner: 201, admin: 201, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/shares/:id/revoke',
+    path: () => '/api/v1/shares/00000000-0000-4000-8000-000000000000/revoke',
+    expect: same(404),
+  },
+  { route: 'GET /api/v1/emergency/cards', path: () => '/api/v1/emergency/cards', expect: same(200) },
+  {
+    route: 'GET /api/v1/members/:id/emergency',
+    path: (f) => `/api/v1/members/${f.ammu}/emergency`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'PATCH /api/v1/members/:id/emergency',
+    path: (f) => `/api/v1/members/${f.ammu}/emergency`,
+    body: () => ({ note: 'Has pacemaker' }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'PUT /api/v1/members/:id/emergency/public',
+    path: (f) => `/api/v1/members/${f.ammu}/emergency/public`,
+    body: () => ({ enabled: true }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/members/:id/emergency/rotate',
+    path: (f) => `/api/v1/members/${f.ammu}/emergency/rotate`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'GET /api/v1/public/shares/:token',
+    path: () => '/api/v1/public/shares/not-a-real-token-at-all',
+    expect: { anon: 200, mustChange: 200, ...same(200) },
+  },
+  {
+    route: 'GET /api/v1/public/shares/:token/files/:fileId',
+    path: (f) => `/api/v1/public/shares/not-a-real-token-at-all/files/${f.fileId}`,
+    expect: { anon: 404, mustChange: 404, ...same(404) },
+  },
+  {
+    route: 'GET /api/v1/public/emergency/:token',
+    path: () => '/api/v1/public/emergency/not-a-real-token-at-all',
+    expect: { anon: 404, mustChange: 404, ...same(404) },
+  },
+  {
+    route: 'GET /api/v1/public/emergency/:token/photo',
+    path: () => '/api/v1/public/emergency/not-a-real-token-at-all/photo',
+    expect: { anon: 404, mustChange: 404, ...same(404) },
+  },
   // review (drafts: family admins and the record's own member act on them)
   {
     route: 'GET /api/v1/review/:id',
