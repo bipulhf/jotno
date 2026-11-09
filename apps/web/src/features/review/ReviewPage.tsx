@@ -1,0 +1,296 @@
+import { toLocalDate } from '@jotno/shared/dates'
+import type { ConfirmResult, ReviewDto } from '@jotno/shared/types/review'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { Eye, EyeOff, RefreshCw, Save, Trash2 } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { AppBar } from '~/components/ui/AppBar'
+import { Button } from '~/components/ui/Button'
+import { ChipGroup } from '~/components/ui/ChipGroup'
+import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
+import { DateField } from '~/components/ui/DateField'
+import { ErrorState } from '~/components/ui/ErrorState'
+import { MemberAvatar } from '~/components/ui/MemberAvatar'
+import { MemberStrip } from '~/components/ui/MemberStrip'
+import { OverflowMenu } from '~/components/ui/OverflowMenu'
+import { Sheet } from '~/components/ui/Sheet'
+import { ListSkeleton, Skeleton } from '~/components/ui/Skeleton'
+import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
+import { EpisodeFormSheet } from '~/features/records/EpisodeFormSheet'
+import { RecordFields } from '~/features/records/RecordFields'
+import { type RecordFormState, stateToDetails } from '~/features/records/RecordForm'
+import { useI18n } from '~/i18n/context'
+import { api, errorMessage } from '~/lib/api'
+import { cn } from '~/lib/cn'
+import { haptic } from '~/lib/haptics'
+import { useFamily } from '~/lib/queries'
+import { EpisodeSuggestSheet } from './PostConfirmSheets'
+import { ReviewBanners } from './ReviewBanners'
+import { stateFromDraft } from './review-state'
+
+const FileViewer = lazy(() => import('~/components/ui/FileViewer').then((m) => ({ default: m.FileViewer })))
+const TYPES = ['prescription', 'test_report', 'bill', 'other'] as const
+
+export function ReviewPage({ recordId }: { recordId: string }) {
+  const { t } = useI18n()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const family = useFamily()
+  const q = useQuery({
+    queryKey: ['review', recordId],
+    queryFn: () => api.get<ReviewDto>(`/review/${recordId}`),
+    refetchInterval: (x) => (x.state.data?.status === 'processing' ? 3000 : false),
+  })
+  const [s, setS] = useState<RecordFormState | null>(null)
+  const [hideImage, setHideImage] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [memberSheet, setMemberSheet] = useState(false)
+  const [del, setDel] = useState(false)
+  const [result, setResult] = useState<ConfirmResult | null>(null)
+  const [newEpisode, setNewEpisode] = useState(false)
+  const data = q.data
+  const draft = data?.draft ?? null
+
+  useEffect(() => {
+    if (data && !s && data.status !== 'processing') setS(stateFromDraft(data.draft, data.memberId))
+  }, [data, s])
+
+  const set = <K extends keyof RecordFormState>(k: K, v: RecordFormState[K]) => setS((x) => (x ? { ...x, [k]: v } : x))
+  const member = family.data?.members.find((m) => m.id === s?.memberId)
+  const checkPaths = new Set((draft?.checks ?? []).map((c) => c.path))
+  const needsCheck = (p: string) => checkPaths.has(p)
+
+  const labelFor = (path: string) => {
+    if (path === 'documentDate') return t('records.date')
+    if (path.startsWith('doctor')) return t('records.doctor')
+    if (path.startsWith('patient')) return t('review.patientName')
+    if (path.startsWith('bill')) return t('records.bill.total')
+    const m = /^(medicines|tests)\.(\d+)$/.exec(path)
+    if (m?.[1] === 'medicines') {
+      const md = s?.medicines[Number(m[2])]
+      return t('review.checkMedicine', { name: md?.rawText ?? '' })
+    }
+    if (m?.[1] === 'tests') return t('review.checkTest', { name: s?.tests[Number(m[2])]?.rawName ?? '' })
+    return path
+  }
+  const jump = (path: string) => {
+    const id =
+      path === 'documentDate' ? 'review-date' : /^medicines\.\d+$/.test(path) ? `medicine-${path.split('.')[1]}` : null
+    const el = id ? document.querySelector(`[data-testid="${id}"], #${id}`) : null
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    ;(el?.querySelector('input') as HTMLInputElement | null)?.focus({ preventScroll: true })
+  }
+
+  const done = async (episodeId?: string) => {
+    if (episodeId) await api.patch(`/records/${recordId}`, { episodeId }).catch(() => {})
+    await qc.invalidateQueries({ queryKey: ['inbox'] })
+    await qc.invalidateQueries({ queryKey: ['records'] })
+    toast.success(t('review.confirmed'))
+    await navigate({ to: '/app/records/$recordId', params: { recordId }, replace: true })
+  }
+
+  const confirm = async () => {
+    if (!s) return
+    setBusy(true)
+    try {
+      const r = await api.post<ConfirmResult>(`/review/${recordId}/confirm`, {
+        memberId: s.memberId,
+        type: s.type,
+        recordDate: s.recordDate,
+        title: s.title || null,
+        notes: s.notes || null,
+        details: stateToDetails(s),
+      })
+      haptic(10)
+      setResult(r)
+      if (!r.episodeSuggestions.length) await done()
+    } catch (e) {
+      toast.error(errorMessage(e, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const act = async (fn: () => Promise<unknown>, msg: string, to: 'inbox' | 'record') => {
+    try {
+      await fn()
+      await qc.invalidateQueries({ queryKey: ['inbox'] })
+      toast.success(msg)
+      if (to === 'inbox') await navigate({ to: '/app/review', replace: true })
+      else await navigate({ to: '/app/records/$recordId', params: { recordId }, replace: true })
+    } catch (e) {
+      toast.error(errorMessage(e, t))
+    }
+  }
+
+  const overflow = (
+    <OverflowMenu
+      items={[
+        {
+          key: 'file',
+          label: t('review.saveFileOnly'),
+          icon: <Save size={20} aria-hidden />,
+          onSelect: () => void act(() => api.post(`/review/${recordId}/file-only`), t('review.savedFile'), 'record'),
+        },
+        {
+          key: 'retry',
+          label: t('review.retry'),
+          icon: <RefreshCw size={20} aria-hidden />,
+          onSelect: () => void act(() => api.post(`/review/${recordId}/retry`), t('review.retrying'), 'inbox'),
+        },
+        {
+          key: 'del',
+          label: t('action.delete'),
+          icon: <Trash2 size={20} aria-hidden />,
+          destructive: true,
+          onSelect: () => setDel(true),
+        },
+      ]}
+    />
+  )
+
+  return (
+    <>
+      <AppBar
+        title={t('review.screenTitle')}
+        onBack={() => void navigate({ to: '/app/review' })}
+        overflow={data && data.status !== 'processing' ? overflow : null}
+      />
+      {q.isPending || family.isPending ? (
+        <div className="space-y-4 p-4">
+          <Skeleton className="h-60 rounded-card" />
+          <ListSkeleton rows={2} label={t('state.loading')} />
+        </div>
+      ) : q.isError || !data ? (
+        <div className="p-4">
+          <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
+        </div>
+      ) : data.status === 'processing' ? (
+        <div className="mx-auto max-w-md space-y-3 p-6 text-center" role="status">
+          <RefreshCw size={28} aria-hidden className="mx-auto animate-spin text-primary" />
+          <p className="font-semibold">{t('review.reading')}</p>
+          <p className="text-ink-2">{t('review.readingBody')}</p>
+        </div>
+      ) : s ? (
+        <div className="mx-auto max-w-[1200px] lg:grid lg:grid-cols-2 lg:gap-6 lg:px-4">
+          <div className="lg:sticky lg:top-16 lg:self-start lg:py-4">
+            <div className={cn('px-4 pt-3 lg:px-0', hideImage && 'pb-1')}>
+              {hideImage ? null : (
+                <Suspense fallback={<Skeleton className="h-60 rounded-card" />}>
+                  <FileViewer files={data.files} title={t('review.screenTitle')} />
+                </Suspense>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-1 lg:hidden"
+                icon={hideImage ? <Eye size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />}
+                onClick={() => setHideImage((x) => !x)}
+              >
+                {hideImage ? t('review.showImage') : t('review.hideImage')}
+              </Button>
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-md space-y-6 px-4 py-4 lg:max-w-none">
+            {data.status === 'failed' ? <ErrorState message={t('review.failedBody')} /> : null}
+            {draft ? (
+              <ReviewBanners
+                draft={draft}
+                memberName={member?.name ?? ''}
+                labelFor={labelFor}
+                onJump={jump}
+                onChangeMember={() => setMemberSheet(true)}
+                onRevertType={() => set('type', draft.modelType === s.type ? 'other' : s.type)}
+              />
+            ) : null}
+            <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
+              {member ? (
+                <MemberAvatar name={member.name} colorIndex={member.colorIndex} photoUrl={member.photoUrl} size={40} />
+              ) : null}
+              <p className="min-w-0 flex-1">
+                <span className="block text-sm text-ink-2">{t('capture.forMember')}</span>
+                <span className="block font-semibold">{member?.name}</span>
+              </p>
+              <Button variant="ghost" size="sm" onClick={() => setMemberSheet(true)}>
+                {t('capture.change')}
+              </Button>
+            </div>
+            <div
+              id="review-date"
+              className={cn(needsCheck('documentDate') && 'rounded-card bg-amber-bg p-3 ring-1 ring-amber/40')}
+            >
+              <DateField
+                label={t('records.date')}
+                value={s.recordDate}
+                onChange={(v) => v && set('recordDate', v)}
+                quickChips
+                max={toLocalDate(new Date())}
+                hint={draft?.documentDateRaw ? t('review.asWritten', { raw: draft.documentDateRaw }) : undefined}
+              />
+            </div>
+            <ChipGroup
+              label={t('records.whatIsThis')}
+              value={s.type}
+              allowDeselect={false}
+              onChange={(v) => v && set('type', v)}
+              options={TYPES.map((x) => ({ value: x, label: t(`recordType.${x}`) }))}
+            />
+            <RecordFields state={s} set={set} needsCheck={needsCheck} />
+            <StickyActionsSpacer />
+            <StickyActions>
+              <Button block loading={busy} loadingLabel={t('action.saving')} onClick={confirm}>
+                {t('review.confirm')}
+              </Button>
+            </StickyActions>
+          </div>
+        </div>
+      ) : null}
+
+      <Sheet open={memberSheet} onOpenChange={setMemberSheet} title={t('review.changeMember')}>
+        {family.data && s ? (
+          <MemberStrip
+            label={t('add.forWhom')}
+            allowEveryone={false}
+            members={family.data.members.map((m) => ({
+              id: m.id,
+              name: m.name,
+              colorIndex: m.colorIndex,
+              photoUrl: m.photoUrl,
+            }))}
+            value={s.memberId}
+            onChange={(id) => {
+              if (id) set('memberId', id)
+              setMemberSheet(false)
+            }}
+          />
+        ) : null}
+      </Sheet>
+      <EpisodeSuggestSheet
+        result={result}
+        open={Boolean(result?.episodeSuggestions.length) && !newEpisode}
+        onPick={(id) => void done(id)}
+        onCreate={() => setNewEpisode(true)}
+        onSkip={() => void done()}
+      />
+      {family.data && s ? (
+        <EpisodeFormSheet
+          open={newEpisode}
+          onOpenChange={(o) => (o ? setNewEpisode(true) : void done())}
+          family={family.data}
+          defaultMember={s.memberId}
+          onSaved={(e) => void done(e.id)}
+        />
+      ) : null}
+      <ConfirmSheet
+        open={del}
+        onOpenChange={setDel}
+        title={t('review.deleteTitle')}
+        body={t('review.deleteBody')}
+        confirmLabel={t('action.delete')}
+        destructive
+        onConfirm={() => act(() => api.delete(`/records/${recordId}`), t('records.delete.done'), 'inbox')}
+      />
+    </>
+  )
+}
