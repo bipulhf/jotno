@@ -142,7 +142,7 @@ async function fetchWithClient(c: Client, method: string, path: string, body: Ui
   return getApp().fetch(
     new Request(`http://localhost${path}`, {
       method,
-      body,
+      body: new Blob([body as BlobPart]),
       headers: {
         cookie: [...c.cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; '),
         'x-jotno': '1',

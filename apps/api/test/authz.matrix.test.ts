@@ -90,7 +90,7 @@ async function call(base: Client, c: Case, fx: Fx): Promise<number> {
     const res = await getApp().fetch(
       new Request(`http://localhost${path}`, {
         method,
-        body: c.rawBody,
+        body: new Blob([c.rawBody as BlobPart]),
         headers: {
           cookie: [...client.cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; '),
           'x-jotno': '1',

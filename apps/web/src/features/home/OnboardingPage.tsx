@@ -20,6 +20,7 @@ import { cn } from '~/lib/cn'
 import { qk, useFamily, useMe } from '~/lib/queries'
 
 const STEPS = 4
+const STEP_IDS = ['family', 'you', 'members', 'finish'] as const
 
 function Dots({ step }: { step: number }) {
   const { t } = useI18n()
@@ -29,10 +30,9 @@ function Dots({ step }: { step: number }) {
       role="img"
       aria-label={t('onboarding.progress', { step: step + 1, total: STEPS })}
     >
-      {Array.from({ length: STEPS }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: fixed dots
+      {STEP_IDS.map((id, i) => (
         <span
-          key={i}
+          key={id}
           className={cn(
             'h-2 rounded-full transition-all',
             i === step ? 'w-6 bg-primary' : i < step ? 'w-2 bg-primary/60' : 'w-2 bg-line-strong/40',

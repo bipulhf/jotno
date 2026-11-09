@@ -26,7 +26,7 @@ export function LoginPage({ next }: { next?: string | undefined }) {
       const r = await api.post<{ mustChangePassword: boolean }>('/auth/login', values)
       getQueryClient().clear()
       if (r.mustChangePassword) await navigate({ to: '/set-password' })
-      else await navigate({ to: next && next.startsWith('/app') ? next : '/app' })
+      else await navigate({ to: next?.startsWith('/app') ? next : '/app' })
     } catch (err) {
       setFormError(errorMessage(err, t))
     }

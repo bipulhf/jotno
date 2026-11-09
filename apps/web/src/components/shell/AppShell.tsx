@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useI18n } from '~/i18n/context'
 import { setApiErrorHandler } from '~/lib/api'
@@ -16,14 +16,16 @@ function usePrefsSync() {
   const { locale, setLocale } = useI18n()
   const me = useQuery(meQuery)
   const user = me.data?.user
+  const applied = useRef('')
   useEffect(() => {
     if (!user) return
+    const key = `${user.theme}|${user.textSize}|${user.locale}`
+    if (applied.current === key) return
+    applied.current = key
     applyTheme(user.theme)
     applyTextSize(user.textSize)
     if (user.locale !== locale) void setLocale(user.locale)
-    // run when the account prefs change, not on every locale toggle
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
-  }, [user?.theme, user?.textSize, user?.locale])
+  }, [user, locale, setLocale])
 }
 
 function ShellInner() {
