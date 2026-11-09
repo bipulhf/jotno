@@ -17,12 +17,23 @@ export type MenuItem = {
 }
 
 /** "⋮" overflow menu: bottom sheet on phones, dropdown on tablet/desktop. */
-export function OverflowMenu({ items, label, title }: { items: MenuItem[]; label?: string; title?: string }) {
+export function OverflowMenu({
+  items,
+  label,
+  title,
+  triggerIcon,
+}: {
+  items: MenuItem[]
+  label?: string | undefined
+  title?: string | undefined
+  triggerIcon?: ReactNode | undefined
+}) {
   const t = useT()
   const wide = useIsTablet()
   const [open, setOpen] = useState(false)
   const name = label ?? t('action.more')
-  const trigger = <IconButton label={name} icon={<EllipsisVertical size={24} aria-hidden />} />
+  const icon = triggerIcon ?? <EllipsisVertical size={24} aria-hidden />
+  const trigger = <IconButton label={name} icon={icon} />
 
   if (wide) {
     return (
@@ -56,12 +67,7 @@ export function OverflowMenu({ items, label, title }: { items: MenuItem[]; label
 
   return (
     <>
-      <IconButton
-        label={name}
-        icon={<EllipsisVertical size={24} aria-hidden />}
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-      />
+      <IconButton label={name} icon={icon} onClick={() => setOpen(true)} aria-haspopup="dialog" />
       <Sheet open={open} onOpenChange={setOpen} title={title ?? name} hideTitle={!title}>
         <ul className="-mx-4">
           {items.map((it) => (

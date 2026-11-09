@@ -46,7 +46,7 @@ export class TestApi {
 
 const IGNORED_CONSOLE = [
   /Download the React DevTools/,
-  /Failed to load resource: the server responded with a status of 40[134]/,
+  /Failed to load resource: the server responded with a status of 4\d\d/,
 ]
 
 export const test = base.extend<Fixtures>({

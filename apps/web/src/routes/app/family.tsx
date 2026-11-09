@@ -1,10 +1,3 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { AppBar } from '~/components/ui/AppBar'
-import { useT } from '~/i18n/context'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/app/family')({ component: Page })
-
-function Page() {
-  const t = useT()
-  return <AppBar title={t('nav.family')} />
-}
+export const Route = createFileRoute('/app/family')({ component: Outlet })

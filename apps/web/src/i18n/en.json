@@ -228,5 +228,334 @@
       "title": "Vaccination dose",
       "body": "Record a vaccine that was given."
     }
+  },
+  "common": {
+    "optional": "optional",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "units": {
+    "cm": "cm",
+    "kg": "kg"
+  },
+  "sex": {
+    "female": "Female",
+    "male": "Male",
+    "other": "Other"
+  },
+  "auth": {
+    "name": "Your name",
+    "phone": "Mobile number",
+    "password": "Password",
+    "email": "Email",
+    "passwordHint": "At least 8 characters. A short sentence is easy to remember.",
+    "emailHint": "Only used to help you reset your password.",
+    "logout": "Log out",
+    "backToLogin": "Back to log in",
+    "strength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "signup": {
+      "title": "Create your family file",
+      "action": "Create account",
+      "creating": "Creating…",
+      "loginInstead": "Log in instead",
+      "addEmail": "Add email for password recovery (optional)",
+      "consentTermsBefore": "I agree to the",
+      "and": "and",
+      "consentTermsAfter": ".",
+      "consentAi": "My documents will be read by OpenAI and my questions answered by Anthropic Claude to provide the service.",
+      "consentRequired": "Please tick this to continue.",
+      "haveAccount": "Already have an account?"
+    },
+    "login": {
+      "title": "Log in",
+      "action": "Log in",
+      "loggingIn": "Logging in…",
+      "remember": "Remember this device",
+      "forgot": "Forgot password?",
+      "noAccount": "New to Jotno?"
+    },
+    "setPassword": {
+      "title": "Set your new password",
+      "body": "For your safety, choose your own password before continuing.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Type the new password again",
+      "hint": "At least 8 characters, and not your mobile number.",
+      "mismatch": "The two passwords don't match.",
+      "action": "Save new password",
+      "consentNote": "By continuing you agree to Jotno's Terms of Use and Privacy Policy, including document reading by AI."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "body": "Enter your mobile number. If your account has a verified email, we'll send a reset link.",
+      "action": "Send reset link",
+      "sending": "Sending…",
+      "sent": "If this account has a verified email, we've sent a link. Check your inbox (and spam).",
+      "askAdmin": "Or ask your family admin to reset your password. Your new password will then be your mobile number until you change it."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "action": "Save new password",
+      "done": "Your password has been changed. Log in with your new password.",
+      "requestNew": "Request a new link"
+    },
+    "verify": {
+      "title": "Verify email",
+      "done": "Your email is verified. It can now be used to reset your password."
+    }
+  },
+  "landing": {
+    "headline": "Your family's medical file — organized, searchable, and always with you.",
+    "sub": "Prescriptions, test reports and bills for everyone in the family, on your phone. Ask questions in Bangla or English.",
+    "cta": "Create your family file",
+    "benefitsTitle": "What you can do",
+    "benefit": {
+      "scan": {
+        "title": "Scan any prescription",
+        "body": "Take a photo. Jotno reads it and you check the details."
+      },
+      "ask": {
+        "title": "Ask in Bangla or English",
+        "body": "\"What was Ammu's last sugar test?\" — answered from your records."
+      },
+      "remind": {
+        "title": "Reminders for the whole family",
+        "body": "Medicine and check-up reminders for you and the people you care for."
+      }
+    },
+    "privacy": "Only your family can see your records. You can export or delete everything at any time.",
+    "mock": {
+      "greeting": "Good evening, Bipul",
+      "review": "2 documents ready to check",
+      "r1": "Prescription · Dr. Rahman",
+      "m1": "Ammu · 9 Nov",
+      "r2": "HbA1c, FBS · Popular Diagnostic",
+      "m2": "Bipul · 3 Nov",
+      "r3": "ECG report",
+      "m3": "Abbu · 14 Sep"
+    }
+  },
+  "legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "readFull": "Read the full text",
+    "notADoctor": "Jotno organizes your records. It is not a doctor.",
+    "summary": {
+      "p1": "Your records are stored on Jotno's servers and in secure cloud storage.",
+      "p2": "Documents you upload are read by OpenAI to extract details. Questions you ask are answered by Anthropic Claude. Neither may use your data to train their models.",
+      "p3": "We never sell your data. The Jotno team cannot open your records, files or chats.",
+      "p4": "Private records are visible only to the person they belong to.",
+      "p5": "You can export all your data or delete your account at any time from Settings.",
+      "t1": "Jotno helps your family keep and understand medical records. It does not give medical advice.",
+      "t2": "Always ask a doctor or pharmacist before starting, stopping or changing a medicine.",
+      "t3": "You are responsible for the documents you upload and for who you add to your family.",
+      "t4": "This is a draft and will be reviewed before public launch."
+    }
+  },
+  "onboarding": {
+    "progress": "Step {step} of {total}",
+    "later": "I'll do this later",
+    "finish": "Go to my family file",
+    "familyNameRequired": "Give your family file a name.",
+    "pickRelation": "Choose how this person is related to you.",
+    "s1": {
+      "title": "Name your family file",
+      "body": "This is what everyone in your family will see.",
+      "label": "Family name"
+    },
+    "s2": {
+      "title": "About you",
+      "allergy": "Any medicine allergy?",
+      "allergyHint": "For example: Penicillin"
+    },
+    "s3": {
+      "title": "Who else is in your family?",
+      "canLogin": "This person will use Jotno on their own phone",
+      "add": "Add this person",
+      "added": "{name} added"
+    },
+    "s4": {
+      "title": "Get the most from Jotno",
+      "notifTitle": "Turn on notifications",
+      "notifBody": "For medicine reminders and when a document is ready to check.",
+      "notifAction": "Enable notifications",
+      "notifOn": "Notifications are on",
+      "notifDenied": "Notifications are blocked in your browser"
+    }
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "accountMenu": "Account menu",
+    "filterByMember": "Show records for",
+    "recent": "Recent records",
+    "quick": {
+      "title": "Get started",
+      "scan": "Scan prescription",
+      "pharmacy": "Add pharmacy medicine",
+      "ask": "Ask a question"
+    },
+    "invite": {
+      "body": "{name} invited you to join {family} as {relation}.",
+      "accept": "Join family",
+      "decline": "Not now",
+      "confirmTitle": "Join {family}?",
+      "confirmBody": "Your profile and all your records will move to this family. Your current family file will be closed."
+    },
+    "notice": {
+      "moved_to_new_family": "You now have your own family file. All your records came with you.",
+      "removed_from_family": "You were removed from {family}. Your records are now in your own family file."
+    }
+  },
+  "family": {
+    "members": "Family members",
+    "member": "Member",
+    "memberCount": "{n} of {max} members",
+    "addMember": "Add member",
+    "addAnother": "Add another person",
+    "added": "{name} added to your family",
+    "invited": "{name} already uses Jotno. We sent them an invitation to join your family.",
+    "pendingInvites": "Waiting to join",
+    "inviteWaiting": "Invited as {relation}",
+    "cancelInvite": "Cancel invitation for {name}",
+    "canLogIn": "Can log in",
+    "profileOnly": "Profile only",
+    "role": {
+      "owner": "Owner",
+      "admin": "Admin"
+    },
+    "age": {
+      "years": "{n, plural, one {# year} other {# years}}",
+      "months": "{n, plural, one {# month} other {# months}}"
+    },
+    "name": "Name",
+    "relation": "Relation to you",
+    "moreRelations": "Other…",
+    "sex": "Sex",
+    "dob": "Date of birth",
+    "approxAge": "Age in years",
+    "dontKnowDob": "Don't know the exact date? Enter age",
+    "knowDob": "Enter exact date of birth",
+    "bloodGroup": "Blood group",
+    "bloodUnknown": "Don't know",
+    "bloodPill": "Blood {g}",
+    "canThisPersonLogIn": "Will this person use Jotno themselves?",
+    "kindProfile": "No, just a profile",
+    "kindLogin": "Yes, give a login",
+    "kindProfileHint": "For children and elders. You manage their records.",
+    "kindLoginHint": "Their password will be their mobile number until they change it.",
+    "addProfile": "Add to family",
+    "addWithLogin": "Add and create login",
+    "shareLogin": "Tell {name}: open {url}, log in with {phone}. The password is the same number.",
+    "copyFailed": "Couldn't copy. Select the text and copy it.",
+    "editProfile": "Edit profile",
+    "saveProfile": "Save profile",
+    "saved": "Profile saved",
+    "details": "Details",
+    "notSet": "Not added",
+    "height": "Height",
+    "weight": "Weight",
+    "updatedOn": "Updated {date}",
+    "allergies": "Allergies",
+    "conditions": "Long-term conditions",
+    "account": "Login",
+    "severityLabel": "How serious?",
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+    },
+    "allergyName": "Allergic to",
+    "reaction": "What happens",
+    "addAllergy": "Add allergy",
+    "removeAllergy": "Remove allergy {name}",
+    "condition": {
+      "diabetes": "Diabetes",
+      "hypertension": "High blood pressure",
+      "asthma": "Asthma",
+      "thyroid": "Thyroid problem",
+      "kidney": "Kidney disease",
+      "heart": "Heart disease"
+    },
+    "otherCondition": "Other condition",
+    "addConditionShort": "Add",
+    "removeCondition": "Remove {name}",
+    "body": "Height and weight",
+    "heightUnit": "Height unit",
+    "ftIn": "ft / in",
+    "heightCm": "Height (cm)",
+    "feet": "Feet",
+    "inches": "Inches",
+    "weightKg": "Weight (kg)",
+    "color": "Colour tab",
+    "colorN": "Colour {n}",
+    "addPhoto": "Add photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "giveLogin": "Give a login",
+    "giveLoginAction": "Create login",
+    "giveLoginBody": "Enter {name}'s mobile number. Their password will be the same number until they change it.",
+    "resetPassword": "Reset password",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin rights",
+    "confirm": {
+      "reset": {
+        "title": "Reset {name}'s password?",
+        "body": "Their password will become their mobile number ({phone}) and they'll be signed out everywhere. They must choose a new password when they log in.",
+        "action": "Reset password",
+        "done": "Password reset"
+      },
+      "promote": {
+        "title": "Make {name} an admin?",
+        "body": "Admins can add family members and manage everyone's records (except private ones).",
+        "action": "Make admin",
+        "done": "Now an admin"
+      },
+      "demote": {
+        "title": "Remove {name}'s admin rights?",
+        "body": "{name} will still see family records but can't manage members.",
+        "action": "Remove admin rights",
+        "done": "Admin rights removed"
+      }
+    }
+  },
+  "settings": {
+    "account": "Account",
+    "name": "Name",
+    "password": "Password",
+    "security": "Security",
+    "sessions": "Sessions and devices",
+    "familyName": "Family name",
+    "membersRoles": "Members and roles",
+    "appearance": "Appearance and language",
+    "textSize": "Text size",
+    "textDefault": "Default",
+    "textLarge": "Large",
+    "about": "About",
+    "version": "Version",
+    "emailVerified": "Verified",
+    "emailUnverified": "Not verified yet — check your inbox",
+    "emailNone": "Add an email to reset your password yourself",
+    "sendVerification": "Send verification link",
+    "emailSent": "We sent a verification link to your email.",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed",
+    "signOutOthers": "Sign out all other devices",
+    "thisDevice": "This device",
+    "lastActive": "Active {when}",
+    "firstSeen": "first seen {when}",
+    "signOut": "Sign out",
+    "signOutOthersAction": "Sign out all other devices",
+    "signedOutDevice": "Device signed out",
+    "signedOutOthers": "Other devices signed out",
+    "onlyThisDevice": "You're only signed in on this device."
   }
 }

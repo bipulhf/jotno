@@ -1,4 +1,5 @@
 import { expect, setLocale, test } from '../support/fixtures'
+import { loginViaApi, PHONES } from '../support/session'
 
 test.describe('@phase0 foundation', () => {
   test('landing renders SSR with lang and manifest @critical', async ({ page, visit, baseURL }) => {
@@ -54,7 +55,10 @@ test.describe('@phase0 foundation', () => {
     await expect(dialog).toBeHidden()
   })
 
-  test('app shell has bottom navigation on phones', async ({ page, visit }) => {
+  test('app shell has bottom navigation on phones', async ({ page, visit, testApi }) => {
+    await testApi.reset()
+    await testApi.seed('family_basic')
+    await loginViaApi(page, PHONES.bipul)
     await visit('/app')
     const nav = page
       .getByRole('navigation')

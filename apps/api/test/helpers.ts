@@ -120,3 +120,12 @@ export async function loginAs(
 }
 
 export const errCode = (r: Res) => (r.body as { error?: { code?: string } }).error?.code
+
+/** Fast authenticated client: inserts a session directly (no password hashing). */
+export async function sessionClient(userId: string): Promise<Client> {
+  const { createSession } = await import('../src/auth/session')
+  const { token } = await createSession(userId, { remember: true, userAgent: 'matrix', ip: '127.0.0.1' })
+  const c = new Client()
+  c.cookies.set('jt_sid', token)
+  return c
+}

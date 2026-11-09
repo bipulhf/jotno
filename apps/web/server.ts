@@ -46,6 +46,16 @@ const server = Bun.serve({
   idleTimeout: 120,
   async fetch(req) {
     const url = new URL(req.url)
+    // Language choice without JavaScript: /lang/bn?next=/
+    const lang = /^\/lang\/(bn|en)$/.exec(url.pathname)
+    if (lang) {
+      const next = url.searchParams.get('next') ?? '/'
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/'
+      return new Response(null, {
+        status: 302,
+        headers: { Location: safeNext, 'Set-Cookie': `jt_lang=${lang[1]}; Path=/; Max-Age=31536000; SameSite=Lax` },
+      })
+    }
     if (url.pathname.startsWith('/api/')) {
       if (!apiProxy) return new Response('API not proxied', { status: 502 })
       return proxy(req)

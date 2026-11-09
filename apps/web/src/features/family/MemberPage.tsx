@@ -1,0 +1,257 @@
+import { formatDate, formatNumber } from '@jotno/shared/format'
+import { formatBdPhone } from '@jotno/shared/phone'
+import type { AddMemberResult, MemberDto } from '@jotno/shared/types/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate, useRouter } from '@tanstack/react-router'
+import { KeyRound, Pencil, ShieldCheck, ShieldMinus, UserPlus } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { AppBar } from '~/components/ui/AppBar'
+import { Button } from '~/components/ui/Button'
+import { AllergyChip, Chip, ConditionChip } from '~/components/ui/Chip'
+import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
+import { ErrorState } from '~/components/ui/ErrorState'
+import { ListGroup, ListRowStatic } from '~/components/ui/ListRow'
+import { MemberAvatar } from '~/components/ui/MemberAvatar'
+import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
+import { PhoneField } from '~/components/ui/PhoneField'
+import { Sheet } from '~/components/ui/Sheet'
+import { ListSkeleton } from '~/components/ui/Skeleton'
+import { useI18n } from '~/i18n/context'
+import { api, errorMessage } from '~/lib/api'
+import { qk, useMe, useMember } from '~/lib/queries'
+import { LoginShareHelp } from './fields'
+import { memberAge } from './member-meta'
+
+function Hero({ m }: { m: MemberDto }) {
+  const { t } = useI18n()
+  const age = memberAge(m)
+  return (
+    <section className="flex flex-col items-center gap-2 text-center">
+      <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={88} />
+      <p className="text-ink-2">
+        {t(`relation.${m.relation}`)}
+        {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
+      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        {m.bloodGroup !== 'unknown' ? (
+          <Chip variant="info">{t('family.bloodPill', { g: m.bloodGroup.replace('-', '−') })}</Chip>
+        ) : null}
+        {m.allergies.map((a) => (
+          <AllergyChip key={a.name} name={a.name} />
+        ))}
+        {m.conditions.map((c) => (
+          <ConditionChip key={c.name} name={c.name} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function MemberPage({ memberId }: { memberId: string }) {
+  const { t, locale } = useI18n()
+  const navigate = useNavigate()
+  const router = useRouter()
+  const qc = useQueryClient()
+  const me = useMe()
+  const member = useMember(memberId)
+  const [confirm, setConfirm] = useState<null | 'reset' | 'promote' | 'demote'>(null)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [upgradePhone, setUpgradePhone] = useState('')
+  const [upgradeError, setUpgradeError] = useState<string | undefined>()
+  const [upgraded, setUpgraded] = useState<{ name: string; phone: string } | null>(null)
+  const role = me.data?.role
+  const isAdmin = role === 'owner' || role === 'admin'
+  const isSelf = me.data?.memberId === memberId
+  const m = member.data
+
+  const refresh = async () => {
+    await qc.invalidateQueries({ queryKey: qk.member(memberId) })
+    await qc.invalidateQueries({ queryKey: qk.family })
+  }
+
+  const items: MenuItem[] = []
+  if (m && (isAdmin || isSelf))
+    items.push({
+      key: 'edit',
+      label: t('family.editProfile'),
+      icon: <Pencil size={20} aria-hidden />,
+      onSelect: () => void navigate({ to: '/app/family/$memberId/edit', params: { memberId } }),
+    })
+  if (m && isAdmin && !m.hasLogin)
+    items.push({
+      key: 'upgrade',
+      label: t('family.giveLogin'),
+      icon: <UserPlus size={20} aria-hidden />,
+      onSelect: () => setUpgradeOpen(true),
+    })
+  if (m && isAdmin && m.hasLogin && !isSelf && (m.role !== 'owner' || role === 'owner'))
+    items.push({
+      key: 'reset',
+      label: t('family.resetPassword'),
+      icon: <KeyRound size={20} aria-hidden />,
+      onSelect: () => setConfirm('reset'),
+    })
+  if (m && role === 'owner' && m.role === 'member')
+    items.push({
+      key: 'promote',
+      label: t('family.makeAdmin'),
+      icon: <ShieldCheck size={20} aria-hidden />,
+      onSelect: () => setConfirm('promote'),
+    })
+  if (m && role === 'owner' && m.role === 'admin')
+    items.push({
+      key: 'demote',
+      label: t('family.removeAdmin'),
+      icon: <ShieldMinus size={20} aria-hidden />,
+      onSelect: () => setConfirm('demote'),
+    })
+
+  const age = m ? memberAge(m) : null
+  return (
+    <>
+      <AppBar
+        title={m?.name ?? t('family.member')}
+        onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
+        overflow={items.length ? <OverflowMenu items={items} title={m?.name} /> : null}
+      />
+      <div className="mx-auto max-w-[720px] space-y-6 px-4 py-5">
+        {member.isPending ? (
+          <ListSkeleton rows={2} label={t('state.loading')} />
+        ) : member.isError || !m ? (
+          <ErrorState message={errorMessage(member.error, t)} onRetry={() => void member.refetch()} />
+        ) : (
+          <>
+            <Hero m={m} />
+            <ListGroup title={t('family.details')}>
+              <ListRowStatic
+                label={t('family.dob')}
+                value={
+                  m.dob
+                    ? formatDate(m.dob, locale)
+                    : age
+                      ? t(`family.age.${age.key}`, { n: age.n })
+                      : t('family.notSet')
+                }
+              />
+              <ListRowStatic label={t('family.sex')} value={m.sex ? t(`sex.${m.sex}`) : t('family.notSet')} />
+              <ListRowStatic
+                label={t('family.height')}
+                value={m.heightCm ? `${formatNumber(m.heightCm, locale)} ${t('units.cm')}` : t('family.notSet')}
+              />
+              <ListRowStatic
+                label={t('family.weight')}
+                value={m.weightKg ? `${formatNumber(m.weightKg, locale)} ${t('units.kg')}` : t('family.notSet')}
+                {...(m.bodyUpdatedAt
+                  ? { description: t('family.updatedOn', { date: formatDate(m.bodyUpdatedAt, locale) }) }
+                  : {})}
+              />
+            </ListGroup>
+            {m.allergies.length > 0 ? (
+              <ListGroup title={t('family.allergies')}>
+                {m.allergies.map((a) => (
+                  <ListRowStatic
+                    key={a.name}
+                    label={a.name}
+                    description={[t(`family.severity.${a.severity}`), a.reaction].filter(Boolean).join(' · ')}
+                  />
+                ))}
+              </ListGroup>
+            ) : null}
+            <ListGroup title={t('family.account')}>
+              <ListRowStatic
+                label={m.hasLogin ? t('family.canLogIn') : t('family.profileOnly')}
+                description={m.phone ? formatBdPhone(m.phone, locale) : undefined}
+                value={m.role === 'owner' || m.role === 'admin' ? t(`family.role.${m.role}`) : undefined}
+              />
+            </ListGroup>
+            {isAdmin && !m.hasLogin ? (
+              <Button
+                variant="secondary"
+                block
+                icon={<UserPlus size={20} aria-hidden />}
+                onClick={() => setUpgradeOpen(true)}
+              >
+                {t('family.giveLogin')}
+              </Button>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      <ConfirmSheet
+        open={confirm !== null}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title={confirm ? t(`family.confirm.${confirm}.title`, { name: m?.name ?? '' }) : ''}
+        body={
+          confirm
+            ? t(`family.confirm.${confirm}.body`, {
+                name: m?.name ?? '',
+                phone: m?.phone ? formatBdPhone(m.phone, locale) : '',
+              })
+            : ''
+        }
+        confirmLabel={confirm ? t(`family.confirm.${confirm}.action`) : ''}
+        onConfirm={async () => {
+          try {
+            if (confirm === 'reset') await api.post(`/members/${memberId}/reset-password`)
+            if (confirm === 'promote') await api.post(`/members/${memberId}/role`, { role: 'admin' })
+            if (confirm === 'demote') await api.post(`/members/${memberId}/role`, { role: 'member' })
+            toast.success(t(`family.confirm.${confirm}.done`))
+            setConfirm(null)
+            await refresh()
+          } catch (e) {
+            toast.error(errorMessage(e, t))
+          }
+        }}
+      />
+
+      <Sheet
+        open={upgradeOpen}
+        onOpenChange={(o) => {
+          setUpgradeOpen(o)
+          if (!o) setUpgraded(null)
+        }}
+        title={t('family.giveLogin')}
+        footer={
+          upgraded ? (
+            <Button block onClick={() => setUpgradeOpen(false)}>
+              {t('action.done')}
+            </Button>
+          ) : (
+            <Button
+              block
+              onClick={async () => {
+                setUpgradeError(undefined)
+                try {
+                  const r = await api.post<AddMemberResult>(`/members/${memberId}/upgrade`, { phone: upgradePhone })
+                  if (r.kind === 'created' && r.member.phone)
+                    setUpgraded({ name: r.member.name, phone: r.member.phone })
+                  await refresh()
+                } catch (e) {
+                  setUpgradeError(errorMessage(e, t))
+                }
+              }}
+            >
+              {t('family.giveLoginAction')}
+            </Button>
+          )
+        }
+      >
+        {upgraded ? (
+          <LoginShareHelp name={upgraded.name} phone={upgraded.phone} />
+        ) : (
+          <div className="space-y-3">
+            <p className="text-ink-2">{t('family.giveLoginBody', { name: m?.name ?? '' })}</p>
+            <PhoneField
+              label={t('auth.phone')}
+              value={upgradePhone}
+              error={upgradeError}
+              onChange={(e) => setUpgradePhone(e.target.value)}
+            />
+          </div>
+        )}
+      </Sheet>
+    </>
+  )
+}

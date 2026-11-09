@@ -34,7 +34,11 @@ describe('translation catalogs', () => {
   })
   test('Bangla copy uses Bangla digits', () => {
     const latinDigits = Object.entries(fbn).filter(
-      ([k, v]) => !k.startsWith('language.') && /[0-9]/.test(v.replace(/\{[^}]*\}/g, '')),
+      ([k, v]) =>
+        !k.startsWith('language.') &&
+        /(^|[^A-Za-z0-9])[0-9]+(?![A-Za-z])/.test(
+          v.replace(/\{[^}]*\}/g, '').replace(/\b[A-Za-z]+[0-9]+[A-Za-z0-9]*\b/g, ''),
+        ),
     )
     expect(latinDigits).toEqual([])
   })

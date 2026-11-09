@@ -11,12 +11,27 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
+import { Route as ForgotRouteImport } from './routes/forgot'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppAskRouteImport } from './routes/app/ask'
 import { Route as AppFamilyRouteImport } from './routes/app/family'
+import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as AppRecordsRouteImport } from './routes/app/records'
-import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
+import { Route as AppFamilyIndexRouteImport } from './routes/app/family/index'
+import { Route as AppFamilyAddRouteImport } from './routes/app/family/add'
+import { Route as AppSettingsIndexRouteImport } from './routes/app/settings/index'
+import { Route as AppSettingsPasswordRouteImport } from './routes/app/settings/password'
+import { Route as AppSettingsSessionsRouteImport } from './routes/app/settings/sessions'
+import { Route as AppFamilyMemberIdIndexRouteImport } from './routes/app/family/$memberId.index'
+import { Route as AppFamilyMemberIdEditRouteImport } from './routes/app/family/$memberId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,6 +41,46 @@ const IndexRoute = IndexRouteImport.update({
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotRoute = ForgotRouteImport.update({
+  id: '/forgot',
+  path: '/forgot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -43,14 +98,14 @@ const AppFamilyRoute = AppFamilyRouteImport.update({
   path: '/family',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppOnboardingRoute = AppOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppRecordsRoute = AppRecordsRouteImport.update({
   id: '/records',
   path: '/records',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const DevUiRoute = DevUiRouteImport.update({
@@ -58,72 +113,203 @@ const DevUiRoute = DevUiRouteImport.update({
   path: '/dev/ui',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppFamilyIndexRoute = AppFamilyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppFamilyRoute,
+} as any)
+const AppFamilyAddRoute = AppFamilyAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => AppFamilyRoute,
+} as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsPasswordRoute = AppSettingsPasswordRouteImport.update({
+  id: '/settings/password',
+  path: '/settings/password',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsSessionsRoute = AppSettingsSessionsRouteImport.update({
+  id: '/settings/sessions',
+  path: '/settings/sessions',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppFamilyMemberIdIndexRoute = AppFamilyMemberIdIndexRouteImport.update({
+  id: '/$memberId/',
+  path: '/$memberId/',
+  getParentRoute: () => AppFamilyRoute,
+} as any)
+const AppFamilyMemberIdEditRoute = AppFamilyMemberIdEditRouteImport.update({
+  id: '/$memberId/edit',
+  path: '/$memberId/edit',
+  getParentRoute: () => AppFamilyRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/forgot': typeof ForgotRoute
+  '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/set-password': typeof SetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/app/ask': typeof AppAskRoute
-  '/app/family': typeof AppFamilyRoute
+  '/app/family': typeof AppFamilyRouteWithChildren
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/records': typeof AppRecordsRoute
-  '/app/settings': typeof AppSettingsRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
+  '/app/family/add': typeof AppFamilyAddRoute
+  '/app/settings/password': typeof AppSettingsPasswordRoute
+  '/app/settings/sessions': typeof AppSettingsSessionsRoute
+  '/app/family/': typeof AppFamilyIndexRoute
+  '/app/settings/': typeof AppSettingsIndexRoute
+  '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
+  '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot': typeof ForgotRoute
+  '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/set-password': typeof SetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/app/ask': typeof AppAskRoute
-  '/app/family': typeof AppFamilyRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/records': typeof AppRecordsRoute
-  '/app/settings': typeof AppSettingsRoute
   '/dev/ui': typeof DevUiRoute
   '/app': typeof AppIndexRoute
+  '/app/family/add': typeof AppFamilyAddRoute
+  '/app/settings/password': typeof AppSettingsPasswordRoute
+  '/app/settings/sessions': typeof AppSettingsSessionsRoute
+  '/app/family': typeof AppFamilyIndexRoute
+  '/app/settings': typeof AppSettingsIndexRoute
+  '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
+  '/app/family/$memberId': typeof AppFamilyMemberIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/forgot': typeof ForgotRoute
+  '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/set-password': typeof SetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/app/ask': typeof AppAskRoute
-  '/app/family': typeof AppFamilyRoute
+  '/app/family': typeof AppFamilyRouteWithChildren
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/records': typeof AppRecordsRoute
-  '/app/settings': typeof AppSettingsRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
+  '/app/family/add': typeof AppFamilyAddRoute
+  '/app/settings/password': typeof AppSettingsPasswordRoute
+  '/app/settings/sessions': typeof AppSettingsSessionsRoute
+  '/app/family/': typeof AppFamilyIndexRoute
+  '/app/settings/': typeof AppSettingsIndexRoute
+  '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
+  '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/app'
+    | '/forgot'
+    | '/login'
+    | '/privacy'
+    | '/reset-password'
+    | '/set-password'
+    | '/signup'
+    | '/terms'
+    | '/verify-email'
     | '/app/ask'
     | '/app/family'
+    | '/app/onboarding'
     | '/app/records'
-    | '/app/settings'
     | '/dev/ui'
     | '/app/'
+    | '/app/family/add'
+    | '/app/settings/password'
+    | '/app/settings/sessions'
+    | '/app/family/'
+    | '/app/settings/'
+    | '/app/family/$memberId/edit'
+    | '/app/family/$memberId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot'
+    | '/login'
+    | '/privacy'
+    | '/reset-password'
+    | '/set-password'
+    | '/signup'
+    | '/terms'
+    | '/verify-email'
     | '/app/ask'
-    | '/app/family'
+    | '/app/onboarding'
     | '/app/records'
-    | '/app/settings'
     | '/dev/ui'
     | '/app'
+    | '/app/family/add'
+    | '/app/settings/password'
+    | '/app/settings/sessions'
+    | '/app/family'
+    | '/app/settings'
+    | '/app/family/$memberId/edit'
+    | '/app/family/$memberId'
   id:
     | '__root__'
     | '/'
     | '/app'
+    | '/forgot'
+    | '/login'
+    | '/privacy'
+    | '/reset-password'
+    | '/set-password'
+    | '/signup'
+    | '/terms'
+    | '/verify-email'
     | '/app/ask'
     | '/app/family'
+    | '/app/onboarding'
     | '/app/records'
-    | '/app/settings'
     | '/dev/ui'
     | '/app/'
+    | '/app/family/add'
+    | '/app/settings/password'
+    | '/app/settings/sessions'
+    | '/app/family/'
+    | '/app/settings/'
+    | '/app/family/$memberId/edit'
+    | '/app/family/$memberId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  ForgotRoute: typeof ForgotRoute
+  LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SetPasswordRoute: typeof SetPasswordRoute
+  SignupRoute: typeof SignupRoute
+  TermsRoute: typeof TermsRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   DevUiRoute: typeof DevUiRoute
 }
 
@@ -141,6 +327,62 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot': {
+      id: '/forgot'
+      path: '/forgot'
+      fullPath: '/forgot'
+      preLoaderRoute: typeof ForgotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -164,18 +406,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamilyRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/onboarding': {
+      id: '/app/onboarding'
+      path: '/onboarding'
+      fullPath: '/app/onboarding'
+      preLoaderRoute: typeof AppOnboardingRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/records': {
       id: '/app/records'
       path: '/records'
       fullPath: '/app/records'
       preLoaderRoute: typeof AppRecordsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/app/settings': {
-      id: '/app/settings'
-      path: '/settings'
-      fullPath: '/app/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/dev/ui': {
@@ -185,23 +427,96 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevUiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/family/': {
+      id: '/app/family/'
+      path: '/'
+      fullPath: '/app/family/'
+      preLoaderRoute: typeof AppFamilyIndexRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
+    '/app/family/add': {
+      id: '/app/family/add'
+      path: '/add'
+      fullPath: '/app/family/add'
+      preLoaderRoute: typeof AppFamilyAddRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
+    '/app/settings/': {
+      id: '/app/settings/'
+      path: '/settings'
+      fullPath: '/app/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/settings/password': {
+      id: '/app/settings/password'
+      path: '/settings/password'
+      fullPath: '/app/settings/password'
+      preLoaderRoute: typeof AppSettingsPasswordRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/settings/sessions': {
+      id: '/app/settings/sessions'
+      path: '/settings/sessions'
+      fullPath: '/app/settings/sessions'
+      preLoaderRoute: typeof AppSettingsSessionsRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/family/$memberId/': {
+      id: '/app/family/$memberId/'
+      path: '/$memberId'
+      fullPath: '/app/family/$memberId/'
+      preLoaderRoute: typeof AppFamilyMemberIdIndexRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
+    '/app/family/$memberId/edit': {
+      id: '/app/family/$memberId/edit'
+      path: '/$memberId/edit'
+      fullPath: '/app/family/$memberId/edit'
+      preLoaderRoute: typeof AppFamilyMemberIdEditRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
   }
 }
 
+interface AppFamilyRouteChildren {
+  AppFamilyAddRoute: typeof AppFamilyAddRoute
+  AppFamilyIndexRoute: typeof AppFamilyIndexRoute
+  AppFamilyMemberIdEditRoute: typeof AppFamilyMemberIdEditRoute
+  AppFamilyMemberIdIndexRoute: typeof AppFamilyMemberIdIndexRoute
+}
+
+const AppFamilyRouteChildren: AppFamilyRouteChildren = {
+  AppFamilyAddRoute: AppFamilyAddRoute,
+  AppFamilyIndexRoute: AppFamilyIndexRoute,
+  AppFamilyMemberIdEditRoute: AppFamilyMemberIdEditRoute,
+  AppFamilyMemberIdIndexRoute: AppFamilyMemberIdIndexRoute,
+}
+
+const AppFamilyRouteWithChildren = AppFamilyRoute._addFileChildren(
+  AppFamilyRouteChildren,
+)
+
 interface AppRouteRouteChildren {
   AppAskRoute: typeof AppAskRoute
-  AppFamilyRoute: typeof AppFamilyRoute
+  AppFamilyRoute: typeof AppFamilyRouteWithChildren
+  AppOnboardingRoute: typeof AppOnboardingRoute
   AppRecordsRoute: typeof AppRecordsRoute
-  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppSettingsPasswordRoute: typeof AppSettingsPasswordRoute
+  AppSettingsSessionsRoute: typeof AppSettingsSessionsRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAskRoute: AppAskRoute,
-  AppFamilyRoute: AppFamilyRoute,
+  AppFamilyRoute: AppFamilyRouteWithChildren,
+  AppOnboardingRoute: AppOnboardingRoute,
   AppRecordsRoute: AppRecordsRoute,
-  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppSettingsPasswordRoute: AppSettingsPasswordRoute,
+  AppSettingsSessionsRoute: AppSettingsSessionsRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
@@ -211,6 +526,14 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
+  ForgotRoute: ForgotRoute,
+  LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SetPasswordRoute: SetPasswordRoute,
+  SignupRoute: SignupRoute,
+  TermsRoute: TermsRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport

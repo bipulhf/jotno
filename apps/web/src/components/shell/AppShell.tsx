@@ -1,19 +1,48 @@
-import { QueryClientProvider } from '@tanstack/react-query'
-import { Outlet, useRouterState } from '@tanstack/react-router'
-import { useState } from 'react'
+import { QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
+import { useI18n } from '~/i18n/context'
+import { setApiErrorHandler } from '~/lib/api'
+import { meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
+import { applyTextSize, applyTheme } from '~/lib/theme'
 import { AddSheet } from './AddSheet'
 import { AppNav } from './AppNav'
+import { AddSheetContext } from './add-sheet-context'
 
-/** Authenticated app frame: navigation (bottom/rail/sidebar), offline banner, add sheet. */
-export function AppShell() {
+/** Keep device prefs in sync with the account (language, theme, text size). */
+function usePrefsSync() {
+  const { locale, setLocale } = useI18n()
+  const me = useQuery(meQuery)
+  const user = me.data?.user
+  useEffect(() => {
+    if (!user) return
+    applyTheme(user.theme)
+    applyTextSize(user.textSize)
+    if (user.locale !== locale) void setLocale(user.locale)
+    // run when the account prefs change, not on every locale toggle
+    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  }, [user?.theme, user?.textSize, user?.locale])
+}
+
+function ShellInner() {
   const [addOpen, setAddOpen] = useState(false)
+  const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const hideNav = /\/(review\/[^/]+|capture|lock)/.test(pathname)
+  const hideNav =
+    /\/(review\/[^/]+|capture|lock|onboarding)/.test(pathname) || /\/app\/family\/(add|[^/]+\/edit)$/.test(pathname)
+  usePrefsSync()
+  useEffect(() => {
+    setApiErrorHandler((e) => {
+      if (e.status === 401) void navigate({ to: '/login', search: { next: window.location.pathname } })
+      if (e.code === 'PASSWORD_CHANGE_REQUIRED') void navigate({ to: '/set-password' })
+    })
+    return () => setApiErrorHandler(null)
+  }, [navigate])
   return (
-    <QueryClientProvider client={getQueryClient()}>
-      <div className="min-h-dvh md:pl-[72px] lg:pl-60">
+    <AddSheetContext.Provider value={{ open: () => setAddOpen(true) }}>
+      <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[72px] lg:pl-60'}>
         <OfflineBanner />
         <main id="main" className={hideNav ? '' : 'pb-nav md:pb-8'}>
           <Outlet />
@@ -21,6 +50,15 @@ export function AppShell() {
       </div>
       <AppNav onAdd={() => setAddOpen(true)} hidden={hideNav} />
       <AddSheet open={addOpen} onOpenChange={setAddOpen} onPick={() => setAddOpen(false)} />
+    </AddSheetContext.Provider>
+  )
+}
+
+/** Authenticated app frame: navigation (bottom/rail/sidebar), offline banner, add sheet. */
+export function AppShell() {
+  return (
+    <QueryClientProvider client={getQueryClient()}>
+      <ShellInner />
     </QueryClientProvider>
   )
 }

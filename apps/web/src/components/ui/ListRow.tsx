@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import { cn } from '~/lib/cn'
 
 type RowContent = {
-  icon?: ReactNode
+  icon?: ReactNode | undefined
   label: string
-  value?: ReactNode
-  description?: string
-  tone?: 'default' | 'danger'
-  chevron?: boolean
+  value?: ReactNode | undefined
+  description?: string | undefined
+  tone?: 'default' | 'danger' | undefined
+  chevron?: boolean | undefined
 }
 
 function Inner({ icon, label, value, description, tone = 'default', chevron = true }: RowContent) {

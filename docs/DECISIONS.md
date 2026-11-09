@@ -130,3 +130,29 @@ Format:
 - Decision: the raised Add button shows a visible label ("যোগ করুন" / "Add") like the other nav items.
 - Reason: fresh-eyes UX review; 02 §2.5 says icons are always paired with labels in navigation.
 - Affects: AppNav.
+
+## 2026-11-09 — Expected 4xx in the browser console
+- Decision: the e2e console-error check ignores the browser's own "Failed to load resource … 4xx" lines; app errors, unhandled rejections and 5xx responses still fail the test.
+- Reason: wrong-password (401), lockout (429) and validation (400) responses are expected states that the UI handles and shows inline.
+- Affects: e2e/support/fixtures.ts.
+
+## 2026-11-09 — Plain fetch client instead of hono/client RPC
+- Decision: the web app uses a small typed `fetch` wrapper (`apps/web/src/lib/api.ts`) with response DTO types shared from `packages/shared/src/types/api.ts`; request bodies use the same zod schemas as the API.
+- Alternatives considered: `hono/client` typed RPC (03 §1).
+- Reason: keeps the web typecheck independent of the API's Bun-specific sources and keeps compile times low; the shared zod schemas + DTO types give the same safety at the boundary.
+- Affects: apps/web/src/lib/api.ts, packages/shared/src/types.
+
+## 2026-11-09 — family_basic seed is on Jotno Plus
+- Decision: the `family_basic` scenario family is on the Plus plan (expires one year after the test clock).
+- Reason: it has 5 members while Free allows 4; admin flows in tests (E2E-103/104/105) must be able to add members. `quota_almost_full` sets Free explicitly.
+- Affects: apps/api/src/test-routes/scenarios.ts.
+
+## 2026-11-09 — Consent for admin-created accounts
+- Decision: accounts created by a family admin get consent timestamps at creation; the forced "Set your new password" screen states that continuing means agreeing to the Terms/Privacy (incl. AI reading).
+- Reason: `users.consent_*_at` are NOT NULL (04) and the person can't tick boxes before they exist.
+- Affects: services/family.ts, SetPasswordPage.
+
+## 2026-11-09 — Avatar crop
+- Decision: avatars are centre-cropped to a square and encoded as 256 px WebP on the device; shown as circles. A drag-to-position crop editor is not built.
+- Reason: keeps the profile form one-tap; the full crop/rotate editor belongs to the capture flow (phase 2).
+- Affects: lib/avatar.ts.

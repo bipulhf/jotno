@@ -117,7 +117,11 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
       {/* Tablet: rail */}
       <nav
         aria-label={t('nav.main')}
-        className="fixed inset-y-0 left-0 z-40 hidden w-[72px] flex-col items-center gap-2 border-r border-line bg-surface py-4 md:flex lg:hidden"
+        className={
+          hidden
+            ? 'hidden'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-[72px] flex-col items-center gap-2 border-r border-line bg-surface py-4 md:flex lg:hidden'
+        }
       >
         <button
           type="button"
@@ -134,7 +138,11 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
       {/* Desktop: sidebar */}
       <nav
         aria-label={t('nav.main')}
-        className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-1 border-r border-line bg-surface p-4 lg:flex"
+        className={
+          hidden
+            ? 'hidden'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-1 border-r border-line bg-surface p-4 lg:flex'
+        }
       >
         <Link to="/app" className="mb-4 flex items-center gap-2 px-2">
           <img src="/icons/logo-96.webp" alt="" width={32} height={38} className="h-9 w-auto" />
