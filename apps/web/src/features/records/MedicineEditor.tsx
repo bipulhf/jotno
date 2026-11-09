@@ -1,0 +1,138 @@
+import { toLatinDigits } from '@jotno/shared/digits'
+import { parseDosePattern } from '@jotno/shared/rx/dose'
+import type { MedicineInput } from '@jotno/shared/schemas/records'
+import { Trash2 } from 'lucide-react'
+import { Card } from '~/components/ui/Card'
+import { Checkbox } from '~/components/ui/Checkbox'
+import { ChoiceChip } from '~/components/ui/Chip'
+import { DrugAutocomplete } from '~/components/ui/DrugAutocomplete'
+import { IconButton } from '~/components/ui/IconButton'
+import { TextField } from '~/components/ui/TextField'
+import { useI18n } from '~/i18n/context'
+import { cn } from '~/lib/cn'
+
+export type MedicineDraft = MedicineInput & {
+  confidence?: number | undefined
+  suggestions?: { id: string; label: string }[] | undefined
+}
+
+const SLOTS = ['morning', 'noon', 'night'] as const
+const TIMINGS = ['before_meal', 'after_meal', 'empty_stomach', 'bedtime', 'none'] as const
+
+/** One medicine: name (drug DB), strength, dose pattern with morning/noon/night toggles, timing, duration, "continue". */
+export function MedicineEditor({
+  value,
+  onChange,
+  onRemove,
+  index,
+  needsCheck,
+}: {
+  value: MedicineDraft
+  onChange: (m: MedicineDraft) => void
+  onRemove: () => void
+  index: number
+  needsCheck?: boolean | undefined
+}) {
+  const { t } = useI18n()
+  const parsed = parseDosePattern(value.dosePattern ?? '')
+  const parts = parsed?.parts.length === 3 ? parsed.parts : [0, 0, 0]
+  const toggle = (i: number) => {
+    const next = [...parts]
+    next[i] = (next[i] ?? 0) > 0 ? 0 : 1
+    onChange({ ...value, dosePattern: next.join('+') })
+  }
+  return (
+    <Card tone={needsCheck ? 'warning' : 'plain'} className="space-y-4 p-4" data-testid={`medicine-${index}`}>
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <DrugAutocomplete
+            label={t('records.med.name')}
+            value={value.rawText}
+            onChange={(v) => onChange({ ...value, rawText: v, drugId: null })}
+            onPick={(d) =>
+              onChange({
+                ...value,
+                rawText: `${d.brandName}${d.strength ? ` ${d.strength}` : ''}`,
+                drugId: d.id,
+                brand: d.brandName,
+                generic: d.genericName,
+                strength: d.strength,
+                form: d.form,
+              })
+            }
+          />
+        </div>
+        <IconButton
+          label={t('records.med.remove', { n: index + 1 })}
+          icon={<Trash2 size={20} aria-hidden />}
+          onClick={onRemove}
+        />
+      </div>
+      {value.generic ? (
+        <p className="-mt-2 text-sm text-ink-2">{t('records.med.generic', { generic: value.generic })}</p>
+      ) : null}
+      <fieldset>
+        <legend className="mb-2 font-medium">{t('records.med.when')}</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {SLOTS.map((s, i) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={(parts[i] ?? 0) > 0}
+              onClick={() => toggle(i)}
+              className={cn(
+                'press min-h-12 rounded-input border font-medium',
+                (parts[i] ?? 0) > 0
+                  ? 'border-primary bg-tint text-primary'
+                  : 'border-line-strong/60 bg-surface text-ink-2',
+              )}
+            >
+              {t(`records.slot.${s}`)}
+            </button>
+          ))}
+        </div>
+        <TextField
+          className="mt-3"
+          label={t('records.med.pattern')}
+          hint={t('records.med.patternHint')}
+          inputMode="text"
+          value={value.dosePattern ?? ''}
+          onChange={(e) => onChange({ ...value, dosePattern: e.target.value })}
+        />
+      </fieldset>
+      <fieldset>
+        <legend className="mb-2 font-medium">{t('records.med.timing')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {TIMINGS.map((x) => (
+            <ChoiceChip key={x} selected={value.timing === x} onClick={() => onChange({ ...value, timing: x })}>
+              {t(`records.timing.${x}`)}
+            </ChoiceChip>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid grid-cols-2 items-end gap-3">
+        <TextField
+          label={t('records.med.days')}
+          inputMode="numeric"
+          disabled={value.isContinuing}
+          value={value.durationDays ? String(value.durationDays) : ''}
+          onChange={(e) => {
+            const n = Number.parseInt(toLatinDigits(e.target.value), 10)
+            onChange({ ...value, durationDays: Number.isFinite(n) ? n : null })
+          }}
+        />
+        <Checkbox
+          label={t('records.med.continue')}
+          checked={value.isContinuing ?? false}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              isContinuing: e.target.checked,
+              durationDays: e.target.checked ? null : value.durationDays,
+            })
+          }
+        />
+      </div>
+    </Card>
+  )
+}

@@ -9,10 +9,10 @@ export function EmptyState({
   action,
   className,
 }: {
-  icon?: ReactNode
+  icon?: ReactNode | undefined
   title: string
-  body?: string
-  action?: ReactNode
+  body?: string | undefined
+  action?: ReactNode | undefined
   className?: string | undefined
 }) {
   return (

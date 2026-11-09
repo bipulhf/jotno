@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useI18n } from '~/i18n/context'
 import { setApiErrorHandler } from '~/lib/api'
-import { meQuery } from '~/lib/queries'
+import { familyQuery, meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
+import { useInbox } from '~/lib/record-queries'
 import { applyTextSize, applyTheme } from '~/lib/theme'
 import { AddSheet } from './AddSheet'
 import { AppNav } from './AppNav'
 import { AddSheetContext } from './add-sheet-context'
+import { UploadPill } from './UploadPill'
 
 /** Keep device prefs in sync with the account (language, theme, text size). */
 function usePrefsSync() {
@@ -33,9 +35,12 @@ function ShellInner() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hideNav =
-    /\/(review\/[^/]+|capture|lock|onboarding)/.test(pathname) ||
-    /\/app\/(family\/(add|[^/]+\/edit)|settings\/password)$/.test(pathname)
+    /\/(review\/[^/]+|capture|lock|onboarding|add\/)/.test(pathname) ||
+    /\/app\/(family\/(add|[^/]+\/edit)|settings\/password|records\/[^/]+\/edit)$/.test(pathname)
   usePrefsSync()
+  const family = useQuery(familyQuery)
+  const me = useQuery(meQuery)
+  const inbox = useInbox()
   useEffect(() => {
     setApiErrorHandler((e) => {
       if (e.status === 401) void navigate({ to: '/login', search: { next: window.location.pathname } })
@@ -51,8 +56,13 @@ function ShellInner() {
           <Outlet />
         </main>
       </div>
-      <AppNav onAdd={() => setAddOpen(true)} hidden={hideNav} />
-      <AddSheet open={addOpen} onOpenChange={setAddOpen} onPick={() => setAddOpen(false)} />
+      <AppNav
+        onAdd={() => setAddOpen(true)}
+        hidden={hideNav}
+        reviewCount={(inbox.data?.counts.ready ?? 0) + (inbox.data?.counts.failed ?? 0)}
+      />
+      <AddSheet open={addOpen} onOpenChange={setAddOpen} family={family.data} myMemberId={me.data?.memberId} />
+      {hideNav ? null : <UploadPill />}
     </AddSheetContext.Provider>
   )
 }

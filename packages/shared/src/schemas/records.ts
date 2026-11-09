@@ -138,6 +138,7 @@ export type VaccinationInput = z.input<typeof VaccinationInput>
 
 export const RecordPatchInput = z
   .object({
+    type: z.enum(['prescription', 'test_report', 'bill', 'other']),
     title: text(200),
     recordDate: isoDateSchema,
     notes: text(4000).nullable(),

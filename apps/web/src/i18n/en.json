@@ -46,7 +46,8 @@
     "errorGeneric": "We couldn't load this. Check your internet and try again.",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page doesn't exist or you don't have access to it.",
-    "goHome": "Go to home"
+    "goHome": "Go to home",
+    "refreshing": "Refreshing…"
   },
   "theme": {
     "label": "Theme",
@@ -232,7 +233,9 @@
     "vaccine": {
       "title": "Vaccination dose",
       "body": "Record a vaccine that was given."
-    }
+    },
+    "forWhom": "For whom?",
+    "manualWhich": "What do you want to enter?"
   },
   "common": {
     "optional": "optional",
@@ -419,6 +422,11 @@
     "notice": {
       "moved_to_new_family": "You now have your own family file. All your records came with you.",
       "removed_from_family": "You were removed from {family}. Your records are now in your own family file."
+    },
+    "review": {
+      "ready": "{count, plural, one {# document ready to check} other {# documents ready to check}}",
+      "reading": "{count, plural, one {Reading # document…} other {Reading # documents…}}",
+      "failed": "{count, plural, one {# document couldn't be read} other {# documents couldn't be read}}"
     }
   },
   "family": {
@@ -563,6 +571,257 @@
     "signOutOthersAction": "Sign out all other devices",
     "signedOutDevice": "Device signed out",
     "signedOutOthers": "Other devices signed out",
-    "onlyThisDevice": "You're only signed in on this device."
+    "onlyThisDevice": "You're only signed in on this device.",
+    "plan": "Plan and usage",
+    "storage": "Storage",
+    "storageUsed": "{used} of {limit}",
+    "membersQuota": "Family members"
+  },
+  "upload": {
+    "started": "Reading your document… we'll let you know when it's ready.",
+    "prepareFailed": "Couldn't prepare these files. Try again.",
+    "groupTitle": "{n, plural, other {# photos selected}}",
+    "groupOne": "Pages of one document",
+    "groupSeparate": "Separate documents",
+    "uploading": "Uploading {n, plural, one {# file} other {# files}}… {pct}%",
+    "reading": "Reading… tap to see",
+    "failed": "Upload stopped — check your internet."
+  },
+  "capture": {
+    "cropTitle": "Crop the page",
+    "pageImage": "Photographed page",
+    "handle": {
+      "tl": "Top-left corner",
+      "tr": "Top-right corner",
+      "bl": "Bottom-left corner",
+      "br": "Bottom-right corner"
+    },
+    "rotate": "Rotate",
+    "enhance": "Enhance",
+    "retake": "Retake",
+    "usePage": "Use page",
+    "processing": "Working…",
+    "reviewTitle": "Your pages",
+    "forMember": "For",
+    "change": "Change",
+    "addPage": "Add another page",
+    "typeHint": "What is it?",
+    "notSure": "Not sure",
+    "upload": "{n, plural, one {Upload # page} other {Upload # pages}}",
+    "editPage": "Edit page {n}",
+    "removePage": "Remove page {n}",
+    "dragPage": "Move page {n}"
+  },
+  "review": {
+    "title": "To review",
+    "emptyTitle": "Nothing to check",
+    "emptyBody": "Documents you upload appear here while Jotno reads them.",
+    "group": {
+      "ready": "Ready to check",
+      "reading": "Reading",
+      "failed": "Couldn't read"
+    },
+    "reading": "Reading…",
+    "failedLine": "Couldn't read this file",
+    "deleteDraft": "Delete this upload"
+  },
+  "viewer": {
+    "label": "Pages of {title}",
+    "page": "Page {n} of {total}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "full": "Full screen",
+    "exitFull": "Close full screen",
+    "download": "Download original"
+  },
+  "records": {
+    "search": "Search records",
+    "view": "Show",
+    "timeline": "Timeline",
+    "episodes": "Illnesses",
+    "filterType": "Filter by type",
+    "allTypes": "All",
+    "typePlural": {
+      "prescription": "Prescriptions",
+      "test_report": "Tests",
+      "bill": "Bills",
+      "pharmacy_entry": "Pharmacy",
+      "vaccination": "Vaccines",
+      "other": "Other"
+    },
+    "emptyFiltered": "No records match these filters.",
+    "noDate": "No date",
+    "date": "Date",
+    "title": "Title",
+    "titleHint": "Leave empty and Jotno will name it.",
+    "notes": "Notes",
+    "summary": "Summary",
+    "doctor": "Doctor's name",
+    "specialty": "Speciality",
+    "facility": "Hospital or chamber",
+    "lab": "Lab or hospital",
+    "vendor": "Shop, hospital or lab",
+    "complaints": "Problems",
+    "diagnoses": "Diagnosis",
+    "advisedTests": "Tests advised",
+    "onePerLine": "One per line",
+    "followUpDays": "Come back after (days)",
+    "followUp": "Follow-up",
+    "findings": "Findings / impression",
+    "clinical": "Visit details",
+    "medicines": "Medicines",
+    "tests": "Test results",
+    "med": {
+      "name": "Medicine",
+      "generic": "Generic: {generic}",
+      "when": "When to take",
+      "pattern": "Dose pattern",
+      "patternHint": "Like 1+0+1 (morning + noon + night)",
+      "timing": "With food",
+      "days": "For how many days",
+      "continue": "Keep taking (no end)",
+      "continuing": "Continue",
+      "forDays": "{n, plural, one {# day} other {# days}}",
+      "add": "Add medicine",
+      "remove": "Remove medicine {n}"
+    },
+    "slot": {
+      "morning": "Morning",
+      "noon": "Noon",
+      "night": "Night"
+    },
+    "timing": {
+      "before_meal": "Before meal",
+      "after_meal": "After meal",
+      "with_meal": "With meal",
+      "empty_stomach": "Empty stomach",
+      "bedtime": "Bedtime",
+      "none": "Any time"
+    },
+    "test": {
+      "name": "Test name",
+      "value": "Result",
+      "unit": "Unit",
+      "refLow": "Normal from",
+      "refHigh": "Normal up to",
+      "range": "Normal range",
+      "add": "Add test",
+      "remove": "Remove test {n}"
+    },
+    "bill": {
+      "title": "Bill",
+      "items": "Items",
+      "item": "Item",
+      "amount": "Amount (৳)",
+      "category": "Type",
+      "add": "Add item",
+      "remove": "Remove item {n}",
+      "total": "Total"
+    },
+    "billCategory": {
+      "consultation": "Doctor's fee",
+      "tests": "Tests",
+      "medicine": "Medicine",
+      "hospital": "Hospital",
+      "other": "Other"
+    },
+    "claim": "Insurance / office claim",
+    "claimStatus": {
+      "none": "Not claiming",
+      "claimable": "Can claim",
+      "claimed": "Claimed",
+      "reimbursed": "Paid back"
+    },
+    "pharmacy": {
+      "medicine": "Medicine name",
+      "medicineN": "Medicine {n}",
+      "addAnother": "Add another medicine",
+      "reason": "Why?",
+      "otherReason": "Other reason",
+      "save": "Save medicine",
+      "needMedicine": "Write at least one medicine."
+    },
+    "reason": {
+      "fever": "Fever",
+      "cough": "Cough",
+      "cold": "Cold",
+      "headache": "Headache",
+      "stomach": "Stomach upset",
+      "pain": "Pain",
+      "allergy": "Allergy",
+      "other": "Other"
+    },
+    "vaccine": {
+      "name": "Vaccine",
+      "dose": "Dose number",
+      "doseN": "Dose {n}",
+      "given": "Date given",
+      "place": "Where",
+      "next": "Next dose due",
+      "nextOn": "Next dose: {date}"
+    },
+    "manualTitle": "New {type}",
+    "saveRecord": "Save record",
+    "saveChanges": "Save changes",
+    "saved": "Record saved",
+    "whatIsThis": "What is this document?",
+    "fileOnly": "File only",
+    "fileOnlyBody": "This document is saved as a file. Add the details yourself to see medicines and results in your family file.",
+    "addDetails": "Add details",
+    "action": {
+      "edit": "Edit details",
+      "episode": "Add to an illness",
+      "member": "Change member",
+      "private": "Make private",
+      "share": "Share with family",
+      "download": "Download original"
+    },
+    "moved": "Moved",
+    "addedToEpisode": "Added to illness",
+    "removedFromEpisode": "Removed from illness",
+    "privacy": {
+      "privateTitle": "Make this record private?",
+      "privateBody": "Only you will see it. Family admins won't see it anywhere, not even in totals.",
+      "shareTitle": "Share this record with your family?",
+      "shareBody": "Everyone in your family will be able to see it.",
+      "done": "Privacy updated"
+    },
+    "delete": {
+      "title": "Delete this record?",
+      "body": "The record and all its pages will be deleted for everyone in your family. This can't be undone.",
+      "done": "Record deleted"
+    },
+    "episode": {
+      "new": "New illness",
+      "edit": "Edit illness",
+      "delete": "Delete illness",
+      "title": "Name",
+      "titleHint": "For example: Ammu's dengue, Aug 2026",
+      "start": "Started on",
+      "end": "Ended on",
+      "statusLabel": "Status",
+      "status": {
+        "ongoing": "Ongoing",
+        "resolved": "Recovered"
+      },
+      "count": "{n, plural, one {# record} other {# records}}",
+      "records": "Records",
+      "cost": "Cost",
+      "emptyTitle": "No illnesses yet",
+      "emptyBody": "Group the papers from one illness together to see them and their cost in one place.",
+      "noRecords": "No records in this illness yet",
+      "noRecordsBody": "Open a record and choose \"Add to an illness\".",
+      "removeFrom": "Remove from illness",
+      "deleteTitle": "Delete this illness?",
+      "deleteBody": "The records stay in your family file; only the grouping is removed."
+    }
+  },
+  "limits": {
+    "storage": {
+      "title": "Your storage is full",
+      "body": "New photos and PDFs can't be added until there's space. Everything you saved is safe and still readable.",
+      "hint": "Free up space by deleting documents you don't need, or upgrade to Jotno Plus for 10 GB.",
+      "action": "See plan and usage"
+    }
   }
 }

@@ -206,6 +206,7 @@ export async function patchRecord(actor: Actor, id: string, p: Patch): Promise<v
   const set: Partial<typeof records.$inferInsert> = { updatedAt: clock.now() }
   const denorm: { memberId?: string; visibility?: 'family' | 'private' } = {}
   if (p.title !== undefined) set.title = p.title
+  if (p.type !== undefined && rec.type !== 'pharmacy_entry' && rec.type !== 'vaccination') set.type = p.type
   if (p.recordDate !== undefined) set.recordDate = p.recordDate
   if (p.notes !== undefined) set.notes = p.notes
   if (p.memberId !== undefined && p.memberId !== rec.memberId) {

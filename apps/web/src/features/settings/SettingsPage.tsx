@@ -1,4 +1,4 @@
-import { formatNumber } from '@jotno/shared/format'
+import { formatBytes, formatNumber } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -10,13 +10,16 @@ import { Button } from '~/components/ui/Button'
 import { InstallPrompt } from '~/components/ui/InstallPrompt'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
 import { ListGroup, ListRowButton, ListRowInner, ListRowStatic, listRowClass } from '~/components/ui/ListRow'
+import { QuotaMeter } from '~/components/ui/QuotaMeter'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Sheet } from '~/components/ui/Sheet'
+import { Skeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
+import { useUsage } from '~/lib/record-queries'
 import { applyTextSize, applyTheme, type TextSize, type ThemePref } from '~/lib/theme'
 
 type EditKind = null | 'name' | 'email' | 'family'
@@ -32,6 +35,7 @@ export function SettingsPage() {
   const [error, setError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
   const user = me.data?.user
+  const usage = useUsage()
   const isAdmin = me.data?.role === 'owner' || me.data?.role === 'admin'
 
   const savePref = async (patch: Record<string, string>) => {
@@ -100,6 +104,33 @@ export function SettingsPage() {
             <ListRowInner icon={<KeyRound size={22} aria-hidden />} label={t('settings.password')} />
           </Link>
         </ListGroup>
+
+        <section className="space-y-2">
+          <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{t('settings.plan')}</h2>
+          <div className="space-y-4 rounded-card border border-line bg-surface p-4">
+            {usage.data ? (
+              <>
+                <QuotaMeter
+                  label={t('settings.storage')}
+                  used={Math.round(usage.data.storageBytes / (1024 * 1024))}
+                  limit={Math.round(usage.data.storageLimitBytes / (1024 * 1024))}
+                  valueLabel={t('settings.storageUsed', {
+                    used: formatBytes(usage.data.storageBytes, locale),
+                    limit: formatBytes(usage.data.storageLimitBytes, locale),
+                  })}
+                />
+                <QuotaMeter
+                  label={t('settings.membersQuota')}
+                  used={usage.data.members}
+                  limit={usage.data.membersLimit}
+                  valueLabel={t('family.memberCount', { n: usage.data.members, max: usage.data.membersLimit })}
+                />
+              </>
+            ) : (
+              <Skeleton className="h-16" />
+            )}
+          </div>
+        </section>
 
         <ListGroup title={t('settings.security')}>
           <Link to="/app/settings/sessions" className={listRowClass}>

@@ -5,11 +5,13 @@ export function QuotaMeter({
   used,
   limit,
   label,
+  valueLabel,
   className,
 }: {
   used: number
   limit: number
   label: string
+  valueLabel?: string | undefined
   className?: string | undefined
 }) {
   const t = useT()
@@ -19,7 +21,7 @@ export function QuotaMeter({
     <div className={cn('space-y-1', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
         <span className="font-medium text-ink">{label}</span>
-        <span className="tabular text-ink-2">{t('quota.usedOf', { used, limit })}</span>
+        <span className="tabular text-ink-2">{valueLabel ?? t('quota.usedOf', { used, limit })}</span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: styled meter; native <meter> can't be themed consistently */}
       <div

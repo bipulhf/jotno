@@ -1,0 +1,213 @@
+import { formatDate, formatTaka } from '@jotno/shared/format'
+import type { RecordType } from '@jotno/shared/schemas/records'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Camera, FolderPlus, Search } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useAddSheet } from '~/components/shell/add-sheet-context'
+import { AppBar } from '~/components/ui/AppBar'
+import { Button } from '~/components/ui/Button'
+import { Chip, ChoiceChip } from '~/components/ui/Chip'
+import { EmptyState } from '~/components/ui/EmptyState'
+import { ErrorState } from '~/components/ui/ErrorState'
+import { MemberAvatar } from '~/components/ui/MemberAvatar'
+import { MemberStrip } from '~/components/ui/MemberStrip'
+import { PullToRefresh } from '~/components/ui/PullToRefresh'
+import { RecordCard } from '~/components/ui/RecordCard'
+import { SegmentedControl } from '~/components/ui/SegmentedControl'
+import { ListSkeleton } from '~/components/ui/Skeleton'
+import { TimelineGroup } from '~/components/ui/TimelineGroup'
+import { useI18n } from '~/i18n/context'
+import { errorMessage } from '~/lib/api'
+import { useFamily } from '~/lib/queries'
+import { useEpisodes, useRecordList } from '~/lib/record-queries'
+import { EpisodeFormSheet } from './EpisodeFormSheet'
+import { groupByMonth, recordCardProps } from './record-display'
+
+const TYPES: RecordType[] = ['prescription', 'test_report', 'bill', 'pharmacy_entry', 'vaccination', 'other']
+
+export type RecordsSearch = {
+  member?: string | undefined
+  type?: RecordType | undefined
+  view?: 'timeline' | 'episodes' | undefined
+}
+
+export function RecordsPage({ search }: { search: RecordsSearch }) {
+  const { t, locale } = useI18n()
+  const navigate = useNavigate()
+  const add = useAddSheet()
+  const family = useFamily()
+  const view = search.view ?? 'timeline'
+  const setSearch = (patch: Partial<RecordsSearch>) =>
+    void navigate({ to: '/app/records', search: { ...search, ...patch }, replace: true })
+  const list = useRecordList({ member: search.member, types: search.type ? [search.type] : [] })
+  const episodes = useEpisodes(search.member)
+  const [newEpisode, setNewEpisode] = useState(false)
+  const sentinel = useRef<HTMLDivElement>(null)
+  const items = list.data?.pages.flatMap((p) => p.items) ?? []
+  const members = new Map((family.data?.members ?? []).map((m) => [m.id, m]))
+
+  useEffect(() => {
+    const el = sentinel.current
+    if (!el) return
+    const io = new IntersectionObserver((e) => {
+      if (e[0]?.isIntersecting && list.hasNextPage && !list.isFetchingNextPage) void list.fetchNextPage()
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [list])
+
+  return (
+    <>
+      <AppBar
+        title={t('nav.records')}
+        collapseOnScroll
+        action={
+          <Link
+            to="/app/ask"
+            search={{ mode: 'results' }}
+            aria-label={t('records.search')}
+            className="press inline-flex size-12 items-center justify-center rounded-full text-ink-2 hover:bg-sunken"
+          >
+            <Search size={24} aria-hidden />
+          </Link>
+        }
+      />
+      <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
+        <div className="mx-auto max-w-[960px] space-y-4 px-4 py-3">
+          {family.data ? (
+            <MemberStrip
+              label={t('home.filterByMember')}
+              members={family.data.members.map((m) => ({
+                id: m.id,
+                name: m.name,
+                colorIndex: m.colorIndex,
+                photoUrl: m.photoUrl,
+              }))}
+              value={search.member ?? null}
+              onChange={(id) => setSearch({ member: id ?? undefined })}
+            />
+          ) : null}
+          <SegmentedControl
+            label={t('records.view')}
+            value={view}
+            onChange={(v) => setSearch({ view: v })}
+            segments={[
+              { value: 'timeline', label: t('records.timeline') },
+              { value: 'episodes', label: t('records.episodes') },
+            ]}
+          />
+          {view === 'timeline' ? (
+            <>
+              <div
+                className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+                role="group"
+                aria-label={t('records.filterType')}
+              >
+                <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
+                  {t('records.allTypes')}
+                </ChoiceChip>
+                {TYPES.map((ty) => (
+                  <ChoiceChip
+                    key={ty}
+                    selected={search.type === ty}
+                    onClick={() => setSearch({ type: search.type === ty ? undefined : ty })}
+                  >
+                    {t(`records.typePlural.${ty}`)}
+                  </ChoiceChip>
+                ))}
+              </div>
+              {list.isPending ? (
+                <ListSkeleton rows={4} label={t('state.loading')} />
+              ) : list.isError ? (
+                <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
+              ) : items.length === 0 ? (
+                <EmptyState
+                  icon={<Camera size={28} aria-hidden />}
+                  title={search.member || search.type ? t('records.emptyFiltered') : t('empty.recordsTitle')}
+                  body={search.member || search.type ? undefined : t('empty.recordsBody')}
+                  action={
+                    <Button block onClick={add.open}>
+                      {t('empty.recordsAction')}
+                    </Button>
+                  }
+                />
+              ) : (
+                <div className="space-y-4">
+                  {groupByMonth(items, locale, t('records.noDate')).map((g) => (
+                    <TimelineGroup key={g.key} label={g.label}>
+                      {g.items.map((r) => (
+                        <Link
+                          key={r.id}
+                          to="/app/records/$recordId"
+                          params={{ recordId: r.id }}
+                          className="block rounded-card"
+                        >
+                          <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
+                        </Link>
+                      ))}
+                    </TimelineGroup>
+                  ))}
+                  <div ref={sentinel} />
+                  {list.isFetchingNextPage ? <ListSkeleton rows={1} label={t('state.loading')} /> : null}
+                </div>
+              )}
+            </>
+          ) : (
+            <section className="space-y-3">
+              <Button
+                variant="secondary"
+                icon={<FolderPlus size={20} aria-hidden />}
+                onClick={() => setNewEpisode(true)}
+              >
+                {t('records.episode.new')}
+              </Button>
+              {episodes.isPending ? (
+                <ListSkeleton rows={2} label={t('state.loading')} />
+              ) : !episodes.data?.length ? (
+                <EmptyState title={t('records.episode.emptyTitle')} body={t('records.episode.emptyBody')} />
+              ) : (
+                episodes.data.map((e) => {
+                  const m = members.get(e.memberId)
+                  return (
+                    <Link
+                      key={e.id}
+                      to="/app/records/episodes/$episodeId"
+                      params={{ episodeId: e.id }}
+                      className="press flex items-start gap-3 rounded-card border border-line bg-surface p-4"
+                    >
+                      {m ? (
+                        <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
+                      ) : null}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{e.title}</span>
+                        <span className="block text-sm text-ink-2">
+                          {formatDate(e.startDate, locale)}
+                          {e.endDate ? ` – ${formatDate(e.endDate, locale)}` : ''}
+                        </span>
+                        <span className="mt-1.5 flex flex-wrap gap-1.5">
+                          <Chip variant={e.status === 'ongoing' ? 'needsCheck' : 'neutral'}>
+                            {t(`records.episode.status.${e.status}`)}
+                          </Chip>
+                          <Chip>{t('records.episode.count', { n: e.recordCount })}</Chip>
+                          {e.totalCost > 0 ? <Chip>{formatTaka(e.totalCost, locale)}</Chip> : null}
+                        </span>
+                      </span>
+                    </Link>
+                  )
+                })
+              )}
+            </section>
+          )}
+        </div>
+      </PullToRefresh>
+      {family.data ? (
+        <EpisodeFormSheet
+          open={newEpisode}
+          onOpenChange={setNewEpisode}
+          family={family.data}
+          defaultMember={search.member}
+        />
+      ) : null}
+    </>
+  )
+}

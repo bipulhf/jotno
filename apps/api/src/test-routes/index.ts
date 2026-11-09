@@ -1,5 +1,7 @@
+import { families } from '@jotno/db/schema/identity'
 import { seedReference } from '@jotno/db/seed-reference'
 import { clock } from '@jotno/shared/clock'
+import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { clearRateLimits } from '../auth/rate-limit'
@@ -57,6 +59,14 @@ export const testRoutes = new Hono<AppEnv>()
     const scheduled = await schedulerTick(clock.now())
     const stats = await drainQueue()
     return c.json({ scheduled, ...stats })
+  })
+  .post('/storage', v('json', z.object({ familyId: z.string().uuid(), mb: z.number() })), async (c) => {
+    const { familyId, mb } = c.req.valid('json')
+    await db()
+      .update(families)
+      .set({ storageBytes: Math.round(mb * 1024 * 1024) })
+      .where(eq(families.id, familyId))
+    return c.json({ ok: true })
   })
   .get('/emails', async (c) => {
     const to = c.req.query('to') ?? ''

@@ -1,0 +1,50 @@
+import { formatDate, type Locale } from '@jotno/shared/format'
+import type { MemberDto } from '@jotno/shared/types/api'
+import type { RecordSummaryDto } from '@jotno/shared/types/records'
+import type { RecordCardProps, RecordKind } from '~/components/ui/RecordCard'
+import { fileSrc } from '~/lib/record-queries'
+
+/** "Prescription · Dr. Rahman · Medicine" — type word localised, stored title appended. */
+export function recordTitle(r: Pick<RecordSummaryDto, 'type' | 'title'>, t: (k: string) => string): string {
+  const type = t(`recordType.${r.type}`)
+  return r.title ? `${type} · ${r.title}` : type
+}
+
+export function recordCardProps(
+  r: RecordSummaryDto,
+  member: MemberDto | undefined,
+  t: (k: string) => string,
+  locale: Locale,
+): RecordCardProps {
+  return {
+    kind: (r.isImaging ? 'imaging' : r.type) as RecordKind,
+    title: recordTitle(r, t),
+    dateLabel: r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate'),
+    memberName: member?.name ?? '',
+    colorIndex: member?.colorIndex ?? 0,
+    meta: [r.doctorName, r.facilityName].filter(Boolean).join(' · ') || null,
+    episode: r.episode?.title ?? null,
+    privateLabel: r.visibility === 'private' ? t('member.private') : null,
+    needsCheckLabel: null,
+    thumbnailUrl: r.thumbFileId ? fileSrc(r.thumbFileId, 'thumb') : null,
+  }
+}
+
+/** Group by month for the timeline ("November 2026"). */
+export function groupByMonth<T extends { recordDate: string | null }>(
+  items: T[],
+  locale: Locale,
+  undatedLabel: string,
+): { key: string; label: string; items: T[] }[] {
+  const out: { key: string; label: string; items: T[] }[] = []
+  for (const it of items) {
+    const key = it.recordDate?.slice(0, 7) ?? 'none'
+    let g = out[out.length - 1]
+    if (!g || g.key !== key) {
+      g = { key, label: it.recordDate ? formatDate(it.recordDate, locale, 'monthYear') : undatedLabel, items: [] }
+      out.push(g)
+    }
+    g.items.push(it)
+  }
+  return out
+}
