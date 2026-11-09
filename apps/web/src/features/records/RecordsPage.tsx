@@ -98,11 +98,8 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
           />
           {view === 'timeline' ? (
             <>
-              <div
-                className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
-                role="group"
-                aria-label={t('records.filterType')}
-              >
+              <fieldset className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+                <legend className="sr-only">{t('records.filterType')}</legend>
                 <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
                   {t('records.allTypes')}
                 </ChoiceChip>
@@ -115,7 +112,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                     {t(`records.typePlural.${ty}`)}
                   </ChoiceChip>
                 ))}
-              </div>
+              </fieldset>
               {list.isPending ? (
                 <ListSkeleton rows={4} label={t('state.loading')} />
               ) : list.isError ? (
