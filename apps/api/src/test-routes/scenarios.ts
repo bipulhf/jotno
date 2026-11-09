@@ -1,10 +1,118 @@
-export const SCENARIOS = ['empty'] as const
+import { families } from '@jotno/db/schema/identity'
+import { clock } from '@jotno/shared/clock'
+import { addDays, toLocalDate } from '@jotno/shared/dates'
+import { eq } from 'drizzle-orm'
+import { db } from '../db'
+import { ensurePlatformAdmin } from '../services/platform-admin'
+import { SEED_PASSWORD, seedMember, seedUserWithFamily } from './seed-builders'
+
+export const SCENARIOS = ['empty', 'solo_user', 'family_basic', 'second_family', 'platform_admin'] as const
 export type Scenario = (typeof SCENARIOS)[number]
+
+export const PHONES = {
+  bipul: '01711000001',
+  nusrat: '01711000002',
+  abbu: '01711000003',
+  sumi: '01911000001',
+  karim: '01811000001',
+  admin: '01999000000',
+} as const
+
+export async function seedFamilyBasic() {
+  const today = toLocalDate(clock.now())
+  const bipul = await seedUserWithFamily({
+    name: 'Bipul Hasan',
+    displayName: 'Bipul',
+    phone: PHONES.bipul,
+    familyName: 'Hasan family',
+    sex: 'male',
+    dob: '1992-03-15',
+    email: 'bipul@example.com',
+  })
+  const nusrat = await seedMember(bipul.familyId, {
+    displayName: 'Nusrat',
+    relation: 'spouse',
+    colorIndex: 1,
+    sex: 'female',
+    dob: '1995-06-20',
+    login: { name: 'Nusrat Jahan', phone: PHONES.nusrat, role: 'admin' },
+  })
+  const abbu = await seedMember(bipul.familyId, {
+    displayName: 'Abbu',
+    relation: 'father',
+    colorIndex: 2,
+    sex: 'male',
+    dob: '1960-01-10',
+    bloodGroup: 'B+',
+    conditions: [{ name: 'Hypertension', sinceYear: 2015, note: null }],
+    login: { name: 'Abdul Karim', phone: PHONES.abbu, role: 'member' },
+  })
+  const ammu = await seedMember(bipul.familyId, {
+    displayName: 'Ammu',
+    relation: 'mother',
+    colorIndex: 3,
+    sex: 'female',
+    approxBirthYear: 1962,
+    bloodGroup: 'O+',
+    allergies: [{ name: 'Penicillin', severity: 'severe', reaction: 'Rash, breathing trouble', drugId: null }],
+    conditions: [{ name: 'Diabetes', sinceYear: 2018, note: null }],
+  })
+  const ayaan = await seedMember(bipul.familyId, {
+    displayName: 'Ayaan',
+    relation: 'son',
+    colorIndex: 4,
+    sex: 'male',
+    dob: addDays(today, -122),
+  })
+  // Plus plan so admin flows can add members (Free allows 4; this family already has 5).
+  await db()
+    .update(families)
+    .set({ planCode: 'plus', planExpiresAt: new Date(clock.nowMs() + 365 * 86_400_000) })
+    .where(eq(families.id, bipul.familyId))
+  return { familyId: bipul.familyId, password: SEED_PASSWORD, members: { bipul, nusrat, abbu, ammu, ayaan } }
+}
+
+export async function seedSecondFamily() {
+  const karim = await seedUserWithFamily({
+    name: 'Karim Uddin',
+    phone: PHONES.karim,
+    familyName: 'Uddin family',
+    sex: 'male',
+  })
+  const mitu = await seedMember(karim.familyId, {
+    displayName: 'Mitu',
+    relation: 'daughter',
+    colorIndex: 1,
+    sex: 'female',
+    dob: '2015-02-02',
+  })
+  return { familyId: karim.familyId, password: SEED_PASSWORD, members: { karim, mitu } }
+}
 
 /** Scenario seeds for tests (06 §3). Grows phase by phase. */
 export async function runScenario(scenario: Scenario): Promise<Record<string, unknown>> {
   switch (scenario) {
     case 'empty':
       return {}
+    case 'solo_user': {
+      const sumi = await seedUserWithFamily({
+        name: 'Sumi Akter',
+        displayName: 'Sumi',
+        phone: PHONES.sumi,
+        familyName: 'Sumi-এর পরিবার',
+        sex: 'female',
+      })
+      return { familyId: sumi.familyId, password: SEED_PASSWORD, members: { sumi } }
+    }
+    case 'family_basic':
+      return seedFamilyBasic()
+    case 'second_family':
+      return seedSecondFamily()
+    case 'platform_admin': {
+      const r = await ensurePlatformAdmin(PHONES.admin, SEED_PASSWORD)
+      const { users } = await import('@jotno/db/schema/identity')
+      await db().update(users).set({ mustChangePassword: false }).where(eq(users.id, r.userId))
+      return { userId: r.userId, phone: PHONES.admin, password: SEED_PASSWORD }
+    }
   }
 }

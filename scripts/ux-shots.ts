@@ -67,7 +67,7 @@ for (const shot of SHOTS.filter((s) => !only || s.name === only)) {
       const r = await ctx.request.post(`${base}/api/v1/auth/login`, {
         data: {
           phone: shot.loginAs,
-          password: shot.loginAs === '01711000001' ? 'password-bipul' : shot.loginAs,
+          password: 'test-pass-1234',
           remember: true,
         },
         headers: { 'x-jotno': '1', origin: base },

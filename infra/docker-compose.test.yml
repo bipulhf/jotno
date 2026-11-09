@@ -27,7 +27,8 @@ services:
       retries: 60
   s3:
     image: chrislusf/seaweedfs:latest
-    command: ["server", "-s3", "-s3.config=/etc/s3.json", "-dir=/data", "-volume.max=0"]
+    command:
+      ["server", "-s3", "-s3.config=/etc/s3.json", "-dir=/data", "-volume.max=50", "-master.volumeSizeLimitMB=64"]
     ports: ["${JOTNO_TEST_S3_PORT:-59100}:8333"]
     volumes: ["./s3-dev.json:/etc/s3.json:ro"]
     tmpfs: ["/data"]

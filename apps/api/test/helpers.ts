@@ -92,3 +92,31 @@ export async function resetAll(): Promise<void> {
 }
 
 export { resetDatabase }
+
+export const SEED_PASSWORD = 'test-pass-1234'
+
+export type SeedMember = { memberId: string; userId: string | null; phone: string | null; name: string }
+export type FamilyBasic = {
+  familyId: string
+  members: { bipul: SeedMember; nusrat: SeedMember; abbu: SeedMember; ammu: SeedMember; ayaan: SeedMember }
+}
+export type SecondFamily = { familyId: string; members: { karim: SeedMember; mitu: SeedMember } }
+
+export async function seed<T>(scenario: string): Promise<T> {
+  const r = await new Client().post<T>('/api/__test/seed', { scenario })
+  if (r.status !== 200) throw new Error(`seed ${scenario} failed: ${JSON.stringify(r.body)}`)
+  return r.body
+}
+
+export async function loginAs(
+  phone: string,
+  password = SEED_PASSWORD,
+  headers: Record<string, string> = {},
+): Promise<Client> {
+  const c = new Client(headers)
+  const r = await c.post('/api/v1/auth/login', { phone, password })
+  if (r.status !== 200) throw new Error(`login ${phone} failed: ${r.status} ${JSON.stringify(r.body)}`)
+  return c
+}
+
+export const errCode = (r: Res) => (r.body as { error?: { code?: string } }).error?.code

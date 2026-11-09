@@ -2,6 +2,7 @@ import { seedReference } from '@jotno/db/seed-reference'
 import { clock } from '@jotno/shared/clock'
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { clearRateLimits } from '../auth/rate-limit'
 import { db, sql } from '../db'
 import { AppError } from '../http/errors'
 import type { AppEnv } from '../http/types'
@@ -21,6 +22,7 @@ export async function resetDatabase(): Promise<void> {
     await sql().unsafe(`truncate ${list} restart identity cascade`)
   }
   await seedReference(db())
+  clearRateLimits()
 }
 
 export const testRoutes = new Hono<AppEnv>()
