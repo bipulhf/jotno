@@ -1,0 +1,28 @@
+brand_name,generic_name,strength,form,manufacturer,aliases,verified,source
+Napa,Paracetamol,500 mg,tablet,,নাপা|napa 500,false,sample-unverified
+Napa,Paracetamol,120 mg/5 ml,syrup,,নাপা সিরাপ|napa syrup,false,sample-unverified
+Napa Extra,Paracetamol + Caffeine,500 mg + 65 mg,tablet,,নাপা এক্সট্রা|napa x,false,sample-unverified
+Ace,Paracetamol,500 mg,tablet,,এইস,false,sample-unverified
+Seclo,Omeprazole,20 mg,capsule,,সেকলো,false,sample-unverified
+Losectil,Omeprazole,20 mg,capsule,,লোসেকটিল,false,sample-unverified
+Sergel,Esomeprazole,20 mg,capsule,,সারজেল|sergel 20,false,sample-unverified
+Maxpro,Esomeprazole,20 mg,tablet,,ম্যাক্সপ্রো,false,sample-unverified
+Pantonix,Pantoprazole,20 mg,tablet,,প্যান্টোনিক্স,false,sample-unverified
+Fexo,Fexofenadine Hydrochloride,120 mg,tablet,,ফেক্সো,false,sample-unverified
+Alatrol,Cetirizine Hydrochloride,10 mg,tablet,,এলাট্রল,false,sample-unverified
+Monas,Montelukast,10 mg,tablet,,মোনাস,false,sample-unverified
+Azithrocin,Azithromycin,500 mg,tablet,,এজিথ্রোসিন,false,sample-unverified
+Zimax,Azithromycin,500 mg,tablet,,জিম্যাক্স,false,sample-unverified
+Cef-3,Cefixime,200 mg,capsule,,সেফ-থ্রি|cef 3|cef3,false,sample-unverified
+Ciprocin,Ciprofloxacin,500 mg,tablet,,সিপ্রোসিন,false,sample-unverified
+Amodis,Metronidazole,400 mg,tablet,,এমোডিস,false,sample-unverified
+Moxacil,Amoxicillin,500 mg,capsule,,মক্সাসিল,false,sample-unverified
+Osartil,Losartan Potassium,50 mg,tablet,,ওসারটিল,false,sample-unverified
+Angilock,Losartan Potassium,50 mg,tablet,,এনজিলক,false,sample-unverified
+Camlodin,Amlodipine,5 mg,tablet,,ক্যামলোডিন,false,sample-unverified
+Comet,Metformin Hydrochloride,500 mg,tablet,,কমেট,false,sample-unverified
+Rolac,Ketorolac Tromethamine,10 mg,tablet,,রোলাক,false,sample-unverified
+Flexi,Aceclofenac,100 mg,tablet,,ফ্লেক্সি,false,sample-unverified
+Ecosprin,Aspirin,75 mg,tablet,,ইকোস্প্রিন,false,sample-unverified
+Ceevit,Ascorbic Acid,250 mg,tablet,,সিভিট,false,sample-unverified
+Orsaline-N,Oral Rehydration Salts,,sachet,,ওরস্যালাইন|ors|orsaline,false,sample-unverified

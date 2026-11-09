@@ -1,0 +1,82 @@
+# Decisions log
+
+Claude Code appends one entry per decision made without the owner. Newest at the bottom.
+
+Format:
+```
+## YYYY-MM-DD — <short title>
+- Decision:
+- Alternatives considered:
+- Reason:
+- Affects: <docs section / code area>
+```
+
+---
+
+## 2026-11-09 — Decisions already made with the owner (spec author)
+- Name **Jotno (যত্ন)**; logo in `docs/assets`.
+- Public multi-family app, freemium; manual bKash payments approved by platform admin.
+- Login by Bangladeshi mobile number + password; no SMS/OTP; admin-created accounts start with password = mobile number and must change it on first login. Self sign-up users set their own password at sign-up.
+- One family per person; max 15 members; owner + multiple admins; profile-only members can be upgraded to a login later.
+- Per-record privacy; a private record is visible only to its own member (not admins).
+- A member who leaves takes their records along.
+- AI: OpenAI reads documents (human review before saving); Anthropic Claude answers questions with reasoning and citations; answers in the language of the question; drug questions end with an "ask your doctor or pharmacist" note.
+- Search: Results mode (no AI quota) and Chat mode, toggleable.
+- Reminders: optional, push only, no dose logging; recipients chosen per reminder.
+- Records: timeline + optional illness episodes; multi-page records; member chosen before upload; bulk upload.
+- Extras: offline viewing (recently viewed + emergency cards), doctor share links (AI summary + chosen records, expiry chosen each time), public emergency QR, Bangla UI.
+- Security: app lock (PIN/biometric), sessions & devices. Data: export and account deletion. No trash/restore, no audit log.
+- Stack: TanStack Start + Bun/Hono + PostgreSQL/pgvector; VPS + S3-compatible storage (R2).
+- Clean, calm clinical look; build all features (phases run back to back without owner input).
+- Known risk accepted: no phone-number ownership verification.
+- Backups: nightly encrypted `pg_dump` to an R2 backups bucket (spec author's choice — medical data needs off-server backups).
+
+## 2026-11-09 — Package manager and runtime
+- Decision: Bun workspaces for the whole repo; Node 24 only for tooling that needs it (Playwright, Lighthouse CI).
+- Alternatives considered: npm (owner's global default), Node 22 (README).
+- Reason: project docs (CLAUDE.md, 03 §1) fix Bun; the global npm default is for other projects. Node 24 is installed and is the owner's default.
+- Affects: root package.json, scripts, CI.
+
+## 2026-11-09 — Commit attribution
+- Decision: commits use Conventional-style messages from CLAUDE.md (`feat(phaseN): …`, `phase N: …`) and carry no co-author trailer.
+- Alternatives considered: adding a co-author trailer.
+- Reason: owner's global working agreement forbids co-author attribution.
+- Affects: git history.
+
+## 2026-11-09 — Non-default host ports for dev/test services
+- Decision: docker compose publishes Postgres on 55432 (dev) / 55433 (test), MinIO on 59000/59001 (dev) and 59100/59101 (test), Mailpit SMTP 51025/51125 and UI 58025/58125. All are env-overridable.
+- Alternatives considered: default ports (5432/9000/1025/8025).
+- Reason: 5432 and 9000 are already taken on the build machine; avoids clashing with other projects anywhere.
+- Affects: infra/docker-compose.*.yml, .env.example.
+
+## 2026-11-09 — E2E-103 member name
+- Decision: E2E-103 adds a new login member ("Rafi", brother, 01711000004) instead of "Abbu".
+- Alternatives considered: changing the `family_basic` seed so Abbu has no login.
+- Reason: other scenarios (E2E-208, private record) need Abbu to have a login in `family_basic`.
+- Affects: e2e/phase1.
+
+## 2026-11-09 — Minimum text sizes
+- Decision: body copy and form inputs ≥ 16 px; secondary metadata lines on cards/lists ≥ 14 px; absolute floor 12 px Latin / 13 px Bangla.
+- Alternatives considered: 16 px for every line of text.
+- Reason: 02 §2.3 says "body text never below 16 px" and also defines `sm`/`xs` steps; cards need a compact meta line to stay scannable at 360 px.
+- Affects: design system typography.
+
+## 2026-11-09 — Tap target size in tests
+- Decision: components target 48 px; the e2e `expectTapTargets` helper enforces ≥ 44 px (inline links in running text exempt).
+- Reason: 02 §4 vs 06 §6.1 / 02 §10; both satisfied.
+- Affects: e2e helpers, components.
+
+## 2026-11-09 — `uploading` record status
+- Decision: keep `uploading` (from 04) as an internal state before `processing`; such drafts never show in lists and are cleaned after 24 h.
+- Reason: 01 §5.2 lifecycle omits it, 04 and 03 §6 need it for presigned upload flow. No functional conflict.
+- Affects: records.status enum.
+
+## 2026-11-09 — "Remember this device"
+- Decision: login form has a "Remember this device" checkbox, on by default (30-day sliding cookie). Off → browser-session cookie and 12 h server-side expiry.
+- Reason: 01 §3.10 says remember is the default, implying it can be turned off.
+- Affects: auth/login.
+
+## 2026-11-09 — File size ceiling
+- Decision: no source file over 800 lines; split along existing seams.
+- Reason: owner's global working agreement.
+- Affects: all code.

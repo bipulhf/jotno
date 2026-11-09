@@ -1,0 +1,953 @@
+{
+ "_note": "Canonical test catalog seed. value_canonical = value × factor + offset. No default reference ranges are provided on purpose — use the lab's printed range. Verify conversions before launch.",
+ "tests": [
+  {
+   "code": "glucose_fasting",
+   "name_en": "Fasting blood glucose",
+   "name_bn": "খালি পেটে রক্তের গ্লুকোজ",
+   "category": "diabetes",
+   "canonical_unit": "mmol/L",
+   "aliases": [
+    "FBS",
+    "Fasting Blood Sugar",
+    "FBG",
+    "Glucose (Fasting)",
+    "Blood Glucose Fasting",
+    "Plasma Glucose (Fasting)",
+    "Fasting Plasma Glucose",
+    "FPG"
+   ],
+   "conversions": [
+    {
+     "from": "mg/dL",
+     "factor": 0.05551,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "glucose_random",
+   "name_en": "Random blood glucose",
+   "name_bn": "র‍্যান্ডম রক্তের গ্লুকোজ",
+   "category": "diabetes",
+   "canonical_unit": "mmol/L",
+   "aliases": [
+    "RBS",
+    "Random Blood Sugar",
+    "Glucose (Random)",
+    "RBG"
+   ],
+   "conversions": [
+    {
+     "from": "mg/dL",
+     "factor": 0.05551,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "glucose_2h",
+   "name_en": "Blood glucose 2 h after meal / OGTT",
+   "name_bn": "খাবারের ২ ঘণ্টা পর রক্তের গ্লুকোজ",
+   "category": "diabetes",
+   "canonical_unit": "mmol/L",
+   "aliases": [
+    "2HABF",
+    "2 hrs ABF",
+    "Blood Sugar 2 Hours After Breakfast",
+    "2hr PP",
+    "PPBS",
+    "2 Hours After 75g Glucose",
+    "OGTT 2 hours"
+   ],
+   "conversions": [
+    {
+     "from": "mg/dL",
+     "factor": 0.05551,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "hba1c",
+   "name_en": "HbA1c",
+   "name_bn": "এইচবিএওয়ানসি",
+   "category": "diabetes",
+   "canonical_unit": "%",
+   "aliases": [
+    "HbA1c",
+    "Glycated Haemoglobin",
+    "Glycosylated Hemoglobin",
+    "Hb A1c",
+    "A1C"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/mol",
+     "factor": 0.09148,
+     "offset": 2.15
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "creatinine",
+   "name_en": "Serum creatinine",
+   "name_bn": "সিরাম ক্রিয়েটিনিন",
+   "category": "kidney",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "S. Creatinine",
+    "Serum Creatinine",
+    "Creatinine",
+    "S Creatinine"
+   ],
+   "conversions": [
+    {
+     "from": "µmol/L",
+     "factor": 0.01131,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "urea",
+   "name_en": "Blood urea",
+   "name_bn": "ব্লাড ইউরিয়া",
+   "category": "kidney",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "Urea",
+    "Blood Urea",
+    "S. Urea",
+    "Serum Urea"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 6.006,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "bun",
+   "name_en": "Blood urea nitrogen (BUN)",
+   "name_bn": "বিইউএন",
+   "category": "kidney",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "BUN",
+    "Blood Urea Nitrogen"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 2.801,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "egfr",
+   "name_en": "eGFR",
+   "name_bn": "ইজিএফআর",
+   "category": "kidney",
+   "canonical_unit": "mL/min/1.73m²",
+   "aliases": [
+    "eGFR",
+    "Estimated GFR"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "uric_acid",
+   "name_en": "Serum uric acid",
+   "name_bn": "সিরাম ইউরিক এসিড",
+   "category": "kidney",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "Uric Acid",
+    "S. Uric Acid",
+    "Serum Uric Acid"
+   ],
+   "conversions": [
+    {
+     "from": "µmol/L",
+     "factor": 0.01681,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "sodium",
+   "name_en": "Sodium",
+   "name_bn": "সোডিয়াম",
+   "category": "electrolytes",
+   "canonical_unit": "mmol/L",
+   "aliases": [
+    "Na",
+    "Na+",
+    "S. Sodium",
+    "Serum Sodium"
+   ],
+   "conversions": [
+    {
+     "from": "mEq/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "potassium",
+   "name_en": "Potassium",
+   "name_bn": "পটাশিয়াম",
+   "category": "electrolytes",
+   "canonical_unit": "mmol/L",
+   "aliases": [
+    "K",
+    "K+",
+    "S. Potassium",
+    "Serum Potassium"
+   ],
+   "conversions": [
+    {
+     "from": "mEq/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "chloride",
+   "name_en": "Chloride",
+   "name_bn": "ক্লোরাইড",
+   "category": "electrolytes",
+   "canonical_unit": "mmol/L",
+   "aliases": [
+    "Cl",
+    "Cl-",
+    "S. Chloride",
+    "Serum Chloride"
+   ],
+   "conversions": [
+    {
+     "from": "mEq/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "calcium",
+   "name_en": "Serum calcium",
+   "name_bn": "সিরাম ক্যালসিয়াম",
+   "category": "electrolytes",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "Calcium",
+    "S. Calcium",
+    "Total Calcium"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 4.008,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "chol_total",
+   "name_en": "Total cholesterol",
+   "name_bn": "টোটাল কোলেস্টেরল",
+   "category": "lipids",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "Total Cholesterol",
+    "Cholesterol",
+    "S. Cholesterol",
+    "TC"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 38.67,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "ldl",
+   "name_en": "LDL cholesterol",
+   "name_bn": "এলডিএল কোলেস্টেরল",
+   "category": "lipids",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "LDL",
+    "LDL-C",
+    "LDL Cholesterol",
+    "Low Density Lipoprotein"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 38.67,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "hdl",
+   "name_en": "HDL cholesterol",
+   "name_bn": "এইচডিএল কোলেস্টেরল",
+   "category": "lipids",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "HDL",
+    "HDL-C",
+    "HDL Cholesterol",
+    "High Density Lipoprotein"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 38.67,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "triglycerides",
+   "name_en": "Triglycerides",
+   "name_bn": "ট্রাইগ্লিসারাইড",
+   "category": "lipids",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "TG",
+    "Triglyceride",
+    "S. Triglyceride"
+   ],
+   "conversions": [
+    {
+     "from": "mmol/L",
+     "factor": 88.57,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "hemoglobin",
+   "name_en": "Haemoglobin",
+   "name_bn": "হিমোগ্লোবিন",
+   "category": "cbc",
+   "canonical_unit": "g/dL",
+   "aliases": [
+    "Hb",
+    "Hgb",
+    "Haemoglobin",
+    "Hemoglobin"
+   ],
+   "conversions": [
+    {
+     "from": "g/L",
+     "factor": 0.1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "wbc",
+   "name_en": "White blood cells (WBC)",
+   "name_bn": "শ্বেত রক্তকণিকা",
+   "category": "cbc",
+   "canonical_unit": "×10³/µL",
+   "aliases": [
+    "WBC",
+    "Total WBC Count",
+    "TC",
+    "Total Count",
+    "Leucocytes",
+    "White Blood Cell Count"
+   ],
+   "conversions": [
+    {
+     "from": "/µL",
+     "factor": 0.001,
+     "offset": 0
+    },
+    {
+     "from": "×10⁹/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "platelets",
+   "name_en": "Platelet count",
+   "name_bn": "প্লাটিলেট",
+   "category": "cbc",
+   "canonical_unit": "×10³/µL",
+   "aliases": [
+    "Platelet",
+    "Platelets",
+    "Platelet Count",
+    "PLT"
+   ],
+   "conversions": [
+    {
+     "from": "/µL",
+     "factor": 0.001,
+     "offset": 0
+    },
+    {
+     "from": "×10⁹/L",
+     "factor": 1,
+     "offset": 0
+    },
+    {
+     "from": "lakh/µL",
+     "factor": 100,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "rbc",
+   "name_en": "Red blood cells (RBC)",
+   "name_bn": "লোহিত রক্তকণিকা",
+   "category": "cbc",
+   "canonical_unit": "×10⁶/µL",
+   "aliases": [
+    "RBC",
+    "Total RBC Count",
+    "Red Blood Cell Count"
+   ],
+   "conversions": [
+    {
+     "from": "×10¹²/L",
+     "factor": 1,
+     "offset": 0
+    },
+    {
+     "from": "million/µL",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "hct",
+   "name_en": "Haematocrit (PCV)",
+   "name_bn": "হিমাটোক্রিট",
+   "category": "cbc",
+   "canonical_unit": "%",
+   "aliases": [
+    "HCT",
+    "PCV",
+    "Haematocrit",
+    "Hematocrit",
+    "Packed Cell Volume"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "mcv",
+   "name_en": "MCV",
+   "name_bn": "এমসিভি",
+   "category": "cbc",
+   "canonical_unit": "fL",
+   "aliases": [
+    "MCV",
+    "Mean Corpuscular Volume"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "mch",
+   "name_en": "MCH",
+   "name_bn": "এমসিএইচ",
+   "category": "cbc",
+   "canonical_unit": "pg",
+   "aliases": [
+    "MCH",
+    "Mean Corpuscular Haemoglobin"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "mchc",
+   "name_en": "MCHC",
+   "name_bn": "এমসিএইচসি",
+   "category": "cbc",
+   "canonical_unit": "g/dL",
+   "aliases": [
+    "MCHC"
+   ],
+   "conversions": [
+    {
+     "from": "g/L",
+     "factor": 0.1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "neutrophils",
+   "name_en": "Neutrophils",
+   "name_bn": "নিউট্রোফিল",
+   "category": "cbc",
+   "canonical_unit": "%",
+   "aliases": [
+    "Neutrophil",
+    "Neutrophils",
+    "Polymorphs",
+    "N"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "lymphocytes",
+   "name_en": "Lymphocytes",
+   "name_bn": "লিম্ফোসাইট",
+   "category": "cbc",
+   "canonical_unit": "%",
+   "aliases": [
+    "Lymphocyte",
+    "Lymphocytes",
+    "L"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "eosinophils",
+   "name_en": "Eosinophils",
+   "name_bn": "ইওসিনোফিল",
+   "category": "cbc",
+   "canonical_unit": "%",
+   "aliases": [
+    "Eosinophil",
+    "Eosinophils",
+    "E"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "esr",
+   "name_en": "ESR",
+   "name_bn": "ইএসআর",
+   "category": "cbc",
+   "canonical_unit": "mm/1st hr",
+   "aliases": [
+    "ESR",
+    "Erythrocyte Sedimentation Rate"
+   ],
+   "conversions": [],
+   "value_type": "numeric"
+  },
+  {
+   "code": "alt",
+   "name_en": "ALT (SGPT)",
+   "name_bn": "এসজিপিটি",
+   "category": "liver",
+   "canonical_unit": "U/L",
+   "aliases": [
+    "SGPT",
+    "ALT",
+    "S. ALT",
+    "Alanine Aminotransferase"
+   ],
+   "conversions": [
+    {
+     "from": "IU/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "ast",
+   "name_en": "AST (SGOT)",
+   "name_bn": "এসজিওটি",
+   "category": "liver",
+   "canonical_unit": "U/L",
+   "aliases": [
+    "SGOT",
+    "AST",
+    "Aspartate Aminotransferase"
+   ],
+   "conversions": [
+    {
+     "from": "IU/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "alp",
+   "name_en": "Alkaline phosphatase",
+   "name_bn": "অ্যালকালাইন ফসফাটেজ",
+   "category": "liver",
+   "canonical_unit": "U/L",
+   "aliases": [
+    "ALP",
+    "Alkaline Phosphatase",
+    "S. ALP"
+   ],
+   "conversions": [
+    {
+     "from": "IU/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "bilirubin_total",
+   "name_en": "Total bilirubin",
+   "name_bn": "টোটাল বিলিরুবিন",
+   "category": "liver",
+   "canonical_unit": "mg/dL",
+   "aliases": [
+    "Bilirubin",
+    "S. Bilirubin",
+    "Total Bilirubin",
+    "Serum Bilirubin (Total)"
+   ],
+   "conversions": [
+    {
+     "from": "µmol/L",
+     "factor": 0.05848,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "albumin",
+   "name_en": "Serum albumin",
+   "name_bn": "সিরাম অ্যালবুমিন",
+   "category": "liver",
+   "canonical_unit": "g/dL",
+   "aliases": [
+    "Albumin",
+    "S. Albumin"
+   ],
+   "conversions": [
+    {
+     "from": "g/L",
+     "factor": 0.1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "tsh",
+   "name_en": "TSH",
+   "name_bn": "টিএসএইচ",
+   "category": "thyroid",
+   "canonical_unit": "mIU/L",
+   "aliases": [
+    "TSH",
+    "Thyroid Stimulating Hormone",
+    "S. TSH"
+   ],
+   "conversions": [
+    {
+     "from": "µIU/mL",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "ft4",
+   "name_en": "Free T4",
+   "name_bn": "ফ্রি টি৪",
+   "category": "thyroid",
+   "canonical_unit": "ng/dL",
+   "aliases": [
+    "FT4",
+    "Free T4",
+    "Free Thyroxine"
+   ],
+   "conversions": [
+    {
+     "from": "pmol/L",
+     "factor": 0.0777,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "ft3",
+   "name_en": "Free T3",
+   "name_bn": "ফ্রি টি৩",
+   "category": "thyroid",
+   "canonical_unit": "pg/mL",
+   "aliases": [
+    "FT3",
+    "Free T3"
+   ],
+   "conversions": [
+    {
+     "from": "pmol/L",
+     "factor": 0.651,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "vit_d",
+   "name_en": "Vitamin D (25-OH)",
+   "name_bn": "ভিটামিন ডি",
+   "category": "vitamins",
+   "canonical_unit": "ng/mL",
+   "aliases": [
+    "Vitamin D",
+    "25-OH Vitamin D",
+    "25 Hydroxy Vitamin D",
+    "Vit D3"
+   ],
+   "conversions": [
+    {
+     "from": "nmol/L",
+     "factor": 0.4006,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "vit_b12",
+   "name_en": "Vitamin B12",
+   "name_bn": "ভিটামিন বি১২",
+   "category": "vitamins",
+   "canonical_unit": "pg/mL",
+   "aliases": [
+    "Vitamin B12",
+    "B12",
+    "Cobalamin"
+   ],
+   "conversions": [
+    {
+     "from": "pmol/L",
+     "factor": 1.355,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "ferritin",
+   "name_en": "Serum ferritin",
+   "name_bn": "সিরাম ফেরিটিন",
+   "category": "vitamins",
+   "canonical_unit": "ng/mL",
+   "aliases": [
+    "Ferritin",
+    "S. Ferritin"
+   ],
+   "conversions": [
+    {
+     "from": "µg/L",
+     "factor": 1,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "crp",
+   "name_en": "C-reactive protein (CRP)",
+   "name_bn": "সিআরপি",
+   "category": "inflammation",
+   "canonical_unit": "mg/L",
+   "aliases": [
+    "CRP",
+    "C-Reactive Protein",
+    "CRP (Quantitative)"
+   ],
+   "conversions": [
+    {
+     "from": "mg/dL",
+     "factor": 10,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "troponin_i",
+   "name_en": "Troponin I",
+   "name_bn": "ট্রপোনিন আই",
+   "category": "cardiac",
+   "canonical_unit": "ng/mL",
+   "aliases": [
+    "Troponin I",
+    "Trop I",
+    "cTnI",
+    "hs-Troponin I"
+   ],
+   "conversions": [
+    {
+     "from": "ng/L",
+     "factor": 0.001,
+     "offset": 0
+    },
+    {
+     "from": "pg/mL",
+     "factor": 0.001,
+     "offset": 0
+    }
+   ],
+   "value_type": "numeric"
+  },
+  {
+   "code": "dengue_ns1",
+   "name_en": "Dengue NS1 antigen",
+   "name_bn": "ডেঙ্গু এনএস১",
+   "category": "infection",
+   "canonical_unit": "",
+   "aliases": [
+    "Dengue NS1",
+    "NS1 Ag",
+    "Dengue NS1 Antigen"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "dengue_igm",
+   "name_en": "Dengue IgM",
+   "name_bn": "ডেঙ্গু আইজিএম",
+   "category": "infection",
+   "canonical_unit": "",
+   "aliases": [
+    "Dengue IgM",
+    "Dengue Antibody IgM"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "hbsag",
+   "name_en": "HBsAg",
+   "name_bn": "এইচবিএসএজি",
+   "category": "infection",
+   "canonical_unit": "",
+   "aliases": [
+    "HBsAg",
+    "Hepatitis B Surface Antigen"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "widal",
+   "name_en": "Widal test",
+   "name_bn": "ভাইডাল টেস্ট",
+   "category": "infection",
+   "canonical_unit": "",
+   "aliases": [
+    "Widal",
+    "Widal Test"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "blood_group",
+   "name_en": "Blood group & Rh",
+   "name_bn": "রক্তের গ্রুপ",
+   "category": "other",
+   "canonical_unit": "",
+   "aliases": [
+    "Blood Group",
+    "Blood Grouping",
+    "ABO & Rh"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "urine_sugar",
+   "name_en": "Urine sugar",
+   "name_bn": "প্রস্রাবে সুগার",
+   "category": "urine",
+   "canonical_unit": "",
+   "aliases": [
+    "Urine Sugar",
+    "Sugar (Urine)",
+    "Urine Glucose"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "urine_protein",
+   "name_en": "Urine albumin / protein",
+   "name_bn": "প্রস্রাবে অ্যালবুমিন",
+   "category": "urine",
+   "canonical_unit": "",
+   "aliases": [
+    "Albumin (Urine)",
+    "Urine Albumin",
+    "Urine Protein"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  },
+  {
+   "code": "urine_pus_cells",
+   "name_en": "Urine pus cells",
+   "name_bn": "প্রস্রাবে পাস সেল",
+   "category": "urine",
+   "canonical_unit": "/HPF",
+   "aliases": [
+    "Pus Cells",
+    "Pus Cell",
+    "Pus cells (Urine)"
+   ],
+   "conversions": [],
+   "value_type": "qualitative"
+  }
+ ]
+}
