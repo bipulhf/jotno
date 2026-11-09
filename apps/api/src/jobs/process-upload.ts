@@ -104,7 +104,7 @@ export function setAfterFilesReady(fn: (recordId: string) => Promise<void>): voi
 export async function processUpload(payload: Record<string, unknown>): Promise<void> {
   const recordId = String(payload.recordId)
   const [rec] = await db().select().from(records).where(eq(records.id, recordId))
-  if (!rec || rec.status !== 'processing') return
+  if (rec?.status !== 'processing') return
   const files = await db()
     .select()
     .from(recordFiles)
@@ -129,7 +129,7 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
       if (sniffed === 'application/pdf') {
         const rendered = await rasterizePdf(bytes)
         if (rendered.length > MAX_PAGES) throw new BadFile('too many pages')
-        rendered.forEach((page, i) =>
+        for (const [i, page] of rendered.entries()) {
           pages.push({
             fileId: i === 0 ? f.id : crypto.randomUUID(),
             originalKey: f.originalKey,
@@ -138,8 +138,8 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
             sourcePage: i + 1,
             bytes: page,
             originalBytes: i === 0 ? bytes.length : 0,
-          }),
-        )
+          })
+        }
       } else {
         const normalised = await normaliseOriginal(bytes, { enhanced, isJpeg: sniffed === 'image/jpeg' })
         let key = f.originalKey

@@ -40,7 +40,7 @@ describe('parseDosePattern', () => {
   test.each(cases)('%s', (input, normalized, slots) => {
     const r = parseDosePattern(input)
     expect(r?.normalized ?? null).toBe(normalized)
-    expect(r?.slots ?? []).toEqual(slots)
+    expect(r?.slots ?? []).toEqual(slots as never)
   })
 
   test.each(['', 'twice daily', '1+0', '1+0+1+1+1', 'abc+def+ghi', '11+0+1', '1/0+0+1', null, undefined])(
