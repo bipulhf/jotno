@@ -91,6 +91,7 @@ export function DrugAutocomplete({
               key={d.id}
               id={`${id}-o${i}`}
               role="option"
+              tabIndex={-1}
               aria-selected={i === active}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(d)}

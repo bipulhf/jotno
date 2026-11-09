@@ -109,6 +109,7 @@ export function FileViewer({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [index, go])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when full screen toggles to keep the same page
   useEffect(() => {
     // keep the same page when toggling full screen
     const el = track.current
