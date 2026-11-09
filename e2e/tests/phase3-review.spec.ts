@@ -51,6 +51,8 @@ test.describe('@phase3 extraction & review', () => {
     await med.getByRole('combobox').fill('Fexo 120')
     await page.getByRole('option').first().click()
     await page.getByRole('button', { name: 'তথ্য নিশ্চিত করুন' }).click()
+    // 06 E2E-301: the reminder suggestion sheet comes next (enabled in phase 6) → "Not now"
+    await page.getByRole('dialog', { name: 'রিমাইন্ডার দেবেন?' }).getByRole('button', { name: 'এখন না' }).click()
     await expect(page).toHaveURL(/\/app\/records\/[0-9a-f-]+$/)
     await expect(page.getByText('তথ্য নিশ্চিত হয়েছে')).toBeVisible()
     await expect(page.getByText('Omeprazole')).toBeVisible()

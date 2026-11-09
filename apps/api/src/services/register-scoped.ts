@@ -11,6 +11,7 @@ import {
   records,
   vaccinations,
 } from '@jotno/db/schema/records'
+import { reminderRecipients, reminders } from '@jotno/db/schema/reminders'
 import { searchChunks } from '@jotno/db/schema/search'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { Tx } from '../db'
@@ -33,7 +34,19 @@ export function registerRecordTables(): void {
   registerMemberScopedTable({ table: followUps, familyCol: followUps.familyId, memberCol: followUps.memberId })
   registerMemberScopedTable({ table: vaccinations, familyCol: vaccinations.familyId, memberCol: vaccinations.memberId })
   registerMemberScopedTable({ table: searchChunks, familyCol: searchChunks.familyId, memberCol: searchChunks.memberId })
+  registerMemberScopedTable({ table: reminders, familyCol: reminders.familyId, memberCol: reminders.memberId })
   registerMoveHook(async (tx, move) => {
+    // reminders travel with the member; only the member's own login keeps receiving them (04)
+    const moved = await tx.select({ id: reminders.id }).from(reminders).where(eq(reminders.memberId, move.memberId))
+    if (moved.length) {
+      const ids = moved.map((r) => r.id)
+      await tx.delete(reminderRecipients).where(inArray(reminderRecipients.reminderId, ids))
+      if (move.userId)
+        await tx
+          .insert(reminderRecipients)
+          .values(ids.map((reminderId) => ({ reminderId, userId: move.userId as string })))
+      else await tx.update(reminders).set({ active: false }).where(inArray(reminders.id, ids))
+    }
     // chat history belongs to the person: their threads follow them
     if (move.userId)
       await tx

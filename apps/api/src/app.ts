@@ -17,6 +17,7 @@ import { invitationRoutes } from './routes/invitations'
 import { meRoutes } from './routes/me'
 import { memberRoutes } from './routes/members'
 import { recordRoutes } from './routes/records'
+import { reminderRoutes } from './routes/reminders'
 import { reviewRoutes } from './routes/review'
 import { searchRoutes } from './routes/search'
 import { trackingRoutes } from './routes/tracking'
@@ -41,6 +42,7 @@ export function buildV1() {
     .route('/search', searchRoutes)
     .route('/chat', chatRoutes)
     .route('/', trackingRoutes)
+    .route('/', reminderRoutes)
     .route('/review', reviewRoutes)
 }
 

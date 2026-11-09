@@ -24,6 +24,7 @@ import { cn } from '~/lib/cn'
 import { haptic } from '~/lib/haptics'
 import { useFamily } from '~/lib/queries'
 import { fileSrc, rk, useEpisodes, useRecord } from '~/lib/record-queries'
+import { RecordReminderButton } from '../reminders/RecordReminderButton'
 import { EpisodeFormSheet } from './EpisodeFormSheet'
 import { RecordSections } from './RecordSections'
 import { recordTitle } from './record-display'
@@ -212,6 +213,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
                 </Card>
               ) : null}
               <RecordSections r={r} />
+              <RecordReminderButton r={r} />
             </div>
           </>
         )}

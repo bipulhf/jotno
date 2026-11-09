@@ -25,6 +25,7 @@ import { Route as AppCaptureRouteImport } from './routes/app/capture'
 import { Route as AppDirectoryRouteImport } from './routes/app/directory'
 import { Route as AppFamilyRouteImport } from './routes/app/family'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
+import { Route as AppRemindersRouteImport } from './routes/app/reminders'
 import { Route as AppSpendingRouteImport } from './routes/app/spending'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as AppAddManualRouteImport } from './routes/app/add/manual'
@@ -123,6 +124,11 @@ const AppFamilyRoute = AppFamilyRouteImport.update({
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppRemindersRoute = AppRemindersRouteImport.update({
+  id: '/reminders',
+  path: '/reminders',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSpendingRoute = AppSpendingRouteImport.update({
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/app/directory': typeof AppDirectoryRoute
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/reminders': typeof AppRemindersRoute
   '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
@@ -274,6 +281,7 @@ export interface FileRoutesByTo {
   '/app/capture': typeof AppCaptureRoute
   '/app/directory': typeof AppDirectoryRoute
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/reminders': typeof AppRemindersRoute
   '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
   '/app': typeof AppIndexRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/app/directory': typeof AppDirectoryRoute
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/reminders': typeof AppRemindersRoute
   '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
@@ -351,6 +360,7 @@ export interface FileRouteTypes {
     | '/app/directory'
     | '/app/family'
     | '/app/onboarding'
+    | '/app/reminders'
     | '/app/spending'
     | '/dev/ui'
     | '/app/'
@@ -386,6 +396,7 @@ export interface FileRouteTypes {
     | '/app/capture'
     | '/app/directory'
     | '/app/onboarding'
+    | '/app/reminders'
     | '/app/spending'
     | '/dev/ui'
     | '/app'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/app/directory'
     | '/app/family'
     | '/app/onboarding'
+    | '/app/reminders'
     | '/app/spending'
     | '/dev/ui'
     | '/app/'
@@ -571,6 +583,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/app/onboarding'
       preLoaderRoute: typeof AppOnboardingRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/reminders': {
+      id: '/app/reminders'
+      path: '/reminders'
+      fullPath: '/app/reminders'
+      preLoaderRoute: typeof AppRemindersRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/app/spending': {
@@ -735,6 +754,7 @@ interface AppRouteRouteChildren {
   AppDirectoryRoute: typeof AppDirectoryRoute
   AppFamilyRoute: typeof AppFamilyRouteWithChildren
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppRemindersRoute: typeof AppRemindersRoute
   AppSpendingRoute: typeof AppSpendingRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAddManualRoute: typeof AppAddManualRoute
@@ -757,6 +777,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppDirectoryRoute: AppDirectoryRoute,
   AppFamilyRoute: AppFamilyRouteWithChildren,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppRemindersRoute: AppRemindersRoute,
   AppSpendingRoute: AppSpendingRoute,
   AppIndexRoute: AppIndexRoute,
   AppAddManualRoute: AppAddManualRoute,

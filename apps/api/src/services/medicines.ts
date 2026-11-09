@@ -9,6 +9,7 @@ import { db } from '../db'
 import { AppError, notFound } from '../http/errors'
 import { familyMember } from './labs'
 import { recordChanged } from './record-events'
+import { deactivateForItem } from './reminders'
 
 const PHARMACY_CURRENT_DAYS = 7
 
@@ -76,5 +77,6 @@ export async function stopMedicine(actor: Actor, itemId: string): Promise<void> 
     .update(prescriptionItems)
     .set({ stoppedOn: today, endDate: row.p.endDate && row.p.endDate < today ? row.p.endDate : today })
     .where(eq(prescriptionItems.id, itemId))
+  await deactivateForItem(itemId)
   await recordChanged(row.p.recordId)
 }

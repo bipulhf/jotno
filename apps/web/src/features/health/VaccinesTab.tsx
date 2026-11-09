@@ -3,7 +3,7 @@ import { formatDate } from '@jotno/shared/format'
 import type { VaccineDoseDto, VaccineDoseStatus, VaccinesDto } from '@jotno/shared/types/health'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Plus, Syringe } from 'lucide-react'
+import { BellPlus, Plus, Syringe } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '~/components/ui/Button'
@@ -17,6 +17,7 @@ import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { enablePush } from '~/lib/push'
 import { hk, useVaccines } from './queries'
 
 const STATUS_CHIP = {
@@ -78,6 +79,18 @@ export function VaccinesTab({ memberId, canEdit }: { memberId: string; canEdit: 
       toast.error(errorMessage(e, t))
     } finally {
       setOptimistic(null)
+    }
+  }
+  const remindVisit = async (g: Visit) => {
+    const first = g.doses.find((d) => !d.given)
+    if (!first) return
+    try {
+      await enablePush()
+      await api.post('/reminders/vaccine', { memberId, scheduleItemId: first.scheduleItemId })
+      await qc.invalidateQueries({ queryKey: ['reminders'] })
+      toast.success(t('reminders.saved'))
+    } catch (e) {
+      toast.error(errorMessage(e, t))
     }
   }
   const save = async () => {
@@ -149,6 +162,16 @@ export function VaccinesTab({ memberId, canEdit }: { memberId: string; canEdit: 
                   </li>
                 ))}
               </ul>
+              {canEdit && g.date > addDays(toLocalDate(new Date()), 1) && g.doses.some((d) => !d.given) ? (
+                <Button
+                  variant="ghost"
+                  block
+                  icon={<BellPlus size={18} aria-hidden />}
+                  onClick={() => void remindVisit(g)}
+                >
+                  {t('reminders.vaccineRemind')}
+                </Button>
+              ) : null}
               {canEdit && g.date <= soon && g.doses.some((d) => !d.given) ? (
                 <Button variant="secondary" block onClick={() => setVisit(g)}>
                   {t('health.vax.markVisit')}

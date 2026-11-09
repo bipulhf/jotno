@@ -256,6 +256,62 @@ export const SHOTS: Shot[] = [
   { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  // ── phase 6 ──
+  { name: 'reminders', path: '/app/reminders', scenario: 'with_reminders', loginAs: '01711000001' },
+  {
+    name: 'reminders',
+    state: 'upcoming',
+    path: '/app/reminders',
+    scenario: 'with_reminders',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('radio', { name: /সামনে|Upcoming/ }).click()
+      await p.waitForTimeout(300)
+    },
+  },
+  { name: 'reminders', state: 'empty', path: '/app/reminders', scenario: 'family_basic', loginAs: '01711000001', widths: [320, 360, 768] },
+  {
+    name: 'reminders',
+    state: 'new-medicine',
+    path: '/app/reminders',
+    scenario: 'with_reminders',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /নতুন রিমাইন্ডার|New reminder/ }).click()
+      await p.getByRole('dialog').getByRole('button', { name: /^(ওষুধ|Medicine)$/ }).click()
+      await p.waitForTimeout(600)
+    },
+  },
+  {
+    name: 'reminders',
+    state: 'new',
+    path: '/app/reminders',
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /নতুন রিমাইন্ডার|New reminder/ }).click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(400)
+    },
+  },
+  {
+    name: 'record',
+    state: 'set-reminders',
+    path: (s) => `/app/records/${s.records.abbuRx}`,
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /রিমাইন্ডার দিন|Set reminders/ }).first().click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(400)
+    },
+  },
+  { name: 'settings', state: 'notifications', path: '/app/settings', scenario: 'with_reminders', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
+  { name: 'home', state: 'today', path: '/app', scenario: 'with_reminders', loginAs: '01711000001', widths: [320, 360, 768] },
   // ── phase 5 ──
   { name: 'member', state: 'overview', path: (s) => `/app/family/${s.members.ammu.memberId}`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
   { name: 'member', state: 'medicines', path: (s) => `/app/family/${s.members.abbu.memberId}?tab=medicines`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },

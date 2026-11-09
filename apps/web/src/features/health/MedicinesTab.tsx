@@ -3,7 +3,7 @@ import { formatDate } from '@jotno/shared/format'
 import type { MedicationDto } from '@jotno/shared/types/health'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Pill } from 'lucide-react'
+import { BellPlus, Pill } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '~/components/ui/Button'
@@ -13,9 +13,18 @@ import { ErrorState } from '~/components/ui/ErrorState'
 import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { ReminderSetupSheet, remindable } from '../reminders/ReminderSetupSheet'
 import { hk, useMedicines } from './queries'
 
-function MedRow({ m, onStop }: { m: MedicationDto; onStop?: (() => void) | undefined }) {
+function MedRow({
+  m,
+  onStop,
+  onRemind,
+}: {
+  m: MedicationDto
+  onStop?: (() => void) | undefined
+  onRemind?: (() => void) | undefined
+}) {
   const { t, locale } = useI18n()
   const until = m.stoppedOn
     ? t('health.med.stoppedOn', { date: formatDate(m.stoppedOn, locale) })
@@ -49,6 +58,11 @@ function MedRow({ m, onStop }: { m: MedicationDto; onStop?: (() => void) | undef
         >
           {t('health.med.source')}
         </Link>
+        {onRemind ? (
+          <Button variant="secondary" size="sm" icon={<BellPlus size={16} aria-hidden />} onClick={onRemind}>
+            {t('reminders.remind')}
+          </Button>
+        ) : null}
         {onStop ? (
           <Button variant="secondary" size="sm" onClick={onStop}>
             {t('health.med.stop')}
@@ -65,6 +79,7 @@ export function MedicinesTab({ memberId }: { memberId: string }) {
   const qc = useQueryClient()
   const q = useMedicines(memberId)
   const [stop, setStop] = useState<MedicationDto | null>(null)
+  const [remind, setRemind] = useState<MedicationDto | null>(null)
   if (q.isPending) return <ListSkeleton rows={3} label={t('state.loading')} />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   const { current, past } = q.data
@@ -85,7 +100,12 @@ export function MedicinesTab({ memberId }: { memberId: string }) {
         {current.length ? (
           <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {current.map((m) => (
-              <MedRow key={m.id} m={m} onStop={m.canEdit ? () => setStop(m) : undefined} />
+              <MedRow
+                key={m.id}
+                m={m}
+                onStop={m.canEdit ? () => setStop(m) : undefined}
+                onRemind={m.canEdit && remindable(m) ? () => setRemind(m) : undefined}
+              />
             ))}
           </ul>
         ) : (
@@ -108,6 +128,16 @@ export function MedicinesTab({ memberId }: { memberId: string }) {
         ))}
         {!past.length ? <p className="text-ink-2">{t('health.med.nonePast')}</p> : null}
       </section>
+      {remind ? (
+        <ReminderSetupSheet
+          open
+          onOpenChange={(o) => !o && setRemind(null)}
+          recordId={remind.recordId}
+          memberId={memberId}
+          medicines={[remind]}
+          followUp={null}
+        />
+      ) : null}
       <ConfirmSheet
         open={stop !== null}
         onOpenChange={(o) => !o && setStop(null)}

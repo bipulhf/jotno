@@ -1,0 +1,2 @@
+ALTER TABLE "reminders" ADD COLUMN "record_id" uuid;--> statement-breakpoint
+ALTER TABLE "reminders" ADD CONSTRAINT "reminders_record_id_records_id_fk" FOREIGN KEY ("record_id") REFERENCES "public"."records"("id") ON DELETE cascade ON UPDATE no action;

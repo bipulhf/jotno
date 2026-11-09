@@ -259,3 +259,17 @@ Format:
 ## 2026-11-09 — Lighthouse: three runs, median
 - Decision: LHCI collects 3 runs per URL and asserts on the median score (`aggregationMethod: "median"`), thresholds unchanged.
 - Reason: on the build machine a single run moved between 0.46 and 0.99 for the same build depending on other load; one run made the gate a coin toss.
+
+## 2026-11-09 — Reminders (phase 6)
+- The post-confirm reminder step is on (`FEATURES.reminderSuggestions`). E2E-301 gains the "Not now" step the testing catalogue already describes ("Confirm → reminder suggestion sheet → Not now").
+- Reminder schedules: `once` holds a list of instants (a follow-up fires the day before and on the day at 09:00); slot reminders read the family's slot times at send time, so editing slots moves them.
+- Recipients are chosen as family members who log in; the API maps them to their accounts. Default: the patient if they log in, else the creator.
+- Reminders link to their source record (`record_id`, cascade): its visibility decides who sees the reminder, and deleting the record deletes it. Item/follow-up links are `set null` so editing a record (which rewrites its items) keeps the reminder.
+- The minute tick looks back 15 minutes (catch-up after a restart) but never before the reminder existed; `(reminder_id, scheduled_for)` keeps each occurrence to one delivery. Stopping a medicine deactivates its reminders.
+- Snooze from the notification uses a signed token (HMAC, 24 h) so it works without an open page.
+- Per-kind notification preferences live on the user (`notification_prefs`, missing = on).
+
+## 2026-11-10 — Reminders: create sheet and "today"
+- The create sheet has the four kind chips of 02 §6.12. "Medicine" lists the member's current medicines that have dose times and makes the same reminders as the prescription sheet. "Doctor visit" is a one-time reminder of kind `follow_up` with no record behind it. "Vaccine" sends the user to the member's vaccine list, where every dose has its own "remind me the day before". "Something else" is a custom reminder, once or repeating. Alternative: a separate vaccine picker inside the sheet. Rejected because it duplicates the grouped EPI list, which already shows status.
+- `GET /reminders` also returns `today` (Asia/Dhaka, server clock). The page splits Today/Upcoming by it, so a phone with a wrong clock — or the frozen test clock — sorts reminders the same way the server sends them.
+- "Paused" is "থামানো" in Bangla; "বন্ধ" is kept for notifications being off.

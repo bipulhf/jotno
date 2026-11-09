@@ -21,6 +21,7 @@ import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useUsage } from '~/lib/record-queries'
 import { applyTextSize, applyTheme, type TextSize, type ThemePref } from '~/lib/theme'
+import { NotificationSettings } from '../reminders/NotificationSettings'
 
 type EditKind = null | 'name' | 'email' | 'family'
 
@@ -157,6 +158,8 @@ export function SettingsPage() {
             <ListRowInner icon={<Users size={22} aria-hidden />} label={t('settings.membersRoles')} />
           </Link>
         </ListGroup>
+
+        <NotificationSettings isAdmin={isAdmin} family={family.data} />
 
         <section className="space-y-3">
           <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{t('settings.appearance')}</h2>

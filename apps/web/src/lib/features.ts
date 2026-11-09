@@ -4,5 +4,5 @@
  * returns `suggestedReminders`; the step turns on with reminders in phase 6.
  */
 export const FEATURES = {
-  reminderSuggestions: false,
+  reminderSuggestions: true,
 } as const

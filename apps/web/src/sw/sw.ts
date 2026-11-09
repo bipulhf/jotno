@@ -119,6 +119,7 @@ self.addEventListener('push', (event) => {
         tag?: string
         actions?: { action: string; title: string }[]
         data?: unknown
+        snoozeToken?: string
       }
     } catch {
       return { title: 'Jotno', body: event.data?.text() ?? '' }
@@ -130,7 +131,7 @@ self.addEventListener('push', (event) => {
       icon: '/icons/icon-192.png',
       badge: '/icons/badge-96.png',
       ...(data.tag ? { tag: data.tag } : {}),
-      data: { url: data.url ?? '/app', extra: data.data ?? null },
+      data: { url: data.url ?? '/app', extra: data.data ?? null, snoozeToken: data.snoozeToken ?? null },
       ...(data.actions ? { actions: data.actions } : {}),
     } as NotificationOptions),
   )
@@ -138,9 +139,16 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const data = (event.notification.data ?? {}) as { url?: string; extra?: { snoozeUrl?: string } | null }
-  if (event.action === 'snooze' && data.extra?.snoozeUrl) {
-    event.waitUntil(fetch(data.extra.snoozeUrl, { method: 'POST', headers: { 'x-jotno': '1' } }).then(() => undefined))
+  const data = (event.notification.data ?? {}) as { url?: string; snoozeToken?: string | null }
+  // "Snooze 15 min": the signed token in the payload works without an open page (03 §8)
+  if (event.action === 'snooze' && data.snoozeToken) {
+    event.waitUntil(
+      fetch('/api/v1/reminders/snooze-by-token', {
+        method: 'POST',
+        headers: { 'x-jotno': '1', 'content-type': 'application/json' },
+        body: JSON.stringify({ token: data.snoozeToken }),
+      }).then(() => undefined),
+    )
     return
   }
   const target = new URL(data.url ?? '/app', self.location.origin).href

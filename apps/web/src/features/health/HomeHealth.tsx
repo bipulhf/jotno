@@ -5,6 +5,8 @@ import { Link } from '@tanstack/react-router'
 import { CalendarClock, ChevronRight, Syringe, Wallet } from 'lucide-react'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { useI18n } from '~/i18n/context'
+import { dhakaDay, useReminders } from '../reminders/queries'
+import { ReminderRow } from '../reminders/ReminderRow'
 import { useComingUp, useMedicines, useSpending } from './queries'
 
 function CurrentMeds({ member }: { member: MemberDto }) {
@@ -127,15 +129,52 @@ function SpendingCard() {
   )
 }
 
+/** Today's next three reminders (02 §6.2 item 5). */
+function TodayReminders({ members }: { members: Map<string, MemberDto> }) {
+  const { t } = useI18n()
+  const q = useReminders()
+  const today = q.data?.today
+  const list = (q.data?.reminders ?? [])
+    .filter((r) => members.has(r.memberId) && r.active && r.next && dhakaDay(r.next) === today)
+    .slice(0, 3)
+  if (!list.length) return null
+  return (
+    <section aria-labelledby="home-today" className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h2 id="home-today" className="text-md font-semibold">
+          {t('reminders.today')}
+        </h2>
+        <Link
+          to="/app/reminders"
+          className="press inline-flex min-h-11 items-center px-2 text-sm font-semibold text-primary"
+        >
+          {t('reminders.seeAll')}
+        </Link>
+      </div>
+      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+        {list.map((r) => (
+          <ReminderRow key={r.id} reminder={r} member={members.get(r.memberId)} showRecipients={false} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** Home (02 §6.2 item 6): current medicines when one member is picked, else "Coming up". */
 export function HomeHealth({ member, members }: { member: string | null; members: Map<string, MemberDto> }) {
   const m = member ? members.get(member) : undefined
   return m ? (
-    <CurrentMeds member={m} />
+    <>
+      <TodayReminders members={new Map([[m.id, m]])} />
+      <CurrentMeds member={m} />
+    </>
   ) : (
     <>
-      <ComingUp members={members} />
-      <SpendingCard />
+      <TodayReminders members={members} />
+      <>
+        <ComingUp members={members} />
+        <SpendingCard />
+      </>
     </>
   )
 }

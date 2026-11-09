@@ -30,13 +30,13 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
   const isActive = useIsActive()
   const [home, records, ask, family] = NAV_ITEMS as [NavItem, NavItem, NavItem, NavItem]
   const badgeLabel = t('nav.toReviewBadge', { count: reviewCount })
+  // Family-wide pages reached from the Family tab keep it highlighted.
+  const underFamily = () =>
+    isActive({ to: '/app/spending' }) || isActive({ to: '/app/directory' }) || isActive({ to: '/app/reminders' })
 
   const bottomItem = (item: NavItem) => {
     // Settings lives under Family on phones, so Family stays highlighted there.
-    const active =
-      isActive(item) ||
-      (item.key === 'family' &&
-        (isActive({ to: '/app/settings' }) || isActive({ to: '/app/spending' }) || isActive({ to: '/app/directory' })))
+    const active = isActive(item) || (item.key === 'family' && (isActive({ to: '/app/settings' }) || underFamily()))
     const Icon = item.icon
     return (
       <Link
@@ -66,7 +66,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
     rail: boolean,
     label = t(`nav.${item.key}`),
   ) => {
-    const active = isActive(item)
+    const active = isActive(item) || (item.key === 'family' && underFamily())
     const Icon = item.icon
     return (
       <Link

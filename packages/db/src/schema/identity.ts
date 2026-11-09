@@ -81,6 +81,8 @@ export const users = pgTable('users', {
   locale: localeEnum('locale').notNull().default('bn'),
   theme: themeEnum('theme').notNull().default('system'),
   textSize: textSizeEnum('text_size').notNull().default('default'),
+  /** Push kinds the user wants (02 §6.15 notification settings); missing key = on. */
+  notificationPrefs: jsonb('notification_prefs').$type<Record<string, boolean>>().notNull().default(sql`'{}'::jsonb`),
   isPlatformAdmin: boolean('is_platform_admin').notNull().default(false),
   consentTermsAt: ts('consent_terms_at').notNull(),
   consentAiAt: ts('consent_ai_at').notNull(),

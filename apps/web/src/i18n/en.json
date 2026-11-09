@@ -731,7 +731,8 @@
     "slot": {
       "morning": "Morning",
       "noon": "Noon",
-      "night": "Night"
+      "night": "Night",
+      "evening": "Evening"
     },
     "timing": {
       "before_meal": "Before meal",
@@ -1071,5 +1072,108 @@
       "comingUp": "Coming up",
       "followUp": "Doctor follow-up"
     }
+  },
+  "reminders": {
+    "title": "Reminders",
+    "show": "Show",
+    "today": "Today",
+    "upcoming": "Upcoming",
+    "paused": "Paused",
+    "seeAll": "All reminders",
+    "empty": {
+      "today": "No more reminders today",
+      "upcoming": "No upcoming reminders",
+      "paused": "No paused reminders"
+    },
+    "emptyBody": "Set reminders from a prescription, a follow-up or a vaccine — or add your own.",
+    "kind": {
+      "medicine": "Medicine",
+      "follow_up": "Doctor visit",
+      "vaccine": "Vaccine",
+      "custom": "Personal"
+    },
+    "new": "New reminder",
+    "set": "Set reminders",
+    "setTitle": "Set reminders?",
+    "setBody": "We'll send a notification at each time. You can change or stop them any time.",
+    "medicines": "Medicines",
+    "followUpOption": "Follow-up on {date} (the day before and on the day, 9 AM)",
+    "recipients": "Who gets the notification",
+    "recipientsHint": "Only members who log in can get notifications.",
+    "saved": "Reminders set",
+    "remind": "Remind",
+    "vaccineRemind": "Remind me the day before",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedDone": "Reminder paused",
+    "resumed": "Reminder resumed",
+    "deleteTitle": "Delete this reminder?",
+    "deleteBody": "No more notifications will be sent for it.",
+    "titleLabel": "What to remind",
+    "titleNeeded": "Write what to remind about",
+    "date": "Date",
+    "time": "Time",
+    "repeat": "Repeat",
+    "repeats": {
+      "none": "Once",
+      "day": "Every day",
+      "week": "Every week",
+      "month": "Every month"
+    },
+    "slots": "Family reminder times",
+    "slotsHint": "Medicine reminders use these times for morning, noon, evening and night doses.",
+    "slotsSave": "Save times",
+    "slotsSaved": "Reminder times saved",
+    "push": {
+      "ask": "Turn on notifications on this phone to get reminders.",
+      "enable": "Turn on notifications",
+      "denied": "Notifications are blocked for Jotno in this browser. Allow them in the browser's site settings to get reminders.",
+      "unsupported": "This browser can't show notifications. Reminders are saved and will reach other family members' phones."
+    },
+    "ios": {
+      "title": "Add Jotno to your Home Screen to get reminders",
+      "step1": "Tap the Share button in Safari",
+      "step2": "Choose “Add to Home Screen”",
+      "step3": "Open Jotno from the new icon and turn on notifications"
+    },
+    "settings": {
+      "title": "Notifications",
+      "test": "Send a test notification",
+      "testSent": "Test notification sent",
+      "kinds": "Notify me about",
+      "state": {
+        "granted": "Notifications are on for this phone",
+        "default": "Notifications are off for this phone",
+        "denied": "Notifications are blocked",
+        "unsupported": "This browser can't show notifications",
+        "ios-install": "Install Jotno to get notifications"
+      },
+      "kind": {
+        "medicine": "Medicine times",
+        "follow_up": "Doctor visits",
+        "vaccine": "Vaccines",
+        "custom": "My own reminders",
+        "ready_to_check": "Documents ready to check",
+        "plan": "Plan and payment"
+      },
+      "testOff": "Turn notifications on to send a test"
+    },
+    "none": "No reminders yet",
+    "to": "To: {names}",
+    "tomorrow": "Tomorrow",
+    "kindLabel": "Reminder for",
+    "newKind": {
+      "medicine": "Medicine",
+      "follow_up": "Doctor visit",
+      "vaccine": "Vaccine",
+      "custom": "Something else"
+    },
+    "medNone": "{name} has no current medicine with dose times. Add a prescription and its medicines will show here.",
+    "vaccineHint": "Set vaccine reminders from the vaccine list — every dose still to come has “Remind me the day before”.",
+    "openVaccines": "Open the vaccine list",
+    "doctorLabel": "Which doctor, or what for",
+    "doctorNeeded": "Write which doctor, or what for",
+    "saveOne": "Save reminder",
+    "savedOne": "Reminder saved"
   }
 }

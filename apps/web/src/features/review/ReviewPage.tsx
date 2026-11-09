@@ -1,4 +1,5 @@
 import { toLocalDate } from '@jotno/shared/dates'
+import type { RecordDetailDto } from '@jotno/shared/types/records'
 import type { ConfirmResult, ReviewDto } from '@jotno/shared/types/review'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -27,6 +28,7 @@ import { cn } from '~/lib/cn'
 import { FEATURES } from '~/lib/features'
 import { haptic } from '~/lib/haptics'
 import { useFamily } from '~/lib/queries'
+import { ReminderSetupSheet } from '../reminders/ReminderSetupSheet'
 import { EpisodeSuggestSheet } from './PostConfirmSheets'
 import { ReviewBanners } from './ReviewBanners'
 import { stateFromDraft } from './review-state'
@@ -52,6 +54,13 @@ export function ReviewPage({ recordId }: { recordId: string }) {
   const [del, setDel] = useState(false)
   const [result, setResult] = useState<ConfirmResult | null>(null)
   const [newEpisode, setNewEpisode] = useState(false)
+  // post-confirm steps: reminders first (when the prescription has any), then "add to an illness"
+  const [step, setStep] = useState<'reminders' | 'episode' | null>(null)
+  const confirmed = useQuery({
+    queryKey: ['records', 'detail', recordId, 'after-confirm'],
+    enabled: step === 'reminders',
+    queryFn: () => api.get<RecordDetailDto>(`/records/${recordId}`),
+  })
   const data = q.data
   const draft = data?.draft ?? null
 
@@ -120,9 +129,9 @@ export function ReviewPage({ recordId }: { recordId: string }) {
       })
       haptic(10)
       setResult(r)
-      // reminder step (phase 6) comes first when enabled; until then only "add to an illness"
-      if (FEATURES.reminderSuggestions && r.suggestedReminders.length) return
-      if (!r.episodeSuggestions.length) await done()
+      if (FEATURES.reminderSuggestions && r.suggestedReminders.length) return setStep('reminders')
+      if (r.episodeSuggestions.length) return setStep('episode')
+      await done()
     } catch (e) {
       toast.error(errorMessage(e, t))
     } finally {
@@ -302,9 +311,35 @@ export function ReviewPage({ recordId }: { recordId: string }) {
           />
         ) : null}
       </Sheet>
+      {confirmed.data ? (
+        <ReminderSetupSheet
+          open={step === 'reminders'}
+          onOpenChange={(o) => {
+            if (!o && step === 'reminders') setStep(null)
+          }}
+          recordId={recordId}
+          memberId={confirmed.data.memberId}
+          medicines={confirmed.data.medicines.map((m) => ({
+            id: m.id,
+            name: m.brand ? `${m.brand}${m.strength ? ` ${m.strength}` : ''}` : m.rawText,
+            dosePattern: m.dosePattern,
+            endDate: m.endDate,
+            isContinuing: m.isContinuing,
+            stoppedOn: m.stoppedOn,
+            timing: m.timing,
+          }))}
+          followUp={
+            confirmed.data.details.followUp?.dueDate ? { dueDate: confirmed.data.details.followUp.dueDate } : null
+          }
+          onDone={() => {
+            if (result?.episodeSuggestions.length) setStep('episode')
+            else void done()
+          }}
+        />
+      ) : null}
       <EpisodeSuggestSheet
         result={result}
-        open={Boolean(result?.episodeSuggestions.length) && !newEpisode}
+        open={step === 'episode' && Boolean(result?.episodeSuggestions.length) && !newEpisode}
         onPick={(id) => void done(id)}
         onCreate={() => setNewEpisode(true)}
         onSkip={() => void done()}

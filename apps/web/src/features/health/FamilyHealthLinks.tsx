@@ -1,6 +1,6 @@
 import { formatTaka } from '@jotno/shared/format'
 import { useNavigate } from '@tanstack/react-router'
-import { Stethoscope, Wallet } from 'lucide-react'
+import { Bell, Stethoscope, Wallet } from 'lucide-react'
 import { ListGroup, ListRowButton } from '~/components/ui/ListRow'
 import { useI18n } from '~/i18n/context'
 import { useSpending } from './queries'
@@ -21,6 +21,11 @@ export function FamilyHealthLinks() {
             : undefined
         }
         onClick={() => void navigate({ to: '/app/spending' })}
+      />
+      <ListRowButton
+        icon={<Bell size={22} aria-hidden />}
+        label={t('reminders.title')}
+        onClick={() => void navigate({ to: '/app/reminders' })}
       />
       <ListRowButton
         icon={<Stethoscope size={22} aria-hidden />}

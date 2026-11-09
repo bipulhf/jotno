@@ -45,7 +45,11 @@ const COPY = {
 
 /** "{N} document(s) ready to check" to the uploader, coalesced within 60 s (05 §1.5.10). */
 export async function notifyReviewReady(userId: string): Promise<void> {
-  const [u] = await db().select({ locale: users.locale }).from(users).where(eq(users.id, userId))
+  const [u] = await db()
+    .select({ locale: users.locale, prefs: users.notificationPrefs })
+    .from(users)
+    .where(eq(users.id, userId))
+  if (u?.prefs.ready_to_check === false) return
   const locale = u?.locale ?? 'bn'
   if (env().PUSH_MODE === 'sink') {
     const since = new Date(clock.nowMs() - 60_000)

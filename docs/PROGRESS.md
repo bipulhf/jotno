@@ -46,7 +46,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 3 AI extraction & review | done | phase-3 | pass | 63 | 99.7% / 94.8% | done (19 issues; 9 major fixed, 2 minor fixed, 6 minor deferred, 2 no change) | / perf 99, /login perf 92; a11y 100; bp 100 (first run 71/72 under load avg ~4.8, re-run) |
 | 4 Search & Ask | done | phase-4 | pass | 79 | 99.7% / 93.4% | done (23 issues; 8 major fixed, 9 minor fixed, 5 minor deferred, 1 no change) | / perf 99, /login perf 92; a11y 100; bp 100 |
 | 5 Health tracking | done | phase-5 | pass | 88 | 99.7% / 94.1% | done (23 issues; 2 blocking + 11 major fixed or scheduled, 6 minor fixed, 4 minor deferred) | / perf 98, /login perf 89 (median of 3); a11y 100; bp 100 |
-| 6 Reminders & push | not started | | | | | | |
+| 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
 | 7 Share, emergency, offline, lock | not started | | | | | | |
 | 8 Plans, admin, lifecycle | not started | | | | | | |
 | 9 Polish & deploy | not started | | | | | | |
@@ -58,17 +58,20 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 5 — Health tracking — done. Slices:
-- [x] API: lab tests list + series (canonical units, band from the latest report, facility per point), shared with chat tools
-- [x] API: medicines current/past (durations, "continue", pharmacy last 7 days) + mark stopped
-- [x] API: vaccines — EPI tracking from DOB (under 5), statuses with the clock, mark given → vaccination record; manual vaccines
-- [x] API: spending summary (range, month bars, member/category/episode, claimable-not-claimed) ; claim edits via record patch
-- [x] API: doctors & facilities directory with visit counts, edit, merge
-- [x] API: Home "coming up" (follow-ups + vaccine doses in 14 days) and current medicines
-- [x] web: member page tabs (Overview · Records · Medicines · Tests · Vaccines · Spending), lab trend page, spending page, directory, Home sections
-- [x] tests: API + matrix, e2e 501–505, ux-shots, gates
+Phase 6 — Reminders & push — done. Slices:
+- [x] schema: reminders, recipients, deliveries (unique per occurrence), user notification prefs; record link for visibility
+- [x] shared: schedules (slots / once / repeat, Asia/Dhaka), medicine/follow-up/vaccine schedule builders
+- [x] API: reminders from a record (medicines + follow-up), vaccine, custom/doctor visit; list/pause/resume/delete; snooze (session + signed token); family slot times; push subscribe/test; prefs
+- [x] jobs: reminder_tick every minute with 15 min catch-up; web push (VAPID) or sink in tests; expired subscriptions removed
+- [x] web: post-confirm reminder sheet, record "Set reminders", Medicines/Vaccines actions, Reminders page, create sheet with kind chips, Settings → Notifications, Home Today; permission asked only in context, iOS install guide
+- [x] tests: API + matrix, e2e 601–604, ux-shots, gates
 
 ## Phase log
+### Phase 6 — Reminders & push (done)
+- Reminders from prescriptions (one per medicine, family slot times), follow-ups (the day before and on the day at 09:00), EPI doses (the day before) and hand-added ones (doctor visit or anything, once or repeating), with recipients picked from members who log in.
+- A minute tick sends each occurrence once (15 min catch-up), honouring per-kind preferences; snooze from the notification uses a signed token. Pause/resume/delete; stopping a medicine ends its reminder; moving a record moves its reminders.
+- Web push via VAPID (`PUSH_MODE=webpush`), sink in tests. Permission is asked when a reminder is set, never on load; iOS Safari outside the installed app gets the install guide.
+- Gate: verify pass (unit 305, web 40, api 100, e2e 96 across 4 projects); coverage 99.6% / 93.3%; UX review `docs/ux-review/phase-6.md`; LHCI (median of 3) / 99, /login 96.
 ### Phase 5 — Health tracking (done)
 - Member page tabs (Overview · Records · Medicines · Tests · Vaccines · Spending) with a compact hero outside Overview.
 - Medicines current/past from durations, "continue" and recent pharmacy entries; mark as stopped. Tests list with sparklines; trend page (canonical units, report range band, presets, table view, tap a point → report).
@@ -137,7 +140,10 @@ _(item · what was tried · next idea)_
 - "+880" adornment + "01XXX" placeholder redundancy · phone fields · phase 1
 - Set-password: log out button indent, link the policies · set-password · phase 1
 - Invitation card buttons wrap unevenly at 320 · home · phase 1
-- Member strip lacks a "more to scroll" hint at 320 · home · phase 1
+- Member strip lacks a "more to scroll" hint at 320 · home, new reminder · phase 1/6
+- Notification settings: header status repeats the blocked notice · settings · phase 6
+- Avatar initials small/faint in dark mode · shared · phase 6
+- Home Today rows not tappable · home · phase 6
 
 ## Known limitations
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.
