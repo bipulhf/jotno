@@ -60,16 +60,14 @@ export async function signup(input: Signup, ctx: ReqCtx): Promise<{ token: strin
       })
       .returning({ id: families.id })
     if (!family) throw new Error('family insert failed')
-    await tx
-      .insert(members)
-      .values({
-        familyId: family.id,
-        userId: user.id,
-        role: 'owner',
-        displayName: input.name,
-        relation: 'self',
-        colorIndex: 0,
-      })
+    await tx.insert(members).values({
+      familyId: family.id,
+      userId: user.id,
+      role: 'owner',
+      displayName: input.name,
+      relation: 'self',
+      colorIndex: 0,
+    })
     await securityEvent(user.id, 'signup', ctx, tx)
     const session = await createSession(user.id, { remember: true, ...ctx }, tx)
     return { userId: user.id, token: session.token }
