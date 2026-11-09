@@ -1,0 +1,172 @@
+import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
+import type { ChatModel } from '@jotno/ai/types'
+import type { ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto, LabSeriesDto } from '@jotno/shared/types/chat'
+import type { SearchResultDto, UsageDto } from '@jotno/shared/types/records'
+import { setChatModelForTests } from '../src/services/ai'
+import { type Client, errCode, type FamilyBasic, loginAs, resetAll, runJobs, seed } from './helpers'
+
+type Fam = FamilyBasic & { records: { bipulNapa: string; abbuPrivate: string; abbuEcg: string } }
+let fam: Fam
+let owner: Client
+let abbu: Client
+
+beforeAll(async () => {
+  await resetAll()
+  fam = await seed<Fam>('family_with_records')
+  owner = await loginAs('01711000001')
+  abbu = await loginAs('01711000003')
+})
+afterEach(() => setChatModelForTests(null))
+
+const search = (c: Client, qs: string) => c.get<SearchResultDto>(`/api/v1/search?${qs}`)
+
+async function ask(c: Client, threadId: string, question: string) {
+  const res = await c.raw('POST', `/api/v1/chat/threads/${threadId}/messages`, { text: question })
+  if (res.status !== 200)
+    return { status: res.status, events: [] as ChatStreamEvent[], text: '', body: await res.json() }
+  const raw = await res.text()
+  const events = raw
+    .split('\n')
+    .filter((l) => l.startsWith('data: '))
+    .map((l) => JSON.parse(l.slice(6)) as ChatStreamEvent)
+  const text = events.map((e) => (e.type === 'delta' ? e.text : '')).join('')
+  return { status: 200, events, text, body: null }
+}
+const newThread = async (c: Client) => (await c.post<ChatThreadDto>('/api/v1/chat/threads')).body.id
+
+describe('search (results mode)', () => {
+  test('"napa" and "নাপা" both find the pharmacy entry; member filter narrows', async () => {
+    const en = await search(owner, 'q=napa')
+    expect(en.status).toBe(200)
+    expect(en.body.items.map((i) => i.id)).toContain(fam.records.bipulNapa)
+    expect(en.body.terms).toEqual(['napa'] as string[])
+    const bn = await search(owner, `q=${encodeURIComponent('নাপা')}`)
+    expect(bn.body.items.map((i) => i.id)).toContain(fam.records.bipulNapa)
+    const onlyAyaan = await search(owner, `q=napa&members=${fam.members.ayaan.memberId}`)
+    expect(onlyAyaan.body.items.length).toBeGreaterThan(0)
+    expect(onlyAyaan.body.items.every((i) => i.memberId === fam.members.ayaan.memberId)).toBe(true)
+  })
+
+  test('relation words and test names reach the right member; snippets show the matching line', async () => {
+    const r = await search(owner, `q=${encodeURIComponent('আম্মু HbA1c')}`)
+    expect(r.body.items.length).toBeGreaterThan(0)
+    expect(r.body.items[0]?.memberId).toBe(fam.members.ammu.memberId)
+    expect(r.body.items[0]?.snippet).toContain('HbA1c')
+  })
+
+  test('date range and type filters; empty query lists chronologically', async () => {
+    const r = await search(owner, 'q=hba1c&from=2026-01-01&to=2026-12-31&types=test_report')
+    expect(r.body.items.length).toBeGreaterThan(0)
+    for (const i of r.body.items) {
+      expect(i.type).toBe('test_report')
+      expect((i.recordDate ?? '') >= '2026-01-01').toBe(true)
+    }
+    const all = await search(owner, `members=${fam.members.ayaan.memberId}`)
+    const dates = all.body.items.map((i) => i.recordDate ?? '')
+    expect(dates).toEqual([...dates].sort().reverse())
+  })
+
+  test('private record: hidden from the owner, found by its own member; other family sees nothing', async () => {
+    const o = await search(owner, 'q=sergel')
+    expect(o.body.items.map((i) => i.id)).not.toContain(fam.records.abbuPrivate)
+    const a = await search(abbu, 'q=sergel')
+    expect(a.body.items.map((i) => i.id)).toContain(fam.records.abbuPrivate)
+    await seed('second_family')
+    const karim = await loginAs('01811000001')
+    expect((await search(karim, 'q=napa')).body.items).toEqual([])
+  })
+
+  test('re-indexed after an edit (new notes are searchable)', async () => {
+    await owner.patch(`/api/v1/records/${fam.records.bipulNapa}`, { notes: 'zebracrossing headache' })
+    await runJobs()
+    const r = await search(owner, 'q=zebracrossing')
+    expect(r.body.items.map((i) => i.id)).toEqual([fam.records.bipulNapa])
+  })
+})
+
+describe('chat', () => {
+  test('Bangla trend question: streamed Bangla answer, chart event, citations only of returned records', async () => {
+    const t = await newThread(owner)
+    const r = await ask(owner, t, 'আম্মুর HbA1c কেমন বদলেছে?')
+    expect(r.status).toBe(200)
+    expect(r.text).toMatch(/[ঀ-৿]/)
+    expect(r.text).toContain('{{c:1}}')
+    const cites = r.events.filter((e) => e.type === 'citation')
+    expect(cites.length).toBeGreaterThanOrEqual(2)
+    const chart = r.events.find((e) => e.type === 'chart')
+    expect(chart).toMatchObject({ memberId: fam.members.ammu.memberId })
+    expect(r.events.at(-1)).toMatchObject({ type: 'done' })
+    const thread = await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)
+    expect(thread.body.messages.map((m) => m.role)).toEqual(['user', 'assistant'])
+    expect(thread.body.title).toBeTruthy()
+    expect(thread.body.messages[1]?.citations.length).toBe(cites.length)
+  })
+
+  test('English find question cites the ECG; private record never cited for the owner', async () => {
+    const t = await newThread(owner)
+    const ecg = await ask(owner, t, "Show Abbu's last ECG report")
+    const ids = ecg.events.flatMap((e) => (e.type === 'citation' ? [e.recordId] : []))
+    expect(ids).toContain(fam.records.abbuEcg)
+    const priv = await ask(owner, t, 'Show Abbu’s Sergel medicine')
+    const privIds = priv.events.flatMap((e) => (e.type === 'citation' ? [e.recordId] : []))
+    expect(privIds).not.toContain(fam.records.abbuPrivate)
+    expect(priv.text).not.toContain('Sergel')
+  })
+
+  test('spending and interaction answers; interaction ends with the doctor line in the same language', async () => {
+    const t = await newThread(owner)
+    const cost = await ask(owner, t, 'How much did we spend in 2026?')
+    expect(cost.text).toMatch(/৳[\d,]+/)
+    const bn = await ask(owner, t, 'আব্বু কি নতুন ওষুধ একসাথে খেতে পারবে?')
+    expect(bn.text.trim().endsWith('এ বিষয়ে আপনার ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।')).toBe(true)
+    const en = await ask(owner, t, 'Can Abbu take this together with his current medicines?')
+    expect(en.text.trim().endsWith('Please confirm with your doctor or pharmacist.')).toBe(true)
+  })
+
+  test('threads are private to their user; tools never reach another family', async () => {
+    const t = await newThread(owner)
+    await ask(owner, t, 'napa')
+    expect((await abbu.get(`/api/v1/chat/threads/${t}`)).status).toBe(404)
+    expect(
+      (await abbu.get<{ threads: ChatThreadDto[] }>('/api/v1/chat/threads')).body.threads.map((x) => x.id),
+    ).not.toContain(t)
+    expect((await ask(abbu, t, 'hello')).status).toBe(404)
+    const series = await owner.get<LabSeriesDto>(
+      `/api/v1/chat/lab-series?member=${fam.members.ammu.memberId}&test=hba1c`,
+    )
+    expect(series.body.points.length).toBe(6)
+    const karim = await loginAs('01811000001')
+    expect(
+      (await karim.get(`/api/v1/chat/lab-series?member=${fam.members.ammu.memberId}&test=hba1c`)).status,
+    ).toBeGreaterThanOrEqual(400)
+  })
+
+  test('emergency words get the 999 line first, without tools', async () => {
+    const t = await newThread(owner)
+    const r = await ask(owner, t, 'Abbu has chest pain right now')
+    expect(r.text.startsWith('Call 999')).toBe(true)
+    expect(r.events.some((e) => e.type === 'citation')).toBe(false)
+  })
+
+  test('quota: each question takes one AI question; at the limit the API refuses; model failure refunds', async () => {
+    const before = (await owner.get<UsageDto>('/api/v1/family/usage')).body.aiQuestions
+    const t = await newThread(owner)
+    await ask(owner, t, 'napa')
+    expect((await owner.get<UsageDto>('/api/v1/family/usage')).body.aiQuestions).toBe(before + 1)
+
+    const failing: ChatModel = { run: async () => Promise.reject(new Error('boom')) }
+    setChatModelForTests(failing)
+    const f = await ask(owner, t, 'napa again')
+    expect(f.events.at(-1)).toMatchObject({ type: 'error', code: 'AI_ERROR' })
+    expect((await owner.get<UsageDto>('/api/v1/family/usage')).body.aiQuestions).toBe(before + 1)
+    setChatModelForTests(null)
+
+    await seed('quota_almost_full')
+    const usage = (await owner.get<UsageDto>('/api/v1/family/usage')).body
+    expect(usage.aiQuestions).toBe(usage.aiQuestionsLimit - 1)
+    expect((await ask(owner, t, 'napa')).status).toBe(200)
+    const blocked = await ask(owner, t, 'napa')
+    expect(blocked.status).toBe(429)
+    expect(errCode({ status: 429, body: blocked.body, headers: new Headers() })).toBe('AI_QUESTION_LIMIT')
+  })
+})

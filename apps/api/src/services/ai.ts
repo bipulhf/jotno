@@ -1,7 +1,13 @@
 import { join } from 'node:path'
+import { AnthropicChatModel } from '@jotno/ai/anthropic/chat'
+import { FakeChatModel } from '@jotno/ai/fake/chat'
+import { FakeEmbedder } from '@jotno/ai/fake/embedder'
 import { FakeExtractor } from '@jotno/ai/fake/extractor'
+import { FakeTitler } from '@jotno/ai/fake/titler'
+import { OpenAIEmbedder } from '@jotno/ai/openai/embedder'
 import { OpenAIExtractor } from '@jotno/ai/openai/extractor'
-import type { DocumentExtractor, Usage } from '@jotno/ai/types'
+import { OpenAITitler } from '@jotno/ai/openai/titler'
+import type { ChatModel, DocumentExtractor, Embedder, Titler, Usage } from '@jotno/ai/types'
 import { aiModelPrices, aiUsageLog } from '@jotno/db/schema/ai'
 import { aiConfigured } from '@jotno/shared/env'
 import { eq } from 'drizzle-orm'
@@ -32,6 +38,45 @@ export function getExtractor(): DocumentExtractor {
 
 export function setExtractorForTests(x: DocumentExtractor | null): void {
   extractor = x
+}
+
+let embedder: Embedder | null = null
+let chatModel: ChatModel | null = null
+let titler: Titler | null = null
+
+export function getEmbedder(): Embedder {
+  if (!embedder) {
+    const e = env()
+    embedder =
+      e.AI_PROVIDER === 'live' && e.OPENAI_API_KEY
+        ? new OpenAIEmbedder(e.OPENAI_API_KEY, e.OPENAI_EMBEDDING_MODEL, e.EMBEDDING_DIMENSIONS)
+        : new FakeEmbedder(e.EMBEDDING_DIMENSIONS)
+  }
+  return embedder
+}
+
+export function getChatModel(): ChatModel {
+  if (!chatModel) {
+    const e = env()
+    chatModel =
+      e.AI_PROVIDER === 'live' ? new AnthropicChatModel(e.ANTHROPIC_API_KEY, e.ANTHROPIC_MODEL) : new FakeChatModel()
+  }
+  return chatModel
+}
+
+export function getTitler(): Titler {
+  if (!titler) {
+    const e = env()
+    titler =
+      e.AI_PROVIDER === 'live' && e.OPENAI_API_KEY && e.OPENAI_SMALL_MODEL
+        ? new OpenAITitler(e.OPENAI_API_KEY, e.OPENAI_SMALL_MODEL)
+        : new FakeTitler()
+  }
+  return titler
+}
+
+export function setChatModelForTests(m: ChatModel | null): void {
+  chatModel = m
 }
 
 type Purpose = (typeof aiUsageLog.$inferInsert)['purpose']

@@ -237,3 +237,15 @@ Format:
 - Search: brand/generic prefix + trigram through the GIN indexes, aliases as a separate small set (≈400 ms → ≈10 ms); one entry per product even when several plants are registered; suggestions show the short maker name. The extraction matcher uses the same shape and looks at 40 candidates before preferring the strength that agrees.
 - Not included: prices (not in the export) and Bangla names for most brands (aliases exist only for the sample brands).
 - Affects: packages/db (schema, migration 0006, seed, importer), drugs + drug-match services, DrugAutocomplete.
+
+## 2026-11-09 — Lab reference ranges are stored as printed
+- Decision: `lab_results.ref_low/ref_high` hold the range in the report's own unit (same unit as `value_num`/`unit_raw`); charts scale the band when they plot canonical values. Previously ranges were converted to canonical units (and lost for unmatched tests), so detail pages showed "140 mg/dL" beside "3.89–6.11" and re-saving a record converted twice.
+- Reason: what the family sees must match the paper; one conversion point (charts) avoids drift.
+- Affects: record-details writer, chat lab-series tool, RecordSections (range now shows its unit).
+
+## 2026-11-09 — Ask tab details
+- Chat history lives behind a history icon in the app bar (02 §6.7 says ☰ drawer); a "New chat" icon sits beside it when a thread is open. The ☰ glyph reads as site navigation, which the bottom nav already provides.
+- Citations: small [n] markers inline, a tappable chip per source at the end of the paragraph where it is first cited (chips mid-sentence broke reading at 320 px).
+- The chat composer and the search box are labelled for screen readers and show a placeholder; the search box keeps a search icon. Both follow the platform chat/search pattern rather than a visible field label (02 §4.4 rule applies to forms).
+- The bottom nav hides while the on-screen keyboard is open, on every screen.
+- Inline lab charts are a small hand-drawn SVG at real pixel size (no chart library on the chat route).

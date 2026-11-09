@@ -37,6 +37,8 @@ export type RecordCardProps = {
   thumbnailUrl?: string | null
   variant?: 'full' | 'compact'
   trailing?: ReactNode
+  /** Matching text from search, already highlighted. */
+  snippet?: ReactNode
   className?: string | undefined
 }
 
@@ -54,6 +56,7 @@ export function RecordCard({
   thumbnailUrl,
   variant = 'full',
   trailing,
+  snippet,
   className,
 }: RecordCardProps) {
   const Icon = RECORD_ICON[kind]
@@ -95,6 +98,7 @@ export function RecordCard({
           <span className="tabular">{dateLabel}</span>
         </p>
         {meta && !compact ? <p className="line-clamp-1 text-sm text-ink-2">{meta}</p> : null}
+        {snippet ? <p className="mt-1 line-clamp-2 text-sm break-words text-ink">{snippet}</p> : null}
         {(episode || privateLabel || needsCheckLabel) && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {needsCheckLabel ? <Chip variant="needsCheck">{needsCheckLabel}</Chip> : null}

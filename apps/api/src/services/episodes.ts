@@ -9,6 +9,7 @@ import type { Actor } from '../authz/actor'
 import { canManageRecordsOf, memberForRecords, visibleRecordsWhere } from '../authz/records'
 import { db } from '../db'
 import { AppError, notFound } from '../http/errors'
+import { recordChanged } from './record-events'
 
 /** Subqueries use explicit aliases: drizzle doesn't qualify columns inside raw select expressions. */
 const visibleInner = (actor: Actor) =>
@@ -91,12 +92,21 @@ export async function updateEpisode(
     .update(episodes)
     .set({ ...input, updatedAt: clock.now() })
     .where(eq(episodes.id, id))
+  if (input.title !== undefined) await reindexEpisode(id)
   return getEpisode(actor, id)
 }
 
 export async function deleteEpisode(actor: Actor, id: string): Promise<void> {
   await editableEpisode(actor, id)
+  const linked = await db().select({ id: records.id }).from(records).where(eq(records.episodeId, id))
   await db().delete(episodes).where(eq(episodes.id, id))
+  for (const r of linked) await recordChanged(r.id)
+}
+
+/** Search text names the episode; re-index its records when the title changes. */
+async function reindexEpisode(id: string): Promise<void> {
+  const linked = await db().select({ id: records.id }).from(records).where(eq(records.episodeId, id))
+  for (const r of linked) await recordChanged(r.id)
 }
 
 /** Attach records (same member, visible, editable) to an episode. */
@@ -108,6 +118,7 @@ export async function addRecordsToEpisode(actor: Actor, id: string, recordIds: s
     .where(and(inArray(records.id, recordIds), visibleRecordsWhere(actor)))
   if (rows.length !== new Set(recordIds).size || rows.some((r) => r.memberId !== ep.memberId)) throw notFound()
   await db().update(records).set({ episodeId: id, updatedAt: clock.now() }).where(inArray(records.id, recordIds))
+  for (const r of recordIds) await recordChanged(r)
 }
 
 export async function removeRecordFromEpisode(actor: Actor, id: string, recordId: string): Promise<void> {
@@ -118,4 +129,5 @@ export async function removeRecordFromEpisode(actor: Actor, id: string, recordId
     .where(and(eq(records.id, recordId), eq(records.episodeId, id), visibleRecordsWhere(actor)))
     .returning({ id: records.id })
   if (!r.length) throw notFound()
+  await recordChanged(recordId)
 }

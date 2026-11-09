@@ -2,13 +2,16 @@
   "name": "@jotno/ai",
   "private": true,
   "type": "module",
-  "exports": { "./*": "./src/*.ts" },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "eval:extraction": "bun run eval/extraction.ts",
     "eval:chat": "bun run eval/chat.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
     "@jotno/shared": "workspace:*",
     "zod": "4.6.7"
   }

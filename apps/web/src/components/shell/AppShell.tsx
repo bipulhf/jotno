@@ -2,6 +2,7 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
+import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useI18n } from '~/i18n/context'
 import { setApiErrorHandler } from '~/lib/api'
 import { familyQuery, meQuery } from '~/lib/queries'
@@ -38,6 +39,8 @@ function ShellInner() {
     /\/(review\/[^/]+|capture|lock|onboarding|add\/)/.test(pathname) ||
     /\/app\/(family\/(add|[^/]+\/edit)|settings\/password|records\/[^/]+\/edit)$/.test(pathname)
   usePrefsSync()
+  // the bottom nav steps aside while the on-screen keyboard is up (forms and the chat composer need the room)
+  const keyboard = useKeyboardInset()
   const family = useQuery(familyQuery)
   const me = useQuery(meQuery)
   const inbox = useInbox()
@@ -58,7 +61,7 @@ function ShellInner() {
       </div>
       <AppNav
         onAdd={() => setAddOpen(true)}
-        hidden={hideNav}
+        hidden={hideNav || keyboard > 0}
         reviewCount={(inbox.data?.counts.ready ?? 0) + (inbox.data?.counts.failed ?? 0)}
       />
       <AddSheet open={addOpen} onOpenChange={setAddOpen} family={family.data} myMemberId={me.data?.memberId} />

@@ -10,6 +10,7 @@ import { hashPassword } from '../auth/password'
 import { type Actor, isFamilyAdmin } from '../authz/actor'
 import { type DbOrTx, db } from '../db'
 import { AppError, notFound } from '../http/errors'
+import { reindexMembers } from './indexing'
 import { inviteExistingUser } from './invitations'
 import { toMemberDto } from './member-dto'
 import { assertMemberCapacity, familyPlan } from './plans'
@@ -166,6 +167,8 @@ export async function updateMember(actor: Actor, memberId: string, input: Update
   }
   const [m] = await db().update(members).set(patch).where(eq(members.id, memberId)).returning()
   if (!m) throw notFound()
+  // search text carries the member's name and relation words
+  if (input.name !== undefined || input.relation !== undefined) await reindexMembers([memberId])
   return toMemberDto(m, row.phone ? { phone: row.phone } : null, { revealPhone: reveal(actor, memberId) })
 }
 

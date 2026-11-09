@@ -256,6 +256,94 @@ export const SHOTS: Shot[] = [
   { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  // ── phase 4 ──
+  { name: 'ask', state: 'results-empty', path: '/app/ask?mode=results', scenario: 'family_with_records', loginAs: '01711000001', widths: [360, 1366] },
+  {
+    name: 'ask',
+    state: 'results',
+    path: '/app/ask?mode=results',
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    prepare: async (p) => {
+      await p.getByRole('searchbox').fill('napa')
+      await p.getByRole('list', { name: /খোঁজার ফলাফল|Search results/ }).waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'ask',
+    state: 'filter-sheet',
+    path: '/app/ask?mode=results',
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /^(তারিখ|Date)/ }).click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
+  { name: 'ask', state: 'chat-empty', path: '/app/ask?mode=chat', scenario: 'family_with_records', loginAs: '01711000001' },
+  { name: 'ask', state: 'chat-history', path: (s) => `/app/ask?mode=chat&thread=${s.threadId}`, scenario: 'chat_history', loginAs: '01711000001', fullPage: true },
+  {
+    name: 'ask',
+    state: 'chat-keyboard',
+    path: (s) => `/app/ask?mode=chat&thread=${s.threadId}`,
+    scenario: 'chat_history',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    keyboard: true,
+    prepare: async (p) => {
+      await p.getByRole('textbox', { name: /আপনার প্রশ্ন|Your question/ }).focus()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'ask',
+    state: 'threads',
+    path: (s) => `/app/ask?mode=chat&thread=${s.threadId}`,
+    scenario: 'chat_history',
+    loginAs: '01711000001',
+    widths: [360, 1366],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /আগের চ্যাট|Chats/ }).click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'ask',
+    state: 'citation-sheet',
+    path: (s) => `/app/ask?mode=chat&thread=${s.threadId}`,
+    scenario: 'chat_history',
+    loginAs: '01711000001',
+    widths: [360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /Ammu/ }).first().click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(600)
+    },
+  },
+  {
+    name: 'ask',
+    state: 'limit',
+    path: '/app/ask?mode=chat',
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [360],
+    reseed: true,
+    prepare: async (p) => {
+      await p.request.post(new URL('/api/__test/seed', p.url()).toString(), { data: { scenario: 'quota_almost_full' } })
+      await p.reload({ waitUntil: 'networkidle' })
+      for (const q of ['napa', 'napa again']) {
+        await p.getByRole('textbox').fill(q)
+        await p.getByRole('button', { name: /^(পাঠান|Send)$/ }).click()
+        await p.waitForTimeout(1200)
+      }
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
   // ── phase 3 ──
   { name: 'review', state: 'inbox', path: '/app/review', scenario: 'review_drafts', loginAs: '01711000001', widths: [320, 360, 768] },
   { name: 'home', state: 'to-review', path: '/app', scenario: 'review_drafts', loginAs: '01711000001', widths: [360] },

@@ -1,0 +1,300 @@
+import { formatDate } from '@jotno/shared/format'
+import type { ChatCitationDto, ChatMessageDto, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { ArrowUp, MessageCircleQuestion, Square } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '~/components/ui/Button'
+import { ErrorState } from '~/components/ui/ErrorState'
+import { QuotaMeter } from '~/components/ui/QuotaMeter'
+import { Sheet } from '~/components/ui/Sheet'
+import { ListSkeleton } from '~/components/ui/Skeleton'
+import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
+import { useI18n } from '~/i18n/context'
+import { ApiError, api, errorMessage } from '~/lib/api'
+import { useFamily } from '~/lib/queries'
+import { rk, useUsage } from '~/lib/record-queries'
+import { RecordDetailPage } from '../records/RecordDetailPage'
+import { AssistantMessage } from './ChatMessage'
+import { streamAnswer } from './chat-stream'
+import { suggestedQuestions } from './suggestions'
+import { threadsKey } from './ThreadsDrawer'
+
+type Live = ChatMessageDto & { streaming?: boolean; failed?: boolean }
+
+/** Chat mode (01 §6.2): streamed answers with citation chips, inline charts, Stop, quota meter. */
+export function ChatMode({ threadId }: { threadId: string | undefined }) {
+  const { t, locale } = useI18n()
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const family = useFamily()
+  const usage = useUsage()
+  const keyboard = useKeyboardInset()
+  const [messages, setMessages] = useState<Live[]>([])
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [record, setRecord] = useState<ChatCitationDto | null>(null)
+  const [limit, setLimit] = useState(false)
+  const abort = useRef<AbortController | null>(null)
+  const area = useRef<HTMLTextAreaElement>(null)
+  const end = useRef<HTMLDivElement>(null)
+  const skipLoad = useRef<string | null>(null)
+
+  const thread = useQuery({
+    queryKey: ['chat', 'thread', threadId],
+    enabled: Boolean(threadId) && skipLoad.current !== threadId,
+    queryFn: () => api.get<ChatThreadDetailDto>(`/chat/threads/${threadId}`),
+  })
+  useEffect(() => {
+    if (!threadId) setMessages([])
+  }, [threadId])
+  useEffect(() => {
+    if (thread.data && !busy) setMessages(thread.data.messages)
+  }, [thread.data, busy])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest text
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' })
+  }, [messages])
+  useEffect(() => () => abort.current?.abort(), [])
+
+  const u = usage.data
+  const nearLimit = u ? u.aiQuestions >= u.aiQuestionsLimit * 0.8 : false
+  const patchLast = (fn: (m: Live) => Live) => setMessages((ms) => ms.map((m, i) => (i === ms.length - 1 ? fn(m) : m)))
+
+  const send = async (raw: string) => {
+    const question = raw.trim()
+    if (!question || busy) return
+    setBusy(true)
+    let id = threadId
+    try {
+      if (!id) {
+        const th = await api.post<ChatThreadDto>('/chat/threads')
+        id = th.id
+        skipLoad.current = id
+        void navigate({ to: '/app/ask', search: { mode: 'chat', thread: id }, replace: true })
+      }
+      const now = new Date().toISOString()
+      setText('')
+      setMessages((ms) => [
+        ...ms,
+        { id: `u-${now}`, role: 'user', content: question, citations: [], charts: [], createdAt: now },
+        { id: `a-${now}`, role: 'assistant', content: '', citations: [], charts: [], createdAt: now, streaming: true },
+      ])
+      const ctrl = new AbortController()
+      abort.current = ctrl
+      await streamAnswer(
+        id,
+        question,
+        (e) => {
+          if (e.type === 'delta') patchLast((m) => ({ ...m, content: m.content + e.text }))
+          else if (e.type === 'citation') {
+            const { type: _t, ...c } = e
+            patchLast((m) => ({ ...m, citations: [...m.citations, c] }))
+          } else if (e.type === 'chart') {
+            const { type: _t, ...c } = e
+            patchLast((m) => ({ ...m, charts: [...m.charts, c] }))
+          } else if (e.type === 'done') patchLast((m) => ({ ...m, id: e.messageId, streaming: false }))
+          else if (e.type === 'error') patchLast((m) => ({ ...m, streaming: false, failed: true }))
+        },
+        ctrl.signal,
+      )
+      patchLast((m) => ({ ...m, streaming: false }))
+    } catch (e) {
+      setMessages((ms) => ms.filter((m) => !(m.role === 'assistant' && m.streaming && !m.content)))
+      if (e instanceof ApiError && e.code === 'AI_QUESTION_LIMIT') setLimit(true)
+      else toast.error(errorMessage(e, t))
+      setText(question)
+    } finally {
+      abort.current = null
+      setBusy(false)
+      await qc.invalidateQueries({ queryKey: rk.usage })
+      await qc.invalidateQueries({ queryKey: threadsKey })
+      if (id) await qc.invalidateQueries({ queryKey: ['chat', 'thread', id] })
+    }
+  }
+
+  const grow = () => {
+    const el = area.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 5 * 26 + 24)}px`
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resize with the text
+  useEffect(grow, [text])
+
+  const suggestions = family.data ? suggestedQuestions(family.data.members, t) : []
+  const loading = Boolean(threadId) && thread.isPending && !messages.length
+
+  return (
+    // fills the screen so the composer sits right above the nav even when the chat is short
+    <div className="flex min-h-[calc(100dvh-56px-64px-env(safe-area-inset-bottom)-76px)] flex-col md:min-h-[calc(100dvh-56px-76px)]">
+      <div className="flex-1 space-y-5 pb-4">
+        {loading ? (
+          <ListSkeleton rows={3} label={t('state.loading')} />
+        ) : thread.isError && !messages.length ? (
+          <ErrorState message={errorMessage(thread.error, t)} onRetry={() => void thread.refetch()} />
+        ) : !messages.length ? (
+          <section className="space-y-4 pt-2">
+            <div className="flex items-start gap-3">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-primary">
+                <MessageCircleQuestion size={22} aria-hidden />
+              </span>
+              <p className="pt-2 text-ink">{t('ask.intro')}</p>
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              {suggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => void send(s)}
+                  className="press min-h-11 rounded-card border border-line bg-surface px-4 py-2 text-left text-ink hover:bg-sunken"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <p className="text-sm text-ink-2">{t('ask.disclaimer')}</p>
+          </section>
+        ) : (
+          <ol className="space-y-5" aria-live="polite" aria-label={t('ask.conversation')}>
+            {messages.map((m) =>
+              m.role === 'user' ? (
+                <li key={m.id} className="flex justify-end">
+                  <p className="max-w-[85%] rounded-card rounded-br-md bg-tint px-4 py-2.5 whitespace-pre-line text-ink">
+                    {m.content}
+                  </p>
+                </li>
+              ) : (
+                <li key={m.id}>
+                  {m.failed && !m.content ? (
+                    <p className="text-high">{t('ask.failed')}</p>
+                  ) : (
+                    <AssistantMessage
+                      content={m.content}
+                      citations={m.citations}
+                      charts={m.charts}
+                      streaming={m.streaming}
+                      onOpenRecord={setRecord}
+                    />
+                  )}
+                </li>
+              ),
+            )}
+          </ol>
+        )}
+        <div ref={end} />
+      </div>
+
+      <div
+        style={keyboard ? { bottom: keyboard } : undefined}
+        className={
+          keyboard
+            ? 'fixed inset-x-0 z-30 border-t border-line bg-surface px-4 py-2'
+            : 'sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-surface/95 px-4 pt-2 pb-2 backdrop-blur-sm md:bottom-0'
+        }
+      >
+        <div className="mx-auto max-w-[720px] space-y-2">
+          {nearLimit && u ? (
+            <QuotaMeter label={t('ask.quota')} used={u.aiQuestions} limit={u.aiQuestionsLimit} />
+          ) : null}
+          <form
+            className="flex items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void send(text)
+            }}
+          >
+            <label htmlFor="ask-input" className="sr-only">
+              {t('ask.inputLabel')}
+            </label>
+            <textarea
+              ref={area}
+              id="ask-input"
+              rows={1}
+              value={text}
+              enterKeyHint="send"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === 'Enter' &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  matchMedia('(pointer: fine)').matches
+                ) {
+                  e.preventDefault()
+                  void send(text)
+                }
+              }}
+              placeholder={t('ask.inputPlaceholder')}
+              className="max-h-[154px] min-h-12 flex-1 resize-none rounded-input border border-line-strong/60 bg-surface px-3 py-2.5 text-base leading-[26px] text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            {busy ? (
+              <button
+                type="button"
+                onClick={() => abort.current?.abort()}
+                aria-label={t('ask.stop')}
+                className="press inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-surface text-primary"
+              >
+                <Square size={18} aria-hidden fill="currentColor" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!text.trim()}
+                aria-label={t('ask.send')}
+                className="press inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary disabled:bg-sunken disabled:text-ink-3"
+              >
+                <ArrowUp size={22} aria-hidden />
+              </button>
+            )}
+          </form>
+        </div>
+      </div>
+
+      <Sheet
+        open={record !== null}
+        onOpenChange={(o) => !o && setRecord(null)}
+        title={
+          record
+            ? [
+                t(`recordType.${record.recordType}`),
+                record.recordDate ? formatDate(record.recordDate, locale, 'short') : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : t('ask.recordSheet')
+        }
+        size="full"
+        footer={
+          record ? (
+            <Button
+              block
+              onClick={() => void navigate({ to: '/app/records/$recordId', params: { recordId: record.recordId } })}
+            >
+              {t('ask.openRecord')}
+            </Button>
+          ) : null
+        }
+      >
+        {record ? <RecordDetailPage key={record.recordId} recordId={record.recordId} embedded /> : null}
+      </Sheet>
+      <Sheet open={limit} onOpenChange={setLimit} title={t('ask.limitTitle')}>
+        <div className="space-y-4">
+          <p className="text-ink">{t('ask.limitBody')}</p>
+          {u ? <QuotaMeter label={t('ask.quota')} used={u.aiQuestions} limit={u.aiQuestionsLimit} /> : null}
+          <Button
+            block
+            variant="secondary"
+            onClick={() => void navigate({ to: '/app/ask', search: { mode: 'results' } })}
+          >
+            {t('ask.useResults')}
+          </Button>
+          <Button block variant="ghost" onClick={() => void navigate({ to: '/app/settings' })}>
+            {t('limits.ai.upgrade')}
+          </Button>
+        </div>
+      </Sheet>
+    </div>
+  )
+}

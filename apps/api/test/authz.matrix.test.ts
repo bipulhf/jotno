@@ -97,6 +97,7 @@ async function buildWorld(opts: { withFile?: boolean } = {}): Promise<World> {
       abbuPrivateRecord: abbuRec.body.id,
       ammuEpisode: ep.body.id,
       ammuDraft: ammuDraft as string,
+      ownerThread: (await owner.post<{ id: string }>('/api/v1/chat/threads')).body.id,
       fileId,
     },
     clients: {

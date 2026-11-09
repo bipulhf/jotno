@@ -194,3 +194,25 @@ export const ConfirmInput = z.object({
   details: RecordDetailsInput.prefault({}),
 })
 export type ConfirmInput = z.input<typeof ConfirmInput>
+
+const csvUuids = z
+  .string()
+  .optional()
+  .transform((s) => (s ? s.split(',').filter((x) => /^[0-9a-f-]{36}$/i.test(x)) : []))
+
+/** GET /search (05 §4). Filters come from the UI chips. */
+export const SearchQuery = z.object({
+  q: z.string().max(200).default(''),
+  members: csvUuids,
+  types: z
+    .string()
+    .optional()
+    .transform((s) =>
+      s ? s.split(',').filter((t): t is RecordType => (RECORD_TYPES as readonly string[]).includes(t)) : [],
+    ),
+  from: isoDateSchema.optional(),
+  to: isoDateSchema.optional(),
+  cursor: z.coerce.number().int().min(0).max(1000).default(0),
+  limit: z.coerce.number().int().min(1).max(30).default(20),
+})
+export type SearchQuery = z.output<typeof SearchQuery>

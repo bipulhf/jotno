@@ -27,3 +27,30 @@ export interface Embedder {
 }
 
 export class ExtractionFailed extends Error {}
+
+/** A tool the chat model may call; executed server-side with the asking user's authz (05 §6). */
+export type ChatToolDef = { name: string; description: string; inputSchema: Record<string, unknown> }
+export type ChatTurn = { role: 'user' | 'assistant'; content: string }
+
+export type ChatRunInput = {
+  system: string
+  history: ChatTurn[]
+  tools: ChatToolDef[]
+  /** Runs one tool call; the result is JSON-serialisable. */
+  callTool: (name: string, args: Record<string, unknown>) => Promise<unknown>
+  /** Streamed answer text (citation markers included, the server rewrites them). */
+  onText: (delta: string) => void
+  signal?: AbortSignal | undefined
+  maxRounds?: number
+  maxTokens?: number
+  locale: 'bn' | 'en'
+}
+
+export interface ChatModel {
+  run(input: ChatRunInput): Promise<{ text: string; usage: Usage }>
+}
+
+/** ≤ 6-word thread title from the first exchange (05 §6.4). */
+export interface Titler {
+  title(input: { question: string; answer: string; locale: 'bn' | 'en' }): Promise<string>
+}

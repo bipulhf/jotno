@@ -19,6 +19,8 @@ export type Fx = {
   ammuEpisode: string
   /** Upload for Ammu by the owner, read by the fake extractor → needs_review. */
   ammuDraft: string
+  /** Chat thread created by the owner. */
+  ownerThread: string
   fileId: string
 }
 
@@ -291,6 +293,33 @@ export const CASES: Case[] = [
   },
   { route: 'GET /api/v1/drugs', path: () => '/api/v1/drugs?q=napa', expect: same(200) },
   { route: 'GET /api/v1/review/inbox', path: () => '/api/v1/review/inbox', expect: same(200) },
+  // search & chat (threads are private to their user)
+  { route: 'GET /api/v1/search', path: () => '/api/v1/search?q=napa', expect: same(200) },
+  { route: 'GET /api/v1/chat/threads', path: () => '/api/v1/chat/threads', expect: same(200) },
+  { route: 'POST /api/v1/chat/threads', path: () => '/api/v1/chat/threads', expect: same(201), mutates: true },
+  {
+    route: 'GET /api/v1/chat/threads/:id',
+    path: (f) => `/api/v1/chat/threads/${f.ownerThread}`,
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/chat/threads/:id/messages',
+    path: (f) => `/api/v1/chat/threads/${f.ownerThread}/messages`,
+    body: () => ({ text: 'napa' }),
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'DELETE /api/v1/chat/threads/:id',
+    path: (f) => `/api/v1/chat/threads/${f.ownerThread}`,
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'GET /api/v1/chat/lab-series',
+    path: (f) => `/api/v1/chat/lab-series?member=${f.ammu}&test=hba1c`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
   // review (drafts: family admins and the record's own member act on them)
   {
     route: 'GET /api/v1/review/:id',

@@ -7,6 +7,7 @@ import { accessLog, baseSecurityHeaders, csrf, requestId } from './http/middlewa
 import type { AppEnv } from './http/types'
 import { registerAllJobs } from './jobs/registry'
 import { authRoutes } from './routes/auth'
+import { chatRoutes } from './routes/chat'
 import { drugRoutes } from './routes/drugs'
 import { episodeRoutes } from './routes/episodes'
 import { familyRoutes } from './routes/family'
@@ -17,6 +18,7 @@ import { meRoutes } from './routes/me'
 import { memberRoutes } from './routes/members'
 import { recordRoutes } from './routes/records'
 import { reviewRoutes } from './routes/review'
+import { searchRoutes } from './routes/search'
 import { uploadRoutes } from './routes/uploads'
 import { registerRecordTables } from './services/register-scoped'
 import { testRoutes } from './test-routes'
@@ -35,6 +37,8 @@ export function buildV1() {
     .route('/files', fileRoutes)
     .route('/episodes', episodeRoutes)
     .route('/drugs', drugRoutes)
+    .route('/search', searchRoutes)
+    .route('/chat', chatRoutes)
     .route('/review', reviewRoutes)
 }
 

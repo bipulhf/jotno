@@ -38,7 +38,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               'press flex-1 rounded-[8px] px-3 font-semibold',
               size === 'md' ? 'min-h-11 text-base' : 'min-h-11 text-sm',
-              selected ? 'bg-surface text-primary shadow-sm ring-2 ring-primary' : 'text-ink-2',
+              selected ? 'bg-primary font-semibold text-on-primary shadow-sm' : 'text-ink-2',
             )}
           >
             {s.label}

@@ -20,6 +20,7 @@ export const SCENARIOS = [
   'family_with_records',
   'quota_almost_full',
   'review_drafts',
+  'chat_history',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -158,6 +159,8 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
     }
     case 'family_with_records':
       return (await import('./scenario-records')).seedFamilyWithRecords()
+    case 'chat_history':
+      return (await import('./scenario-chat')).seedChatHistory()
     case 'review_drafts':
       return (await import('./scenario-drafts')).seedReviewDrafts()
     case 'quota_almost_full': {

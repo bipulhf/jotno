@@ -80,7 +80,7 @@ export function RecordSections({ r }: { r: RecordDetailDto }) {
                     <p className="text-sm text-ink-2">
                       {t('records.test.range')}:{' '}
                       {x.refText ??
-                        [x.refLow, x.refHigh].map((v) => (v === null ? '' : formatNumber(v, locale))).join(' – ')}
+                        `${[x.refLow, x.refHigh].map((v) => (v === null ? '' : formatNumber(v, locale))).join(' – ')}${x.unitRaw ? ` ${x.unitRaw}` : ''}`}
                     </p>
                   ) : null}
                 </div>

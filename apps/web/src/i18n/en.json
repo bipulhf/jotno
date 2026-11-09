@@ -874,5 +874,70 @@
     "ai": {
       "upgrade": "See plan and upgrade"
     }
+  },
+  "ask": {
+    "mode": "Ask mode",
+    "chat": "Chat",
+    "results": "Results",
+    "searchLabel": "Search your records",
+    "searchPlaceholder": "Medicine, test, doctor, member…",
+    "clear": "Clear search",
+    "filter": {
+      "member": "Member",
+      "type": "Type",
+      "date": "Date",
+      "clear": "Clear filters",
+      "done": "Show results"
+    },
+    "preset": {
+      "all": "Any time",
+      "30d": "Last 30 days",
+      "6m": "Last 6 months",
+      "1y": "Last year",
+      "custom": "Pick dates"
+    },
+    "from": "From",
+    "to": "To",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "searchEmptyTitle": "Search every record",
+    "searchEmptyBody": "Try a medicine (napa), a test (HbA1c), a doctor or a member's name. Searching doesn't use AI questions.",
+    "noResults": "Nothing found",
+    "noResultsBody": "Try a shorter word, another spelling, or remove a filter.",
+    "resultsLabel": "Search results",
+    "threads": "Chats",
+    "newChat": "New chat",
+    "searchThreads": "Search chats",
+    "noThreads": "No chats yet.",
+    "untitled": "Untitled chat",
+    "deleteThread": "Delete chat {title}",
+    "deleteThreadTitle": "Delete this chat?",
+    "deleteThreadBody": "The questions and answers in it will be removed. Your records stay as they are.",
+    "intro": "Ask about your family's records in Bangla or English.",
+    "disclaimer": "Answers are based on your records. They don't replace a doctor's advice — talk to your doctor before any medicine decision.",
+    "suggest": {
+      "lastSugar": "What was {name}'s last sugar result?",
+      "medicines": "What medicines is {name} taking now?",
+      "spending": "How much did we spend on health this year?",
+      "doctor": "Which doctor did {name} see last time?"
+    },
+    "conversation": "Conversation",
+    "inputLabel": "Your question",
+    "inputPlaceholder": "Ask a question…",
+    "send": "Send",
+    "stop": "Stop answering",
+    "failed": "Couldn't answer this time. Try again.",
+    "quota": "AI questions",
+    "recordSheet": "Record",
+    "limitTitle": "This month's AI questions are used up",
+    "limitBody": "You can still search your records in the Results tab — it doesn't use AI questions. Questions open again at the start of next month.",
+    "useResults": "Go to Results",
+    "chartUnavailable": "The chart couldn't be loaded.",
+    "table": "Table",
+    "openRecord": "Open record"
+  },
+  "chart": {
+    "summary": "{test}: {first} to {last}",
+    "normalBand": "Normal range on the report"
   }
 }

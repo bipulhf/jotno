@@ -1,4 +1,5 @@
 import { runExtraction } from '../services/extraction'
+import { indexRecord, installIndexing } from '../services/indexing'
 import { installQuotaCounters } from '../services/quota'
 import { cleanupJob, deleteObjectsJob } from './cleanup'
 import { processUpload, setAfterFilesReady } from './process-upload'
@@ -14,5 +15,7 @@ export function registerAllJobs(): void {
   registerJob('extract_record', async (p) => runExtraction(String(p.recordId)))
   setAfterFilesReady((id) => runExtraction(id))
   installQuotaCounters()
+  registerJob('index_record', async (p) => indexRecord(String(p.recordId)))
+  installIndexing()
   registerScheduledTask({ name: 'cleanup', jobType: 'cleanup', slot: every.hour })
 }

@@ -84,8 +84,9 @@ export async function writeDetails(tx: Tx, rec: RecordRow, d: Details): Promise<
           unitRaw: t.unit ?? null,
           valueCanonical: num(n.valueCanonical),
           unitCanonical: n.unitCanonical,
-          refLow: num(n.refLowCanonical),
-          refHigh: num(n.refHighCanonical),
+          // the range as printed on the report, in the same unit as `valueNum` / `unitRaw`
+          refLow: num(t.refLow ?? null),
+          refHigh: num(t.refHigh ?? null),
           refText: t.refText ?? null,
           flag: n.flag,
           measuredOn: date,

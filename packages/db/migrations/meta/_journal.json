@@ -50,6 +50,13 @@
       "when": 1794229959662,
       "tag": "0006_drug_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794232226040,
+      "tag": "0007_search_chat",
+      "breakpoints": true
     }
   ]
 }

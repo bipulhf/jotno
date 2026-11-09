@@ -44,7 +44,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 1 Accounts & family | done | phase-1 | pass | 33 | 97% / 95.7% | done (21 issues; 15 fixed, 6 minor deferred) | / perf 90, /login perf 83; a11y 100; bp 96 |
 | 2 Records core | done | phase-2 | pass | 54 | 99.7% / 96.0% | done (25 issues; 2 blocking + 8 major fixed, 10 minor fixed, 5 minor deferred) | / perf 96, /login perf 92; a11y 100; bp 100 |
 | 3 AI extraction & review | done | phase-3 | pass | 63 | 99.7% / 94.8% | done (19 issues; 9 major fixed, 2 minor fixed, 6 minor deferred, 2 no change) | / perf 99, /login perf 92; a11y 100; bp 100 (first run 71/72 under load avg ~4.8, re-run) |
-| 4 Search & Ask | not started | | | | | | |
+| 4 Search & Ask | done | phase-4 | pass | 79 | 99.7% / 93.4% | done (23 issues; 8 major fixed, 9 minor fixed, 5 minor deferred, 1 no change) | / perf 99, /login perf 92; a11y 100; bp 100 |
 | 5 Health tracking | not started | | | | | | |
 | 6 Reminders & push | not started | | | | | | |
 | 7 Share, emergency, offline, lock | not started | | | | | | |
@@ -58,15 +58,20 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 3 — AI extraction & review — done. Slices:
-- [x] packages/ai: interfaces, fake extractor (fixture by file-name prefix), OpenAI extractor (strict JSON schema), prompts, eval harness (live only)
-- [x] post-processing: dose parser (42 cases), rx tables, drug matching, allergy check, lab normaliser (55 cases), patient-name check, doctor/facility match, low-confidence list
-- [x] usage_counters + atomic `ai_uploads` quota with refund on failure; push sink + coalesced "ready to check"
-- [x] wire extraction into process_upload; review API (get, confirm, file-only, retry) + authz matrix
-- [x] review screen (stacked mobile / split desktop), editors, "Please check these", warnings, post-confirm sheets (reminder step behind flag until phase 6)
-- [x] e2e 301–307 on all projects, ux-shots incl. keyboard at 320/360, gates
+Phase 4 — Search & Ask — done. Slices:
+- [x] search_chunks / chat_threads / chat_messages (migration 0007); `index_record` job on every record change, member rename, episode change; member move re-scopes chunks and threads
+- [x] chunk text (member + relation words bn/en/romanised, doctor, medicines with Bangla drug aliases, tests with both names) — shared, unit-tested
+- [x] hybrid search: FTS (`simple` + unaccent) + word-trigram + vector (fake hashed embedder / OpenAI), RRF, snippets, filters; GET /search
+- [x] chat: 12 tools under the asking user's authz, streamed answers over SSE, citations protocol (stream-safe), charts, quota with refund, rate limit, titles, threads API; fake rule-based model + Claude (SDK, refusal fallbacks)
+- [x] Ask tab: Chat | Results (remembered per device), filters, recent searches, threads drawer, citation chips → record sheet, inline lab chart, tables, Stop, quota meter + limit sheet
+- [x] tests: unit (search modules), API (search + chat + matrix), e2e 401–408 + @layout, ux-shots, gates
 
 ## Phase log
+### Phase 4 — Search & Ask (done)
+- Search index (`search_chunks`, pgvector + FTS + trigram) kept current by `index_record` jobs; hybrid search with reciprocal rank fusion and highlighted snippets; Results mode with member/type/date filters and recent searches (no AI quota).
+- Chat over SSE with 12 authz-scoped tools, stream-safe citations, inline lab charts, tables, thread history, titles, quota + refund + rate limit; fake rule-based model for tests/dev, Claude via the official SDK (refusal fallbacks) for production.
+- Lab reference ranges now stored as printed (fixes unit mismatch and double conversion on edit).
+- Gate: verify pass (unit 297, web 40, api 86, e2e 79 across 4 projects); coverage 99.7% / 93.4%; UX review `docs/ux-review/phase-4.md`; LHCI / 99, /login 92.
 ### Phase 3 — AI extraction & review (done)
 - Extraction wired into `process_upload`: quota check (atomic `ai_uploads`, refund on failure) → extractor (fake by file-name prefix in tests; OpenAI strict-schema when configured) → post-processing (dose patterns, drug matching against the DGDA register, allergy check, lab normalisation, patient-name check, low-confidence list) → `needs_review`; push sink "ready to check" coalesced per uploader.
 - Review API (get / confirm / file-only / retry) in the authz matrix; review screen (stacked on phones, image | fields on desktop) with "Please check these" + reasons, allergy and name-mismatch banners (one-tap matching member), compact lab rows with high/low flags, couldn't-read actions, post-confirm "add to an illness" sheet; reminder step behind `FEATURES.reminderSuggestions` until phase 6.
@@ -111,6 +116,10 @@ _(item · what was tried · next idea)_
 - Slashed zero in Atkinson dates/amounts looks technical · everywhere · phase 2
 - Medicine cards all titled "ওষুধ" (number them by name) · review · phase 3
 - Inbox couldn't-read row: add retry + chevrons · review inbox · phase 3
+- Search result snippet repeats the title for pharmacy entries; show a result count · ask · phase 4
+- Dashed EmptyState border reads like a drop zone · shared · phase 4
+- Threads list row highlight edges, search icon in thread filter · ask · phase 4
+- Thread title in the app bar · ask · phase 4
 - Couldn't-read message should say why (blurry, cut off) · review · phase 3
 - 768 review layout: form narrower than image · review · phase 3
 - Stacked banners push the first field far down · review · phase 3

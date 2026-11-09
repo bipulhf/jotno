@@ -39,6 +39,8 @@ export const testRoutes = new Hono<AppEnv>()
   .post('/seed', v('json', z.object({ scenario: z.enum(SCENARIOS) })), async (c) => {
     const { scenario } = c.req.valid('json')
     const result = await runScenario(scenario)
+    // seeded records are searchable straight away (their index jobs run now)
+    await drainQueue()
     return c.json({ ok: true, ...result })
   })
   .post(

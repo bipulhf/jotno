@@ -1,3 +1,4 @@
+import { chatThreads } from '@jotno/db/schema/chat'
 import { families } from '@jotno/db/schema/identity'
 import {
   bills,
@@ -10,6 +11,7 @@ import {
   records,
   vaccinations,
 } from '@jotno/db/schema/records'
+import { searchChunks } from '@jotno/db/schema/search'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { Tx } from '../db'
 import { registerMemberScopedTable, registerMoveHook } from './member-move'
@@ -30,7 +32,14 @@ export function registerRecordTables(): void {
   registerMemberScopedTable({ table: bills, familyCol: bills.familyId, memberCol: bills.memberId })
   registerMemberScopedTable({ table: followUps, familyCol: followUps.familyId, memberCol: followUps.memberId })
   registerMemberScopedTable({ table: vaccinations, familyCol: vaccinations.familyId, memberCol: vaccinations.memberId })
+  registerMemberScopedTable({ table: searchChunks, familyCol: searchChunks.familyId, memberCol: searchChunks.memberId })
   registerMoveHook(async (tx, move) => {
+    // chat history belongs to the person: their threads follow them
+    if (move.userId)
+      await tx
+        .update(chatThreads)
+        .set({ familyId: move.toFamilyId })
+        .where(and(eq(chatThreads.userId, move.userId), eq(chatThreads.familyId, move.fromFamilyId)))
     await copyDirectory(tx, move)
     await recomputeStorage(tx, [move.fromFamilyId, move.toFamilyId])
   })

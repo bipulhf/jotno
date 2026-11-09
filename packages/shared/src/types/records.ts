@@ -138,3 +138,10 @@ export type UsageDto = {
   period: string
   resetsAt: string
 }
+
+export type SearchHitDto = RecordSummaryDto & {
+  /** Best-matching line of the record's text (no markup; highlight `terms` client-side). */
+  snippet: string | null
+}
+
+export type SearchResultDto = { items: SearchHitDto[]; terms: string[]; nextCursor: number | null }
