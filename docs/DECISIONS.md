@@ -224,3 +224,16 @@ Format:
 - Decision: at ≥ 1024 px the Records timeline is a 400 px list with the selected record in a sticky right pane (`?selected=<id>`); the standalone record page shows the page viewer (full height, sticky) beside the fields. The Illnesses view keeps one column.
 - Reason: 02 §3.3 two-pane desktop pattern; the single stretched column made the prescription image unreadable.
 - Affects: RecordsPage, RecordDetailPage (`embedded` mode), FileViewer (`tall`).
+
+## 2026-11-09 — Phase-2 upload tests follow the AI lifecycle
+- Decision: with extraction connected (phase 3), every upload is read by the fake extractor (05 §8: unknown file names → low-confidence `other` draft), so it waits in To review as `needs_review` instead of becoming `file_only`. The phase-2 API tests that open the new record now read it as a draft (`?draft=1`) and expect `needs_review`; their pipeline assertions (JPEG variants, page count, storage, deletion) are unchanged.
+- Alternatives considered: keeping uploads `file_only` in tests via a test-only switch (would test a path production never takes).
+- Reason: the spec changes the record lifecycle in phase 3; tests describe the shipped behaviour.
+- Affects: apps/api/test/records.test.ts, authz matrix world setup.
+
+## 2026-11-09 — Drug database from the DGDA register (owner instruction)
+- Decision: the drug database is built from the DGDA (Directorate General of Drug Administration) allopathic register, downloaded with the site's own export (`/Allopathic/Medicine_Information_Ajax.php?action=export`, 41,491 rows, Nov 2026). The raw export is kept as `packages/db/seed-data/dgda-medicine-export.csv`; `packages/db/src/dgda.ts` converts it (generic/strength split, trade-name clean-up, lower-case forms) and skips raw materials/APIs, veterinary products and devices (kg/liter, bolus, blood bags, condoms, kits…): 39,435 drugs. The DAR registration number is stored (`drugs.registration_no`, unique) so `bun run db:import:drugs <export.csv>` upserts a newer export without breaking prescription links; unreferenced sample rows are retired. Bangla aliases from the sample sheet carry over by brand name.
+- Dev/production seed the DGDA set; `NODE_ENV=test` keeps the 27-row sample so tests stay deterministic.
+- Search: brand/generic prefix + trigram through the GIN indexes, aliases as a separate small set (≈400 ms → ≈10 ms); one entry per product even when several plants are registered; suggestions show the short maker name. The extraction matcher uses the same shape and looks at 40 candidates before preferring the strength that agrees.
+- Not included: prices (not in the export) and Bangla names for most brands (aliases exist only for the sample brands).
+- Affects: packages/db (schema, migration 0006, seed, importer), drugs + drug-match services, DrugAutocomplete.

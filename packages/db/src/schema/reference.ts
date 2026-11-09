@@ -27,6 +27,8 @@ export const drugs = pgTable(
     aliases: text('aliases').array().notNull().default(sql`'{}'::text[]`),
     verified: boolean('verified').notNull().default(false),
     source: text('source').notNull().default('manual'),
+    /** DGDA registration (DAR) number: stable key for refreshing from the regulator's export. */
+    registrationNo: text('registration_no'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -34,6 +36,7 @@ export const drugs = pgTable(
     index('drugs_brand_trgm').using('gin', sql`lower(${t.brandName}) gin_trgm_ops`),
     index('drugs_generic_trgm').using('gin', sql`lower(${t.genericName}) gin_trgm_ops`),
     index('drugs_aliases_gin').using('gin', t.aliases),
+    uniqueIndex('drugs_registration_no').on(t.registrationNo),
   ],
 )
 

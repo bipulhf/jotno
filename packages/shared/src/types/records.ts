@@ -123,6 +123,7 @@ export type DrugDto = {
   genericName: string
   strength: string | null
   form: string | null
+  manufacturer?: string | null
 }
 
 export type UsageDto = {

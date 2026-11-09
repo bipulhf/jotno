@@ -54,20 +54,17 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 ## Owner instructions received during the build
 - 2026-11-09: uploaded images always stored as resized JPEG, plus a small-but-clear JPEG variant in object storage (see DECISIONS).
 - 2026-11-09: whole site supports dark and light mode (public pages get a theme toggle; every new screen checked in both).
+- 2026-11-09: use the DGDA register (http://180.211.137.202:9310/Allopathic/) for medicine names and info — imported 39,435 drugs, refreshable with `bun run db:import:drugs` (see DECISIONS).
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 2 — Records core (without AI) — done. Slices:
-- [x] schema: records, record_files, episodes, doctors, facilities, prescription_items, lab_results, bills, bill_items, follow_ups, vaccinations; reference drugs/lab_tests/vaccine_schedule + seeds
-- [x] records authz (`visibleRecordsWhere`, edit/private rules) + member-move registration
-- [x] storage keys, upload init/complete (quota, mime, size), presigned PUT, HEAD verify
-- [x] process_upload: magic bytes, PDF rasterize (pdftoppm), JPEG original + preview/thumb JPEG (owner instruction), storage accounting; AI stubbed → file_only
-- [x] records API: timeline, detail, manual entries (pharmacy, prescription, test, bill, other, vaccination), edit, move member, privacy, delete (+object cleanup), files URL/raw redirect
-- [x] episodes CRUD + totals; drugs autocomplete; cleanup job (orphans)
-- [x] web: image pipeline (resize, EXIF, scanner enhance, document crop suggestion), CaptureFlow (crop/rotate/enhance, page strip reorder), multi-select one/separate, background upload manager + progress pill
-- [x] web: Add sheet with member strip, pharmacy + manual forms, drug autocomplete
-- [x] web: Records tab (timeline/episodes), Record detail + FileViewer, Episode page, To-review inbox (processing), storage meter
-- [x] tests: API + matrix, e2e 201–210
+Phase 3 — AI extraction & review. Slices:
+- [x] packages/ai: interfaces, fake extractor (fixture by file-name prefix), OpenAI extractor (strict JSON schema), prompts, eval harness (live only)
+- [x] post-processing: dose parser (42 cases), rx tables, drug matching, allergy check, lab normaliser (55 cases), patient-name check, doctor/facility match, low-confidence list
+- [x] usage_counters + atomic `ai_uploads` quota with refund on failure; push sink + coalesced "ready to check"
+- [x] wire extraction into process_upload; review API (get, confirm, file-only, retry) + authz matrix
+- [x] review screen (stacked mobile / split desktop), editors, "Please check these", warnings, post-confirm sheets (reminder step behind flag until phase 6)
+- [ ] e2e 301–307 on all projects, ux-shots incl. keyboard at 320/360, gates
 
 ## Phase log
 ### Phase 2 — Records core (done)
@@ -117,7 +114,8 @@ _(item · what was tried · next idea)_
 
 ## Before launch (owner)
 - [ ] Review privacy policy and terms with a lawyer
-- [ ] Import a real, licensed Bangladeshi drug dataset (replace `drugs-bd-sample.csv`)
+- [x] Real Bangladeshi drug dataset: DGDA register imported (39,435 drugs). Refresh before launch with a new export: `bun run db:import:drugs <dgda-export.csv>`
+- [ ] Add Bangla names/aliases for the most common brands (only the sample brands have them)
 - [ ] Verify the EPI schedule against current DGHS guidance
 - [ ] Run `bun run eval:extraction` and `bun run eval:chat` with real API keys and review results
 - [ ] Set `OPENAI_EXTRACTION_MODEL` (current OpenAI flagship vision model) and `OPENAI_SMALL_MODEL` — see developers.openai.com/api/docs/models

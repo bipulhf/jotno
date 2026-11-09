@@ -12,3 +12,14 @@ describe('labTestLabel', () => {
   it('falls back to the raw name when unmatched', () => expect(labTestLabel(null, 'Xyz panel', 'bn')).toBe('Xyz panel'))
   it('uses the English name in the English UI', () => expect(labTestLabel(fbs, 'FBS', 'en')).toBe(fbs.en))
 })
+
+describe('shortMaker', () => {
+  it('keeps the company name only', async () => {
+    const { shortMaker } = await import('~/components/ui/DrugAutocomplete')
+    expect(shortMaker('Beximco Pharmaceuticals Ltd., Kaliakoir')).toBe('Beximco')
+    expect(shortMaker('Square Pharmaceuticals PLC, Pabna')).toBe('Square')
+    expect(shortMaker('Renata PLC')).toBe('Renata')
+    expect(shortMaker('Incepta Pharmaceuticals Ltd.')).toBe('Incepta')
+    expect(shortMaker(null)).toBeNull()
+  })
+})

@@ -5,6 +5,19 @@ import { api } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { inputClass } from './Field'
 
+/** "Beximco Pharmaceuticals Ltd., Kaliakoir" → "Beximco" (enough to tell same-name products apart). */
+export function shortMaker(m: string | null | undefined): string | null {
+  if (!m) return null
+  const s = m
+    .split(',')[0]
+    ?.replace(
+      /\s+(pharmaceuticals?|pharma|laborator(y|ies)|ltd\.?|limited|plc\.?|industries|healthcare|bangladesh|\(bd\)).*$/i,
+      '',
+    )
+    .trim()
+  return s || null
+}
+
 /** Combobox: free text allowed; picking a suggestion links the drug database entry. */
 export function DrugAutocomplete({
   label,
@@ -127,6 +140,7 @@ export function DrugAutocomplete({
               <span className="text-sm text-ink-2">
                 {d.genericName}
                 {d.form ? ` · ${d.form}` : ''}
+                {shortMaker(d.manufacturer) ? ` · ${shortMaker(d.manufacturer)}` : ''}
               </span>
             </div>
           ))}

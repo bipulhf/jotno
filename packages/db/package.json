@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "generate": "drizzle-kit generate",
     "migrate": "bun run src/migrate.ts",
-    "seed:reference": "bun run src/seed-reference.ts"
+    "seed:reference": "bun run src/seed-reference.ts",
+    "import:drugs": "bun run src/import-drugs.ts"
   },
   "dependencies": {
     "@jotno/shared": "workspace:*",

@@ -1,12 +1,16 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { sql } from 'drizzle-orm'
 import { createDb, createSql, type Db } from './client'
 import { parseDrugCsv } from './csv'
+import { importDgdaDrugs } from './import-drugs'
 import { appSettings, plans } from './schema/core'
 import { drugs, type LabConversion, labTests, vaccineScheduleItems } from './schema/reference'
 
-const seedFile = (name: string) => readFileSync(fileURLToPath(new URL(`../seed-data/${name}`, import.meta.url)), 'utf8')
+const seedPath = (name: string) => fileURLToPath(new URL(`../seed-data/${name}`, import.meta.url))
+const seedFile = (name: string) => readFileSync(seedPath(name), 'utf8')
+/** DGDA allopathic medicine export as downloaded (see docs/DECISIONS.md, 2026-11-09). */
+export const DGDA_EXPORT = 'dgda-medicine-export.csv'
 
 type LabSeed = {
   code: string
@@ -67,8 +71,13 @@ export async function seedReference(db: Db): Promise<void> {
     n: number
   }[]
   if (drugCount === 0) {
-    const { rows } = parseDrugCsv(seedFile('drugs-bd-sample.csv'))
-    if (rows.length) await db.insert(drugs).values(rows)
+    // Real data (DGDA register) everywhere except tests, which keep the small deterministic sample
+    if (process.env.NODE_ENV !== 'test' && existsSync(seedPath(DGDA_EXPORT))) {
+      await importDgdaDrugs(db, seedFile(DGDA_EXPORT), seedFile('drugs-bd-sample.csv'))
+    } else {
+      const { rows } = parseDrugCsv(seedFile('drugs-bd-sample.csv'))
+      if (rows.length) await db.insert(drugs).values(rows)
+    }
   }
   const labs = (JSON.parse(seedFile('lab-tests.json')) as { tests: LabSeed[] }).tests
   for (const t of labs) {
