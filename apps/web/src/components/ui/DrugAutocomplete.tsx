@@ -80,7 +80,7 @@ export function DrugAutocomplete({
         </p>
       ) : null}
       {show ? (
-        <ul
+        <div
           id={`${id}-list`}
           role="listbox"
           className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-card border border-line bg-surface shadow-float"
