@@ -225,7 +225,7 @@ test.describe('@phase2 records core', () => {
     await page.goto('/app/settings')
     const meter = page.getByRole('meter', { name: 'স্টোরেজ' })
     await expect(meter).toBeVisible()
-    const before = await page.locator('section', { hasText: 'প্ল্যান ও ব্যবহার' }).innerText()
+    const before = await page.locator('section', { hasText: 'প্ল্যান ও ব্যবহার' }).textContent()
     await page.goto('/app/records')
     await page.getByRole('link', { name: /অন্যান্য/ }).first().click()
     await chooseMenuItem(page, 'মুছে ফেলুন')

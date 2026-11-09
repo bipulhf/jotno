@@ -106,7 +106,6 @@ export function PharmacyPage({ member }: { member: string }) {
                     meds.length > 1 ? t('records.pharmacy.medicineN', { n: i + 1 }) : t('records.pharmacy.medicine')
                   }
                   value={m.name}
-                  autoFocus={i === 0}
                   error={i === 0 ? error : undefined}
                   onChange={(v) => setMeds(meds.map((x, j) => (j === i ? { name: v, drugId: null } : x)))}
                   onPick={(d) =>

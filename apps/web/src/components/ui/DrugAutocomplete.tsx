@@ -12,14 +12,12 @@ export function DrugAutocomplete({
   onChange,
   onPick,
   error,
-  autoFocus,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   onPick: (d: DrugDto) => void
   error?: string | undefined
-  autoFocus?: boolean
 }) {
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -56,7 +54,6 @@ export function DrugAutocomplete({
         aria-invalid={error ? true : undefined}
         autoComplete="off"
         autoCapitalize="words"
-        autoFocus={autoFocus}
         value={value}
         className={inputClass(Boolean(error))}
         onChange={(e) => {
@@ -90,7 +87,7 @@ export function DrugAutocomplete({
         >
           {items.map((d, i) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard handled on the input (combobox pattern)
-            <li
+            <div
               key={d.id}
               id={`${id}-o${i}`}
               role="option"
@@ -110,9 +107,9 @@ export function DrugAutocomplete({
                 {d.genericName}
                 {d.form ? ` · ${d.form}` : ''}
               </span>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       ) : null}
     </div>
   )
