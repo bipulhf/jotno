@@ -85,7 +85,7 @@ export function SignupPage() {
           <button
             type="button"
             onClick={() => setShowEmail(true)}
-            className="press flex min-h-12 items-center gap-1 font-semibold text-primary"
+            className="press flex min-h-12 items-start gap-1 py-3 text-left font-semibold text-primary"
           >
             <ChevronDown size={20} aria-hidden />
             {t('auth.signup.addEmail')}

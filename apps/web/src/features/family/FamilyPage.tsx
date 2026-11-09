@@ -30,10 +30,8 @@ function MemberCard({ m }: { m: MemberDto }) {
         {t(`relation.${m.relation}`)}
         {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
       </span>
-      <span className="flex flex-wrap justify-center gap-1">
-        {m.role === 'owner' || m.role === 'admin' ? <Chip variant="episode">{t(`family.role.${m.role}`)}</Chip> : null}
-        <Chip variant="neutral">{m.hasLogin ? t('family.canLogIn') : t('family.profileOnly')}</Chip>
-      </span>
+      <span className="text-sm text-ink-2">{m.hasLogin ? t('family.canLogIn') : t('family.profileOnly')}</span>
+      {m.role === 'owner' || m.role === 'admin' ? <Chip variant="episode">{t(`family.role.${m.role}`)}</Chip> : null}
     </Link>
   )
 }

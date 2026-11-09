@@ -1,12 +1,21 @@
-import { families } from '@jotno/db/schema/identity'
+import { families, invitations, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
 import { addDays, toLocalDate } from '@jotno/shared/dates'
 import { eq } from 'drizzle-orm'
+import { hashPassword } from '../auth/password'
 import { db } from '../db'
 import { ensurePlatformAdmin } from '../services/platform-admin'
 import { SEED_PASSWORD, seedMember, seedUserWithFamily } from './seed-builders'
 
-export const SCENARIOS = ['empty', 'solo_user', 'family_basic', 'second_family', 'platform_admin'] as const
+export const SCENARIOS = [
+  'empty',
+  'solo_user',
+  'family_basic',
+  'second_family',
+  'platform_admin',
+  'must_change',
+  'invite_pending',
+] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 export const PHONES = {
@@ -108,9 +117,42 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
       return seedFamilyBasic()
     case 'second_family':
       return seedSecondFamily()
+    case 'must_change': {
+      const fam = await seedFamilyBasic()
+      const rafi = await seedMember(fam.familyId, {
+        displayName: 'Rafi',
+        relation: 'brother',
+        colorIndex: 5,
+        login: { name: 'Rafi Hasan', phone: '01711000004', role: 'member', mustChangePassword: true },
+      })
+      await db()
+        .update(users)
+        .set({ passwordHash: await hashPassword('01711000004') })
+        .where(eq(users.id, rafi.userId ?? ''))
+      return { ...fam, rafi }
+    }
+    case 'invite_pending': {
+      const fam = await seedFamilyBasic()
+      const sumi = await seedUserWithFamily({
+        name: 'Sumi Akter',
+        displayName: 'Sumi',
+        phone: PHONES.sumi,
+        familyName: 'Sumi-এর পরিবার',
+        sex: 'female',
+      })
+      await db()
+        .insert(invitations)
+        .values({
+          familyId: fam.familyId,
+          invitedByUserId: fam.members.bipul.userId,
+          inviteeUserId: sumi.userId ?? '',
+          relation: 'sister',
+          expiresAt: new Date(clock.nowMs() + 7 * 86_400_000),
+        })
+      return { ...fam, sumi }
+    }
     case 'platform_admin': {
       const r = await ensurePlatformAdmin(PHONES.admin, SEED_PASSWORD)
-      const { users } = await import('@jotno/db/schema/identity')
       await db().update(users).set({ mustChangePassword: false }).where(eq(users.id, r.userId))
       return { userId: r.userId, phone: PHONES.admin, password: SEED_PASSWORD }
     }

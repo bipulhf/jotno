@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:3100/"],
+      "url": ["http://localhost:3100/", "http://localhost:3100/login"],
       "numberOfRuns": 1,
       "settings": {
         "preset": "perf",

@@ -426,7 +426,7 @@
     "pendingInvites": "যোগ দেওয়ার অপেক্ষায়",
     "inviteWaiting": "{relation} হিসেবে আমন্ত্রিত",
     "cancelInvite": "{name}-এর আমন্ত্রণ বাতিল করুন",
-    "canLogIn": "লগইন করতে পারেন",
+    "canLogIn": "লগইন আছে",
     "profileOnly": "শুধু প্রোফাইল",
     "role": {
       "owner": "মালিক",
@@ -525,7 +525,8 @@
         "action": "অ্যাডমিন অধিকার সরান",
         "done": "অ্যাডমিন অধিকার সরানো হয়েছে"
       }
-    }
+    },
+    "ageLabel": "বয়স"
   },
   "settings": {
     "account": "অ্যাকাউন্ট",

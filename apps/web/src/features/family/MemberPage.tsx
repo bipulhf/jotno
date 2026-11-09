@@ -125,7 +125,7 @@ export function MemberPage({ memberId }: { memberId: string }) {
             <Hero m={m} />
             <ListGroup title={t('family.details')}>
               <ListRowStatic
-                label={t('family.dob')}
+                label={m.dob || !age ? t('family.dob') : t('family.ageLabel')}
                 value={
                   m.dob
                     ? formatDate(m.dob, locale)

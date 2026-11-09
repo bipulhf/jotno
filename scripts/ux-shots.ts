@@ -37,14 +37,16 @@ async function api(path: string, body: unknown = {}) {
 const browser = await chromium.launch()
 const made: { file: string; label: string }[] = []
 let lastScenario = ''
+let seedResult: Record<string, unknown> = {}
 
 for (const shot of SHOTS.filter((s) => !only || s.name === only)) {
   const scenario = shot.scenario ?? 'empty'
   if (scenario !== lastScenario || shot.loginAs) {
     await api('reset')
-    if (scenario !== 'empty') await api('seed', { scenario })
+    seedResult = scenario !== 'empty' ? ((await api('seed', { scenario })) as Record<string, unknown>) : {}
     lastScenario = scenario
   }
+  const path = typeof shot.path === 'function' ? shot.path(seedResult) : shot.path
   const widths = (shot.widths ?? WIDTHS).filter((w) => !widthFilter || widthFilter.includes(w))
   const variants: { w: number; locale: 'bn' | 'en'; theme: 'light' | 'dark' }[] = []
   for (const w of widths) for (const locale of LOCALES) variants.push({ w, locale, theme: 'light' })
@@ -62,20 +64,25 @@ for (const shot of SHOTS.filter((s) => !only || s.name === only)) {
       reducedMotion: 'reduce',
       timezoneId: 'Asia/Dhaka',
     })
-    await ctx.addCookies([{ name: 'jt_lang', value: v.locale, url: base }])
+    if (!shot.noLangCookie) await ctx.addCookies([{ name: 'jt_lang', value: v.locale, url: base }])
     if (shot.loginAs) {
       const r = await ctx.request.post(`${base}/api/v1/auth/login`, {
         data: {
           phone: shot.loginAs,
-          password: 'test-pass-1234',
+          password: shot.loginPassword ?? 'test-pass-1234',
           remember: true,
         },
         headers: { 'x-jotno': '1', origin: base },
       })
       if (!r.ok()) throw new Error(`login failed for ${shot.loginAs}: ${r.status()}`)
+      // account language follows the variant (the app applies the account's language after login)
+      await ctx.request.patch(`${base}/api/v1/me`, {
+        data: { locale: v.locale },
+        headers: { 'x-jotno': '1', origin: base },
+      })
     }
     const page = await ctx.newPage()
-    await page.goto(`${base}${shot.path}`, { waitUntil: 'networkidle' })
+    await page.goto(`${base}${path}`, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     if (shot.prepare) await shot.prepare(page)
     if (shot.keyboard) await page.setViewportSize({ width: v.w, height: height - 300 })

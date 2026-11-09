@@ -426,7 +426,7 @@
     "pendingInvites": "Waiting to join",
     "inviteWaiting": "Invited as {relation}",
     "cancelInvite": "Cancel invitation for {name}",
-    "canLogIn": "Can log in",
+    "canLogIn": "Has a login",
     "profileOnly": "Profile only",
     "role": {
       "owner": "Owner",
@@ -525,7 +525,8 @@
         "action": "Remove admin rights",
         "done": "Admin rights removed"
       }
-    }
+    },
+    "ageLabel": "Age"
   },
   "settings": {
     "account": "Account",

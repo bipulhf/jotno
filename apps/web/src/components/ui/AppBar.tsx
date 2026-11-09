@@ -65,7 +65,7 @@ export function AppBar({
         >
           {title}
         </h1>
-        {titleHidden ? <span className="flex-1" /> : null}
+        {titleHidden && !leading ? <span className="flex-1" /> : null}
         {action}
         {overflow}
       </div>
