@@ -34,7 +34,7 @@ test.describe('@phase1 accounts & family', () => {
     await expect(page.getByRole('heading', { name: 'পরিবারে আর কে কে আছেন?' })).toBeVisible()
     await page.getByRole('button', { name: 'মেয়ে' }).click()
     await page.getByLabel('নাম', { exact: true }).fill('মিম')
-    await page.getByRole('button', { name: 'এই মানুষটিকে যোগ করুন' }).click()
+    await page.getByRole('button', { name: 'সদস্য যোগ করুন' }).click()
     await expect(page.getByText('মিম-কে যোগ করা হয়েছে')).toBeVisible()
     await checkPage()
     await page.getByRole('button', { name: 'পরের ধাপ' }).click()
@@ -81,7 +81,7 @@ test.describe('@phase1 accounts & family', () => {
     await loginViaApi(page, PHONES.bipul)
     await visit('/app/family')
     await page.getByRole('link', { name: 'সদস্য যোগ করুন' }).click()
-    await page.getByRole('radio', { name: 'হ্যাঁ, লগইন দিন' }).click()
+    await page.getByRole('radio', { name: 'হ্যাঁ, লগইন চালু করুন' }).click()
     await page.getByLabel('নাম', { exact: true }).fill('Rafi')
     await page.getByRole('button', { name: 'অন্যান্য…' }).click()
     await page.getByRole('button', { name: 'ভাই' }).click()
@@ -125,9 +125,9 @@ test.describe('@phase1 accounts & family', () => {
     await page.getByRole('button', { name: 'হয়ে গেছে' }).click()
     await page.getByRole('link', { name: /Mina/ }).click()
     await expect(page.getByText('৬ বছর').first()).toBeVisible()
-    await page.getByRole('button', { name: 'লগইন দিন' }).last().click()
+    await page.getByRole('button', { name: 'নিজের লগইন চালু করুন' }).last().click()
     await page.getByRole('dialog').getByLabel('মোবাইল নম্বর').fill('01711000008')
-    await page.getByRole('button', { name: 'লগইন খুলুন' }).click()
+    await page.getByRole('button', { name: 'লগইন চালু করুন', exact: true }).click()
     await expect(page.getByTestId('share-text')).toContainText('Mina')
   })
 
@@ -142,7 +142,7 @@ test.describe('@phase1 accounts & family', () => {
     await testApi.seed('solo_user')
     await loginViaApi(page, PHONES.bipul)
     await visit('/app/family/add')
-    await page.getByRole('radio', { name: 'হ্যাঁ, লগইন দিন' }).click()
+    await page.getByRole('radio', { name: 'হ্যাঁ, লগইন চালু করুন' }).click()
     await page.getByLabel('নাম', { exact: true }).fill('Sumi')
     await page.getByRole('button', { name: 'অন্যান্য…' }).click()
     await page.getByRole('button', { name: 'বোন' }).click()
@@ -155,7 +155,7 @@ test.describe('@phase1 accounts & family', () => {
     const sumi = await ctx.newPage()
     await loginViaApi(sumi, PHONES.sumi)
     await sumi.goto('/app')
-    await expect(sumi.getByText(/Hasan family-এ বোন হিসেবে/)).toBeVisible()
+    await expect(sumi.getByText(/Hasan family-তে বোন হিসেবে/)).toBeVisible()
     await sumi.getByRole('button', { name: 'পরিবারে যোগ দিন' }).click()
     await sumi.getByRole('dialog').getByRole('button', { name: 'পরিবারে যোগ দিন' }).click()
     await expect(sumi).toHaveURL(/\/app\/family/)
@@ -271,6 +271,10 @@ test.describe('@phase1 accounts & family', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await visit('/app/family')
     await visit(`/login`)
+  })
+
+  test('public auth pages fit small phones @layout', async ({ visit }) => {
+    for (const path of ['/signup', '/login', '/forgot', '/']) await visit(path)
   })
 
   test('landing shows language pick first, then landing (no JS needed)', async ({ browser, baseURL }) => {

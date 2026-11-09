@@ -84,7 +84,16 @@ for (const shot of SHOTS.filter((s) => !only || s.name === only)) {
     const page = await ctx.newPage()
     await page.goto(`${base}${path}`, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
-    if (shot.prepare) await shot.prepare(page)
+    if (shot.prepare) {
+      try {
+        await shot.prepare(page)
+      } catch (e) {
+        await page.screenshot({ path: join(outDir, `FAILED-${shot.name}-${v.w}-${v.locale}-${v.theme}.png`) })
+        throw new Error(
+          `prepare failed for ${shot.name}/${shot.state} at ${v.w} ${v.locale} ${v.theme}: ${(e as Error).message.split('\n')[0]}`,
+        )
+      }
+    }
     if (shot.keyboard) await page.setViewportSize({ width: v.w, height: height - 300 })
     await page.waitForTimeout(250)
     const file = `${shot.name}__${shot.state ?? 'default'}__${v.w}__${v.locale}__${v.theme}.png`

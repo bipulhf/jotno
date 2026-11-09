@@ -6,6 +6,7 @@ import { PublicShell } from '~/components/public/PublicShell'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
 import { PhoneField } from '~/components/ui/PhoneField'
+import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { fieldError, useZodForm } from '~/lib/form'
@@ -45,9 +46,12 @@ export function ForgotPage() {
               {formError}
             </p>
           ) : null}
-          <Button type="submit" block loading={form.formState.isSubmitting} loadingLabel={t('auth.forgot.sending')}>
-            {t('auth.forgot.action')}
-          </Button>
+          <StickyActionsSpacer />
+          <StickyActions>
+            <Button type="submit" block loading={form.formState.isSubmitting} loadingLabel={t('auth.forgot.sending')}>
+              {t('auth.forgot.action')}
+            </Button>
+          </StickyActions>
         </form>
       )}
       <Card className="mt-6 flex gap-3 p-4">

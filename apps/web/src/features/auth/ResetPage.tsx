@@ -42,13 +42,16 @@ export function ResetPage({ token }: { token: string }) {
     }
   })
   return (
-    <PublicShell title={t('auth.reset.title')}>
+    <PublicShell title={check.isError ? t('auth.reset.invalidTitle') : t('auth.reset.title')}>
       {check.isPending ? (
         <ListSkeleton rows={1} label={t('state.loading')} />
       ) : check.isError ? (
         <div className="space-y-4">
           <ErrorState message={errorMessage(check.error, t)} />
-          <Link to="/forgot" className="inline-flex min-h-12 items-center font-semibold text-primary underline">
+          <Link
+            to="/forgot"
+            className="press inline-flex min-h-12 w-full items-center justify-center rounded-input bg-primary font-semibold text-on-primary"
+          >
             {t('auth.reset.requestNew')}
           </Link>
         </div>

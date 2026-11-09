@@ -19,7 +19,7 @@ export const isoDateSchema = z.string().refine(isIsoDate, 'VALIDATION_FAILED')
 
 export const emailSchema = z.string().trim().toLowerCase().email('VALIDATION_FAILED').max(200)
 
-export const nameSchema = z.string().trim().min(1, 'VALIDATION_FAILED').max(80, 'VALIDATION_FAILED')
+export const nameSchema = z.string().trim().min(1, 'NAME_REQUIRED').max(80, 'VALIDATION_FAILED')
 
 export const uuidSchema = z.string().uuid()
 

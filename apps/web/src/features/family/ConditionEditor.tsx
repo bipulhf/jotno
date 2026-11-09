@@ -7,6 +7,15 @@ import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
 
 const SUGGESTIONS = ['diabetes', 'hypertension', 'asthma', 'thyroid', 'kidney', 'heart'] as const
+/** Names in both languages so a condition saved in one language hides its suggestion in the other. */
+const ALIASES: Record<(typeof SUGGESTIONS)[number], string[]> = {
+  diabetes: ['diabetes', 'ডায়াবেটিস'],
+  hypertension: ['hypertension', 'high blood pressure', 'উচ্চ রক্তচাপ'],
+  asthma: ['asthma', 'অ্যাজমা', 'হাঁপানি'],
+  thyroid: ['thyroid problem', 'thyroid disorder', 'থাইরয়েডের সমস্যা'],
+  kidney: ['kidney disease', 'কিডনির রোগ'],
+  heart: ['heart disease', 'হৃদরোগ'],
+}
 
 /** Chronic conditions with one-tap suggestions. */
 export function ConditionEditor({ value, onChange }: { value: Condition[]; onChange: (v: Condition[]) => void }) {
@@ -41,7 +50,7 @@ export function ConditionEditor({ value, onChange }: { value: Condition[]; onCha
       <div className="flex flex-wrap gap-2">
         {SUGGESTIONS.map((s) => {
           const label = t(`family.condition.${s}`)
-          return names.has(label.toLowerCase()) ? null : (
+          return names.has(label.toLowerCase()) || ALIASES[s].some((a) => names.has(a)) ? null : (
             <ChoiceChip key={s} selected={false} onClick={() => add(label)}>
               <Plus size={16} aria-hidden />
               {label}

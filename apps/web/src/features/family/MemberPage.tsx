@@ -21,7 +21,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useMe, useMember } from '~/lib/queries'
 import { LoginShareHelp } from './fields'
-import { memberAge } from './member-meta'
+import { memberAge, relationLabel } from './member-meta'
 
 function Hero({ m }: { m: MemberDto }) {
   const { t } = useI18n()
@@ -30,7 +30,7 @@ function Hero({ m }: { m: MemberDto }) {
     <section className="flex flex-col items-center gap-2 text-center">
       <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={88} />
       <p className="text-ink-2">
-        {t(`relation.${m.relation}`)}
+        {relationLabel(t, m)}
         {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
       </p>
       <div className="flex flex-wrap justify-center gap-2">

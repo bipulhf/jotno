@@ -39,6 +39,8 @@ function Form({ m }: { m: MemberDto }) {
   const [name, setName] = useState(m.name)
   const [relation, setRelation] = useState<Relation>(m.relation)
   const [dob, setDob] = useState<string | null>(m.dob)
+  const [exactDob, setExactDob] = useState(m.dob !== null || m.approxBirthYear === null)
+  const [age, setAge] = useState(m.approxBirthYear ? String(new Date().getFullYear() - m.approxBirthYear) : '')
   const [sex, setSex] = useState(m.sex)
   const [blood, setBlood] = useState<BloodGroup>(m.bloodGroup)
   const [heightUnit, setHeightUnit] = useState<'cm' | 'ftin'>('cm')
@@ -78,7 +80,8 @@ function Form({ m }: { m: MemberDto }) {
         colorIndex,
       }
       if (!isSelfOwner) body.relation = relation
-      if (dob !== m.dob) body.dob = dob
+      if (exactDob && dob !== m.dob) body.dob = dob
+      if (!exactDob) body.approxAge = num(age)
       await api.patch(`/members/${m.id}`, body)
       await qc.invalidateQueries({ queryKey: qk.member(m.id) })
       await qc.invalidateQueries({ queryKey: qk.family })
@@ -142,13 +145,32 @@ function Form({ m }: { m: MemberDto }) {
       </div>
       <TextField label={t('family.name')} value={name} error={nameError} onChange={(e) => setName(e.target.value)} />
       {isSelfOwner ? null : <RelationPicker value={relation} onChange={setRelation} />}
-      <DateField
-        label={t('family.dob')}
-        optionalLabel={t('common.optional')}
-        value={dob}
-        onChange={setDob}
-        max={new Date().toISOString().slice(0, 10)}
-      />
+      <div className="space-y-2">
+        {exactDob ? (
+          <DateField
+            label={t('family.dob')}
+            optionalLabel={t('common.optional')}
+            value={dob}
+            onChange={setDob}
+            max={new Date().toISOString().slice(0, 10)}
+          />
+        ) : (
+          <TextField
+            label={t('family.approxAge')}
+            optionalLabel={t('common.optional')}
+            inputMode="numeric"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+          />
+        )}
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center font-semibold text-primary underline"
+          onClick={() => setExactDob((x) => !x)}
+        >
+          {exactDob ? t('family.dontKnowDob') : t('family.knowDob')}
+        </button>
+      </div>
       <SexPicker value={sex} onChange={setSex} />
       <BloodGroupPicker value={blood} onChange={setBlood} />
       <fieldset className="space-y-3">

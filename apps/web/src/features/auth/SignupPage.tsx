@@ -98,6 +98,7 @@ export function SignupPage() {
                 {t('auth.signup.consentTermsBefore')}{' '}
                 <button
                   type="button"
+                  data-tap-exempt
                   className="font-semibold text-primary underline"
                   onClick={() => setPolicy('terms')}
                 >
@@ -106,6 +107,7 @@ export function SignupPage() {
                 {t('auth.signup.and')}{' '}
                 <button
                   type="button"
+                  data-tap-exempt
                   className="font-semibold text-primary underline"
                   onClick={() => setPolicy('privacy')}
                 >

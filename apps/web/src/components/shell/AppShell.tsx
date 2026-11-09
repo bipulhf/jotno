@@ -33,7 +33,8 @@ function ShellInner() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hideNav =
-    /\/(review\/[^/]+|capture|lock|onboarding)/.test(pathname) || /\/app\/family\/(add|[^/]+\/edit)$/.test(pathname)
+    /\/(review\/[^/]+|capture|lock|onboarding)/.test(pathname) ||
+    /\/app\/(family\/(add|[^/]+\/edit)|settings\/password)$/.test(pathname)
   usePrefsSync()
   useEffect(() => {
     setApiErrorHandler((e) => {

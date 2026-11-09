@@ -156,3 +156,19 @@ Format:
 - Decision: avatars are centre-cropped to a square and encoded as 256 px WebP on the device; shown as circles. A drag-to-position crop editor is not built.
 - Reason: keeps the profile form one-tap; the full crop/rotate editor belongs to the capture flow (phase 2).
 - Affects: lib/avatar.ts.
+
+## 2026-11-09 — Owner instruction: uploaded images stored as resized JPEG + small clear JPEG
+- Decision (from the owner, mid-build): every uploaded image is resized and stored as **JPEG**. Client: long edge ≤ 2400 px, JPEG q 0.82, EXIF orientation applied, metadata stripped (01 §5.3). Worker: re-encodes the stored original to JPEG if anything else arrives (PNG/WebP), and writes the derived variants as JPEG too — `preview` 1280 px long edge at quality 85 (sharp, mozjpeg, chroma 4:4:4 so text stays crisp) and `thumb` 400 px at quality 80. PDF originals stay PDF; their pages are rasterized to the same JPEG variants.
+- Alternatives considered: WebP previews/thumbs (03 §6, 02 §9).
+- Reason: owner request; JPEG is universally viewable/downloadable and a higher-quality small version keeps handwritten prescriptions legible.
+- Affects: 03 §6 storage keys (`preview.jpg`, `thumb.jpg`), process_upload job, client image utils.
+
+## 2026-11-09 — Owner instruction: scanner-style enhancement for document images
+- Decision (from the owner): document photos are converted like a scanner app does, aiming for "readable", not pixel-perfect. On the device, before upload (02 §6.3 "Enhance", on by default, can be switched off per page):
+  1. Rough document detection on a downscaled copy (bright paper region vs background) proposes the crop rectangle; the user can adjust it in the crop editor.
+  2. Illumination normalisation: divide each pixel by a heavily blurred background estimate → paper becomes white, shadows/yellow cast removed, ink colour kept.
+  3. Contrast stretch (black/white points from the histogram) + mild gamma, then a light unsharp mask for crisp handwriting.
+  4. Encode as JPEG (see the previous decision). The worker additionally applies `sharp().normalise()` (03/05 §1.1) to originals that skipped the client enhancer (e.g. offline-queued or enhancement turned off).
+- Alternatives considered: full perspective correction (stretch goal in 01 §5.3), server-only enhancement.
+- Reason: owner request; doing it on the device means the stored file, previews and the AI input all get the readable version, and upload size shrinks.
+- Affects: apps/web image utilities + CaptureFlow (phase 2), process_upload job.

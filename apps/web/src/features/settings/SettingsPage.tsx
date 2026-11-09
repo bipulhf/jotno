@@ -1,3 +1,4 @@
+import { formatNumber } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -176,7 +177,7 @@ export function SettingsPage() {
           <Link to="/terms" className={listRowClass}>
             <ListRowInner icon={<FileText size={22} aria-hidden />} label={t('legal.terms')} />
           </Link>
-          <ListRowStatic label={t('settings.version')} value="1.0" />
+          <ListRowStatic label={t('settings.version')} value={formatNumber(1, locale, { minimumFractionDigits: 1 })} />
         </ListGroup>
         <InstallPrompt />
         <Button

@@ -105,7 +105,7 @@ export function HomePage() {
           />
         }
       />
-      <div className="mx-auto max-w-[1200px] space-y-5 px-4 py-4">
+      <div className="mx-auto max-w-[960px] space-y-5 px-4 py-4">
         {family.isPending ? (
           <ListSkeleton rows={2} label={t('state.loading')} />
         ) : family.data ? (

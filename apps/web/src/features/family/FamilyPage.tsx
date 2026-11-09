@@ -13,7 +13,7 @@ import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useFamily, useFamilyInvitations, useMe } from '~/lib/queries'
-import { memberAge } from './member-meta'
+import { memberAge, relationLabel } from './member-meta'
 
 function MemberCard({ m }: { m: MemberDto }) {
   const { t } = useI18n()
@@ -27,7 +27,7 @@ function MemberCard({ m }: { m: MemberDto }) {
       <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={56} />
       <span className="line-clamp-2 font-semibold break-words text-ink">{m.name}</span>
       <span className="text-sm text-ink-2">
-        {t(`relation.${m.relation}`)}
+        {relationLabel(t, m)}
         {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
       </span>
       <span className="text-sm text-ink-2">{m.hasLogin ? t('family.canLogIn') : t('family.profileOnly')}</span>

@@ -89,7 +89,9 @@
     "grandmother": "Grandmother",
     "father_in_law": "Father-in-law",
     "mother_in_law": "Mother-in-law",
-    "other": "Other"
+    "other": "Other",
+    "wife": "Wife",
+    "husband": "Husband"
   },
   "member": {
     "everyone": "Everyone",
@@ -155,7 +157,8 @@
     "TRXID_DUPLICATE": "This TrxID was already submitted.",
     "AI_NOT_CONFIGURED": "AI reading isn't available right now. Your file was saved.",
     "INTERNAL": "Something broke on our side. Please try again.",
-    "NETWORK": "Couldn't connect — check your internet and try again."
+    "NETWORK": "Couldn't connect — check your internet and try again.",
+    "NAME_REQUIRED": "Enter a name."
   },
   "dev": {
     "title": "Design system",
@@ -302,7 +305,8 @@
       "title": "Choose a new password",
       "action": "Save new password",
       "done": "Your password has been changed. Log in with your new password.",
-      "requestNew": "Request a new link"
+      "requestNew": "Request a new link",
+      "invalidTitle": "This link doesn't work"
     },
     "verify": {
       "title": "Verify email",

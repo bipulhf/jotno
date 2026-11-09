@@ -32,7 +32,8 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
   const badgeLabel = t('nav.toReviewBadge', { count: reviewCount })
 
   const bottomItem = (item: NavItem) => {
-    const active = isActive(item)
+    // Settings lives under Family on phones, so Family stays highlighted there.
+    const active = isActive(item) || (item.key === 'family' && isActive({ to: '/app/settings' }))
     const Icon = item.icon
     return (
       <Link
@@ -107,7 +108,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
             <span className="-mt-6 inline-flex size-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-float ring-4 ring-surface">
               <Plus size={28} aria-hidden strokeWidth={2.25} />
             </span>
-            <span className="nav-label font-semibold leading-tight">{t('nav.add')}</span>
+            <span className="nav-label leading-tight text-ink-2">{t('nav.add')}</span>
           </button>
           {bottomItem(ask)}
           {bottomItem(family)}

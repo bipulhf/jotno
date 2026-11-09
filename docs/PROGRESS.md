@@ -41,7 +41,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | Phase | Status | Tag | verify | e2e passed | Coverage (shared / api core) | UX review | Lighthouse |
 |---|---|---|---|---|---|---|---|
 | 0 Foundation | done | phase-0 | pass | 14 | 97.6% / n/a (no authz/services yet) | done (15 issues, 14 fixed, 1 minor deferred) | / perf 81, a11y 100, bp 96 (no phase-0 threshold) |
-| 1 Accounts & family | not started | | | | | | |
+| 1 Accounts & family | done | phase-1 | pass | 33 | 97% / 95.7% | done (21 issues; 15 fixed, 6 minor deferred) | / perf 90, /login perf 83; a11y 100; bp 96 |
 | 2 Records core | not started | | | | | | |
 | 3 AI extraction & review | not started | | | | | | |
 | 4 Search & Ask | not started | | | | | | |
@@ -50,6 +50,10 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 7 Share, emergency, offline, lock | not started | | | | | | |
 | 8 Plans, admin, lifecycle | not started | | | | | | |
 | 9 Polish & deploy | not started | | | | | | |
+
+## Owner instructions received during the build
+- 2026-11-09: uploaded images always stored as resized JPEG, plus a small-but-clear JPEG variant in object storage (see DECISIONS).
+- 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
 Phase 1 — accounts, families, members, settings basics (see 07). Slices:
@@ -64,6 +68,13 @@ Phase 1 — accounts, families, members, settings basics (see 07). Slices:
 - [ ] e2e E2E-101…110, LHCI `/` and `/login` ≥ 80
 
 ## Phase log
+### Phase 1 — Accounts, families, members, settings (done)
+- Identity schema; auth (sign-up with consents, login with per-phone lockout + per-IP limit, logout, forced password change gate, change password, email add/verify, forgot/reset via Mailpit, admin reset to phone), sessions & devices.
+- Families/members/invitations API (add login/profile members, upgrade, invitations accept/decline/cancel/expire with member move service, roles, transfer ownership, profile editing, avatar upload with magic-byte check). Platform admin `admin:ensure`.
+- Authz module + matrix test (every route × 7 actors; fails on unlisted routes).
+- Web: language pick (no-JS), landing v1, sign-up, login, set-password, forgot/reset, verify-email, onboarding (4 steps), Home (greeting, member strip, invitation & notice cards, empty state, quick actions), Family, Member, Add member (share helper), Edit member, Settings, Sessions, Change password.
+- Tests: unit 92, web 28, api 44 (incl. matrix), e2e 33 across projects. Coverage shared 97% / api core 95.7%.
+
 ### Phase 0 — Foundation (done)
 - Bun monorepo (apps/web, apps/api, packages/shared|db|ai), TS strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`, Biome.
 - Docker test/dev services (pgvector PG16, SeaweedFS S3, Mailpit) on non-default ports.
@@ -78,7 +89,12 @@ Phase 1 — accounts, families, members, settings basics (see 07). Slices:
 _(item · what was tried · next idea)_
 
 ## Deferred minor UX issues
-_(issue · screen · phase found)_
+- Desktop app-bar title not aligned with centred content · dev-ui 1366 · phase 0
+- Custom day/month/year picker instead of native date input display · add-member/member-edit · phase 1
+- "+880" adornment + "01XXX" placeholder redundancy · phone fields · phase 1
+- Set-password: log out button indent, link the policies · set-password · phase 1
+- Invitation card buttons wrap unevenly at 320 · home · phase 1
+- Member strip lacks a "more to scroll" hint at 320 · home · phase 1
 
 ## Known limitations
 _(anything that works differently from the spec, with reason)_
