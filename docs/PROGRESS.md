@@ -42,7 +42,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 |---|---|---|---|---|---|---|---|
 | 0 Foundation | done | phase-0 | pass | 14 | 97.6% / n/a (no authz/services yet) | done (15 issues, 14 fixed, 1 minor deferred) | / perf 81, a11y 100, bp 96 (no phase-0 threshold) |
 | 1 Accounts & family | done | phase-1 | pass | 33 | 97% / 95.7% | done (21 issues; 15 fixed, 6 minor deferred) | / perf 90, /login perf 83; a11y 100; bp 96 |
-| 2 Records core | not started | | | | | | |
+| 2 Records core | done | phase-2 | pass | 54 | 99.7% / 96.0% | done (25 issues; 2 blocking + 8 major fixed, 10 minor fixed, 5 minor deferred) | / perf 96, /login perf 92; a11y 100; bp 100 |
 | 3 AI extraction & review | not started | | | | | | |
 | 4 Search & Ask | not started | | | | | | |
 | 5 Health tracking | not started | | | | | | |
@@ -57,19 +57,29 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 2 — Records core (without AI). Slices:
+Phase 2 — Records core (without AI) — done. Slices:
 - [x] schema: records, record_files, episodes, doctors, facilities, prescription_items, lab_results, bills, bill_items, follow_ups, vaccinations; reference drugs/lab_tests/vaccine_schedule + seeds
-- [ ] records authz (`visibleRecordsWhere`, edit/private rules) + member-move registration
-- [ ] storage keys, upload init/complete (quota, mime, size), presigned PUT, HEAD verify
-- [ ] process_upload: magic bytes, PDF rasterize (pdftoppm), JPEG original + preview/thumb JPEG (owner instruction), storage accounting; AI stubbed → file_only
-- [ ] records API: timeline, detail, manual entries (pharmacy, prescription, test, bill, other, vaccination), edit, move member, privacy, delete (+object cleanup), files URL/raw redirect
-- [ ] episodes CRUD + totals; drugs autocomplete; cleanup job (orphans)
-- [ ] web: image pipeline (resize, EXIF, scanner enhance, document crop suggestion), CaptureFlow (crop/rotate/enhance, page strip reorder), multi-select one/separate, background upload manager + progress pill
-- [ ] web: Add sheet with member strip, pharmacy + manual forms, drug autocomplete
-- [ ] web: Records tab (timeline/episodes), Record detail + FileViewer, Episode page, To-review inbox (processing), storage meter
-- [ ] tests: API + matrix, e2e 201–210
+- [x] records authz (`visibleRecordsWhere`, edit/private rules) + member-move registration
+- [x] storage keys, upload init/complete (quota, mime, size), presigned PUT, HEAD verify
+- [x] process_upload: magic bytes, PDF rasterize (pdftoppm), JPEG original + preview/thumb JPEG (owner instruction), storage accounting; AI stubbed → file_only
+- [x] records API: timeline, detail, manual entries (pharmacy, prescription, test, bill, other, vaccination), edit, move member, privacy, delete (+object cleanup), files URL/raw redirect
+- [x] episodes CRUD + totals; drugs autocomplete; cleanup job (orphans)
+- [x] web: image pipeline (resize, EXIF, scanner enhance, document crop suggestion), CaptureFlow (crop/rotate/enhance, page strip reorder), multi-select one/separate, background upload manager + progress pill
+- [x] web: Add sheet with member strip, pharmacy + manual forms, drug autocomplete
+- [x] web: Records tab (timeline/episodes), Record detail + FileViewer, Episode page, To-review inbox (processing), storage meter
+- [x] tests: API + matrix, e2e 201–210
 
 ## Phase log
+### Phase 2 — Records core (done)
+- Gate: verify pass (unit 272, web 39, api 64, e2e 54 across 4 projects); coverage shared 99.7% / api core 96.0%; UX review `docs/ux-review/phase-2.md`; LHCI / 96, /login 92.
+- Fixed during the gate: PDF rasterising raced its temp-dir cleanup (10-page uploads crashed the API) — regression test added.
+- Phase-3 groundwork committed but not wired (AI services, review screen, migrations 0004/0005).
+- Schema: records, record_files, episodes, doctors, facilities, prescription_items, lab_results, bills, bill_items, follow_ups, vaccinations; reference drugs (sample CSV + trigram indexes), lab tests (seed), BD EPI schedule (seed).
+- Upload flow: init (permissions, storage quota, mime/size/page limits, presigned PUT bound to type+length) → browser PUT → complete (HEAD-verified) → `process_upload` (magic bytes, PDF rasterisation via pdftoppm, JPEG original ≤ 2400 px, sharp JPEG preview 1280 / thumb 400 — owner instruction, storage accounting). Orphan cleanup + object deletion jobs.
+- Device image pipeline (owner instruction): scanner-style enhancement (illumination normalisation, contrast stretch, unsharp mask) + paper detection crop suggestion; camera capture flow (crop/rotate/enhance editor, page strip with drag reorder, type hint, member change), multi-select upload with one/separate prompt, background upload manager with progress pill.
+- Records API: timeline (cursor pagination, filters), detail, manual prescription/test/bill/other, pharmacy entry, vaccination, edit (details/claim/type), move member, privacy (own member only; denormalised columns kept in sync), permanent delete; episodes CRUD with totals; drug autocomplete (Bangla aliases); usage endpoint. Shared dose-pattern parser (42 cases) and lab normaliser (55 cases) built early.
+- Web: Add sheet with member strip + storage-full sheet, pharmacy/manual/vaccine forms (drug autocomplete, MedicineEditor), Records tab (timeline/episodes, member/type filters, infinite scroll, pull to refresh), record detail with FileViewer (swipe, pinch/double-tap zoom, full screen, download), episode page, To-review inbox, Home recent records + review card, Settings storage meter, dark/light everywhere + public theme toggle (owner instruction).
+- `family_with_records` scenario (25 records over 3 years, mixed units, episodes, a private record, one scanned page).
 ### Phase 1 — Accounts, families, members, settings (done)
 - Identity schema; auth (sign-up with consents, login with per-phone lockout + per-IP limit, logout, forced password change gate, change password, email add/verify, forgot/reset via Mailpit, admin reset to phone), sessions & devices.
 - Families/members/invitations API (add login/profile members, upgrade, invitations accept/decline/cancel/expire with member move service, roles, transfer ownership, profile editing, avatar upload with magic-byte check). Platform admin `admin:ensure`.
@@ -92,6 +102,10 @@ _(item · what was tried · next idea)_
 
 ## Deferred minor UX issues
 - Desktop app-bar title not aligned with centred content · dev-ui 1366 · phase 0
+- Record titles repeat facility/doctor shown on the meta line · records, home · phase 2
+- ECG summary repeats result text · record detail · phase 2
+- Nav rail "যোগ করুন" label tight at 768 · records · phase 2
+- Slashed zero in Atkinson dates/amounts looks technical · everywhere · phase 2
 - Custom day/month/year picker instead of native date input display · add-member/member-edit · phase 1
 - "+880" adornment + "01XXX" placeholder redundancy · phone fields · phase 1
 - Set-password: log out button indent, link the policies · set-password · phase 1
@@ -99,12 +113,13 @@ _(item · what was tried · next idea)_
 - Member strip lacks a "more to scroll" hint at 320 · home · phase 1
 
 ## Known limitations
-_(anything that works differently from the spec, with reason)_
+- "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.
 
 ## Before launch (owner)
 - [ ] Review privacy policy and terms with a lawyer
 - [ ] Import a real, licensed Bangladeshi drug dataset (replace `drugs-bd-sample.csv`)
 - [ ] Verify the EPI schedule against current DGHS guidance
 - [ ] Run `bun run eval:extraction` and `bun run eval:chat` with real API keys and review results
+- [ ] Set `OPENAI_EXTRACTION_MODEL` (current OpenAI flagship vision model) and `OPENAI_SMALL_MODEL` — see developers.openai.com/api/docs/models
 - [ ] Create R2 buckets, VAPID keys, SMTP, domain (see `docs/08-deployment.md`)
 - [ ] Set real bKash number and prices in admin

@@ -1,4 +1,5 @@
 import { Users } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { MemberAvatar } from './MemberAvatar'
@@ -19,11 +20,22 @@ export type MemberStripProps = {
 export function MemberStrip({ members, value, onChange, allowEveryone = true, label, className }: MemberStripProps) {
   const t = useT()
   const options: (StripMember | null)[] = allowEveryone ? [null, ...members] : members
+  const ref = useRef<HTMLDivElement>(null)
+  // keep the chosen person visible when the screen opens (strip scrolls sideways on phones)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the selection or list changes
+  useEffect(() => {
+    const strip = ref.current
+    const el = strip?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!strip || !el) return
+    const left = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2
+    strip.scrollLeft = Math.max(0, left)
+  }, [value, members.length])
   return (
     <div
+      ref={ref}
       role="radiogroup"
       aria-label={label}
-      className={cn('-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]', className)}
+      className={cn('relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]', className)}
     >
       {options.map((m) => {
         const id = m?.id ?? null

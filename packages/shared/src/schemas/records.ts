@@ -184,3 +184,13 @@ export function autoTitle(parts: (string | null | undefined)[]): string {
     .join(' · ')
     .slice(0, 200)
 }
+
+export const ConfirmInput = z.object({
+  memberId: z.string().uuid().optional(),
+  type: z.enum(['prescription', 'test_report', 'bill', 'other']),
+  recordDate: isoDateSchema,
+  title: optText(200),
+  notes: optText(4000),
+  details: RecordDetailsInput.prefault({}),
+})
+export type ConfirmInput = z.input<typeof ConfirmInput>

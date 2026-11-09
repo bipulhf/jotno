@@ -78,7 +78,10 @@ export async function rasterizePdf(pdf: Uint8Array, maxPages = MAX_PAGES): Promi
     )
     if ((await p.exited) !== 0) throw new Error('pdftoppm failed')
     const pages = (await readdir(dir)).filter((f) => f.startsWith('p') && f.endsWith('.jpg')).sort()
-    return Promise.all(pages.map(async (f) => new Uint8Array(await readFile(join(dir, f)))))
+    // read before `finally` removes the directory (a returned, un-awaited promise would race the cleanup)
+    const out: Uint8Array[] = []
+    for (const f of pages) out.push(new Uint8Array(await readFile(join(dir, f))))
+    return out
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

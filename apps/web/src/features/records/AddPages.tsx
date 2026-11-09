@@ -255,18 +255,21 @@ export function VaccinePage({ member }: { member: string }) {
       <AppBar title={t('add.vaccine.title')} onBack={back} />
       <div className="mx-auto max-w-md space-y-6 px-4 py-5">
         {family.data ? (
-          <MemberStrip
-            label={t('add.forWhom')}
-            allowEveryone={false}
-            members={family.data.members.map((m) => ({
-              id: m.id,
-              name: m.name,
-              colorIndex: m.colorIndex,
-              photoUrl: m.photoUrl,
-            }))}
-            value={memberId}
-            onChange={(id) => id && setMemberId(id)}
-          />
+          <div>
+            <p className="mb-1 font-medium">{t('add.forWhom')}</p>
+            <MemberStrip
+              label={t('add.forWhom')}
+              allowEveryone={false}
+              members={family.data.members.map((m) => ({
+                id: m.id,
+                name: m.name,
+                colorIndex: m.colorIndex,
+                photoUrl: m.photoUrl,
+              }))}
+              value={memberId}
+              onChange={(id) => id && setMemberId(id)}
+            />
+          </div>
         ) : null}
         <TextField
           label={t('records.vaccine.name')}

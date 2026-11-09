@@ -1,6 +1,7 @@
+import { usageCounters } from '@jotno/db/schema/ai'
 import { families, invitations, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
-import { addDays, toLocalDate } from '@jotno/shared/dates'
+import { addDays, monthPeriod, toLocalDate } from '@jotno/shared/dates'
 import { eq } from 'drizzle-orm'
 import { hashPassword } from '../auth/password'
 import { db } from '../db'
@@ -16,6 +17,8 @@ export const SCENARIOS = [
   'must_change',
   'invite_pending',
   'quota_storage_full',
+  'family_with_records',
+  'quota_almost_full',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -151,6 +154,22 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
           expiresAt: new Date(clock.nowMs() + 7 * 86_400_000),
         })
       return { ...fam, sumi }
+    }
+    case 'family_with_records':
+      return (await import('./scenario-records')).seedFamilyWithRecords()
+    case 'quota_almost_full': {
+      // First family (family_basic) on Free with 19/20 AI reads and 29/30 questions this month (06 §3).
+      const [fam] = await db().select({ id: families.id }).from(families).limit(1)
+      if (!fam) return {}
+      await db().update(families).set({ planCode: 'free', planExpiresAt: null }).where(eq(families.id, fam.id))
+      await db()
+        .insert(usageCounters)
+        .values({ familyId: fam.id, period: monthPeriod(clock.now()), aiUploads: 19, aiQuestions: 29 })
+        .onConflictDoUpdate({
+          target: [usageCounters.familyId, usageCounters.period],
+          set: { aiUploads: 19, aiQuestions: 29 },
+        })
+      return { familyId: fam.id }
     }
     case 'quota_storage_full': {
       // nearly full Free storage for the first family (used with family_basic)

@@ -48,3 +48,11 @@ export function groupByMonth<T extends { recordDate: string | null }>(
   }
   return out
 }
+
+/** Lab test label: Bangla name in the Bangla UI, except pure abbreviations (HbA1c, eGFR, TSH) that reports print in English. */
+export function labTestLabel(names: { en: string; bn: string } | null, raw: string, locale: Locale): string {
+  if (!names) return raw
+  if (locale === 'en') return names.en
+  const isAbbrev = /^[A-Za-z0-9]{2,8}$/.test(names.en) && (names.en.match(/[A-Z]/g)?.length ?? 0) >= 2
+  return isAbbrev ? names.en : names.bn
+}

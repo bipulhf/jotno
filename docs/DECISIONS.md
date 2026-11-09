@@ -177,3 +177,50 @@ Format:
 - Decision: every page (public, app, admin, share/emergency pages) must work in light and dark. Mechanism: semantic colour tokens with a dark set, `prefers-color-scheme` by default, a pre-paint boot script on every page, System/Light/Dark in Settings (synced to the account), and a sun/moon toggle in the public page header (stored per device). No component uses raw colours, so new screens inherit both themes; contrast script checks both; ux-shots capture dark for every route; e2e axe runs in dark for key routes.
 - Reason: owner request.
 - Affects: all UI; ux-shots and e2e gates.
+
+## 2026-11-09 — Record titles are stored without the type word
+- Decision: `records.title` holds only the specific part ("Dr. Rahman · Medicine", "Napa 500 mg"); the UI prefixes the localised type ("প্রেসক্রিপশন · …" / "Prescription · …"). Empty title shows the type alone.
+- Reason: the same record reads naturally in both languages.
+- Affects: services/records.ts, features/records/record-display.ts.
+
+## 2026-11-09 — `records.details` JSON column
+- Decision: added `records.details jsonb` for display-only clinical text (complaints, diagnoses, advised tests, follow-up text, summary/findings); medicines, tests, bills, follow-ups stay in their normalised tables.
+- Reason: 04 has no home for complaints/diagnoses; they are needed for the record view, search text and doctor summaries but not queried structurally.
+- Affects: packages/db schema/records.ts.
+
+## 2026-11-09 — PDF pages share one original
+- Decision: a PDF becomes one `record_files` row per rasterized page; all rows point at the same original PDF key (`source_page` column records the page number). Page images (preview/thumb) are JPEG.
+- Reason: keeps the original document intact for download while the viewer pages through images.
+- Affects: record_files.source_page, process_upload.
+
+## 2026-11-09 — Gallery photos get automatic scanner treatment
+- Decision: photos picked via "Upload photos or PDF" are enhanced and auto-cropped (only when the paper edge is clearly detected) on the device without an editor; the camera flow shows the crop editor with the detected crop pre-applied.
+- Reason: owner's scanner-app instruction + one-tap bulk uploads.
+- Affects: AddSheet, lib/image.
+
+## 2026-11-09 — Manual entries have no file attachment in phase 2
+- Decision: manual prescription/test/bill/other forms save structured data only; adding page photos to an existing record ("Add/replace pages", 01 §5.6) is deferred.
+- Reason: the upload pipeline creates a record per document; attaching to existing records needs a separate flow. Logged under Known limitations until built.
+- Affects: features/records.
+
+## 2026-11-09 — Storage-full check happens before picking files
+- Decision: the Add sheet checks usage first; when less than 1 MB is free, "Scan" and "Upload" open an explanation sheet (usage meter, how to free space, upgrade path) instead of the camera/file picker. The API also rejects with `STORAGE_LIMIT`.
+- Reason: 01 §5.3 "upload blocked with a clear message"; avoids a wasted photo session.
+- Affects: AddSheet, uploads service.
+
+## 2026-11-09 — OpenAI model IDs are configured, not hard-coded
+- Decision: `OPENAI_EXTRACTION_MODEL` and `OPENAI_SMALL_MODEL` have no defaults. With `AI_PROVIDER=live` and either key or the extraction model missing, AI counts as "not configured": uploads are saved as `file_only` and chat shows "AI is not configured" (03 §12).
+- Alternatives considered: hard-coding a model name found by web search (results in Nov 2026 were inconsistent: GPT-6 / GPT-6.1 / "GPT-6 Astra" / GPT-5.6 Sol).
+- Reason: 05 §1.2 says to use the current flagship vision model; the owner sets the exact ID at deploy time from developers.openai.com/api/docs/models (added to the "Before launch" checklist). `ANTHROPIC_MODEL` keeps its default `claude-sonnet-5-5`.
+- Affects: env.ts, .env.example, 08 Part E step 9.
+
+## 2026-11-09 — Lab test abbreviations shown as printed on reports
+- Decision: lab result rows show the Bangla canonical name in the Bangla UI, except when the English name is a pure abbreviation (HbA1c, eGFR, MCV, TSH, ESR) — those are shown as printed on reports.
+- Alternatives considered: Bangla transliterations in the Bangla UI ("এইচবিএওয়ানসি").
+- Reason: Bangladeshi reports and doctors use the English abbreviations; the transliteration was unreadable in the phase-2 review.
+- Affects: RecordSections (and the phase-3 review form follows the same rule).
+
+## 2026-11-09 — Desktop records: list | detail panes
+- Decision: at ≥ 1024 px the Records timeline is a 400 px list with the selected record in a sticky right pane (`?selected=<id>`); the standalone record page shows the page viewer (full height, sticky) beside the fields. The Illnesses view keeps one column.
+- Reason: 02 §3.3 two-pane desktop pattern; the single stretched column made the prescription image unreadable.
+- Affects: RecordsPage, RecordDetailPage (`embedded` mode), FileViewer (`tall`).

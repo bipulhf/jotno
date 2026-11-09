@@ -17,8 +17,10 @@ import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
 import { RECORD_ICON } from '~/components/ui/RecordCard'
 import { Sheet } from '~/components/ui/Sheet'
 import { ListSkeleton, Skeleton } from '~/components/ui/Skeleton'
+import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { cn } from '~/lib/cn'
 import { haptic } from '~/lib/haptics'
 import { useFamily } from '~/lib/queries'
 import { fileSrc, rk, useEpisodes, useRecord } from '~/lib/record-queries'
@@ -26,11 +28,18 @@ import { EpisodeFormSheet } from './EpisodeFormSheet'
 import { RecordSections } from './RecordSections'
 import { recordTitle } from './record-display'
 
+/** Doctor / speciality / facility parts not already in the title. */
+function metaLine(r: RecordDetailDto, title: string): string {
+  return [r.doctor?.name, r.doctor?.specialty, r.facility?.name]
+    .filter((x): x is string => Boolean(x) && !title.includes(x as string))
+    .join(' · ')
+}
+
 const FileViewer = lazy(() => import('~/components/ui/FileViewer').then((m) => ({ default: m.FileViewer })))
 
 type SheetKind = null | 'member' | 'episode' | 'privacy' | 'delete' | 'newEpisode'
 
-export function RecordDetailPage({ recordId }: { recordId: string }) {
+export function RecordDetailPage({ recordId, embedded = false }: { recordId: string; embedded?: boolean }) {
   const { t, locale } = useI18n()
   const navigate = useNavigate()
   const router = useRouter()
@@ -38,6 +47,7 @@ export function RecordDetailPage({ recordId }: { recordId: string }) {
   const rec = useRecord(recordId)
   const family = useFamily()
   const [sheet, setSheet] = useState<SheetKind>(null)
+  const isDesktop = useIsDesktop()
   const r = rec.data
   const episodes = useEpisodes(r?.memberId)
   const member = family.data?.members.find((m) => m.id === r?.memberId)
@@ -101,16 +111,34 @@ export function RecordDetailPage({ recordId }: { recordId: string }) {
     })
 
   const Icon = r ? RECORD_ICON[r.isImaging ? 'imaging' : r.type] : null
+  // desktop: image | fields side by side (02 §3.3); the embedded pane (records list | detail) stays one column
+  const split = !embedded && isDesktop && Boolean(r?.files.length)
   return (
     <>
-      <AppBar
-        title={r ? recordTitle(r, t) : t('nav.records')}
-        onBack={() =>
-          router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/records', search: {} })
-        }
-        overflow={items.length ? <OverflowMenu items={items} /> : null}
-      />
-      <div className="mx-auto max-w-[720px] space-y-6 px-4 py-4">
+      {embedded ? (
+        <div className="flex min-h-12 items-center gap-2 px-4 pt-4">
+          <h2 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">
+            {r ? recordTitle(r, t) : t('state.loading')}
+          </h2>
+          {items.length ? <OverflowMenu items={items} /> : null}
+        </div>
+      ) : (
+        <AppBar
+          title={r ? recordTitle(r, t) : t('nav.records')}
+          onBack={() =>
+            router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/records', search: {} })
+          }
+          overflow={items.length ? <OverflowMenu items={items} /> : null}
+        />
+      )}
+      <div
+        className={cn(
+          'mx-auto px-4 py-4',
+          split
+            ? 'grid max-w-[1200px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6'
+            : 'max-w-[720px] space-y-6',
+        )}
+      >
         {rec.isPending ? (
           <>
             <Skeleton className="h-64 rounded-card" />
@@ -121,57 +149,70 @@ export function RecordDetailPage({ recordId }: { recordId: string }) {
         ) : (
           <>
             {r.files.length ? (
-              <Suspense fallback={<Skeleton className="h-64 rounded-card" />}>
-                <FileViewer files={r.files} title={recordTitle(r, t)} />
-              </Suspense>
-            ) : null}
-            <Card className="flex items-start gap-3 p-4">
-              {Icon ? (
-                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-input bg-tint text-primary">
-                  <Icon size={22} aria-hidden />
-                </span>
-              ) : null}
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="font-semibold break-words">{recordTitle(r, t)}</p>
-                <p className="flex items-center gap-2 text-sm text-ink-2">
-                  {member ? (
-                    <MemberAvatar
-                      name={member.name}
-                      colorIndex={member.colorIndex}
-                      photoUrl={member.photoUrl}
-                      size={24}
-                    />
-                  ) : null}
-                  <span>{member?.name}</span>
-                  <span aria-hidden>·</span>
-                  <span className="tabular">
-                    {r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate')}
-                  </span>
-                </p>
-                {r.doctor || r.facility ? (
-                  <p className="text-sm text-ink-2">
-                    {[r.doctor?.name, r.doctor?.specialty, r.facility?.name].filter(Boolean).join(' · ')}
-                  </p>
-                ) : null}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {r.episode ? <Chip variant="episode">{r.episode.title}</Chip> : null}
-                  {r.visibility === 'private' ? <Chip variant="private">{t('member.private')}</Chip> : null}
-                  {r.status === 'file_only' ? <Chip>{t('records.fileOnly')}</Chip> : null}
-                </div>
+              <div className={cn(split && 'sticky top-20')}>
+                <Suspense fallback={<Skeleton className="h-64 rounded-card" />}>
+                  <FileViewer files={r.files} title={recordTitle(r, t)} tall={split} />
+                </Suspense>
               </div>
-            </Card>
-            {r.status === 'file_only' && r.canEdit && !r.medicines.length && !r.tests.length && !r.bill ? (
-              <Card tone="tinted" className="space-y-3 p-4">
-                <p>{t('records.fileOnlyBody')}</p>
-                <Button
-                  variant="secondary"
-                  onClick={() => void navigate({ to: '/app/records/$recordId/edit', params: { recordId } })}
-                >
-                  {t('records.addDetails')}
-                </Button>
-              </Card>
             ) : null}
-            <RecordSections r={r} />
+            <div className="min-w-0 space-y-6">
+              <Card className="flex items-start gap-3 p-4">
+                {Icon ? (
+                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-input bg-tint text-primary">
+                    <Icon size={22} aria-hidden />
+                  </span>
+                ) : null}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="font-semibold break-words">{recordTitle(r, t)}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
+                    {member ? (
+                      <MemberAvatar
+                        name={member.name}
+                        colorIndex={member.colorIndex}
+                        photoUrl={member.photoUrl}
+                        size={24}
+                      />
+                    ) : null}
+                    <span className="whitespace-nowrap">{member?.name}</span>
+                    <span aria-hidden>·</span>
+                    <span className="tabular whitespace-nowrap">
+                      {r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate')}
+                    </span>
+                  </p>
+                  {metaLine(r, recordTitle(r, t)) ? (
+                    <p className="text-sm text-ink-2">{metaLine(r, recordTitle(r, t))}</p>
+                  ) : null}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {r.episode ? <Chip variant="episode">{r.episode.title}</Chip> : null}
+                    {r.visibility === 'private' ? <Chip variant="private">{t('member.private')}</Chip> : null}
+                    {r.status === 'file_only' ? <Chip>{t('records.fileOnly')}</Chip> : null}
+                  </div>
+                </div>
+              </Card>
+              {r.status === 'file_only' && r.canEdit && !r.medicines.length && !r.tests.length && !r.bill ? (
+                <Card tone="tinted" className="space-y-3 p-4">
+                  {r.extractionMeta?.reason === 'quota_exhausted' ? (
+                    <p className="font-semibold">{t('errors.AI_UPLOAD_LIMIT')}</p>
+                  ) : null}
+                  {r.extractionMeta?.reason === 'ai_not_configured' ? (
+                    <p className="font-semibold">{t('errors.AI_NOT_CONFIGURED')}</p>
+                  ) : null}
+                  <p>{t('records.fileOnlyBody')}</p>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void navigate({ to: '/app/records/$recordId/edit', params: { recordId } })}
+                  >
+                    {t('records.addDetails')}
+                  </Button>
+                  {r.extractionMeta?.reason === 'quota_exhausted' ? (
+                    <Button variant="ghost" onClick={() => void navigate({ to: '/app/settings' })}>
+                      {t('limits.ai.upgrade')}
+                    </Button>
+                  ) : null}
+                </Card>
+              ) : null}
+              <RecordSections r={r} />
+            </div>
           </>
         )}
       </div>

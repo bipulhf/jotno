@@ -614,7 +614,7 @@
   },
   "review": {
     "title": "To review",
-    "emptyTitle": "Nothing to check",
+    "emptyTitle": "Nothing to check right now",
     "emptyBody": "Documents you upload appear here while Jotno reads them.",
     "group": {
       "ready": "Ready to check",
@@ -623,7 +623,36 @@
     },
     "reading": "Reading…",
     "failedLine": "Couldn't read this file",
-    "deleteDraft": "Delete this upload"
+    "deleteDraft": "Delete this upload",
+    "screenTitle": "Check the details",
+    "readingBody": "This usually takes less than a minute. You can leave this page; we'll let you know.",
+    "failedBody": "We couldn't read this document. Fill in the details yourself, try reading again, or save it as a file only.",
+    "hideImage": "Hide image",
+    "showImage": "Show image",
+    "confirm": "Confirm details",
+    "confirmed": "Details confirmed",
+    "saveFileOnly": "Save without details",
+    "savedFile": "Saved as a file",
+    "retry": "Try reading again",
+    "retrying": "Reading again…",
+    "deleteTitle": "Delete this upload?",
+    "deleteBody": "The photos and anything read from them will be deleted. This can't be undone.",
+    "allergyTitle": "Allergy warning",
+    "allergyLine": "{medicine} may not be safe: {name} is allergic to {allergy}. Please check with the doctor.",
+    "nameMismatch": "The name on this document is “{docName}”. It's saved under “{member}”. Change member?",
+    "changeMember": "Change member",
+    "detectedAs": "Detected as {type}.",
+    "changeType": "Change",
+    "pleaseCheck": "{n, plural, one {Please check this} other {Please check these # items}}",
+    "patientName": "Patient's name",
+    "checkMedicine": "Medicine: {name}",
+    "checkTest": "Test: {name}",
+    "asWritten": "Written on the paper: {raw}",
+    "pagesNotRead": "{n, plural, one {# page was saved but not read (only the first 10 pages are read).} other {# pages were saved but not read (only the first 10 pages are read).}}",
+    "episodeTitle": "Group this into an illness?",
+    "episodeBody": "Keep all the papers for one illness together.",
+    "notNow": "Not now",
+    "emptyAction": "Scan a document"
   },
   "viewer": {
     "label": "Pages of {title}",
@@ -683,7 +712,8 @@
       "continuing": "Continue",
       "forDays": "{n, plural, one {# day} other {# days}}",
       "add": "Add medicine",
-      "remove": "Remove medicine {n}"
+      "remove": "Remove medicine {n}",
+      "didYouMean": "Did you mean:"
     },
     "slot": {
       "morning": "Morning",
@@ -814,7 +844,9 @@
       "removeFrom": "Remove from illness",
       "deleteTitle": "Delete this illness?",
       "deleteBody": "The records stay in your family file; only the grouping is removed."
-    }
+    },
+    "detailPane": "Selected record",
+    "pickOne": "Choose a record on the left to see it here."
   },
   "limits": {
     "storage": {
@@ -822,6 +854,9 @@
       "body": "New photos and PDFs can't be added until there's space. Everything you saved is safe and still readable.",
       "hint": "Free up space by deleting documents you don't need, or upgrade to Jotno Plus for 10 GB.",
       "action": "See plan and usage"
+    },
+    "ai": {
+      "upgrade": "See plan and upgrade"
     }
   }
 }

@@ -142,4 +142,117 @@ export const SHOTS: Shot[] = [
   { name: 'settings', path: '/app/settings', scenario: 'family_basic', loginAs: '01711000001', fullPage: true },
   { name: 'sessions', path: '/app/settings/sessions', scenario: 'family_basic', loginAs: '01711000001' },
   { name: 'change-password', path: '/app/settings/password', scenario: 'family_basic', loginAs: '01711000001' },
+
+  // ── phase 2 ──
+  { name: 'home', state: 'with-records', path: '/app', scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  { name: 'records', path: '/app/records', scenario: 'family_with_records', loginAs: '01711000001' },
+  { name: 'records', state: 'filtered', path: (s) => `/app/records?member=${s.members.ammu.memberId}&type=test_report`, scenario: 'family_with_records', loginAs: '01711000001', widths: [320, 360] },
+  { name: 'records', state: 'episodes', path: '/app/records?view=episodes', scenario: 'family_with_records', loginAs: '01711000001' },
+  { name: 'records', state: 'empty', path: '/app/records', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  { name: 'record', state: 'prescription-with-file', path: (s) => `/app/records/${s.records.abbuRx}`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  { name: 'record', state: 'test-report', path: (s) => `/app/records/${s.records.ammuLab5}`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  { name: 'record', state: 'bill', path: (s) => `/app/records/${s.records.ammuDengueBill}`, scenario: 'family_with_records', loginAs: '01711000001', widths: [320, 360, 1366] },
+  { name: 'record', state: 'ecg', path: (s) => `/app/records/${s.records.abbuEcg}`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360] },
+  {
+    name: 'record',
+    state: 'menu',
+    path: (s) => `/app/records/${s.records.bipulNapa}`,
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [360, 1366],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /আরও অপশন|More options/ }).click()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'record',
+    state: 'fullscreen',
+    path: (s) => `/app/records/${s.records.abbuRx}`,
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /পুরো স্ক্রিনে দেখুন|Full screen/ }).click()
+      await p.waitForTimeout(400)
+    },
+  },
+  { name: 'episode', path: (s) => `/app/records/episodes/${s.episodes.dengue}`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360, 768] },
+  {
+    name: 'add-sheet',
+    state: 'members',
+    path: '/app',
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [320, 360, 768],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /^(যোগ করুন|Add)$/ }).first().click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'capture',
+    state: 'crop',
+    path: '/app',
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [320, 360, 768],
+    prepare: async (p) => {
+      await p.getByTestId('camera-input').setInputFiles(`${process.cwd()}/e2e/fixtures/docs/page-a.jpg`)
+      await p.getByRole('button', { name: /পাতাটি নিন|Use page/ }).waitFor()
+      await p.waitForTimeout(800)
+    },
+  },
+  {
+    name: 'capture',
+    state: 'pages',
+    path: '/app',
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [320, 360, 768],
+    prepare: async (p) => {
+      await p.getByTestId('camera-input').setInputFiles(`${process.cwd()}/e2e/fixtures/docs/page-a.jpg`)
+      await p.getByRole('button', { name: /পাতাটি নিন|Use page/ }).click()
+      await p.getByTestId('page-strip').waitFor()
+      await p.getByTestId('capture-camera-input').setInputFiles(`${process.cwd()}/e2e/fixtures/docs/rx-handwritten-bn-01.jpg`)
+      await p.getByRole('button', { name: /পাতাটি নিন|Use page/ }).click()
+      await p.getByTestId('page-strip').waitFor()
+      await p.waitForTimeout(500)
+    },
+  },
+  { name: 'add-pharmacy', path: (s) => `/app/add/pharmacy?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001' },
+  {
+    name: 'add-pharmacy',
+    state: 'autocomplete-keyboard',
+    path: (s) => `/app/add/pharmacy?member=${s.members.ayaan.memberId}`,
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [360],
+    keyboard: true,
+    prepare: async (p) => {
+      await p.getByRole('combobox').fill('nap')
+      await p.getByRole('option').first().waitFor()
+    },
+  },
+  { name: 'add-manual', state: 'prescription', path: (s) => `/app/add/manual?type=prescription&member=${s.members.abbu.memberId}`, scenario: 'family_basic', loginAs: '01711000001', fullPage: true },
+  {
+    name: 'add-manual',
+    state: 'prescription-medicine',
+    path: (s) => `/app/add/manual?type=prescription&member=${s.members.abbu.memberId}`,
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    fullPage: true,
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /ওষুধ যোগ করুন|Add medicine/ }).click()
+      await p.getByRole('combobox').fill('Seclo 20 mg')
+      await p.getByLabel(/ডোজের নিয়ম|Dose pattern/).fill('১+০+১')
+    },
+  },
+  { name: 'add-manual', state: 'bill', path: (s) => `/app/add/manual?type=bill&member=${s.members.bipul.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
+  { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  { name: 'settings', state: 'usage', path: '/app/settings', scenario: 'family_with_records', loginAs: '01711000001', widths: [360] },
 ]

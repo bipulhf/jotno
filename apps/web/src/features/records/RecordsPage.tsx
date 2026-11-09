@@ -16,11 +16,14 @@ import { RecordCard } from '~/components/ui/RecordCard'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TimelineGroup } from '~/components/ui/TimelineGroup'
+import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
+import { cn } from '~/lib/cn'
 import { useFamily } from '~/lib/queries'
 import { useEpisodes, useRecordList } from '~/lib/record-queries'
 import { EpisodeFormSheet } from './EpisodeFormSheet'
+import { RecordDetailPage } from './RecordDetailPage'
 import { groupByMonth, recordCardProps } from './record-display'
 
 const TYPES: RecordType[] = ['prescription', 'test_report', 'bill', 'pharmacy_entry', 'vaccination', 'other']
@@ -29,6 +32,8 @@ export type RecordsSearch = {
   member?: string | undefined
   type?: RecordType | undefined
   view?: 'timeline' | 'episodes' | undefined
+  /** Desktop only: record open in the right pane. */
+  selected?: string | undefined
 }
 
 export function RecordsPage({ search }: { search: RecordsSearch }) {
@@ -45,6 +50,8 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
   const sentinel = useRef<HTMLDivElement>(null)
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
   const members = new Map((family.data?.members ?? []).map((m) => [m.id, m]))
+  const isDesktop = useIsDesktop()
+  const twoPane = isDesktop && view === 'timeline'
 
   useEffect(() => {
     const el = sentinel.current
@@ -73,128 +80,163 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
         }
       />
       <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
-        <div className="mx-auto max-w-[960px] space-y-4 px-4 py-3">
-          {family.data ? (
-            <MemberStrip
-              label={t('home.filterByMember')}
-              members={family.data.members.map((m) => ({
-                id: m.id,
-                name: m.name,
-                colorIndex: m.colorIndex,
-                photoUrl: m.photoUrl,
-              }))}
-              value={search.member ?? null}
-              onChange={(id) => setSearch({ member: id ?? undefined })}
-            />
-          ) : null}
-          <SegmentedControl
-            label={t('records.view')}
-            value={view}
-            onChange={(v) => setSearch({ view: v })}
-            segments={[
-              { value: 'timeline', label: t('records.timeline') },
-              { value: 'episodes', label: t('records.episodes') },
-            ]}
-          />
-          {view === 'timeline' ? (
-            <>
-              <fieldset className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-                <legend className="sr-only">{t('records.filterType')}</legend>
-                <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
-                  {t('records.allTypes')}
-                </ChoiceChip>
-                {TYPES.map((ty) => (
-                  <ChoiceChip
-                    key={ty}
-                    selected={search.type === ty}
-                    onClick={() => setSearch({ type: search.type === ty ? undefined : ty })}
-                  >
-                    {t(`records.typePlural.${ty}`)}
-                  </ChoiceChip>
-                ))}
-              </fieldset>
-              {list.isPending ? (
-                <ListSkeleton rows={4} label={t('state.loading')} />
-              ) : list.isError ? (
-                <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
-              ) : items.length === 0 ? (
-                <EmptyState
-                  icon={<Camera size={28} aria-hidden />}
-                  title={search.member || search.type ? t('records.emptyFiltered') : t('empty.recordsTitle')}
-                  body={search.member || search.type ? undefined : t('empty.recordsBody')}
-                  action={
-                    <Button block onClick={add.open}>
-                      {t('empty.recordsAction')}
-                    </Button>
-                  }
-                />
-              ) : (
-                <div className="space-y-4">
-                  {groupByMonth(items, locale, t('records.noDate')).map((g) => (
-                    <TimelineGroup key={g.key} label={g.label}>
-                      {g.items.map((r) => (
-                        <Link
-                          key={r.id}
-                          to="/app/records/$recordId"
-                          params={{ recordId: r.id }}
-                          className="block rounded-card"
-                        >
-                          <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
-                        </Link>
-                      ))}
-                    </TimelineGroup>
-                  ))}
-                  <div ref={sentinel} />
-                  {list.isFetchingNextPage ? <ListSkeleton rows={1} label={t('state.loading')} /> : null}
-                </div>
-              )}
-            </>
-          ) : (
-            <section className="space-y-3">
-              <Button
-                variant="secondary"
-                icon={<FolderPlus size={20} aria-hidden />}
-                onClick={() => setNewEpisode(true)}
-              >
-                {t('records.episode.new')}
-              </Button>
-              {episodes.isPending ? (
-                <ListSkeleton rows={2} label={t('state.loading')} />
-              ) : !episodes.data?.length ? (
-                <EmptyState title={t('records.episode.emptyTitle')} body={t('records.episode.emptyBody')} />
-              ) : (
-                episodes.data.map((e) => {
-                  const m = members.get(e.memberId)
-                  return (
-                    <Link
-                      key={e.id}
-                      to="/app/records/episodes/$episodeId"
-                      params={{ episodeId: e.id }}
-                      className="press flex items-start gap-3 rounded-card border border-line bg-surface p-4"
-                    >
-                      {m ? (
-                        <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
-                      ) : null}
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{e.title}</span>
-                        <span className="block text-sm text-ink-2">
-                          {formatDate(e.startDate, locale)}
-                          {e.endDate ? ` – ${formatDate(e.endDate, locale)}` : ''}
-                        </span>
-                        <span className="mt-1.5 flex flex-wrap gap-1.5">
-                          <Chip variant={e.status === 'ongoing' ? 'needsCheck' : 'neutral'}>
-                            {t(`records.episode.status.${e.status}`)}
-                          </Chip>
-                          <Chip>{t('records.episode.count', { n: e.recordCount })}</Chip>
-                          {e.totalCost > 0 ? <Chip>{formatTaka(e.totalCost, locale)}</Chip> : null}
-                        </span>
-                      </span>
-                    </Link>
-                  )
-                })
-              )}
-            </section>
+        <div
+          className={cn(
+            'mx-auto px-4 py-3',
+            twoPane
+              ? 'grid max-w-[1280px] grid-cols-[minmax(0,400px)_minmax(0,1fr)] items-start gap-6'
+              : 'max-w-[960px]',
           )}
+        >
+          <div className="min-w-0 space-y-4">
+            {family.data ? (
+              <MemberStrip
+                label={t('home.filterByMember')}
+                members={family.data.members.map((m) => ({
+                  id: m.id,
+                  name: m.name,
+                  colorIndex: m.colorIndex,
+                  photoUrl: m.photoUrl,
+                }))}
+                value={search.member ?? null}
+                onChange={(id) => setSearch({ member: id ?? undefined })}
+              />
+            ) : null}
+            <SegmentedControl
+              label={t('records.view')}
+              value={view}
+              onChange={(v) => setSearch({ view: v })}
+              segments={[
+                { value: 'timeline', label: t('records.timeline') },
+                { value: 'episodes', label: t('records.episodes') },
+              ]}
+            />
+            {view === 'timeline' ? (
+              <>
+                <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+                  <legend className="sr-only">{t('records.filterType')}</legend>
+                  <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
+                    {t('records.allTypes')}
+                  </ChoiceChip>
+                  {TYPES.map((ty) => (
+                    <ChoiceChip
+                      key={ty}
+                      selected={search.type === ty}
+                      onClick={() => setSearch({ type: search.type === ty ? undefined : ty })}
+                    >
+                      {t(`records.typePlural.${ty}`)}
+                    </ChoiceChip>
+                  ))}
+                </fieldset>
+                {list.isPending ? (
+                  <ListSkeleton rows={4} label={t('state.loading')} />
+                ) : list.isError ? (
+                  <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
+                ) : items.length === 0 ? (
+                  <EmptyState
+                    icon={<Camera size={28} aria-hidden />}
+                    title={search.member || search.type ? t('records.emptyFiltered') : t('empty.recordsTitle')}
+                    body={search.member || search.type ? undefined : t('empty.recordsBody')}
+                    action={
+                      <Button block onClick={add.open}>
+                        {t('empty.recordsAction')}
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    {groupByMonth(items, locale, t('records.noDate')).map((g) => (
+                      <TimelineGroup key={g.key} label={g.label}>
+                        {g.items.map((r) =>
+                          twoPane ? (
+                            <Link
+                              key={r.id}
+                              to="/app/records"
+                              search={{ ...search, selected: r.id }}
+                              replace
+                              aria-current={search.selected === r.id ? 'true' : undefined}
+                              className="block rounded-card aria-[current]:ring-2 aria-[current]:ring-primary"
+                            >
+                              <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
+                            </Link>
+                          ) : (
+                            <Link
+                              key={r.id}
+                              to="/app/records/$recordId"
+                              params={{ recordId: r.id }}
+                              className="block rounded-card"
+                            >
+                              <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
+                            </Link>
+                          ),
+                        )}
+                      </TimelineGroup>
+                    ))}
+                    <div ref={sentinel} />
+                    {list.isFetchingNextPage ? <ListSkeleton rows={1} label={t('state.loading')} /> : null}
+                  </div>
+                )}
+              </>
+            ) : (
+              <section className="space-y-3">
+                <Button
+                  variant="secondary"
+                  icon={<FolderPlus size={20} aria-hidden />}
+                  onClick={() => setNewEpisode(true)}
+                >
+                  {t('records.episode.new')}
+                </Button>
+                {episodes.isPending ? (
+                  <ListSkeleton rows={2} label={t('state.loading')} />
+                ) : !episodes.data?.length ? (
+                  <EmptyState title={t('records.episode.emptyTitle')} body={t('records.episode.emptyBody')} />
+                ) : (
+                  episodes.data.map((e) => {
+                    const m = members.get(e.memberId)
+                    return (
+                      <Link
+                        key={e.id}
+                        to="/app/records/episodes/$episodeId"
+                        params={{ episodeId: e.id }}
+                        className="press flex items-start gap-3 rounded-card border border-line bg-surface p-4"
+                      >
+                        {m ? (
+                          <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
+                        ) : null}
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">{e.title}</span>
+                          <span className="block text-sm text-ink-2">
+                            {m ? `${m.name} · ` : ''}
+                            {formatDate(e.startDate, locale)}
+                            {e.endDate ? ` – ${formatDate(e.endDate, locale)}` : ''}
+                          </span>
+                          <span className="mt-1.5 flex flex-wrap gap-1.5">
+                            <Chip variant={e.status === 'ongoing' ? 'needsCheck' : 'neutral'}>
+                              {t(`records.episode.status.${e.status}`)}
+                            </Chip>
+                            <Chip>{t('records.episode.count', { n: e.recordCount })}</Chip>
+                            {e.totalCost > 0 ? <Chip>{formatTaka(e.totalCost, locale)}</Chip> : null}
+                          </span>
+                        </span>
+                      </Link>
+                    )
+                  })
+                )}
+              </section>
+            )}
+          </div>
+          {twoPane ? (
+            <aside
+              aria-label={t('records.detailPane')}
+              className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-card border border-line bg-surface"
+            >
+              {search.selected ? (
+                <RecordDetailPage key={search.selected} recordId={search.selected} embedded />
+              ) : (
+                <EmptyState title={t('records.pickOne')} />
+              )}
+            </aside>
+          ) : null}
         </div>
       </PullToRefresh>
       {family.data ? (

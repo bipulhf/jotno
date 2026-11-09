@@ -9,6 +9,7 @@ process.env.MAILPIT_API_URL ??= `http://localhost:${process.env.JOTNO_TEST_MAIL_
 process.env.AI_PROVIDER = 'fake'
 process.env.PUSH_MODE = 'sink'
 process.env.LOG_LEVEL ??= 'silent'
+process.env.FIXTURES_DIR ??= new URL('../../../e2e/fixtures', import.meta.url).pathname
 
 const { runMigrations } = await import('@jotno/db/migrate')
 await runMigrations(process.env.DATABASE_URL)

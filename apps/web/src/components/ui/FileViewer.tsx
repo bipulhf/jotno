@@ -1,6 +1,7 @@
 import { toBanglaDigits } from '@jotno/shared/digits'
 import { ChevronLeft, ChevronRight, Download, Maximize2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { fileSrc } from '~/lib/record-queries'
@@ -81,10 +82,13 @@ export function FileViewer({
   files,
   title,
   className,
+  tall = false,
 }: {
   files: ViewerFile[]
   title: string
   className?: string | undefined
+  /** Desktop side pane: fill the window height instead of ~half of it. */
+  tall?: boolean | undefined
 }) {
   const { t, locale } = useI18n()
   const [index, setIndex] = useState(0)
@@ -117,7 +121,7 @@ export function FileViewer({
   }, [full, index])
   if (!files.length) return null
   const current = files[index]
-  return (
+  const view = (
     <section
       aria-label={t('viewer.label', { title })}
       className={cn(
@@ -136,7 +140,7 @@ export function FileViewer({
         }}
         className={cn(
           'flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]',
-          full ? 'min-h-0 flex-1' : 'h-[46vh] max-h-[520px] min-h-64',
+          full ? 'min-h-0 flex-1' : tall ? 'h-[calc(100dvh-8rem)] min-h-64' : 'h-[46vh] max-h-[520px] min-h-64',
         )}
       >
         {files.map((f, i) => (
@@ -197,4 +201,6 @@ export function FileViewer({
       </div>
     </section>
   )
+  // full screen escapes any transformed ancestor (pull-to-refresh) so it covers the bottom nav
+  return full ? createPortal(view, document.body) : view
 }

@@ -39,7 +39,7 @@ const made: { file: string; label: string }[] = []
 let lastScenario = ''
 let seedResult: Record<string, unknown> = {}
 
-for (const shot of SHOTS.filter((s) => !only || s.name === only)) {
+for (const shot of SHOTS.filter((s) => !only || only.split(',').includes(s.name))) {
   const scenario = shot.scenario ?? 'empty'
   if (scenario !== lastScenario || shot.loginAs) {
     await api('reset')

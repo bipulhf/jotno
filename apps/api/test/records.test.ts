@@ -404,3 +404,18 @@ describe('member move carries records', () => {
     expect(d.body.medicines).toHaveLength(1)
   })
 })
+
+describe('family_with_records scenario', () => {
+  test('seeds ~25 visible records, episodes and a private record hidden from the owner', async () => {
+    await resetAll()
+    const s = await seed<{ records: Record<string, string> }>('family_with_records')
+    const o = await loginAs('01711000001')
+    const list = await o.get<{ items: RecordSummaryDto[] }>('/api/v1/records?limit=50')
+    expect(list.body.items.length).toBeGreaterThanOrEqual(24)
+    expect(list.body.items.some((i) => i.id === s.records.abbuPrivate)).toBe(false)
+    const abbu = await loginAs('01711000003')
+    expect((await abbu.get(`/api/v1/records/${s.records.abbuPrivate}`)).status).toBe(200)
+    const rx = await o.get<RecordDetailDto>(`/api/v1/records/${s.records.abbuRx}`)
+    expect(rx.body.files).toHaveLength(1)
+  })
+})

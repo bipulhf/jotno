@@ -4,6 +4,7 @@ import { Card } from '~/components/ui/Card'
 import { Chip } from '~/components/ui/Chip'
 import { FlagPill } from '~/components/ui/FlagPill'
 import { useI18n } from '~/i18n/context'
+import { labTestLabel } from './record-display'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -49,8 +50,7 @@ export function RecordSections({ r }: { r: RecordDetailDto }) {
             {r.medicines.map((m) => (
               <li key={m.id} className="space-y-1 p-4">
                 <p className="font-semibold break-words">
-                  {m.brand ?? m.rawText}
-                  {m.strength ? ` ${m.strength}` : ''}
+                  {m.brand && m.strength ? `${m.brand} ${m.strength}` : m.rawText}
                 </p>
                 {m.generic ? <p className="text-sm text-ink-2">{m.generic}</p> : null}
                 <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink">
@@ -74,9 +74,7 @@ export function RecordSections({ r }: { r: RecordDetailDto }) {
             {r.tests.map((x) => (
               <li key={x.id} className="flex items-start gap-3 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold break-words">
-                    {x.testName ? (locale === 'bn' ? x.testName.bn : x.testName.en) : x.rawName}
-                  </p>
+                  <p className="font-semibold break-words">{labTestLabel(x.testName, x.rawName, locale)}</p>
                   {x.imagingFindings ? <p className="mt-1 text-sm whitespace-pre-line">{x.imagingFindings}</p> : null}
                   {x.refLow !== null || x.refHigh !== null || x.refText ? (
                     <p className="text-sm text-ink-2">

@@ -1,6 +1,7 @@
-import { toLatinDigits } from '@jotno/shared/digits'
+import { toBanglaDigits, toLatinDigits } from '@jotno/shared/digits'
 import { parseDosePattern } from '@jotno/shared/rx/dose'
 import type { MedicineInput } from '@jotno/shared/schemas/records'
+import type { DrugSuggestion } from '@jotno/shared/types/review'
 import { Trash2 } from 'lucide-react'
 import { Card } from '~/components/ui/Card'
 import { Checkbox } from '~/components/ui/Checkbox'
@@ -13,7 +14,8 @@ import { cn } from '~/lib/cn'
 
 export type MedicineDraft = MedicineInput & {
   confidence?: number | undefined
-  suggestions?: { id: string; label: string }[] | undefined
+  matched?: boolean | undefined
+  suggestions?: DrugSuggestion[] | undefined
 }
 
 const SLOTS = ['morning', 'noon', 'night'] as const
@@ -33,7 +35,8 @@ export function MedicineEditor({
   index: number
   needsCheck?: boolean | undefined
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const localDigits = (v: string) => (locale === 'bn' ? toBanglaDigits(v) : toLatinDigits(v))
   const parsed = parseDosePattern(value.dosePattern ?? '')
   const parts = parsed?.parts.length === 3 ? parsed.parts : [0, 0, 0]
   const toggle = (i: number) => {
@@ -71,6 +74,33 @@ export function MedicineEditor({
       {value.generic ? (
         <p className="-mt-2 text-sm text-ink-2">{t('records.med.generic', { generic: value.generic })}</p>
       ) : null}
+      {!value.drugId && value.suggestions?.length ? (
+        <div className="-mt-1 space-y-2">
+          <p className="text-sm font-medium text-ink-2">{t('records.med.didYouMean')}</p>
+          <div className="flex flex-wrap gap-2">
+            {value.suggestions.map((d) => (
+              <ChoiceChip
+                key={d.id}
+                selected={false}
+                onClick={() =>
+                  onChange({
+                    ...value,
+                    drugId: d.id,
+                    brand: d.brandName,
+                    generic: d.genericName,
+                    strength: d.strength ?? value.strength ?? null,
+                    form: d.form,
+                    matched: true,
+                  })
+                }
+              >
+                {d.brandName}
+                {d.strength ? ` ${d.strength}` : ''}
+              </ChoiceChip>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <fieldset>
         <legend className="mb-2 font-medium">{t('records.med.when')}</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -98,6 +128,7 @@ export function MedicineEditor({
           inputMode="text"
           value={value.dosePattern ?? ''}
           onChange={(e) => onChange({ ...value, dosePattern: e.target.value })}
+          onBlur={(e) => onChange({ ...value, dosePattern: localDigits(e.target.value) })}
         />
       </fieldset>
       <fieldset>
@@ -110,7 +141,7 @@ export function MedicineEditor({
           ))}
         </div>
       </fieldset>
-      <div className="grid grid-cols-2 items-end gap-3">
+      <div className="space-y-3">
         <TextField
           label={t('records.med.days')}
           inputMode="numeric"

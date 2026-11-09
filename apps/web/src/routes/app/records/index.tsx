@@ -8,6 +8,7 @@ export const Route = createFileRoute('/app/records/')({
     member: z.string().optional(),
     type: z.enum(RECORD_TYPES).optional(),
     view: z.enum(['timeline', 'episodes']).optional(),
+    selected: z.string().optional(),
   }),
   component: () => <RecordsPage search={Route.useSearch()} />,
 })

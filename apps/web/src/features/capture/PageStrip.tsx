@@ -50,7 +50,7 @@ function Tile({
         >
           {page.thumb ? <img src={page.thumb} alt="" className="size-full object-cover" draggable={false} /> : null}
         </button>
-        <span className="absolute top-1.5 left-1.5 inline-flex min-w-7 items-center justify-center rounded-full bg-ink/80 px-2 text-sm font-semibold text-bg">
+        <span className="absolute top-1.5 left-1.5 inline-flex min-w-7 items-center justify-center rounded-full bg-black/75 px-2 text-sm font-semibold text-white">
           {n}
         </span>
         <button
@@ -59,7 +59,7 @@ function Tile({
           aria-label={t('capture.removePage', { n })}
           className="press absolute top-0 right-0 inline-flex size-11 items-center justify-center text-white"
         >
-          <span className="inline-flex size-7 items-center justify-center rounded-full bg-ink/80">
+          <span className="inline-flex size-7 items-center justify-center rounded-full bg-black/75">
             <X size={16} aria-hidden />
           </span>
         </button>
@@ -70,7 +70,7 @@ function Tile({
           aria-label={t('capture.dragPage', { n })}
           className="absolute right-0 bottom-0 inline-flex size-11 touch-none items-center justify-center text-white"
         >
-          <span className="inline-flex size-7 items-center justify-center rounded-full bg-ink/80">
+          <span className="inline-flex size-7 items-center justify-center rounded-full bg-black/75">
             <GripVertical size={16} aria-hidden />
           </span>
         </button>

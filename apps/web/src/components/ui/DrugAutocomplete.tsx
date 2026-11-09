@@ -1,6 +1,6 @@
 import type { DrugDto } from '@jotno/shared/types/records'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { api } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { inputClass } from './Field'
@@ -23,6 +23,8 @@ export function DrugAutocomplete({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const [q, setQ] = useState(value)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [maxH, setMaxH] = useState(288)
   useEffect(() => {
     const h = setTimeout(() => setQ(value), 200)
     return () => clearTimeout(h)
@@ -35,6 +37,22 @@ export function DrugAutocomplete({
   })
   const items = res.data?.drugs ?? []
   const show = open && items.length > 0 && value.trim().length >= 2
+  // keep suggestions clear of the keyboard and the sticky save bar: lift the field up, size the list to what's left
+  useEffect(() => {
+    const el = inputRef.current
+    if (!show || !el) return
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    const measure = () => {
+      const vh = window.visualViewport?.height ?? window.innerHeight
+      setMaxH(Math.max(152, Math.min(288, vh - el.getBoundingClientRect().bottom - 96)))
+    }
+    const h = setTimeout(measure, 250)
+    window.visualViewport?.addEventListener('resize', measure)
+    return () => {
+      clearTimeout(h)
+      window.visualViewport?.removeEventListener('resize', measure)
+    }
+  }, [show])
   const pick = (d: DrugDto) => {
     onPick(d)
     setOpen(false)
@@ -45,6 +63,7 @@ export function DrugAutocomplete({
         {label}
       </label>
       <input
+        ref={inputRef}
         id={id}
         role="combobox"
         aria-expanded={show}
@@ -55,7 +74,7 @@ export function DrugAutocomplete({
         autoComplete="off"
         autoCapitalize="words"
         value={value}
-        className={inputClass(Boolean(error))}
+        className={cn(inputClass(Boolean(error)), 'scroll-mt-20')}
         onChange={(e) => {
           onChange(e.target.value)
           setOpen(true)
@@ -83,7 +102,8 @@ export function DrugAutocomplete({
         <div
           id={`${id}-list`}
           role="listbox"
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-card border border-line bg-surface shadow-float"
+          style={{ maxHeight: maxH }}
+          className="absolute inset-x-0 top-full z-30 mt-1 overflow-auto rounded-card border border-line bg-surface shadow-float"
         >
           {items.map((d, i) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard handled on the input (combobox pattern)

@@ -24,7 +24,6 @@ import { Route as AppAskRouteImport } from './routes/app/ask'
 import { Route as AppCaptureRouteImport } from './routes/app/capture'
 import { Route as AppFamilyRouteImport } from './routes/app/family'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
-import { Route as AppReviewRouteImport } from './routes/app/review'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as AppAddManualRouteImport } from './routes/app/add/manual'
 import { Route as AppAddPharmacyRouteImport } from './routes/app/add/pharmacy'
@@ -32,6 +31,8 @@ import { Route as AppAddVaccineRouteImport } from './routes/app/add/vaccine'
 import { Route as AppFamilyIndexRouteImport } from './routes/app/family/index'
 import { Route as AppFamilyAddRouteImport } from './routes/app/family/add'
 import { Route as AppRecordsIndexRouteImport } from './routes/app/records/index'
+import { Route as AppReviewIndexRouteImport } from './routes/app/review.index'
+import { Route as AppReviewRecordIdRouteImport } from './routes/app/review.$recordId'
 import { Route as AppSettingsIndexRouteImport } from './routes/app/settings/index'
 import { Route as AppSettingsPasswordRouteImport } from './routes/app/settings/password'
 import { Route as AppSettingsSessionsRouteImport } from './routes/app/settings/sessions'
@@ -116,11 +117,6 @@ const AppOnboardingRoute = AppOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppReviewRoute = AppReviewRouteImport.update({
-  id: '/review',
-  path: '/review',
-  getParentRoute: () => AppRouteRoute,
-} as any)
 const DevUiRoute = DevUiRouteImport.update({
   id: '/dev/ui',
   path: '/dev/ui',
@@ -154,6 +150,16 @@ const AppFamilyAddRoute = AppFamilyAddRouteImport.update({
 const AppRecordsIndexRoute = AppRecordsIndexRouteImport.update({
   id: '/records/',
   path: '/records/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppReviewIndexRoute = AppReviewIndexRouteImport.update({
+  id: '/review/',
+  path: '/review/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppReviewRecordIdRoute = AppReviewRecordIdRouteImport.update({
+  id: '/review/$recordId',
+  path: '/review/$recordId',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
@@ -213,17 +219,18 @@ export interface FileRoutesByFullPath {
   '/app/capture': typeof AppCaptureRoute
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
-  '/app/review': typeof AppReviewRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
+  '/app/review/$recordId': typeof AppReviewRecordIdRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/app/family/': typeof AppFamilyIndexRoute
   '/app/records/': typeof AppRecordsIndexRoute
+  '/app/review/': typeof AppReviewIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
   '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
@@ -244,17 +251,18 @@ export interface FileRoutesByTo {
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
   '/app/onboarding': typeof AppOnboardingRoute
-  '/app/review': typeof AppReviewRoute
   '/dev/ui': typeof DevUiRoute
   '/app': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
+  '/app/review/$recordId': typeof AppReviewRecordIdRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/app/family': typeof AppFamilyIndexRoute
   '/app/records': typeof AppRecordsIndexRoute
+  '/app/review': typeof AppReviewIndexRoute
   '/app/settings': typeof AppSettingsIndexRoute
   '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
@@ -278,17 +286,18 @@ export interface FileRoutesById {
   '/app/capture': typeof AppCaptureRoute
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
-  '/app/review': typeof AppReviewRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
+  '/app/review/$recordId': typeof AppReviewRecordIdRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/app/family/': typeof AppFamilyIndexRoute
   '/app/records/': typeof AppRecordsIndexRoute
+  '/app/review/': typeof AppReviewIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
   '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
@@ -313,17 +322,18 @@ export interface FileRouteTypes {
     | '/app/capture'
     | '/app/family'
     | '/app/onboarding'
-    | '/app/review'
     | '/dev/ui'
     | '/app/'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
+    | '/app/review/$recordId'
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/app/family/'
     | '/app/records/'
+    | '/app/review/'
     | '/app/settings/'
     | '/app/family/$memberId/edit'
     | '/app/records/$recordId/edit'
@@ -344,17 +354,18 @@ export interface FileRouteTypes {
     | '/app/ask'
     | '/app/capture'
     | '/app/onboarding'
-    | '/app/review'
     | '/dev/ui'
     | '/app'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
+    | '/app/review/$recordId'
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/app/family'
     | '/app/records'
+    | '/app/review'
     | '/app/settings'
     | '/app/family/$memberId/edit'
     | '/app/records/$recordId/edit'
@@ -377,17 +388,18 @@ export interface FileRouteTypes {
     | '/app/capture'
     | '/app/family'
     | '/app/onboarding'
-    | '/app/review'
     | '/dev/ui'
     | '/app/'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
+    | '/app/review/$recordId'
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/app/family/'
     | '/app/records/'
+    | '/app/review/'
     | '/app/settings/'
     | '/app/family/$memberId/edit'
     | '/app/records/$recordId/edit'
@@ -517,13 +529,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/app/review': {
-      id: '/app/review'
-      path: '/review'
-      fullPath: '/app/review'
-      preLoaderRoute: typeof AppReviewRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
     '/dev/ui': {
       id: '/dev/ui'
       path: '/dev/ui'
@@ -571,6 +576,20 @@ declare module '@tanstack/react-router' {
       path: '/records'
       fullPath: '/app/records/'
       preLoaderRoute: typeof AppRecordsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/review/': {
+      id: '/app/review/'
+      path: '/review'
+      fullPath: '/app/review/'
+      preLoaderRoute: typeof AppReviewIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/review/$recordId': {
+      id: '/app/review/$recordId'
+      path: '/review/$recordId'
+      fullPath: '/app/review/$recordId'
+      preLoaderRoute: typeof AppReviewRecordIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/app/settings/': {
@@ -655,14 +674,15 @@ interface AppRouteRouteChildren {
   AppCaptureRoute: typeof AppCaptureRoute
   AppFamilyRoute: typeof AppFamilyRouteWithChildren
   AppOnboardingRoute: typeof AppOnboardingRoute
-  AppReviewRoute: typeof AppReviewRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAddManualRoute: typeof AppAddManualRoute
   AppAddPharmacyRoute: typeof AppAddPharmacyRoute
   AppAddVaccineRoute: typeof AppAddVaccineRoute
+  AppReviewRecordIdRoute: typeof AppReviewRecordIdRoute
   AppSettingsPasswordRoute: typeof AppSettingsPasswordRoute
   AppSettingsSessionsRoute: typeof AppSettingsSessionsRoute
   AppRecordsIndexRoute: typeof AppRecordsIndexRoute
+  AppReviewIndexRoute: typeof AppReviewIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppRecordsRecordIdEditRoute: typeof AppRecordsRecordIdEditRoute
   AppRecordsEpisodesEpisodeIdRoute: typeof AppRecordsEpisodesEpisodeIdRoute
@@ -674,14 +694,15 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppCaptureRoute: AppCaptureRoute,
   AppFamilyRoute: AppFamilyRouteWithChildren,
   AppOnboardingRoute: AppOnboardingRoute,
-  AppReviewRoute: AppReviewRoute,
   AppIndexRoute: AppIndexRoute,
   AppAddManualRoute: AppAddManualRoute,
   AppAddPharmacyRoute: AppAddPharmacyRoute,
   AppAddVaccineRoute: AppAddVaccineRoute,
+  AppReviewRecordIdRoute: AppReviewRecordIdRoute,
   AppSettingsPasswordRoute: AppSettingsPasswordRoute,
   AppSettingsSessionsRoute: AppSettingsSessionsRoute,
   AppRecordsIndexRoute: AppRecordsIndexRoute,
+  AppReviewIndexRoute: AppReviewIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppRecordsRecordIdEditRoute: AppRecordsRecordIdEditRoute,
   AppRecordsEpisodesEpisodeIdRoute: AppRecordsEpisodesEpisodeIdRoute,

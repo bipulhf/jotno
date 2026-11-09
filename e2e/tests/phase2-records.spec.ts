@@ -276,4 +276,21 @@ test.describe('@phase2 records core', () => {
     await visit(`/app/add/pharmacy?member=${fam.members.ammu.memberId}`)
     void ({} as FamilyDto)
   })
+
+  test('desktop: records list | detail side by side @desktop', async ({ page, visit, checkPage }) => {
+    await page.setViewportSize({ width: 1366, height: 860 })
+    await page.goto('/app')
+    await page.request.post('/api/v1/records/pharmacy', {
+      headers: H,
+      data: { memberId: fam.members.ammu.memberId, recordDate: '2026-11-08', medicines: [{ name: 'Seclo 20 mg' }] },
+    })
+    await visit('/app/records')
+    const pane = page.getByRole('complementary', { name: 'বাছাই করা রেকর্ড' })
+    await expect(pane).toContainText('বাঁ দিকের তালিকা থেকে')
+    await page.getByRole('link', { name: /Seclo 20 mg/ }).click()
+    await expect(page).toHaveURL(/selected=/)
+    await expect(pane.getByRole('heading', { level: 2, name: /Seclo 20 mg/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('রেকর্ড')
+    await checkPage()
+  })
 })

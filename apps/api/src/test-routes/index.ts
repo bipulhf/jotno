@@ -1,7 +1,8 @@
 import { families } from '@jotno/db/schema/identity'
+import { pushSink } from '@jotno/db/schema/notifications'
 import { seedReference } from '@jotno/db/seed-reference'
 import { clock } from '@jotno/shared/clock'
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { clearRateLimits } from '../auth/rate-limit'
@@ -67,6 +68,11 @@ export const testRoutes = new Hono<AppEnv>()
       .set({ storageBytes: Math.round(mb * 1024 * 1024) })
       .where(eq(families.id, familyId))
     return c.json({ ok: true })
+  })
+  .get('/notifications', async (c) => {
+    const userId = c.req.query('userId') ?? ''
+    const rows = await db().select().from(pushSink).where(eq(pushSink.userId, userId)).orderBy(asc(pushSink.createdAt))
+    return c.json({ notifications: rows.map((r) => ({ payload: r.payload, createdAt: r.createdAt.toISOString() })) })
   })
   .get('/emails', async (c) => {
     const to = c.req.query('to') ?? ''

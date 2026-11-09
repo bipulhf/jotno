@@ -4,7 +4,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Inbox as InboxIcon, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { AppBar } from '~/components/ui/AppBar'
+import { Button } from '~/components/ui/Button'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { IconButton } from '~/components/ui/IconButton'
@@ -28,6 +30,7 @@ export function InboxPage() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const inbox = useInbox()
+  const add = useAddSheet()
   const family = useFamily()
   const members = new Map((family.data?.members ?? []).map((m) => [m.id, m]))
   const remove = async (r: RecordSummaryDto) => {
@@ -52,6 +55,11 @@ export function InboxPage() {
               icon={<InboxIcon size={28} aria-hidden />}
               title={t('review.emptyTitle')}
               body={t('review.emptyBody')}
+              action={
+                <Button block onClick={add.open}>
+                  {t('review.emptyAction')}
+                </Button>
+              }
             />
           ) : (
             GROUPS.map((g) => {
@@ -91,9 +99,9 @@ export function InboxPage() {
                       )
                       return (
                         <li key={r.id} className="flex items-center gap-1 pr-1">
-                          {g.key === 'ready' ? (
+                          {g.key !== 'reading' ? (
                             <Link
-                              to="/app/records/$recordId"
+                              to="/app/review/$recordId"
                               params={{ recordId: r.id }}
                               className="press flex min-h-20 flex-1 items-center gap-3 p-3"
                             >

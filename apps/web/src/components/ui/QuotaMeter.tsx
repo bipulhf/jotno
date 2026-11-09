@@ -30,9 +30,10 @@ export function QuotaMeter({
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={used}
-        className="h-1.5 overflow-hidden rounded-full bg-sunken"
+        className="h-2 overflow-hidden rounded-full bg-line-strong/35"
       >
-        <div className={cn('h-full rounded-full', tone)} style={{ width: `${pct}%` }} />
+        {/* any use at all shows a visible sliver */}
+        <div className={cn('h-full rounded-full', tone)} style={{ width: used > 0 ? `max(${pct}%, 6px)` : '0%' }} />
       </div>
     </div>
   )

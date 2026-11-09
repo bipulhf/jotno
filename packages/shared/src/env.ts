@@ -25,8 +25,8 @@ export const EnvSchema = z.object({
   VAPID_SUBJECT: z.string().default('mailto:admin@jotno.example'),
   AI_PROVIDER: z.enum(['fake', 'live']).default('fake'),
   OPENAI_API_KEY: z.string().default(''),
-  OPENAI_EXTRACTION_MODEL: z.string().default('gpt-5.5'),
-  OPENAI_SMALL_MODEL: z.string().default('gpt-5.5-mini'),
+  OPENAI_EXTRACTION_MODEL: z.string().default(''),
+  OPENAI_SMALL_MODEL: z.string().default(''),
   OPENAI_EMBEDDING_MODEL: z.string().default('text-embedding-3-small'),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
   ANTHROPIC_API_KEY: z.string().default(''),
@@ -65,7 +65,10 @@ export function testRoutesEnabled(env: Pick<Env, 'NODE_ENV' | 'TEST_ROUTES'>): b
 }
 
 /** Live AI is usable only when the provider is live and both keys exist. */
-export function aiConfigured(env: Pick<Env, 'AI_PROVIDER' | 'OPENAI_API_KEY' | 'ANTHROPIC_API_KEY'>): boolean {
+export function aiConfigured(
+  env: Pick<Env, 'AI_PROVIDER' | 'OPENAI_API_KEY' | 'ANTHROPIC_API_KEY'> &
+    Partial<Pick<Env, 'OPENAI_EXTRACTION_MODEL'>>,
+): boolean {
   if (env.AI_PROVIDER === 'fake') return true
-  return env.OPENAI_API_KEY !== '' && env.ANTHROPIC_API_KEY !== ''
+  return env.OPENAI_API_KEY !== '' && env.ANTHROPIC_API_KEY !== '' && (env.OPENAI_EXTRACTION_MODEL ?? 'set') !== ''
 }

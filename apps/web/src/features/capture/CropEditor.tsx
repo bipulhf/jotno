@@ -29,6 +29,8 @@ export function CropEditor({
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
   const frameRef = useRef<HTMLDivElement>(null)
+  const areaRef = useRef<HTMLDivElement>(null)
+  const [area, setArea] = useState({ w: 0, h: 0 })
   const drag = useRef<{ h: Handle; startX: number; startY: number; start: Rect } | null>(null)
 
   useEffect(() => {
@@ -61,12 +63,27 @@ export function CropEditor({
     setPreview(c.toDataURL('image/jpeg', 0.8))
   }, [bmp, enhance])
 
+  // measure the image area so the frame hugs the picture (no black bands inside the crop)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-attach once the editor renders
+  useEffect(() => {
+    const el = areaRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [bmp, rect === null])
+
   if (!bmp || !rect) {
     return <div className="flex min-h-dvh items-center justify-center bg-black text-white">{t('state.loading')}</div>
   }
 
   const W = bmp.width
   const H = bmp.height
+  // rotated 90/270: the visual box is H×W, so fit the swapped size, then lay out unrotated
+  const sideways = rotation === 90 || rotation === 270
+  const fit = Math.min(area.w / (sideways ? H : W), area.h / (sideways ? W : H)) || 0
+  const frameW = Math.floor(W * fit)
+  const frameH = Math.floor(H * fit)
   const toPct = (r: Rect) => ({
     left: `${(r.x / W) * 100}%`,
     top: `${(r.y / H) * 100}%`,
@@ -120,7 +137,7 @@ export function CropEditor({
   }
 
   const tool =
-    'press flex min-h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-card px-2 text-sm font-medium text-white'
+    'press flex min-h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-card px-2 text-sm leading-tight font-medium'
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0b1214]">
       <div className="flex items-center justify-between px-2 pt-[max(8px,env(safe-area-inset-top))]">
@@ -135,33 +152,30 @@ export function CropEditor({
         <h1 className="font-heading text-md font-semibold text-white">{t('capture.cropTitle')}</h1>
         <span className="w-12" />
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center p-6">
+      <div ref={areaRef} className="m-6 flex min-h-0 flex-1 items-center justify-center">
         <div
           ref={frameRef}
-          className="relative max-h-full max-w-full touch-none select-none"
-          style={{
-            aspectRatio: `${W} / ${H}`,
-            height: W > H ? 'auto' : '100%',
-            width: W > H ? '100%' : 'auto',
-            transform: `rotate(${rotation}deg)`,
-          }}
+          className="relative shrink-0 touch-none select-none"
+          style={{ width: frameW, height: frameH, transform: `rotate(${rotation}deg)` }}
           onPointerMove={onMove}
           onPointerUp={() => {
             drag.current = null
           }}
         >
-          {preview ? (
-            <img
-              src={preview}
-              alt={t('capture.pageImage')}
-              className="block size-full object-contain"
-              draggable={false}
+          <div className="absolute inset-0 overflow-hidden">
+            {preview ? (
+              <img
+                src={preview}
+                alt={t('capture.pageImage')}
+                className="block size-full object-contain"
+                draggable={false}
+              />
+            ) : null}
+            <div
+              className="pointer-events-none absolute border-2 border-white shadow-[0_0_0_9999px_rgb(0_0_0/0.55)]"
+              style={toPct(rect)}
             />
-          ) : null}
-          <div
-            className="pointer-events-none absolute border-2 border-white shadow-[0_0_0_9999px_rgb(0_0_0/0.55)]"
-            style={toPct(rect)}
-          />
+          </div>
           {(['tl', 'tr', 'bl', 'br'] as Handle[]).map((h) => {
             const cx = h.endsWith('l') ? rect.x : rect.x + rect.w
             const cy = h.startsWith('t') ? rect.y : rect.y + rect.h
@@ -181,24 +195,33 @@ export function CropEditor({
         </div>
       </div>
       <div className="grid grid-cols-4 gap-1 px-2 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <button type="button" className={tool} onClick={() => setRotation(((rotation + 90) % 360) as Rotation)}>
+        <button
+          type="button"
+          className={cn(tool, 'text-white')}
+          onClick={() => setRotation(((rotation + 90) % 360) as Rotation)}
+        >
           <RotateCw size={22} aria-hidden />
           {t('capture.rotate')}
         </button>
         <button
           type="button"
           aria-pressed={enhance}
-          className={cn(tool, enhance && 'bg-white/15')}
+          className={cn(tool, enhance ? 'bg-white text-black' : 'text-white')}
           onClick={() => setEnhance((x) => !x)}
         >
           <Sparkles size={22} aria-hidden />
           {t('capture.enhance')}
         </button>
-        <button type="button" className={tool} onClick={onRetake}>
+        <button type="button" className={cn(tool, 'text-white')} onClick={onRetake}>
           <X size={22} aria-hidden />
           {t('capture.retake')}
         </button>
-        <button type="button" disabled={busy} className={cn(tool, 'bg-primary text-on-primary')} onClick={use}>
+        <button
+          type="button"
+          disabled={busy}
+          className={cn(tool, 'bg-primary font-semibold text-on-primary disabled:opacity-80')}
+          onClick={use}
+        >
           <Check size={22} aria-hidden />
           {busy ? t('capture.processing') : t('capture.usePage')}
         </button>
