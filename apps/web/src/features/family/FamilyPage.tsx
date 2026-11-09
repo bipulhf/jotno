@@ -13,6 +13,7 @@ import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useFamily, useFamilyInvitations, useMe } from '~/lib/queries'
+import { FamilyHealthLinks } from '../health/FamilyHealthLinks'
 import { memberAge, relationLabel } from './member-meta'
 
 function MemberCard({ m }: { m: MemberDto }) {
@@ -122,6 +123,7 @@ export function FamilyPage() {
                 ))}
               </ListGroup>
             ) : null}
+            <FamilyHealthLinks />
           </>
         )}
       </div>

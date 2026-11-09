@@ -31,7 +31,7 @@ export type ChatStreamEvent =
   | { type: 'error'; code: string }
 
 export type LabSeriesDto = {
-  test: { code: string | null; name: string; unit: string | null }
+  test: { code: string | null; name: string; nameBn?: string | null; unit: string | null }
   refLow: number | null
   refHigh: number | null
   points: {
@@ -39,6 +39,8 @@ export type LabSeriesDto = {
     value: number | null
     valueText: string
     unit: string | null
+    /** Unit as printed (when it equals `unit`, `valueText` is the value as reported). */
+    unitRaw?: string | null
     flag: string
     recordId: string
   }[]

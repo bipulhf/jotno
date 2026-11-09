@@ -938,6 +938,138 @@
   },
   "chart": {
     "summary": "{test}: {first} to {last}",
-    "normalBand": "Normal range on the report"
+    "normalBand": "Normal range on the report",
+    "point": "{value} on {date}"
+  },
+  "health": {
+    "seeAll": "See all",
+    "tabs": {
+      "label": "Member sections",
+      "overview": "Overview",
+      "records": "Records",
+      "medicines": "Medicines",
+      "tests": "Tests",
+      "vaccines": "Vaccines",
+      "spending": "Spending"
+    },
+    "records": {
+      "all": "All of this member's records"
+    },
+    "med": {
+      "current": "Taking now",
+      "past": "Taken before",
+      "noneCurrent": "No medicine is being taken right now.",
+      "since": "From {date}",
+      "until": "until {date}",
+      "ongoing": "ongoing",
+      "stoppedOn": "stopped {date}",
+      "source": "View prescription",
+      "stop": "I stopped taking it",
+      "stopTitle": "Stop {name}?",
+      "stopBody": "It moves to past medicines from today. The prescription itself stays as it is.",
+      "stopped": "Marked as stopped",
+      "emptyTitle": "No medicines yet",
+      "emptyBody": "Medicines from confirmed prescriptions and pharmacy entries appear here.",
+      "nonePast": "No past medicines."
+    },
+    "tests": {
+      "title": "Tests",
+      "latest": "Latest",
+      "openReport": "Open report",
+      "range": "Time range",
+      "view": "Show as",
+      "chart": "Chart",
+      "table": "Table",
+      "flag": "Flag",
+      "noneInRange": "No results in this time range.",
+      "abnormal": "Recent results outside the normal range",
+      "preset": {
+        "6m": "6 months",
+        "1y": "1 year",
+        "3y": "3 years",
+        "all": "All"
+      },
+      "emptyTitle": "No test results yet",
+      "emptyBody": "Results from confirmed test reports appear here, with a trend for each test."
+    },
+    "vax": {
+      "track": "Show the government EPI schedule",
+      "trackHint": "Shows each dose with its due date from the date of birth.",
+      "schedule": "EPI schedule",
+      "other": "Other vaccines",
+      "recorded": "Vaccines given",
+      "dueOn": "Due: {date}",
+      "givenOn": "Given {date}",
+      "dose": "dose {n}",
+      "next": "next {date}",
+      "markGiven": "Record as given",
+      "givenDate": "Date given",
+      "save": "Save",
+      "saved": "Saved as a vaccination record",
+      "add": "Add a vaccine",
+      "status": {
+        "done": "Given",
+        "due": "Due now",
+        "overdue": "Late",
+        "upcoming": "Coming",
+        "waiting": "After the earlier dose"
+      },
+      "emptyTitle": "No vaccines recorded",
+      "emptyBody": "Add vaccines as they are given, with the date and place.",
+      "visit": "Vaccines for {date}",
+      "markVisit": "All given on this day",
+      "doneVisits": "{n, plural, one {# visit done} other {# visits done}}"
+    },
+    "spend": {
+      "title": "Spending",
+      "period": "Period",
+      "periods": {
+        "year": "This year",
+        "12m": "Last 12 months",
+        "month": "This month",
+        "custom": "Pick dates"
+      },
+      "total": "Total",
+      "thisMonth": "This month",
+      "thisYear": "This year",
+      "byMonth": "Spending by month",
+      "byMember": "By member",
+      "byCategory": "By category",
+      "byEpisode": "By illness",
+      "claimable": "Still to claim · {amount}",
+      "noClaimable": "Nothing waiting to be claimed.",
+      "markClaimed": "Mark as claimed",
+      "markedClaimed": "Marked as claimed",
+      "reimbursed": "Received back: {amount}",
+      "emptyTitle": "No bills in this period",
+      "emptyBody": "Bills you add or scan are counted here."
+    },
+    "dir": {
+      "title": "Doctors & hospitals",
+      "kind": "Show",
+      "doctors": "Doctors",
+      "facilities": "Hospitals & labs",
+      "visits": "{n, plural, one {seen # time} other {seen # times}}",
+      "merge": "Merge duplicate names",
+      "mergeSelected": "Merge {n} selected",
+      "mergeTitle": "Which name should stay?",
+      "mergeBody": "All records move to the name you keep. The others are removed from the list.",
+      "keepWhich": "Name to keep",
+      "mergeConfirm": "Merge",
+      "merged": "Merged",
+      "edit": "Edit",
+      "name": "Name",
+      "emptyTitle": "No doctors or hospitals yet",
+      "emptyBody": "They are added from prescriptions, reports and bills."
+    },
+    "family": {
+      "section": "Health",
+      "thisMonth": "This month: {amount}"
+    },
+    "home": {
+      "currentMeds": "{name} is taking",
+      "comingUp": "Coming up",
+      "followUp": "Doctor follow-up"
+    }
   }
 }

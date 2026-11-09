@@ -22,8 +22,10 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppAskRouteImport } from './routes/app/ask'
 import { Route as AppCaptureRouteImport } from './routes/app/capture'
+import { Route as AppDirectoryRouteImport } from './routes/app/directory'
 import { Route as AppFamilyRouteImport } from './routes/app/family'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
+import { Route as AppSpendingRouteImport } from './routes/app/spending'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as AppAddManualRouteImport } from './routes/app/add/manual'
 import { Route as AppAddPharmacyRouteImport } from './routes/app/add/pharmacy'
@@ -41,6 +43,7 @@ import { Route as AppFamilyMemberIdEditRouteImport } from './routes/app/family/$
 import { Route as AppRecordsRecordIdIndexRouteImport } from './routes/app/records/$recordId.index'
 import { Route as AppRecordsRecordIdEditRouteImport } from './routes/app/records/$recordId.edit'
 import { Route as AppRecordsEpisodesEpisodeIdRouteImport } from './routes/app/records/episodes/$episodeId'
+import { Route as AppFamilyMemberIdTestsTestKeyRouteImport } from './routes/app/family/$memberId.tests.$testKey'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,6 +110,11 @@ const AppCaptureRoute = AppCaptureRouteImport.update({
   path: '/capture',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppDirectoryRoute = AppDirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppFamilyRoute = AppFamilyRouteImport.update({
   id: '/family',
   path: '/family',
@@ -115,6 +123,11 @@ const AppFamilyRoute = AppFamilyRouteImport.update({
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSpendingRoute = AppSpendingRouteImport.update({
+  id: '/spending',
+  path: '/spending',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const DevUiRoute = DevUiRouteImport.update({
@@ -203,6 +216,12 @@ const AppRecordsEpisodesEpisodeIdRoute =
     path: '/records/episodes/$episodeId',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppFamilyMemberIdTestsTestKeyRoute =
+  AppFamilyMemberIdTestsTestKeyRouteImport.update({
+    id: '/$memberId/tests/$testKey',
+    path: '/$memberId/tests/$testKey',
+    getParentRoute: () => AppFamilyRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -217,8 +236,10 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
+  '/app/directory': typeof AppDirectoryRoute
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
@@ -237,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
   '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId/': typeof AppRecordsRecordIdIndexRoute
+  '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -250,7 +272,9 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
+  '/app/directory': typeof AppDirectoryRoute
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
   '/app': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
@@ -269,6 +293,7 @@ export interface FileRoutesByTo {
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
   '/app/family/$memberId': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId': typeof AppRecordsRecordIdIndexRoute
+  '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -284,8 +309,10 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
+  '/app/directory': typeof AppDirectoryRoute
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
+  '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
   '/app/': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
@@ -304,6 +331,7 @@ export interface FileRoutesById {
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
   '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId/': typeof AppRecordsRecordIdIndexRoute
+  '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -320,8 +348,10 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/ask'
     | '/app/capture'
+    | '/app/directory'
     | '/app/family'
     | '/app/onboarding'
+    | '/app/spending'
     | '/dev/ui'
     | '/app/'
     | '/app/add/manual'
@@ -340,6 +370,7 @@ export interface FileRouteTypes {
     | '/app/records/episodes/$episodeId'
     | '/app/family/$memberId/'
     | '/app/records/$recordId/'
+    | '/app/family/$memberId/tests/$testKey'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -353,7 +384,9 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/ask'
     | '/app/capture'
+    | '/app/directory'
     | '/app/onboarding'
+    | '/app/spending'
     | '/dev/ui'
     | '/app'
     | '/app/add/manual'
@@ -372,6 +405,7 @@ export interface FileRouteTypes {
     | '/app/records/episodes/$episodeId'
     | '/app/family/$memberId'
     | '/app/records/$recordId'
+    | '/app/family/$memberId/tests/$testKey'
   id:
     | '__root__'
     | '/'
@@ -386,8 +420,10 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/ask'
     | '/app/capture'
+    | '/app/directory'
     | '/app/family'
     | '/app/onboarding'
+    | '/app/spending'
     | '/dev/ui'
     | '/app/'
     | '/app/add/manual'
@@ -406,6 +442,7 @@ export interface FileRouteTypes {
     | '/app/records/episodes/$episodeId'
     | '/app/family/$memberId/'
     | '/app/records/$recordId/'
+    | '/app/family/$memberId/tests/$testKey'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -515,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCaptureRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/directory': {
+      id: '/app/directory'
+      path: '/directory'
+      fullPath: '/app/directory'
+      preLoaderRoute: typeof AppDirectoryRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/family': {
       id: '/app/family'
       path: '/family'
@@ -527,6 +571,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/app/onboarding'
       preLoaderRoute: typeof AppOnboardingRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/spending': {
+      id: '/app/spending'
+      path: '/spending'
+      fullPath: '/app/spending'
+      preLoaderRoute: typeof AppSpendingRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/dev/ui': {
@@ -648,6 +699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecordsEpisodesEpisodeIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/family/$memberId/tests/$testKey': {
+      id: '/app/family/$memberId/tests/$testKey'
+      path: '/$memberId/tests/$testKey'
+      fullPath: '/app/family/$memberId/tests/$testKey'
+      preLoaderRoute: typeof AppFamilyMemberIdTestsTestKeyRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
   }
 }
 
@@ -656,6 +714,7 @@ interface AppFamilyRouteChildren {
   AppFamilyIndexRoute: typeof AppFamilyIndexRoute
   AppFamilyMemberIdEditRoute: typeof AppFamilyMemberIdEditRoute
   AppFamilyMemberIdIndexRoute: typeof AppFamilyMemberIdIndexRoute
+  AppFamilyMemberIdTestsTestKeyRoute: typeof AppFamilyMemberIdTestsTestKeyRoute
 }
 
 const AppFamilyRouteChildren: AppFamilyRouteChildren = {
@@ -663,6 +722,7 @@ const AppFamilyRouteChildren: AppFamilyRouteChildren = {
   AppFamilyIndexRoute: AppFamilyIndexRoute,
   AppFamilyMemberIdEditRoute: AppFamilyMemberIdEditRoute,
   AppFamilyMemberIdIndexRoute: AppFamilyMemberIdIndexRoute,
+  AppFamilyMemberIdTestsTestKeyRoute: AppFamilyMemberIdTestsTestKeyRoute,
 }
 
 const AppFamilyRouteWithChildren = AppFamilyRoute._addFileChildren(
@@ -672,8 +732,10 @@ const AppFamilyRouteWithChildren = AppFamilyRoute._addFileChildren(
 interface AppRouteRouteChildren {
   AppAskRoute: typeof AppAskRoute
   AppCaptureRoute: typeof AppCaptureRoute
+  AppDirectoryRoute: typeof AppDirectoryRoute
   AppFamilyRoute: typeof AppFamilyRouteWithChildren
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppSpendingRoute: typeof AppSpendingRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAddManualRoute: typeof AppAddManualRoute
   AppAddPharmacyRoute: typeof AppAddPharmacyRoute
@@ -692,8 +754,10 @@ interface AppRouteRouteChildren {
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAskRoute: AppAskRoute,
   AppCaptureRoute: AppCaptureRoute,
+  AppDirectoryRoute: AppDirectoryRoute,
   AppFamilyRoute: AppFamilyRouteWithChildren,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppSpendingRoute: AppSpendingRoute,
   AppIndexRoute: AppIndexRoute,
   AppAddManualRoute: AppAddManualRoute,
   AppAddPharmacyRoute: AppAddPharmacyRoute,

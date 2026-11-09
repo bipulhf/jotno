@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react'
+import type { HTMLAttributes, Ref } from 'react'
 import { cn } from '~/lib/cn'
 
 export type CardTone = 'plain' | 'tinted' | 'warning' | 'danger'
@@ -10,6 +10,11 @@ const TONE: Record<CardTone, string> = {
   danger: 'bg-high-bg border-high/40',
 }
 
-export function Card({ tone = 'plain', className, ...rest }: HTMLAttributes<HTMLDivElement> & { tone?: CardTone }) {
-  return <div className={cn('rounded-card border', TONE[tone], className)} {...rest} />
+export function Card({
+  tone = 'plain',
+  className,
+  ref,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { tone?: CardTone; ref?: Ref<HTMLDivElement> | undefined }) {
+  return <div ref={ref} className={cn('rounded-card border', TONE[tone], className)} {...rest} />
 }

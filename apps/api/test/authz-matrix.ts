@@ -320,6 +320,63 @@ export const CASES: Case[] = [
     path: (f) => `/api/v1/chat/lab-series?member=${f.ammu}&test=hba1c`,
     expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
   },
+  // health tracking (members of the same family may read; editing follows record rules)
+  {
+    route: 'GET /api/v1/members/:id/medicines',
+    path: (f) => `/api/v1/members/${f.ammu}/medicines`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/medicines/:id/stop',
+    path: () => '/api/v1/medicines/00000000-0000-4000-8000-000000000000/stop',
+    expect: { owner: 404, admin: 404, member: 404, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/members/:id/tests',
+    path: (f) => `/api/v1/members/${f.ammu}/tests`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/members/:id/tests/series',
+    path: (f) => `/api/v1/members/${f.ammu}/tests/series?key=hba1c`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/members/:id/vaccines',
+    path: (f) => `/api/v1/members/${f.ayaan}/vaccines`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'PUT /api/v1/members/:id/epi',
+    path: (f) => `/api/v1/members/${f.ayaan}/epi`,
+    body: () => ({ on: true }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/members/:id/vaccines/given',
+    path: (f) => `/api/v1/members/${f.ayaan}/vaccines/given`,
+    body: () => ({ scheduleItemId: '00000000-0000-4000-8000-000000000000', givenOn: '2026-11-01' }),
+    expect: { owner: 404, admin: 404, member: 403, other: 404, platform: 404 },
+  },
+  { route: 'GET /api/v1/spending', path: () => '/api/v1/spending', expect: same(200) },
+  { route: 'GET /api/v1/directory/:kind', path: () => '/api/v1/directory/doctors', expect: same(200) },
+  {
+    route: 'PATCH /api/v1/directory/:kind/:id',
+    path: () => '/api/v1/directory/doctors/00000000-0000-4000-8000-000000000000',
+    body: () => ({ specialty: 'Medicine' }),
+    expect: { owner: 404, admin: 404, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/directory/:kind/merge',
+    path: () => '/api/v1/directory/doctors/merge',
+    body: () => ({
+      keepId: '00000000-0000-4000-8000-000000000000',
+      mergeIds: ['00000000-0000-4000-8000-000000000001'],
+    }),
+    expect: { owner: 404, admin: 404, member: 403, other: 404, platform: 404 },
+  },
+  { route: 'GET /api/v1/home/coming-up', path: () => '/api/v1/home/coming-up', expect: same(200) },
   // review (drafts: family admins and the record's own member act on them)
   {
     route: 'GET /api/v1/review/:id',

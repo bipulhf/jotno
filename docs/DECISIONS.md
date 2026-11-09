@@ -249,3 +249,13 @@ Format:
 - The chat composer and the search box are labelled for screen readers and show a placeholder; the search box keeps a search icon. Both follow the platform chat/search pattern rather than a visible field label (02 §4.4 rule applies to forms).
 - The bottom nav hides while the on-screen keyboard is open, on every screen.
 - Inline lab charts are a small hand-drawn SVG at real pixel size (no chart library on the chat route).
+
+## 2026-11-09 — Health tracking scope per phase
+- The member Overview gets the emergency card preview, "Show emergency QR" and "Share with a doctor" in phase 7, and "upcoming reminders" plus the per-medicine "set reminder" action in phase 6 (02 §6.9, 01 §7.1) — those features don't exist yet.
+- EPI doses are grouped by visit date (all doses due the same day are given in one clinic visit) with one "all given on this day" action; a later dose whose earlier dose is missing shows "after the earlier dose" instead of due/overdue. A visit can be recorded from 14 days before its date. Overdue = more than 28 days past due.
+- Lab charts plot canonical values (one unit across labs); the latest-value header and table show the value as reported when it wasn't converted.
+- Directory editing and merging are family-admin actions; visit counts only count records the viewer may see.
+
+## 2026-11-09 — Lighthouse: three runs, median
+- Decision: LHCI collects 3 runs per URL and asserts on the median score (`aggregationMethod: "median"`), thresholds unchanged.
+- Reason: on the build machine a single run moved between 0.46 and 0.99 for the same build depending on other load; one run made the gate a coin toss.

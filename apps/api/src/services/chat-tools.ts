@@ -20,6 +20,7 @@ import { visibleRecordsWhere } from '../authz/records'
 import { db } from '../db'
 import { notFound } from '../http/errors'
 import { searchDrugs } from './drugs'
+import { labSeries as seriesFor } from './labs'
 import { getRecordDetail } from './record-queries'
 import { searchRecords } from './search'
 
@@ -462,53 +463,12 @@ const TOOLS = {
 } as const
 
 async function labSeries(ctx: ToolContext, memberId: string, test: string, from?: string, to?: string) {
-  await memberIn(ctx.actor, memberId)
-  const t = test.trim().toLowerCase()
-  const [known] = await db()
-    .select()
-    .from(labTests)
-    .where(or(eq(labTests.code, t), sql`lower(${labTests.nameEn}) = ${t}`, eq(labTests.nameBn, test.trim())))
-  const rows = await db()
-    .select({ l: labResults })
-    .from(labResults)
-    .innerJoin(records, eq(records.id, labResults.recordId))
-    .where(
-      and(
-        visibleRecordsWhere(ctx.actor),
-        eq(records.memberId, memberId),
-        known ? eq(labResults.testId, known.id) : sql`lower(${labResults.rawName}) = ${t}`,
-        ...dateRange(labResults.measuredOn, from, to),
-      ),
-    )
-    .orderBy(asc(labResults.measuredOn))
+  const s = await seriesFor(ctx.actor, memberId, test, from, to)
   await remember(
     ctx,
-    rows.map((r) => r.l.recordId),
+    s.points.map((p) => p.recordId),
   )
-  const last = rows[rows.length - 1]?.l
-  // ranges are stored as printed; when points are plotted in canonical units, scale the band the same way
-  const factor =
-    last && last.valueCanonical !== null && last.valueNum !== null && Number(last.valueNum) !== 0
-      ? Number(last.valueCanonical) / Number(last.valueNum)
-      : 1
-  const scaled = (v: string | null) => (v === null ? null : Math.round(Number(v) * factor * 100) / 100)
-  return {
-    test: {
-      code: known?.code ?? null,
-      name: known?.nameEn ?? rows[0]?.l.rawName ?? test,
-      unit: known?.canonicalUnit ?? null,
-    },
-    refLow: last ? scaled(last.refLow) : null,
-    refHigh: last ? scaled(last.refHigh) : null,
-    points: rows.map(({ l }) => ({
-      date: l.measuredOn,
-      value: l.valueCanonical !== null ? Number(l.valueCanonical) : num(l.valueNum),
-      valueText: l.valueText ?? l.valueNum ?? '',
-      unit: l.valueCanonical !== null ? l.unitCanonical : l.unitRaw,
-      flag: l.flag,
-      recordId: l.recordId,
-    })),
-  }
+  return s
 }
 
 export type ToolName = keyof typeof TOOLS

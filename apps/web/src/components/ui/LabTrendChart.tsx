@@ -3,14 +3,28 @@ import type { LabSeriesDto } from '@jotno/shared/types/chat'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useT } from '~/i18n/context'
 
-const H = 180
-const PAD = { l: 40, r: 16, t: 14, b: 28 }
+const PAD = { l: 48, r: 16, t: 14, b: 28 }
 
 /**
  * Small lab trend chart (SVG, no chart library): line + points, the report's normal range as a band,
  * out-of-range points marked by shape and colour. A visually hidden table carries the same values.
  */
-export function LabTrendChart({ series, locale }: { series: LabSeriesDto; locale: Locale }) {
+export function LabTrendChart({
+  series,
+  locale,
+  height = 180,
+  onPoint,
+  selected,
+}: {
+  series: LabSeriesDto
+  locale: Locale
+  height?: number
+  /** Tapping a point (02 §6.10): the page shows a card with "Open report". */
+  onPoint?: ((p: LabSeriesDto['points'][number]) => void) | undefined
+  /** `recordId|date` of the highlighted point. */
+  selected?: string | null | undefined
+}) {
+  const H = height
   const t = useT()
   const id = useId()
   // drawn at its real pixel width so labels stay 12–13 px on every screen
@@ -51,22 +65,29 @@ export function LabTrendChart({ series, locale }: { series: LabSeriesDto; locale
         {unit ? <span className="font-normal text-ink-2"> ({unit})</span> : null}
       </figcaption>
       <div ref={box} className="w-full max-w-[640px]">
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block" role="img" aria-label={summary}>
+        <svg
+          width={W}
+          height={H}
+          viewBox={`0 0 ${W} ${H}`}
+          className="block"
+          role={onPoint ? 'group' : 'img'}
+          aria-label={summary}
+        >
           {series.refLow !== null && series.refHigh !== null ? (
             <rect
               x={PAD.l}
               width={W - PAD.l - PAD.r}
               y={y(series.refHigh)}
               height={Math.max(0, y(series.refLow) - y(series.refHigh))}
-              className="fill-success-bg"
+              className="fill-primary/15"
             />
           ) : null}
           <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b} className="stroke-line" />
           <text x={PAD.l - 6} y={y(hi) + 4} textAnchor="end" className="fill-ink-2 text-[12px]">
-            {formatNumber(hi, locale)}
+            {formatNumber(hi, locale, { maximumFractionDigits: 1 })}
           </text>
           <text x={PAD.l - 6} y={y(lo) + 4} textAnchor="end" className="fill-ink-2 text-[12px]">
-            {formatNumber(lo, locale)}
+            {formatNumber(lo, locale, { maximumFractionDigits: 1 })}
           </text>
           <polyline
             fill="none"
@@ -99,6 +120,46 @@ export function LabTrendChart({ series, locale }: { series: LabSeriesDto; locale
               />
             )
           })}
+          {pts.map((p) =>
+            selected === `${p.recordId}|${p.date}` ? (
+              <circle
+                key={`sel-${p.recordId}-${p.date}`}
+                cx={x(p.date)}
+                cy={y(p.value)}
+                r={10}
+                fill="none"
+                strokeWidth={2.5}
+                className="stroke-ink"
+              />
+            ) : null,
+          )}
+          {onPoint
+            ? pts.map((p) => (
+                // biome-ignore lint/a11y/useSemanticElements: an SVG hit area for a data point; <button> can't live inside <svg>
+                <circle
+                  key={`hit-${p.recordId}-${p.date}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t('chart.point', {
+                    value: `${formatNumber(p.value, locale)} ${p.unit ?? ''}`.trim(),
+                    date: formatDate(p.date, locale),
+                  })}
+                  cx={x(p.date)}
+                  cy={y(p.value)}
+                  r={24}
+                  fill="transparent"
+                  className="cursor-pointer outline-none focus-visible:stroke-primary"
+                  strokeWidth={2}
+                  onClick={() => onPoint(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onPoint(p)
+                    }
+                  }}
+                />
+              ))
+            : null}
           {last ? (
             <text
               x={Math.min(x(last.date), W - PAD.r)}
@@ -123,8 +184,8 @@ export function LabTrendChart({ series, locale }: { series: LabSeriesDto; locale
       </div>
       {series.refLow !== null && series.refHigh !== null ? (
         <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-2">
-          <span aria-hidden className="inline-block size-3 rounded-sm bg-success-bg ring-1 ring-line" />
-          {t('chart.normalBand')}
+          <span aria-hidden className="inline-block size-3 rounded-sm bg-primary/15 ring-1 ring-line" />
+          {t('chart.normalBand')}: {formatNumber(series.refLow, locale)}–{formatNumber(series.refHigh, locale)}
         </p>
       ) : null}
       <table className="sr-only">

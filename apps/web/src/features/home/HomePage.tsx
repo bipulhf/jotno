@@ -19,6 +19,7 @@ import { api } from '~/lib/api'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
+import { HomeHealth } from '../health/HomeHealth'
 import { greetingKey } from './greeting'
 import { InvitationCards } from './InvitationCards'
 import { ReviewCard } from './ReviewCard'
@@ -131,6 +132,7 @@ export function HomePage() {
         <NoticeCard />
         <InvitationCards />
         <ReviewCard />
+        <HomeHealth member={member} members={members} />
         <section aria-labelledby="recent" className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 id="recent" className="text-md font-semibold">

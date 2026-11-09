@@ -12,7 +12,7 @@ export type SheetProps = {
   title: string
   /** Visually hide the title (still announced). */
   hideTitle?: boolean
-  description?: string
+  description?: string | undefined
   children: ReactNode
   footer?: ReactNode
   /** `full` = full-screen flow on phones. */

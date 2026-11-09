@@ -45,7 +45,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 2 Records core | done | phase-2 | pass | 54 | 99.7% / 96.0% | done (25 issues; 2 blocking + 8 major fixed, 10 minor fixed, 5 minor deferred) | / perf 96, /login perf 92; a11y 100; bp 100 |
 | 3 AI extraction & review | done | phase-3 | pass | 63 | 99.7% / 94.8% | done (19 issues; 9 major fixed, 2 minor fixed, 6 minor deferred, 2 no change) | / perf 99, /login perf 92; a11y 100; bp 100 (first run 71/72 under load avg ~4.8, re-run) |
 | 4 Search & Ask | done | phase-4 | pass | 79 | 99.7% / 93.4% | done (23 issues; 8 major fixed, 9 minor fixed, 5 minor deferred, 1 no change) | / perf 99, /login perf 92; a11y 100; bp 100 |
-| 5 Health tracking | not started | | | | | | |
+| 5 Health tracking | done | phase-5 | pass | 88 | 99.7% / 94.1% | done (23 issues; 2 blocking + 11 major fixed or scheduled, 6 minor fixed, 4 minor deferred) | / perf 98, /login perf 89 (median of 3); a11y 100; bp 100 |
 | 6 Reminders & push | not started | | | | | | |
 | 7 Share, emergency, offline, lock | not started | | | | | | |
 | 8 Plans, admin, lifecycle | not started | | | | | | |
@@ -58,15 +58,22 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 4 — Search & Ask — done. Slices:
-- [x] search_chunks / chat_threads / chat_messages (migration 0007); `index_record` job on every record change, member rename, episode change; member move re-scopes chunks and threads
-- [x] chunk text (member + relation words bn/en/romanised, doctor, medicines with Bangla drug aliases, tests with both names) — shared, unit-tested
-- [x] hybrid search: FTS (`simple` + unaccent) + word-trigram + vector (fake hashed embedder / OpenAI), RRF, snippets, filters; GET /search
-- [x] chat: 12 tools under the asking user's authz, streamed answers over SSE, citations protocol (stream-safe), charts, quota with refund, rate limit, titles, threads API; fake rule-based model + Claude (SDK, refusal fallbacks)
-- [x] Ask tab: Chat | Results (remembered per device), filters, recent searches, threads drawer, citation chips → record sheet, inline lab chart, tables, Stop, quota meter + limit sheet
-- [x] tests: unit (search modules), API (search + chat + matrix), e2e 401–408 + @layout, ux-shots, gates
+Phase 5 — Health tracking — done. Slices:
+- [x] API: lab tests list + series (canonical units, band from the latest report, facility per point), shared with chat tools
+- [x] API: medicines current/past (durations, "continue", pharmacy last 7 days) + mark stopped
+- [x] API: vaccines — EPI tracking from DOB (under 5), statuses with the clock, mark given → vaccination record; manual vaccines
+- [x] API: spending summary (range, month bars, member/category/episode, claimable-not-claimed) ; claim edits via record patch
+- [x] API: doctors & facilities directory with visit counts, edit, merge
+- [x] API: Home "coming up" (follow-ups + vaccine doses in 14 days) and current medicines
+- [x] web: member page tabs (Overview · Records · Medicines · Tests · Vaccines · Spending), lab trend page, spending page, directory, Home sections
+- [x] tests: API + matrix, e2e 501–505, ux-shots, gates
 
 ## Phase log
+### Phase 5 — Health tracking (done)
+- Member page tabs (Overview · Records · Medicines · Tests · Vaccines · Spending) with a compact hero outside Overview.
+- Medicines current/past from durations, "continue" and recent pharmacy entries; mark as stopped. Tests list with sparklines; trend page (canonical units, report range band, presets, table view, tap a point → report).
+- EPI tracking from DOB for under-fives, grouped by visit, late / due / waiting / upcoming; recording a visit creates vaccination records. Spending (family and member) with month bars, breakdowns, claimable filter and "mark as claimed". Doctors & hospitals with edit and merge. Home: current medicines (one member) or Coming up + spending card.
+- Gate: verify pass (unit 297, web 40, api 93, e2e 88 across 4 projects); coverage 99.7% / 94.1%; UX review `docs/ux-review/phase-5.md`; LHCI (median of 3) / 98, /login 89.
 ### Phase 4 — Search & Ask (done)
 - Search index (`search_chunks`, pgvector + FTS + trigram) kept current by `index_record` jobs; hybrid search with reciprocal rank fusion and highlighted snippets; Results mode with member/type/date filters and recent searches (no AI quota).
 - Chat over SSE with 12 authz-scoped tools, stream-safe citations, inline lab charts, tables, thread history, titles, quota + refund + rate limit; fake rule-based model for tests/dev, Claude via the official SDK (refusal fallbacks) for production.
@@ -120,6 +127,9 @@ _(item · what was tried · next idea)_
 - Dashed EmptyState border reads like a drop zone · shared · phase 4
 - Threads list row highlight edges, search icon in thread filter · ask · phase 4
 - Thread title in the app bar · ask · phase 4
+- Home two-column layout on desktop · home · phase 5
+- Localised auto-titles for episodes ("Dengue, Aug 2026" in bn) · records · phase 5
+- One heading style across member Overview sections · member · phase 5
 - Couldn't-read message should say why (blurry, cut off) · review · phase 3
 - 768 review layout: form narrower than image · review · phase 3
 - Stacked banners push the first field far down · review · phase 3

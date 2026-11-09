@@ -20,15 +20,34 @@ import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useMe, useMember } from '~/lib/queries'
+import { MedicinesTab } from '../health/MedicinesTab'
+import { MemberRecordsTab } from '../health/MemberRecordsTab'
+import { type MemberTab, MemberTabs } from '../health/MemberTabs'
+import { OverviewHealth } from '../health/OverviewHealth'
+import { SpendingView } from '../health/SpendingView'
+import { TestsTab } from '../health/TestsTab'
+import { VaccinesTab } from '../health/VaccinesTab'
 import { LoginShareHelp } from './fields'
 import { memberAge, relationLabel } from './member-meta'
 
-function Hero({ m }: { m: MemberDto }) {
+function Hero({ m, compact }: { m: MemberDto; compact?: boolean }) {
   const { t } = useI18n()
   const age = memberAge(m)
+  if (compact)
+    // tabs other than Overview: one line, so the content starts high on the screen
+    return (
+      <section className="flex items-center gap-3">
+        <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
+        <p className="min-w-0 text-ink-2">
+          <span className="font-semibold text-ink">{m.name}</span> · {relationLabel(t, m)}
+          {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
+        </p>
+      </section>
+    )
   return (
     <section className="flex flex-col items-center gap-2 text-center">
       <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={88} />
+      <p className="font-heading text-xl font-semibold text-ink">{m.name}</p>
       <p className="text-ink-2">
         {relationLabel(t, m)}
         {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
@@ -48,7 +67,7 @@ function Hero({ m }: { m: MemberDto }) {
   )
 }
 
-export function MemberPage({ memberId }: { memberId: string }) {
+export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; tab?: MemberTab | undefined }) {
   const { t, locale } = useI18n()
   const navigate = useNavigate()
   const router = useRouter()
@@ -122,58 +141,69 @@ export function MemberPage({ memberId }: { memberId: string }) {
           <ErrorState message={errorMessage(member.error, t)} onRetry={() => void member.refetch()} />
         ) : (
           <>
-            <Hero m={m} />
-            <ListGroup title={t('family.details')}>
-              <ListRowStatic
-                label={m.dob || !age ? t('family.dob') : t('family.ageLabel')}
-                value={
-                  m.dob
-                    ? formatDate(m.dob, locale)
-                    : age
-                      ? t(`family.age.${age.key}`, { n: age.n })
-                      : t('family.notSet')
-                }
-              />
-              <ListRowStatic label={t('family.sex')} value={m.sex ? t(`sex.${m.sex}`) : t('family.notSet')} />
-              <ListRowStatic
-                label={t('family.height')}
-                value={m.heightCm ? `${formatNumber(m.heightCm, locale)} ${t('units.cm')}` : t('family.notSet')}
-              />
-              <ListRowStatic
-                label={t('family.weight')}
-                value={m.weightKg ? `${formatNumber(m.weightKg, locale)} ${t('units.kg')}` : t('family.notSet')}
-                {...(m.bodyUpdatedAt
-                  ? { description: t('family.updatedOn', { date: formatDate(m.bodyUpdatedAt, locale) }) }
-                  : {})}
-              />
-            </ListGroup>
-            {m.allergies.length > 0 ? (
-              <ListGroup title={t('family.allergies')}>
-                {m.allergies.map((a) => (
+            <Hero m={m} compact={tab !== 'overview'} />
+            <MemberTabs memberId={memberId} tab={tab} />
+            {tab === 'records' ? <MemberRecordsTab memberId={memberId} /> : null}
+            {tab === 'medicines' ? <MedicinesTab memberId={memberId} /> : null}
+            {tab === 'tests' ? <TestsTab memberId={memberId} /> : null}
+            {tab === 'vaccines' ? <VaccinesTab memberId={memberId} canEdit={isAdmin || isSelf} /> : null}
+            {tab === 'spending' ? <SpendingView memberId={memberId} /> : null}
+            {tab === 'overview' ? (
+              <>
+                <OverviewHealth memberId={memberId} />
+                <ListGroup title={t('family.details')}>
                   <ListRowStatic
-                    key={a.name}
-                    label={a.name}
-                    description={[t(`family.severity.${a.severity}`), a.reaction].filter(Boolean).join(' · ')}
+                    label={m.dob || !age ? t('family.dob') : t('family.ageLabel')}
+                    value={
+                      m.dob
+                        ? formatDate(m.dob, locale)
+                        : age
+                          ? t(`family.age.${age.key}`, { n: age.n })
+                          : t('family.notSet')
+                    }
                   />
-                ))}
-              </ListGroup>
-            ) : null}
-            <ListGroup title={t('family.account')}>
-              <ListRowStatic
-                label={m.hasLogin ? t('family.canLogIn') : t('family.profileOnly')}
-                description={m.phone ? formatBdPhone(m.phone, locale) : undefined}
-                value={m.role === 'owner' || m.role === 'admin' ? t(`family.role.${m.role}`) : undefined}
-              />
-            </ListGroup>
-            {isAdmin && !m.hasLogin ? (
-              <Button
-                variant="secondary"
-                block
-                icon={<UserPlus size={20} aria-hidden />}
-                onClick={() => setUpgradeOpen(true)}
-              >
-                {t('family.giveLogin')}
-              </Button>
+                  <ListRowStatic label={t('family.sex')} value={m.sex ? t(`sex.${m.sex}`) : t('family.notSet')} />
+                  <ListRowStatic
+                    label={t('family.height')}
+                    value={m.heightCm ? `${formatNumber(m.heightCm, locale)} ${t('units.cm')}` : t('family.notSet')}
+                  />
+                  <ListRowStatic
+                    label={t('family.weight')}
+                    value={m.weightKg ? `${formatNumber(m.weightKg, locale)} ${t('units.kg')}` : t('family.notSet')}
+                    {...(m.bodyUpdatedAt
+                      ? { description: t('family.updatedOn', { date: formatDate(m.bodyUpdatedAt, locale) }) }
+                      : {})}
+                  />
+                </ListGroup>
+                {m.allergies.length > 0 ? (
+                  <ListGroup title={t('family.allergies')}>
+                    {m.allergies.map((a) => (
+                      <ListRowStatic
+                        key={a.name}
+                        label={a.name}
+                        description={[t(`family.severity.${a.severity}`), a.reaction].filter(Boolean).join(' · ')}
+                      />
+                    ))}
+                  </ListGroup>
+                ) : null}
+                <ListGroup title={t('family.account')}>
+                  <ListRowStatic
+                    label={m.hasLogin ? t('family.canLogIn') : t('family.profileOnly')}
+                    description={m.phone ? formatBdPhone(m.phone, locale) : undefined}
+                    value={m.role === 'owner' || m.role === 'admin' ? t(`family.role.${m.role}`) : undefined}
+                  />
+                </ListGroup>
+                {isAdmin && !m.hasLogin ? (
+                  <Button
+                    variant="secondary"
+                    block
+                    icon={<UserPlus size={20} aria-hidden />}
+                    onClick={() => setUpgradeOpen(true)}
+                  >
+                    {t('family.giveLogin')}
+                  </Button>
+                ) : null}
+              </>
             ) : null}
           </>
         )}

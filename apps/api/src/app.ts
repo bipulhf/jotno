@@ -19,6 +19,7 @@ import { memberRoutes } from './routes/members'
 import { recordRoutes } from './routes/records'
 import { reviewRoutes } from './routes/review'
 import { searchRoutes } from './routes/search'
+import { trackingRoutes } from './routes/tracking'
 import { uploadRoutes } from './routes/uploads'
 import { registerRecordTables } from './services/register-scoped'
 import { testRoutes } from './test-routes'
@@ -39,6 +40,7 @@ export function buildV1() {
     .route('/drugs', drugRoutes)
     .route('/search', searchRoutes)
     .route('/chat', chatRoutes)
+    .route('/', trackingRoutes)
     .route('/review', reviewRoutes)
 }
 

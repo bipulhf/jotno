@@ -2,7 +2,16 @@ import { Check, Lock, TriangleAlert } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cn } from '~/lib/cn'
 
-export type ChipVariant = 'neutral' | 'allergy' | 'condition' | 'private' | 'needsCheck' | 'episode' | 'info'
+export type ChipVariant =
+  | 'neutral'
+  | 'allergy'
+  | 'condition'
+  | 'private'
+  | 'needsCheck'
+  | 'episode'
+  | 'info'
+  | 'overdue'
+  | 'done'
 
 const VARIANT: Record<ChipVariant, string> = {
   neutral: 'bg-sunken text-ink-2 border-line',
@@ -12,12 +21,16 @@ const VARIANT: Record<ChipVariant, string> = {
   needsCheck: 'bg-amber-bg text-amber border-amber/30',
   episode: 'bg-tint text-primary border-tint-line',
   info: 'bg-low-bg text-low border-low/30',
+  overdue: 'bg-high-bg text-high border-high/30',
+  done: 'bg-success-bg text-success-ink border-success-ink/20',
 }
 
 const ICON: Partial<Record<ChipVariant, ReactNode>> = {
   allergy: <TriangleAlert size={16} aria-hidden />,
   private: <Lock size={14} aria-hidden />,
   needsCheck: <TriangleAlert size={14} aria-hidden />,
+  overdue: <TriangleAlert size={14} aria-hidden />,
+  done: <Check size={14} aria-hidden strokeWidth={2.5} />,
 }
 
 /** Static label chip (allergy, condition, private, needs-check, episode). */

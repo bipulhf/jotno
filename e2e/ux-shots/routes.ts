@@ -256,6 +256,63 @@ export const SHOTS: Shot[] = [
   { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  // ── phase 5 ──
+  { name: 'member', state: 'overview', path: (s) => `/app/family/${s.members.ammu.memberId}`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  { name: 'member', state: 'medicines', path: (s) => `/app/family/${s.members.abbu.memberId}?tab=medicines`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  { name: 'member', state: 'tests', path: (s) => `/app/family/${s.members.ammu.memberId}?tab=tests`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  {
+    name: 'member',
+    state: 'vaccines',
+    path: (s) => `/app/family/${s.members.ayaan.memberId}?tab=vaccines`,
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    fullPage: true,
+    reseed: true,
+    prepare: async (p) => {
+      await p.getByRole('checkbox').first().check()
+      await p.waitForTimeout(600)
+    },
+  },
+  { name: 'member', state: 'spending', path: (s) => `/app/family/${s.members.ammu.memberId}?tab=spending`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360] },
+  { name: 'lab-trend', path: (s) => `/app/family/${s.members.ammu.memberId}/tests/glucose_fasting`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  {
+    name: 'lab-trend',
+    state: 'point',
+    path: (s) => `/app/family/${s.members.ammu.memberId}/tests/hba1c`,
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.locator('svg circle[role=button]').last().click()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'lab-trend',
+    state: 'table',
+    path: (s) => `/app/family/${s.members.ammu.memberId}/tests/hba1c`,
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [360],
+    prepare: async (p) => {
+      await p.getByRole('radio', { name: /টেবিল|Table/ }).click()
+      await p.waitForTimeout(300)
+    },
+  },
+  { name: 'spending', path: '/app/spending', scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
+  { name: 'directory', path: '/app/directory', scenario: 'family_with_records', loginAs: '01711000001', widths: [360, 1366] },
+  {
+    name: 'home',
+    state: 'member-meds',
+    path: '/app',
+    scenario: 'family_with_records',
+    loginAs: '01711000001',
+    widths: [360],
+    prepare: async (p) => {
+      await p.getByRole('radio', { name: 'Abbu' }).click()
+      await p.waitForTimeout(500)
+    },
+  },
   // ── phase 4 ──
   { name: 'ask', state: 'results-empty', path: '/app/ask?mode=results', scenario: 'family_with_records', loginAs: '01711000001', widths: [360, 1366] },
   {

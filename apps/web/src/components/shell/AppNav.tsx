@@ -33,7 +33,10 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
 
   const bottomItem = (item: NavItem) => {
     // Settings lives under Family on phones, so Family stays highlighted there.
-    const active = isActive(item) || (item.key === 'family' && isActive({ to: '/app/settings' }))
+    const active =
+      isActive(item) ||
+      (item.key === 'family' &&
+        (isActive({ to: '/app/settings' }) || isActive({ to: '/app/spending' }) || isActive({ to: '/app/directory' })))
     const Icon = item.icon
     return (
       <Link
