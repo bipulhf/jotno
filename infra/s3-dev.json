@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "jotno",
+      "credentials": [{ "accessKey": "jotno", "secretKey": "jotno-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

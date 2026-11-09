@@ -80,3 +80,9 @@ Format:
 - Decision: no source file over 800 lines; split along existing seams.
 - Reason: owner's global working agreement.
 - Affects: all code.
+
+## 2026-11-09 — SeaweedFS instead of MinIO for local S3
+- Decision: dev/test S3-compatible storage is SeaweedFS (`chrislusf/seaweedfs`, `server -s3`). The bucket is created by the app's storage bootstrap (`ensureBucket`) in dev/test.
+- Alternatives considered: MinIO (images `minio/minio`, `quay.io/minio/minio` no longer pullable), RustFS (younger project).
+- Reason: MinIO images are not available from this machine; SeaweedFS speaks S3 incl. presigned URLs and answers CORS preflights for the app origin. Production still uses Cloudflare R2.
+- Affects: infra/docker-compose.*.yml, 03 §1/§6 (MinIO mentions mean "local S3").

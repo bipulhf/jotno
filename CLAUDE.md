@@ -3,6 +3,7 @@
 Jotno is a mobile-first PWA where Bangladeshi families store, review and search their medical records (prescriptions, test reports, bills, pharmacy medicines) and ask questions in Bangla or English. **UX quality on a 360 px Android phone is the #1 success criterion.**
 
 ## Read first (in this order) before writing code
+
 1. `docs/01-product-spec.md` — what to build (source of truth)
 2. `docs/02-ux-design.md` — design system, every screen, UX rules
 3. `docs/03-architecture.md` — stack, layout, security, PWA
@@ -16,6 +17,7 @@ Jotno is a mobile-first PWA where Bangladeshi families store, review and search 
 Seed data: `docs/seed/*`. Brand assets (logo, icons): `docs/assets/*`.
 
 ## Operating mode: fully autonomous
+
 - The owner will **not** answer questions during the build. Never stop to ask. When something is ambiguous, choose the option that best serves the spec's goals and mobile UX, write it in `docs/DECISIONS.md` (date, decision, alternatives, reason), and continue.
 - Spec priority when documents conflict: 01 > 02 > 05 > 04 > 03 > 07.
 - Never use real AI, push or SMS services in tests. `AI_PROVIDER=fake`, `PUSH_MODE=sink`. No API keys are available during the build — that is expected; the fake providers make everything testable.
@@ -23,15 +25,18 @@ Seed data: `docs/seed/*`. Brand assets (logo, icons): `docs/assets/*`.
 - Do not invent medical reference data (drug lists, reference ranges, vaccine schedules) beyond `docs/seed/*`. Build importers/editors instead.
 
 ## Working loop (every phase)
+
 1. Read the phase in `docs/07-phases.md`; write a short plan into `docs/PROGRESS.md` (checklist of slices).
 2. For each slice: schema/migration → service → API route + zod schemas → UI (mobile first) → unit/integration tests → e2e test(s) from the catalog → run the relevant tests → commit (`feat(phaseN): …`).
 3. At phase end run the gates in `docs/06-testing.md` §9: `bun run verify`, coverage, `bun run ux:shots` **and look at the screenshots yourself** (Read the PNGs), fix blocking/major UX issues, Lighthouse, update `docs/PROGRESS.md`, commit `phase N: <summary>`, tag `phase-N`.
 4. For the UX review at each phase end, also spawn a fresh subagent with no build context to review the screenshots against `docs/02-ux-design.md` §10 — fresh eyes catch what the builder misses. Fix what it finds.
 
 ## Commands
+
 `bun install` · `bun run dev` · `bun run typecheck` · `bun run lint` · `bun run test:unit` · `bun run test:web` · `bun run test:api` · `bun run test:e2e` · `bun run ux:shots` · `bun run lhci` · `bun run verify` · `bun run db:generate` · `bun run db:migrate` · `bun run db:seed:reference`
 
 ## Code conventions
+
 - TypeScript strict everywhere; no `any` (use `unknown` + zod). Biome for lint/format.
 - Validate every external input with zod schemas from `packages/shared`; share them with forms.
 - All record/member queries go through `apps/api/src/authz` helpers. Not found and forbidden both return 404. Every new route must be added to the authz matrix test.
@@ -44,9 +49,11 @@ Seed data: `docs/seed/*`. Brand assets (logo, icons): `docs/assets/*`.
 - Small commits with clear messages. Never commit `.env` files or secrets.
 
 ## Definition of done (any feature)
+
 Works at 320/360/390/768/1366 px in Bangla and English, light and dark; loading/empty/error/offline states exist; keyboard-open forms keep the primary action visible; axe clean; authz tested; e2e scenario passes on `mobile-chrome` (and `mobile-safari` + `desktop-chrome` for @critical).
 
 ## Never
+
 - Skip, `.fixme` or delete tests to pass a gate. Fix flakiness at the root.
 - Let the platform admin read medical records, files or chats.
 - Send SMS, add OTP, add dose-taken logging, or add a trash/restore feature (explicitly out of scope).

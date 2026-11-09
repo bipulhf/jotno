@@ -1,0 +1,25 @@
+{
+  "name": "@jotno/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "worker": "bun run src/worker.ts",
+    "start": "bun run src/index.ts",
+    "build": "echo 'api runs from source with bun'",
+    "typecheck": "tsc --noEmit",
+    "admin:ensure": "bun run src/scripts/admin-ensure.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1164.0",
+    "@aws-sdk/s3-request-presigner": "3.1164.0",
+    "@hono/zod-validator": "0.9.1",
+    "@jotno/ai": "workspace:*",
+    "@jotno/db": "workspace:*",
+    "@jotno/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.17",
+    "postgres": "3.4.9",
+    "zod": "4.6.7"
+  }
+}

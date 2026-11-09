@@ -22,6 +22,7 @@ docs/seed/              ← EPI schedule, lab test catalog, drug sample, drug cl
 ## How to start the build (one action per step)
 
 ### On your computer (or better: a spare VM)
+
 1. Install **Docker** (Docker Desktop on Mac/Windows, Docker Engine on Linux).
 2. Start Docker and leave it running.
 3. Install **Bun**: `curl -fsSL https://bun.sh/install | bash`
@@ -41,6 +42,7 @@ docs/seed/              ← EPI schedule, lab test catalog, drug sample, drug cl
 17. Leave it running. Type `/goal` (no arguments) any time to see progress, or open `docs/PROGRESS.md`.
 
 ### Good to know
+
 - The build is long (many hours of agent work across 10 phases) and uses a lot of your Claude usage. If you hit a usage limit, the goal pauses and resumes when your limit resets, or resume later with the steps in `KICKOFF_PROMPT.md` §3.
 - No API keys are needed to build and test: OpenAI/Anthropic are replaced by deterministic fake providers in tests. You only need real keys for production.
 - Auto mode is safest when the project runs in its own VM or container, away from your other projects and credentials.

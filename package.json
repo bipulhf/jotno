@@ -1,0 +1,34 @@
+{
+  "name": "jotno",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "bun": ">=1.3" },
+  "scripts": {
+    "dev": "bun run scripts/dev.ts",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test:unit": "bun test ./packages ./apps/api/src",
+    "test:web": "bun run --cwd apps/web test",
+    "test:api": "bun run scripts/test-api.ts",
+    "test:e2e": "bun run scripts/test-e2e.ts",
+    "ux:shots": "bun run scripts/ux-shots-run.ts",
+    "lhci": "bun run scripts/lhci-run.ts",
+    "verify": "bun run scripts/verify.ts",
+    "contrast": "bun run scripts/contrast-check.ts",
+    "fixtures": "bun run scripts/make-fixtures.ts",
+    "db:generate": "bun run --cwd packages/db generate",
+    "db:migrate": "bun run --cwd packages/db migrate",
+    "db:seed:reference": "bun run --cwd packages/db seed:reference",
+    "admin:ensure": "bun run --cwd apps/api admin:ensure",
+    "build": "bun run --cwd apps/web build && bun run --cwd apps/api build",
+    "eval:extraction": "bun run --cwd packages/ai eval:extraction",
+    "eval:chat": "bun run --cwd packages/ai eval:chat"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.6",
+    "@types/bun": "latest",
+    "typescript": "5.9.3"
+  }
+}

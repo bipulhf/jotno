@@ -1,0 +1,26 @@
+name: jotno-dev
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: jotno
+      POSTGRES_PASSWORD: jotno
+      POSTGRES_DB: jotno
+    ports: ["${JOTNO_PG_PORT:-55432}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jotno"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: ["server", "-s3", "-s3.config=/etc/s3.json", "-dir=/data", "-volume.max=0"]
+    ports: ["${JOTNO_S3_PORT:-59000}:8333"]
+    volumes: [s3data:/data, "./s3-dev.json:/etc/s3.json:ro"]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["${JOTNO_SMTP_PORT:-51025}:1025", "${JOTNO_MAIL_UI_PORT:-58025}:8025"]
+volumes:
+  pgdata:
+  s3data:

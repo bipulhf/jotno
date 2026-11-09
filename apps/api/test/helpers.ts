@@ -1,0 +1,94 @@
+import { createApp } from '../src/app'
+import { resetDatabase } from '../src/test-routes'
+
+let app: ReturnType<typeof createApp> | null = null
+export function getApp() {
+  if (!app) app = createApp()
+  return app
+}
+
+export const ORIGIN = process.env.APP_URL ?? 'http://localhost:3100'
+
+export type Res<T = unknown> = { status: number; body: T; headers: Headers }
+
+/** In-process HTTP client with a cookie jar and the CSRF headers the web app sends. */
+export class Client {
+  cookies = new Map<string, string>()
+  constructor(public extraHeaders: Record<string, string> = {}) {}
+
+  private cookieHeader(): string {
+    return [...this.cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; ')
+  }
+
+  private storeCookies(res: Response) {
+    for (const sc of res.headers.getSetCookie()) {
+      const [pair, ...attrs] = sc.split(';')
+      const [name, ...rest] = (pair ?? '').split('=')
+      if (!name) continue
+      const value = rest.join('=')
+      const expired = attrs.some((a) => /max-age=0/i.test(a.trim())) || value === ''
+      if (expired) this.cookies.delete(name.trim())
+      else this.cookies.set(name.trim(), value)
+    }
+  }
+
+  async raw(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Response> {
+    const h: Record<string, string> = { ...this.extraHeaders, ...headers }
+    if (method !== 'GET' && method !== 'HEAD') {
+      h['x-jotno'] ??= '1'
+      h.origin ??= ORIGIN
+    }
+    if (this.cookies.size > 0) h.cookie = this.cookieHeader()
+    let payload: BodyInit | undefined
+    if (body !== undefined) {
+      h['content-type'] ??= 'application/json'
+      payload = JSON.stringify(body)
+    }
+    const res = await getApp().fetch(
+      new Request(`http://localhost${path}`, { method, headers: h, body: payload ?? null }),
+    )
+    this.storeCookies(res)
+    return res
+  }
+
+  async req<T = Record<string, unknown>>(
+    method: string,
+    path: string,
+    body?: unknown,
+    headers?: Record<string, string>,
+  ): Promise<Res<T>> {
+    const res = await this.raw(method, path, body, headers)
+    const text = await res.text()
+    let parsed: unknown = text
+    try {
+      parsed = text ? JSON.parse(text) : null
+    } catch {
+      parsed = text
+    }
+    return { status: res.status, body: parsed as T, headers: res.headers }
+  }
+
+  get<T = Record<string, unknown>>(path: string) {
+    return this.req<T>('GET', path)
+  }
+  post<T = Record<string, unknown>>(path: string, body?: unknown, headers?: Record<string, string>) {
+    return this.req<T>('POST', path, body ?? {}, headers)
+  }
+  patch<T = Record<string, unknown>>(path: string, body?: unknown) {
+    return this.req<T>('PATCH', path, body ?? {})
+  }
+  put<T = Record<string, unknown>>(path: string, body?: unknown) {
+    return this.req<T>('PUT', path, body ?? {})
+  }
+  delete<T = Record<string, unknown>>(path: string, body?: unknown) {
+    return this.req<T>('DELETE', path, body)
+  }
+}
+
+export async function resetAll(): Promise<void> {
+  const c = new Client()
+  const r = await c.post('/api/__test/reset')
+  if (r.status !== 200) throw new Error(`reset failed: ${JSON.stringify(r.body)}`)
+}
+
+export { resetDatabase }

@@ -1,0 +1,36 @@
+name: jotno-test
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: jotno
+      POSTGRES_PASSWORD: jotno
+      POSTGRES_DB: jotno_test
+    ports: ["${JOTNO_TEST_PG_PORT:-55433}:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    command:
+      [
+        "postgres",
+        "-c",
+        "fsync=off",
+        "-c",
+        "synchronous_commit=off",
+        "-c",
+        "full_page_writes=off",
+        "-c",
+        "max_connections=200",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jotno"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: ["server", "-s3", "-s3.config=/etc/s3.json", "-dir=/data", "-volume.max=0"]
+    ports: ["${JOTNO_TEST_S3_PORT:-59100}:8333"]
+    volumes: ["./s3-dev.json:/etc/s3.json:ro"]
+    tmpfs: ["/data"]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["${JOTNO_TEST_SMTP_PORT:-51125}:1025", "${JOTNO_TEST_MAIL_UI_PORT:-58125}:8025"]
