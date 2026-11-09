@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import type { UsageDto } from '@jotno/shared/types/api'
+import type { UsageDto } from '@jotno/shared/types/records'
 import type { CreatedShareDto, EmergencyCardDto, PublicShareDto, ShareDto } from '@jotno/shared/types/sharing'
 import { Client, errCode, type FamilyBasic, fixture, loginAs, resetAll, runJobs, seed, uploadFiles } from './helpers'
 
