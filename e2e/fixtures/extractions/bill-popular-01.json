@@ -1,0 +1,63 @@
+{
+  "documentType": "bill",
+  "documentTypeConfidence": 0.98,
+  "languages": [
+    "en"
+  ],
+  "documentDate": "2026-11-03",
+  "documentDateRaw": "03/11/2026",
+  "patient": {
+    "name": "Bipul Hasan",
+    "ageText": null,
+    "sex": null
+  },
+  "doctor": null,
+  "facility": {
+    "name": "Popular Diagnostic Centre",
+    "kind": "diagnostic",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [],
+  "diagnoses": [],
+  "medicines": [],
+  "advisedTests": [],
+  "followUp": null,
+  "tests": [],
+  "imaging": [],
+  "bill": {
+    "vendor": "Popular Diagnostic Centre",
+    "billDate": "2026-11-03",
+    "items": [
+      {
+        "description": "HbA1c",
+        "amount": 1200,
+        "category": "tests"
+      },
+      {
+        "description": "Blood Sugar (Fasting)",
+        "amount": 250,
+        "category": "tests"
+      },
+      {
+        "description": "S. Creatinine",
+        "amount": 400,
+        "category": "tests"
+      },
+      {
+        "description": "Consultation fee",
+        "amount": 1000,
+        "category": "consultation"
+      }
+    ],
+    "total": 2850,
+    "currency": "BDT"
+  },
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "bill.total",
+      "confidence": 0.97
+    }
+  ],
+  "unreadable": []
+}

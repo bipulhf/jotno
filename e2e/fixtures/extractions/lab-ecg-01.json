@@ -1,0 +1,42 @@
+{
+  "documentType": "test_report",
+  "documentTypeConfidence": 0.95,
+  "languages": [
+    "en"
+  ],
+  "documentDate": "2026-09-14",
+  "documentDateRaw": "14/09/2026",
+  "patient": {
+    "name": "Abdul Karim",
+    "ageText": "66 Y",
+    "sex": "male"
+  },
+  "doctor": null,
+  "facility": {
+    "name": "Labaid Cardiac Hospital",
+    "kind": "hospital",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [],
+  "diagnoses": [],
+  "medicines": [],
+  "advisedTests": [],
+  "followUp": null,
+  "tests": [],
+  "imaging": [
+    {
+      "modality": "ECG",
+      "findings": "Rate 78/min, regular rhythm. Normal axis. No ST-T changes.",
+      "impression": "Normal sinus rhythm"
+    }
+  ],
+  "bill": null,
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.94
+    }
+  ],
+  "unreadable": []
+}

@@ -19,7 +19,7 @@ export function parseTokens(css: string): { light: Theme; dark: Theme } {
     return out
   }
   const light = block(/:root\s*\{/)
-  const dark = { ...light, ...block(/\[data-theme='dark'\]\s*\{/) }
+  const dark = { ...light, ...block(/\[data-theme=['"]dark['"]\]\s*\{/) }
   return { light, dark }
 }
 

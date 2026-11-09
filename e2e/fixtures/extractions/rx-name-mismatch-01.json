@@ -1,0 +1,62 @@
+{
+  "documentType": "prescription",
+  "documentTypeConfidence": 0.97,
+  "languages": [
+    "en"
+  ],
+  "documentDate": "2026-11-01",
+  "documentDateRaw": "01.11.2026",
+  "patient": {
+    "name": "Rahima Begum",
+    "ageText": "64 y",
+    "sex": "female"
+  },
+  "doctor": {
+    "name": "Dr. Nasrin Sultana",
+    "qualifications": "MBBS, DLO",
+    "specialty": "ENT",
+    "chamber": "Ibn Sina Diagnostic, Dhanmondi",
+    "phone": null
+  },
+  "facility": {
+    "name": "Ibn Sina Diagnostic",
+    "kind": "diagnostic",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [
+    "Throat pain",
+    "Fever"
+  ],
+  "diagnoses": [
+    "Viral fever"
+  ],
+  "medicines": [
+    {
+      "rawText": "Tab. Napa 500 mg 1+1+1 — 3 days",
+      "brand": "Napa",
+      "genericGuess": "Paracetamol",
+      "strength": "500 mg",
+      "form": "tablet",
+      "dosePattern": "1+1+1",
+      "timing": "after_meal",
+      "durationText": "3 days",
+      "durationDays": 3,
+      "isContinuing": false,
+      "instructions": null,
+      "confidence": 0.96
+    }
+  ],
+  "advisedTests": [],
+  "followUp": null,
+  "tests": [],
+  "imaging": [],
+  "bill": null,
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.95
+    }
+  ],
+  "unreadable": []
+}

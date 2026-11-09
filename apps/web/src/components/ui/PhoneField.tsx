@@ -13,7 +13,7 @@ export function PhoneField({ label, hint, error, optionalLabel, className, ref, 
         <div className="relative">
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-ink-2 tabular"
+            className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-ink-2"
           >
             +880
           </span>
@@ -25,7 +25,7 @@ export function PhoneField({ label, hint, error, optionalLabel, className, ref, 
             autoComplete="tel-national"
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
-            className={cn(inputClass(invalid), 'pl-16 tabular')}
+            className={cn(inputClass(invalid), 'pl-16')}
             {...input}
           />
         </div>

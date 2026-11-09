@@ -1,0 +1,127 @@
+{
+  "documentType": "test_report",
+  "documentTypeConfidence": 0.99,
+  "languages": [
+    "en"
+  ],
+  "documentDate": "2026-11-02",
+  "documentDateRaw": "03/11/2026",
+  "patient": {
+    "name": "Bipul Hasan",
+    "ageText": "34 Y",
+    "sex": "male"
+  },
+  "doctor": {
+    "name": "Dr. Abdur Rahman",
+    "qualifications": null,
+    "specialty": null,
+    "chamber": null,
+    "phone": null
+  },
+  "facility": {
+    "name": "Popular Diagnostic Centre",
+    "kind": "diagnostic",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [],
+  "diagnoses": [],
+  "medicines": [],
+  "advisedTests": [],
+  "followUp": null,
+  "tests": [
+    {
+      "panel": "Diabetes",
+      "rawName": "HbA1c",
+      "valueText": "7.8",
+      "valueNumber": 7.8,
+      "unit": "%",
+      "refRangeText": "4.0 - 6.0",
+      "refLow": 4,
+      "refHigh": 6,
+      "flagText": "H",
+      "confidence": 0.95
+    },
+    {
+      "panel": "Diabetes",
+      "rawName": "Fasting Blood Sugar",
+      "valueText": "146",
+      "valueNumber": 146,
+      "unit": "mg/dl",
+      "refRangeText": "70 - 110",
+      "refLow": 70,
+      "refHigh": 110,
+      "flagText": "H",
+      "confidence": 0.92
+    },
+    {
+      "panel": "RFT",
+      "rawName": "S. Creatinine",
+      "valueText": "1.1",
+      "valueNumber": 1.1,
+      "unit": "mg/dL",
+      "refRangeText": "0.7 - 1.4",
+      "refLow": 0.7,
+      "refHigh": 1.4,
+      "flagText": null,
+      "confidence": 0.95
+    },
+    {
+      "panel": "Urine R/E",
+      "rawName": "Urine Sugar",
+      "valueText": "Nil",
+      "valueNumber": null,
+      "unit": null,
+      "refRangeText": "Nil",
+      "refLow": null,
+      "refHigh": null,
+      "flagText": null,
+      "confidence": 0.7
+    },
+    {
+      "panel": "Lipid Profile",
+      "rawName": "Total Cholesterol",
+      "valueText": "212",
+      "valueNumber": 212,
+      "unit": "mg/dL",
+      "refRangeText": "< 200",
+      "refLow": null,
+      "refHigh": 200,
+      "flagText": "H",
+      "confidence": 0.95
+    },
+    {
+      "panel": "Lipid Profile",
+      "rawName": "TG",
+      "valueText": "180",
+      "valueNumber": 180,
+      "unit": "mg/dL",
+      "refRangeText": "< 150",
+      "refLow": null,
+      "refHigh": 150,
+      "flagText": "H",
+      "confidence": 0.95
+    },
+    {
+      "panel": "Thyroid",
+      "rawName": "TSH",
+      "valueText": "2.4",
+      "valueNumber": 2.4,
+      "unit": "µIU/mL",
+      "refRangeText": "0.4 - 4.5",
+      "refLow": 0.4,
+      "refHigh": 4.5,
+      "flagText": null,
+      "confidence": 0.95
+    }
+  ],
+  "imaging": [],
+  "bill": null,
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.99
+    }
+  ],
+  "unreadable": []
+}

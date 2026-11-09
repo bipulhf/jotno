@@ -1,0 +1,66 @@
+{
+  "documentType": "prescription",
+  "documentTypeConfidence": 0.98,
+  "languages": [
+    "en",
+    "bn"
+  ],
+  "documentDate": "2026-11-09",
+  "documentDateRaw": "09/11/2026",
+  "patient": {
+    "name": "Abdul Karim",
+    "ageText": "66 y",
+    "sex": "male"
+  },
+  "doctor": {
+    "name": "Dr. Mahmudul Hasan",
+    "qualifications": "MBBS, FCPS (Medicine)",
+    "specialty": "Medicine",
+    "chamber": "Popular Medical College Hospital",
+    "phone": null
+  },
+  "facility": {
+    "name": "Popular Medical College Hospital",
+    "kind": "hospital",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [
+    "Burning urination"
+  ],
+  "diagnoses": [
+    "UTI"
+  ],
+  "medicines": [
+    {
+      "rawText": "Tab. Ciprocin 500 mg 1+0+1 after meal — 7 days",
+      "brand": "Ciprocin",
+      "genericGuess": "Ciprofloxacin",
+      "strength": "500 mg",
+      "form": "tablet",
+      "dosePattern": "1+0+1",
+      "timing": "after_meal",
+      "durationText": "7 days",
+      "durationDays": 7,
+      "isContinuing": false,
+      "instructions": null,
+      "confidence": 0.97
+    }
+  ],
+  "advisedTests": [],
+  "followUp": {
+    "text": "১ মাস পর আসবেন",
+    "afterDays": 30,
+    "date": null
+  },
+  "tests": [],
+  "imaging": [],
+  "bill": null,
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.97
+    }
+  ],
+  "unreadable": []
+}

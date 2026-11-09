@@ -52,7 +52,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
           <Icon size={24} aria-hidden />
           {item.key === 'home' ? <Badge count={reviewCount} label={badgeLabel} /> : null}
         </span>
-        <span className={cn('text-[0.8125rem] leading-tight', active && 'font-semibold')}>{t(`nav.${item.key}`)}</span>
+        <span className={cn('nav-label leading-tight', active && 'font-semibold')}>{t(`nav.${item.key}`)}</span>
       </Link>
     )
   }
@@ -71,7 +71,9 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         aria-current={active ? 'page' : undefined}
         className={cn(
           'press relative flex items-center rounded-card',
-          rail ? 'min-h-16 w-16 flex-col justify-center gap-1 text-[0.8125rem]' : 'min-h-12 gap-3 px-3 font-medium',
+          rail
+            ? 'min-h-16 w-16 nav-label flex-col justify-center gap-1 text-center'
+            : 'min-h-12 gap-3 px-3 font-medium',
           active ? 'bg-tint text-primary' : 'text-ink-2 hover:bg-sunken',
         )}
       >
@@ -97,16 +99,16 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         <div className="mx-auto flex h-16 max-w-xl items-stretch">
           {bottomItem(home)}
           {bottomItem(records)}
-          <div className="flex flex-1 items-start justify-center">
-            <button
-              type="button"
-              onClick={onAdd}
-              aria-label={t('nav.add')}
-              className="press -mt-5 inline-flex size-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-float ring-4 ring-bg"
-            >
+          <button
+            type="button"
+            onClick={onAdd}
+            className="press flex flex-1 flex-col items-center justify-end gap-0.5 pb-1.5 text-primary"
+          >
+            <span className="-mt-6 inline-flex size-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-float ring-4 ring-surface">
               <Plus size={28} aria-hidden strokeWidth={2.25} />
-            </button>
-          </div>
+            </span>
+            <span className="nav-label font-semibold leading-tight">{t('nav.add')}</span>
+          </button>
           {bottomItem(ask)}
           {bottomItem(family)}
         </div>
@@ -120,10 +122,10 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         <button
           type="button"
           onClick={onAdd}
-          aria-label={t('nav.add')}
-          className="press mb-4 inline-flex size-14 items-center justify-center rounded-card bg-primary text-on-primary shadow-float"
+          className="press mb-4 inline-flex w-16 flex-col items-center justify-center gap-1 rounded-card bg-primary py-2 text-on-primary shadow-float"
         >
-          <Plus size={28} aria-hidden />
+          <Plus size={26} aria-hidden />
+          <span className="nav-label font-semibold leading-tight">{t('nav.add')}</span>
         </button>
         {NAV_ITEMS.map((i) => sideItem(i, true))}
         <div className="mt-auto">{sideItem({ key: 'settings', to: '/app/settings', icon: Settings }, true)}</div>

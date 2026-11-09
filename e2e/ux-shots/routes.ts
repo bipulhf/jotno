@@ -36,7 +36,7 @@ export const SHOTS: Shot[] = [
     widths: [360],
     keyboard: true,
     prepare: async (p) => {
-      await p.getByRole('button', { name: /মুছে ফেলুন|Delete/ }).last().click()
+      await p.locator('.divide-y button', { hasText: /মুছে ফেলুন|Delete/ }).click()
       await p.getByRole('dialog').waitFor()
     },
   },

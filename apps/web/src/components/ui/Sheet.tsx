@@ -80,7 +80,7 @@ export function Sheet({
         >
           <Drawer.Handle className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line-strong/60" />
           {header(Drawer.Title as typeof Dialog.Title, Drawer.Description as typeof Dialog.Description)}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">{children}</div>
           {footer ? (
             <div className="flex flex-col gap-2 border-t border-line px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               {footer}

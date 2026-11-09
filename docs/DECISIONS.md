@@ -98,3 +98,35 @@ Format:
 - Alternatives considered: shipping the full variable files (Anek Bangla with width axis is 440 KB for Bengali).
 - Reason: performance budget on 4G; semi-condensed headings still match 02 §2.3.
 - Affects: apps/web/public/fonts, styles.
+
+## 2026-11-09 — E2E runs serially against one stack
+- Decision: Playwright `workers: 1`; every test resets + seeds the single test database through `/api/__test/*`. No separate worker process in tests — `/api/__test/run-jobs` runs the scheduler tick and drains the queue inside the API process (deterministic, uses the test clock).
+- Alternatives considered: one database + API per Playwright worker.
+- Reason: determinism first; revisit only if suite time becomes a problem.
+- Affects: playwright.config.ts, scripts/e2e-stack.ts.
+
+## 2026-11-09 — i18n runtime
+- Decision: small custom runtime (`apps/web/src/i18n`) with an ICU subset (`{x}`, number, plural with `#`, select), catalogs loaded per locale before hydration (`src/client.tsx`) and in the root `beforeLoad`. Strict builds (dev/test) render `⟦key⟧` for missing keys; production falls back to English. Numbers in messages use Bangla digits in bn.
+- Alternatives considered: `use-intl`, `intl-messageformat` (~13 KB gz).
+- Reason: smaller bundle for the landing budget; the subset covers all copy needs; fully unit-tested.
+- Affects: apps/web/src/i18n.
+
+## 2026-11-09 — Number grouping
+- Decision: numbers use lakh grouping in both languages (bn-BD and en-IN): ৳১,৫০,০০০ / ৳1,50,000.
+- Reason: familiar to Bangladeshi users in either language.
+- Affects: packages/shared/src/format.ts.
+
+## 2026-11-09 — Small button size
+- Decision: the `sm` button is 44 px tall (02 §5 says 40 px).
+- Reason: 02 §4/§10 require ≥ 44 px tap targets; the e2e tap-target check enforces it.
+- Affects: Button.
+
+## 2026-11-09 — Phase-0 component scope
+- Decision: phase 0 ships every generic component from 02 §5; FileViewer, CaptureFlow, MedicineEditor, LabResultRow and chart components are built in the phase that first needs them (2, 3, 5) and added to `/dev/ui` then.
+- Reason: they depend on data shapes defined in those phases.
+- Affects: /dev/ui.
+
+## 2026-11-09 — Bottom-nav Add label
+- Decision: the raised Add button shows a visible label ("যোগ করুন" / "Add") like the other nav items.
+- Reason: fresh-eyes UX review; 02 §2.5 says icons are always paired with labels in navigation.
+- Affects: AppNav.

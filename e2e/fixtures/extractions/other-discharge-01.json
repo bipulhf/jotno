@@ -1,0 +1,38 @@
+{
+  "documentType": "other",
+  "documentTypeConfidence": 0.9,
+  "languages": [
+    "en"
+  ],
+  "documentDate": "2026-08-21",
+  "documentDateRaw": "21/08/2026",
+  "patient": {
+    "name": "Rahima Begum",
+    "ageText": "64 Y",
+    "sex": "female"
+  },
+  "doctor": null,
+  "facility": {
+    "name": "Square Hospital",
+    "kind": "hospital",
+    "address": "Panthapath, Dhaka"
+  },
+  "complaints": [],
+  "diagnoses": [
+    "Dengue fever (recovered)"
+  ],
+  "medicines": [],
+  "advisedTests": [],
+  "followUp": null,
+  "tests": [],
+  "imaging": [],
+  "bill": null,
+  "otherSummary": "Discharge summary: admitted 16 Aug 2026 with dengue fever, platelet nadir 45,000. Discharged in stable condition.",
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.9
+    }
+  ],
+  "unreadable": []
+}

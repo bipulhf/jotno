@@ -1,0 +1,121 @@
+{
+  "documentType": "test_report",
+  "documentTypeConfidence": 0.99,
+  "languages": [
+    "en"
+  ],
+  "documentDate": "2026-10-28",
+  "documentDateRaw": "28-Oct-2026",
+  "patient": {
+    "name": "Nusrat Jahan",
+    "ageText": "31 Y",
+    "sex": "female"
+  },
+  "doctor": null,
+  "facility": {
+    "name": "Ibn Sina Diagnostic",
+    "kind": "diagnostic",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [],
+  "diagnoses": [],
+  "medicines": [],
+  "advisedTests": [],
+  "followUp": null,
+  "tests": [
+    {
+      "panel": "CBC",
+      "rawName": "Haemoglobin",
+      "valueText": "11.2",
+      "valueNumber": 11.2,
+      "unit": "g/dL",
+      "refRangeText": "12 - 15",
+      "refLow": 12,
+      "refHigh": 15,
+      "flagText": "L",
+      "confidence": 0.95
+    },
+    {
+      "panel": "CBC",
+      "rawName": "TC",
+      "valueText": "9,800",
+      "valueNumber": 9800,
+      "unit": "/cumm",
+      "refRangeText": "4000 - 11000",
+      "refLow": 4000,
+      "refHigh": 11000,
+      "flagText": null,
+      "confidence": 0.95
+    },
+    {
+      "panel": "CBC",
+      "rawName": "N",
+      "valueText": "72",
+      "valueNumber": 72,
+      "unit": "%",
+      "refRangeText": "40 - 75",
+      "refLow": 40,
+      "refHigh": 75,
+      "flagText": null,
+      "confidence": 0.95
+    },
+    {
+      "panel": "CBC",
+      "rawName": "L",
+      "valueText": "22",
+      "valueNumber": 22,
+      "unit": "%",
+      "refRangeText": "20 - 45",
+      "refLow": 20,
+      "refHigh": 45,
+      "flagText": null,
+      "confidence": 0.95
+    },
+    {
+      "panel": "CBC",
+      "rawName": "E",
+      "valueText": "4",
+      "valueNumber": 4,
+      "unit": "%",
+      "refRangeText": "1 - 6",
+      "refLow": 1,
+      "refHigh": 6,
+      "flagText": null,
+      "confidence": 0.95
+    },
+    {
+      "panel": "CBC",
+      "rawName": "Platelet Count",
+      "valueText": "2.5",
+      "valueNumber": 2.5,
+      "unit": "lakh/cumm",
+      "refRangeText": "1.5 - 4.0 lakh",
+      "refLow": 1.5,
+      "refHigh": 4,
+      "flagText": null,
+      "confidence": 0.72
+    },
+    {
+      "panel": "CBC",
+      "rawName": "ESR",
+      "valueText": "28",
+      "valueNumber": 28,
+      "unit": "mm/1st hr",
+      "refRangeText": "0 - 20",
+      "refLow": 0,
+      "refHigh": 20,
+      "flagText": "H",
+      "confidence": 0.95
+    }
+  ],
+  "imaging": [],
+  "bill": null,
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.96
+    }
+  ],
+  "unreadable": []
+}

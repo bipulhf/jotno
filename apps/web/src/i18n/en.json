@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Jotno",
-    "tagline": "Your family's medical file — organized, searchable, and always with you.",
+    "tagline": "Your family's medical file — organized, searchable, and always with you.",
     "skipToContent": "Skip to main content"
   },
   "nav": {
@@ -40,7 +40,7 @@
   },
   "state": {
     "loading": "Loading…",
-    "offlineBanner": "You're offline — showing saved information",
+    "offlineBanner": "You're offline — showing saved information",
     "offlineAction": "This needs the internet. Connect and try again.",
     "updateAvailable": "Update available",
     "errorGeneric": "We couldn't load this. Check your internet and try again.",
@@ -155,7 +155,7 @@
     "TRXID_DUPLICATE": "This TrxID was already submitted.",
     "AI_NOT_CONFIGURED": "AI reading isn't available right now. Your file was saved.",
     "INTERNAL": "Something broke on our side. Please try again.",
-    "NETWORK": "Couldn't connect — check your internet and try again."
+    "NETWORK": "Couldn't connect — check your internet and try again."
   },
   "dev": {
     "title": "Design system",
@@ -200,14 +200,17 @@
       "openSheet": "Open a sheet",
       "deleteTitle": "Delete this record?",
       "deleteBody": "The record and its pages will be deleted for everyone in your family. This can't be undone.",
-      "biometric": "Use fingerprint"
+      "biometric": "Use fingerprint",
+      "removeTitle": "Remove Ayaan's profile?",
+      "removeBody": "Ayaan's profile and all of their records will be deleted for good.",
+      "removeAction": "Remove profile"
     }
   },
   "add": {
     "title": "Add to your family file",
     "scan": {
       "title": "Scan with camera",
-      "body": "Take photos of a prescription or report, page by page."
+      "body": "Take a photo of each page."
     },
     "upload": {
       "title": "Upload photos or PDF",
@@ -219,7 +222,7 @@
     },
     "manual": {
       "title": "Enter manually",
-      "body": "Type a prescription, test result or bill."
+      "body": "Type in a prescription, test or bill."
     },
     "vaccine": {
       "title": "Vaccination dose",

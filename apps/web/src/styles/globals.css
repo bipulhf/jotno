@@ -147,3 +147,10 @@
     transform: translateX(8px);
   }
 }
+
+@utility nav-label {
+  font-size: 0.8125rem;
+  &:lang(bn) {
+    font-size: 0.875rem;
+  }
+}

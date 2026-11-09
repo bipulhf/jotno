@@ -40,7 +40,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 
 | Phase | Status | Tag | verify | e2e passed | Coverage (shared / api core) | UX review | Lighthouse |
 |---|---|---|---|---|---|---|---|
-| 0 Foundation | not started | | | | | | |
+| 0 Foundation | done | phase-0 | pass | 14 | 97.6% / n/a (no authz/services yet) | done (15 issues, 14 fixed, 1 minor deferred) | / perf 81, a11y 100, bp 96 (no phase-0 threshold) |
 | 1 Accounts & family | not started | | | | | | |
 | 2 Records core | not started | | | | | | |
 | 3 AI extraction & review | not started | | | | | | |
@@ -52,7 +52,27 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 9 Polish & deploy | not started | | | | | | |
 
 ## Current phase plan
-_(checklist of slices for the phase in progress)_
+Phase 1 — accounts, families, members, settings basics (see 07). Slices:
+- [ ] schema: users, families, members, invitations, sessions, password_resets, email_verifications, security_events
+- [ ] auth service + routes: signup, login (rate limit/lockout), logout, me, forced change gate, change password, sessions list/revoke
+- [ ] email: add/verify, forgot/reset via Mailpit; admin reset
+- [ ] authz module + matrix test harness
+- [ ] family & members API: onboarding, add login/profile members, upgrade, invitations, roles, transfer ownership, profile edit, avatar
+- [ ] platform admin seed (`admin:ensure`)
+- [ ] web: language pick, landing v1, signup, login, set-password, forgot/reset, onboarding (4 steps)
+- [ ] web: Home skeleton + member strip + invitation card, Family tab, Member page (overview), Settings (account, security→sessions, appearance & language)
+- [ ] e2e E2E-101…110, LHCI `/` and `/login` ≥ 80
+
+## Phase log
+### Phase 0 — Foundation (done)
+- Bun monorepo (apps/web, apps/api, packages/shared|db|ai), TS strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`, Biome.
+- Docker test/dev services (pgvector PG16, SeaweedFS S3, Mailpit) on non-default ports.
+- Shared: env validation, clock, digits, BD phone, dates (Asia/Dhaka), formatters (৳, Bangla digits/dates/times).
+- DB: extensions migration + jobs/app_settings/plans + reference seed.
+- API: Hono app, request id, redacting JSON logger, CSRF (header + Origin), error format, health (db + storage), test routes (reset/seed/clock/run-jobs/emails) double-guarded; job queue (SKIP LOCKED, backoff, dedupe) + scheduler with advisory lock; worker.
+- Web: TanStack Start (SSR public, `/app` client-only), tokens + contrast script, instanced self-hosted fonts, ICU-subset i18n with ⟦key⟧ marker, theme boot script, design-system components + `/dev/ui`, responsive nav (bottom/rail/sidebar), manifest + icons, custom SW (precache, nav fallback, file cache, push handlers) with update toast.
+- Tooling: Playwright projects + global page checks (h-scroll, translations, axe, console, tap targets), Vitest, bun test (unit + API integration), ux-shots runner, LHCI runner, coverage gate, verify, synthetic fixtures (16 docs incl. Bangla handwriting-style and multi-page PDFs) + fake-extractor JSON.
+- Tests: unit 72, web 28, api 8, e2e 14 (all projects).
 
 ## Blockers
 _(item · what was tried · next idea)_

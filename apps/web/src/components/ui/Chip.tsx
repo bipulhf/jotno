@@ -69,7 +69,7 @@ export function ChoiceChip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        'press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-input border px-3.5 text-sm font-medium',
+        'press inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-input border px-3.5 text-sm font-medium',
         selected ? 'border-primary bg-tint text-primary' : 'border-line-strong/60 bg-surface text-ink-2',
         className,
       )}

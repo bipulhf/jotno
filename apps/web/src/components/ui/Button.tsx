@@ -49,7 +49,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(
         'press inline-flex items-center justify-center gap-2 rounded-input font-semibold select-none',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-3',
         VARIANT[variant],
         SIZE[size],
         block && 'w-full',

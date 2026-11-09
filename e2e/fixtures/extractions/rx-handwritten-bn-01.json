@@ -1,0 +1,121 @@
+{
+  "documentType": "prescription",
+  "documentTypeConfidence": 0.97,
+  "languages": [
+    "bn",
+    "en"
+  ],
+  "documentDate": "2026-11-05",
+  "documentDateRaw": "০৫/১১/২৬",
+  "patient": {
+    "name": "Bipul Hasan",
+    "ageText": "34 y",
+    "sex": "male"
+  },
+  "doctor": {
+    "name": "Dr. Abdur Rahman",
+    "qualifications": "MBBS, FCPS (Medicine)",
+    "specialty": "Medicine",
+    "chamber": "Green Life Hospital, Dhanmondi",
+    "phone": null
+  },
+  "facility": {
+    "name": "Green Life Hospital",
+    "kind": "hospital",
+    "address": "Dhanmondi, Dhaka"
+  },
+  "complaints": [
+    "জ্বর ৩ দিন",
+    "গলা ব্যথা"
+  ],
+  "diagnoses": [
+    "Acute pharyngitis"
+  ],
+  "medicines": [
+    {
+      "rawText": "Tab. Seclo 20 mg ১+০+১ খাবারের আগে — ১৪ দিন",
+      "brand": "Seclo",
+      "genericGuess": "Omeprazole",
+      "strength": "20 mg",
+      "form": "capsule",
+      "dosePattern": "1+0+1",
+      "timing": "before_meal",
+      "durationText": "১৪ দিন",
+      "durationDays": 14,
+      "isContinuing": false,
+      "instructions": null,
+      "confidence": 0.93
+    },
+    {
+      "rawText": "Tab. Napa 500 mg ১+১+১ খাবারের পরে — ৫ দিন",
+      "brand": "Napa",
+      "genericGuess": "Paracetamol",
+      "strength": "500 mg",
+      "form": "tablet",
+      "dosePattern": "1+1+1",
+      "timing": "after_meal",
+      "durationText": "৫ দিন",
+      "durationDays": 5,
+      "isContinuing": false,
+      "instructions": null,
+      "confidence": 0.9
+    },
+    {
+      "rawText": "Tab. Fexo 120 ০+০+১ — ৭ দিন",
+      "brand": "Fexo",
+      "genericGuess": null,
+      "strength": "120 mg",
+      "form": "tablet",
+      "dosePattern": "0+0+1",
+      "timing": "none",
+      "durationText": "৭ দিন",
+      "durationDays": 7,
+      "isContinuing": false,
+      "instructions": null,
+      "confidence": 0.68
+    },
+    {
+      "rawText": "Tab. Xyzolin 10 ০+০+১ — চলবে",
+      "brand": "Xyzolin",
+      "genericGuess": null,
+      "strength": "10 mg",
+      "form": "tablet",
+      "dosePattern": "0+0+1",
+      "timing": "bedtime",
+      "durationText": "চলবে",
+      "durationDays": null,
+      "isContinuing": true,
+      "instructions": null,
+      "confidence": 0.52
+    }
+  ],
+  "advisedTests": [
+    "CBC"
+  ],
+  "followUp": {
+    "text": "৭ দিন পর আসবেন",
+    "afterDays": 7,
+    "date": null
+  },
+  "tests": [],
+  "imaging": [],
+  "bill": null,
+  "otherSummary": null,
+  "fieldConfidence": [
+    {
+      "path": "documentDate",
+      "confidence": 0.62
+    },
+    {
+      "path": "doctor.name",
+      "confidence": 0.91
+    },
+    {
+      "path": "patient.name",
+      "confidence": 0.8
+    }
+  ],
+  "unreadable": [
+    "one line under the diagnosis"
+  ]
+}

@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
-import { Card } from '~/components/ui/Card'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { AllergyChip, Chip, ChoiceChip, ConditionChip } from '~/components/ui/Chip'
 import { CitationChip } from '~/components/ui/CitationChip'
@@ -143,7 +142,7 @@ function DevUi() {
             autoComplete="new-password"
             strength={{ level: 3, label: s('strong') }}
           />
-          <TextField label={s('nameLabel')} error={t('errors.PHONE_INVALID')} defaultValue="0171" />
+          <PhoneField label={s('phoneLabel')} error={t('errors.PHONE_INVALID')} defaultValue="0171" />
           <TextArea label={s('notes')} optionalLabel={s('optional')} />
           <Checkbox label={s('consent')} />
           <div className="flex flex-wrap gap-2">
@@ -239,22 +238,20 @@ function DevUi() {
           <ErrorState onRetry={() => toast(s('toast'))} />
           <ListSkeleton rows={2} label={t('state.loading')} />
           <InstallPrompt forceVisible />
-          <Card tone="tinted" className="p-4">
-            <ListGroup>
-              <ListRowButton
-                icon={<Lock size={22} aria-hidden />}
-                label={s('appLock')}
-                value={s('on')}
-                onClick={() => {}}
-              />
-              <ListRowButton
-                icon={<Trash2 size={22} aria-hidden />}
-                label={t('action.delete')}
-                tone="danger"
-                onClick={() => setSheet('typed')}
-              />
-            </ListGroup>
-          </Card>
+          <ListGroup>
+            <ListRowButton
+              icon={<Lock size={22} aria-hidden />}
+              label={s('appLock')}
+              value={s('on')}
+              onClick={() => {}}
+            />
+            <ListRowButton
+              icon={<Trash2 size={22} aria-hidden />}
+              label={t('action.delete')}
+              tone="danger"
+              onClick={() => setSheet('typed')}
+            />
+          </ListGroup>
         </Section>
 
         <Section title={s('sheets')}>
@@ -303,9 +300,9 @@ function DevUi() {
       <TypedConfirmSheet
         open={sheet === 'typed'}
         onOpenChange={(o) => setSheet(o ? 'typed' : 'none')}
-        title={s('deleteTitle')}
-        body={s('deleteBody')}
-        confirmLabel={t('action.delete')}
+        title={s('removeTitle')}
+        body={s('removeBody')}
+        confirmLabel={s('removeAction')}
         typedWord="Ayaan"
         onConfirm={() => setSheet('none')}
       />
