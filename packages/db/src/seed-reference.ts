@@ -1,6 +1,31 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { sql } from 'drizzle-orm'
 import { createDb, createSql, type Db } from './client'
+import { parseDrugCsv } from './csv'
 import { appSettings, plans } from './schema/core'
+import { drugs, type LabConversion, labTests, vaccineScheduleItems } from './schema/reference'
+
+const seedFile = (name: string) => readFileSync(fileURLToPath(new URL(`../seed-data/${name}`, import.meta.url)), 'utf8')
+
+type LabSeed = {
+  code: string
+  name_en: string
+  name_bn: string
+  category: string
+  aliases: string[]
+  canonical_unit: string
+  conversions: LabConversion[]
+  value_type: 'numeric' | 'qualitative'
+}
+type EpiSeed = {
+  vaccine_code: string
+  dose_number: number
+  due_age_days: number
+  label_en: string
+  label_bn: string
+  notes?: string
+}
 
 export const DEFAULT_PLANS = [
   {
@@ -38,7 +63,44 @@ export async function seedReference(db: Db): Promise<void> {
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     await db.insert(appSettings).values({ key, value }).onConflictDoNothing()
   }
-  await db.execute(sql`select 1`)
+  const [{ n: drugCount } = { n: 0 }] = (await db.execute(sql`select count(*)::int as n from drugs`)) as unknown as {
+    n: number
+  }[]
+  if (drugCount === 0) {
+    const { rows } = parseDrugCsv(seedFile('drugs-bd-sample.csv'))
+    if (rows.length) await db.insert(drugs).values(rows)
+  }
+  const labs = (JSON.parse(seedFile('lab-tests.json')) as { tests: LabSeed[] }).tests
+  for (const t of labs) {
+    await db
+      .insert(labTests)
+      .values({
+        code: t.code,
+        nameEn: t.name_en,
+        nameBn: t.name_bn,
+        category: t.category,
+        aliases: t.aliases,
+        canonicalUnit: t.canonical_unit ?? '',
+        conversions: t.conversions ?? [],
+        valueType: t.value_type,
+      })
+      .onConflictDoNothing()
+  }
+  const epi = JSON.parse(seedFile('bd-epi-schedule.json')) as { _program: string; items: EpiSeed[] }
+  for (const it of epi.items) {
+    await db
+      .insert(vaccineScheduleItems)
+      .values({
+        program: epi._program,
+        vaccineCode: it.vaccine_code,
+        doseNumber: it.dose_number,
+        labelEn: it.label_en,
+        labelBn: it.label_bn,
+        dueAgeDays: it.due_age_days,
+        notes: it.notes ?? null,
+      })
+      .onConflictDoNothing()
+  }
 }
 
 if (import.meta.main) {

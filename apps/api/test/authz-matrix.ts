@@ -14,10 +14,16 @@ export type Fx = {
   otherMember: string
   invitationId: string
   ownerSessionOther: string
+  ammuRecord: string
+  abbuPrivateRecord: string
+  ammuEpisode: string
+  fileId: string
 }
 
 export type Case = {
   route: string
+  /** Extra label when a route has several cases (e.g. private record). */
+  label?: string
   path: (f: Fx) => string
   body?: (f: Fx) => unknown
   rawBody?: Uint8Array
@@ -199,6 +205,125 @@ export const CASES: Case[] = [
   {
     route: 'DELETE /api/v1/invitations/:id',
     path: (f) => `/api/v1/invitations/${f.invitationId}`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  // records
+  { route: 'GET /api/v1/records', path: () => '/api/v1/records', expect: same(200) },
+  {
+    route: 'POST /api/v1/records/manual',
+    path: () => '/api/v1/records/manual',
+    body: (f) => ({ memberId: f.ammu, type: 'other', recordDate: '2026-11-01' }),
+    expect: { owner: 201, admin: 201, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/records/pharmacy',
+    path: () => '/api/v1/records/pharmacy',
+    body: (f) => ({ memberId: f.ammu, recordDate: '2026-11-01', medicines: [{ name: 'Napa' }] }),
+    expect: { owner: 201, admin: 201, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/records/vaccination',
+    path: () => '/api/v1/records/vaccination',
+    body: (f) => ({ memberId: f.ayaan, vaccineName: 'BCG', givenOn: '2026-07-10' }),
+    expect: { owner: 201, admin: 201, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/records/:id',
+    path: (f) => `/api/v1/records/${f.ammuRecord}`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/records/:id',
+    label: 'private',
+    path: (f) => `/api/v1/records/${f.abbuPrivateRecord}`,
+    expect: { owner: 404, admin: 404, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'PATCH /api/v1/records/:id',
+    path: (f) => `/api/v1/records/${f.ammuRecord}`,
+    body: () => ({ title: 'Renamed' }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'PATCH /api/v1/records/:id',
+    label: 'private',
+    path: (f) => `/api/v1/records/${f.abbuPrivateRecord}`,
+    body: () => ({ title: 'Renamed' }),
+    expect: { owner: 404, admin: 404, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'DELETE /api/v1/records/:id',
+    path: (f) => `/api/v1/records/${f.ammuRecord}`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'DELETE /api/v1/records/:id',
+    label: 'private',
+    path: (f) => `/api/v1/records/${f.abbuPrivateRecord}`,
+    expect: { owner: 404, admin: 404, member: 200, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/uploads/init',
+    path: () => '/api/v1/uploads/init',
+    body: (f) => ({ memberId: f.ammu, grouping: 'one', files: [{ name: 'a.jpg', size: 100, mime: 'image/jpeg' }] }),
+    expect: { owner: 201, admin: 201, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'POST /api/v1/uploads/complete',
+    path: () => '/api/v1/uploads/complete',
+    body: () => ({ recordIds: ['00000000-0000-4000-8000-000000000000'] }),
+    expect: same(404),
+  },
+  {
+    route: 'GET /api/v1/files/:id/url',
+    path: (f) => `/api/v1/files/${f.fileId}/url`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/files/:id/raw',
+    path: (f) => `/api/v1/files/${f.fileId}/raw?variant=thumb`,
+    expect: { owner: 302, admin: 302, member: 302, other: 404, platform: 404 },
+  },
+  { route: 'GET /api/v1/drugs', path: () => '/api/v1/drugs?q=napa', expect: same(200) },
+  { route: 'GET /api/v1/review/inbox', path: () => '/api/v1/review/inbox', expect: same(200) },
+  { route: 'GET /api/v1/family/usage', path: () => '/api/v1/family/usage', expect: same(200) },
+  // episodes
+  { route: 'GET /api/v1/episodes', path: () => '/api/v1/episodes', expect: same(200) },
+  {
+    route: 'POST /api/v1/episodes',
+    path: () => '/api/v1/episodes',
+    body: (f) => ({ memberId: f.ammu, title: 'Flu', startDate: '2026-11-01' }),
+    expect: { owner: 201, admin: 201, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'GET /api/v1/episodes/:id',
+    path: (f) => `/api/v1/episodes/${f.ammuEpisode}`,
+    expect: { owner: 200, admin: 200, member: 200, other: 404, platform: 404 },
+  },
+  {
+    route: 'PATCH /api/v1/episodes/:id',
+    path: (f) => `/api/v1/episodes/${f.ammuEpisode}`,
+    body: () => ({ title: 'Flu 2' }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'DELETE /api/v1/episodes/:id',
+    path: (f) => `/api/v1/episodes/${f.ammuEpisode}`,
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/episodes/:id/records',
+    path: (f) => `/api/v1/episodes/${f.ammuEpisode}/records`,
+    body: (f) => ({ recordIds: [f.ammuRecord] }),
+    expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
+  },
+  {
+    route: 'DELETE /api/v1/episodes/:id/records/:recordId',
+    path: (f) => `/api/v1/episodes/${f.ammuEpisode}/records/${f.ammuRecord}`,
     expect: { owner: 200, admin: 200, member: 403, other: 404, platform: 404 },
     mutates: true,
   },

@@ -53,19 +53,21 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 
 ## Owner instructions received during the build
 - 2026-11-09: uploaded images always stored as resized JPEG, plus a small-but-clear JPEG variant in object storage (see DECISIONS).
+- 2026-11-09: whole site supports dark and light mode (public pages get a theme toggle; every new screen checked in both).
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 1 — accounts, families, members, settings basics (see 07). Slices:
-- [ ] schema: users, families, members, invitations, sessions, password_resets, email_verifications, security_events
-- [ ] auth service + routes: signup, login (rate limit/lockout), logout, me, forced change gate, change password, sessions list/revoke
-- [ ] email: add/verify, forgot/reset via Mailpit; admin reset
-- [ ] authz module + matrix test harness
-- [ ] family & members API: onboarding, add login/profile members, upgrade, invitations, roles, transfer ownership, profile edit, avatar
-- [ ] platform admin seed (`admin:ensure`)
-- [ ] web: language pick, landing v1, signup, login, set-password, forgot/reset, onboarding (4 steps)
-- [ ] web: Home skeleton + member strip + invitation card, Family tab, Member page (overview), Settings (account, security→sessions, appearance & language)
-- [ ] e2e E2E-101…110, LHCI `/` and `/login` ≥ 80
+Phase 2 — Records core (without AI). Slices:
+- [x] schema: records, record_files, episodes, doctors, facilities, prescription_items, lab_results, bills, bill_items, follow_ups, vaccinations; reference drugs/lab_tests/vaccine_schedule + seeds
+- [ ] records authz (`visibleRecordsWhere`, edit/private rules) + member-move registration
+- [ ] storage keys, upload init/complete (quota, mime, size), presigned PUT, HEAD verify
+- [ ] process_upload: magic bytes, PDF rasterize (pdftoppm), JPEG original + preview/thumb JPEG (owner instruction), storage accounting; AI stubbed → file_only
+- [ ] records API: timeline, detail, manual entries (pharmacy, prescription, test, bill, other, vaccination), edit, move member, privacy, delete (+object cleanup), files URL/raw redirect
+- [ ] episodes CRUD + totals; drugs autocomplete; cleanup job (orphans)
+- [ ] web: image pipeline (resize, EXIF, scanner enhance, document crop suggestion), CaptureFlow (crop/rotate/enhance, page strip reorder), multi-select one/separate, background upload manager + progress pill
+- [ ] web: Add sheet with member strip, pharmacy + manual forms, drug autocomplete
+- [ ] web: Records tab (timeline/episodes), Record detail + FileViewer, Episode page, To-review inbox (processing), storage meter
+- [ ] tests: API + matrix, e2e 201–210
 
 ## Phase log
 ### Phase 1 — Accounts, families, members, settings (done)

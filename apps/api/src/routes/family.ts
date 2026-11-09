@@ -5,6 +5,7 @@ import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
 import { getFamily, transferOwnership, updateFamily } from '../services/family'
 import { listFamilyInvitations } from '../services/invitations'
+import { familyUsage } from '../services/usage'
 
 export const familyRoutes = new Hono<AppEnv>()
   .use(requireAuth)
@@ -17,6 +18,7 @@ export const familyRoutes = new Hono<AppEnv>()
     await transferOwnership(actorOf(c), c.req.valid('json').memberId)
     return c.json({ ok: true })
   })
+  .get('/usage', async (c) => c.json(await familyUsage(actorOf(c))))
   .get('/invitations', requireFamilyAdmin, async (c) =>
     c.json({ invitations: await listFamilyInvitations(actorOf(c)) }),
   )

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
+import { ThemeToggle } from '~/components/ui/ThemeToggle'
 import { useT } from '~/i18n/context'
 
 /** Frame for public pages: logo, language toggle, centred single column. */
@@ -23,7 +24,10 @@ export function PublicShell({
             {t('app.name')}
           </span>
         </Link>
-        <LanguageToggle className="w-[140px]! shrink-0" />
+        <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
+          <LanguageToggle className="w-[140px]! shrink-0" />
+        </div>
       </header>
       <main id="main" className={wide ? 'mx-auto max-w-5xl px-4 pb-10' : 'mx-auto max-w-md px-4 pb-10'}>
         {title ? <h1 className="mt-2 mb-6 text-xl font-semibold">{title}</h1> : null}

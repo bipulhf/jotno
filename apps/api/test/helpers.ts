@@ -129,3 +129,47 @@ export async function sessionClient(userId: string): Promise<Client> {
   c.cookies.set('jt_sid', token)
   return c
 }
+
+export const FIXTURE_DOCS = `${import.meta.dir}/../../../e2e/fixtures/docs`
+
+/** Full upload: init → PUT bytes to presigned URLs → complete. Returns record ids. */
+export async function uploadFiles(
+  c: Client,
+  memberId: string,
+  files: { name: string; bytes: Uint8Array; mime: string }[],
+  opts: { grouping?: 'one' | 'separate'; typeHint?: string | null; enhanced?: boolean } = {},
+): Promise<string[]> {
+  const init = await c.post<{ records: { recordId: string; files: { name: string; putUrl: string }[] }[] }>(
+    '/api/v1/uploads/init',
+    {
+      memberId,
+      grouping: opts.grouping ?? 'one',
+      typeHint: opts.typeHint ?? null,
+      enhanced: opts.enhanced ?? true,
+      files: files.map((f) => ({ name: f.name, size: f.bytes.length, mime: f.mime })),
+    },
+  )
+  if (init.status !== 201) throw new Error(`init failed ${init.status} ${JSON.stringify(init.body)}`)
+  for (const rec of init.body.records) {
+    for (const f of rec.files) {
+      const src = files.find((x) => x.name === f.name)
+      if (!src) throw new Error('missing file')
+      const put = await fetch(f.putUrl, {
+        method: 'PUT',
+        body: new Blob([src.bytes as BlobPart]),
+        headers: { 'content-type': src.mime },
+      })
+      if (!put.ok) throw new Error(`PUT failed ${put.status} ${await put.text()}`)
+    }
+  }
+  const ids = init.body.records.map((r) => r.recordId)
+  const done = await c.post('/api/v1/uploads/complete', { recordIds: ids })
+  if (done.status !== 200) throw new Error(`complete failed ${done.status} ${JSON.stringify(done.body)}`)
+  return ids
+}
+
+export async function fixture(name: string): Promise<Uint8Array> {
+  return new Uint8Array(await Bun.file(`${FIXTURE_DOCS}/${name}`).arrayBuffer())
+}
+
+export const runJobs = () => new Client().post<{ done: number; failed: number }>('/api/__test/run-jobs')

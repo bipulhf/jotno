@@ -41,7 +41,7 @@ export async function moveMember(
   for (const s of scoped) {
     await tx
       .update(s.table)
-      .set({ [s.familyCol.name]: move.toFamilyId } as never)
+      .set({ familyId: move.toFamilyId } as never)
       .where(eq(s.memberCol, move.memberId))
   }
   for (const h of hooks) await h(tx, move)

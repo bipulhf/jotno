@@ -172,3 +172,8 @@ Format:
 - Alternatives considered: full perspective correction (stretch goal in 01 §5.3), server-only enhancement.
 - Reason: owner request; doing it on the device means the stored file, previews and the AI input all get the readable version, and upload size shrinks.
 - Affects: apps/web image utilities + CaptureFlow (phase 2), process_upload job.
+
+## 2026-11-09 — Owner instruction: dark and light mode everywhere
+- Decision: every page (public, app, admin, share/emergency pages) must work in light and dark. Mechanism: semantic colour tokens with a dark set, `prefers-color-scheme` by default, a pre-paint boot script on every page, System/Light/Dark in Settings (synced to the account), and a sun/moon toggle in the public page header (stored per device). No component uses raw colours, so new screens inherit both themes; contrast script checks both; ux-shots capture dark for every route; e2e axe runs in dark for key routes.
+- Reason: owner request.
+- Affects: all UI; ux-shots and e2e gates.

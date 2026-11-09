@@ -7,11 +7,18 @@ import { accessLog, baseSecurityHeaders, csrf, requestId } from './http/middlewa
 import type { AppEnv } from './http/types'
 import { registerAllJobs } from './jobs/registry'
 import { authRoutes } from './routes/auth'
+import { drugRoutes } from './routes/drugs'
+import { episodeRoutes } from './routes/episodes'
 import { familyRoutes } from './routes/family'
+import { fileRoutes } from './routes/files'
 import { healthRoutes } from './routes/health'
 import { invitationRoutes } from './routes/invitations'
 import { meRoutes } from './routes/me'
 import { memberRoutes } from './routes/members'
+import { recordRoutes } from './routes/records'
+import { reviewRoutes } from './routes/review'
+import { uploadRoutes } from './routes/uploads'
+import { registerRecordTables } from './services/register-scoped'
 import { testRoutes } from './test-routes'
 
 /** All `/api/v1` domain routers. Chained so the typed RPC client sees every route. */
@@ -23,10 +30,17 @@ export function buildV1() {
     .route('/family', familyRoutes)
     .route('/members', memberRoutes)
     .route('/invitations', invitationRoutes)
+    .route('/records', recordRoutes)
+    .route('/uploads', uploadRoutes)
+    .route('/files', fileRoutes)
+    .route('/episodes', episodeRoutes)
+    .route('/drugs', drugRoutes)
+    .route('/review', reviewRoutes)
 }
 
 export function createApp() {
   registerAllJobs()
+  registerRecordTables()
   const app = new Hono<AppEnv>()
   app.use('*', requestId)
   app.use('*', accessLog)

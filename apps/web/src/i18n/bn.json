@@ -52,7 +52,9 @@
     "label": "থিম",
     "system": "অটো",
     "light": "হালকা",
-    "dark": "গাঢ়"
+    "dark": "গাঢ়",
+    "switchToDark": "গাঢ় মোডে যান",
+    "switchToLight": "হালকা মোডে যান"
   },
   "language": {
     "label": "ভাষা",

@@ -6,20 +6,23 @@ import { type ActorKey, CASES, type Case, EXEMPT, type Fx } from './authz-matrix
 import {
   Client,
   type FamilyBasic,
+  fixture,
   getApp,
   loginAs,
   ORIGIN,
   resetAll,
+  runJobs,
   type SecondFamily,
   seed,
   sessionClient,
+  uploadFiles,
 } from './helpers'
 
 const ACTORS: ActorKey[] = ['anon', 'owner', 'admin', 'member', 'mustChange', 'other', 'platform']
 
 type World = { fx: Fx; clients: Record<ActorKey, Client> }
 
-async function buildWorld(): Promise<World> {
+async function buildWorld(opts: { withFile?: boolean } = {}): Promise<World> {
   await resetAll()
   const fam = await seed<FamilyBasic>('family_basic')
   const second = await seed<SecondFamily>('second_family')
@@ -47,6 +50,32 @@ async function buildWorld(): Promise<World> {
     .update(users)
     .set({ mustChangePassword: true })
     .where(eq(users.id, rafi?.userId as string))
+  const ammuRec = await owner.post<{ id: string }>('/api/v1/records/pharmacy', {
+    memberId: fam.members.ammu.memberId,
+    recordDate: '2026-11-01',
+    medicines: [{ name: 'Napa' }],
+  })
+  const abbu = await sessionClient(fam.members.abbu.userId as string)
+  const abbuRec = await abbu.post<{ id: string }>('/api/v1/records/pharmacy', {
+    memberId: fam.members.abbu.memberId,
+    recordDate: '2026-11-01',
+    medicines: [{ name: 'Ace' }],
+  })
+  await abbu.patch(`/api/v1/records/${abbuRec.body.id}`, { visibility: 'private' })
+  const ep = await owner.post<{ id: string }>('/api/v1/episodes', {
+    memberId: fam.members.ammu.memberId,
+    title: 'Cough',
+    startDate: '2026-11-01',
+  })
+  await owner.post(`/api/v1/episodes/${ep.body.id}/records`, { recordIds: [ammuRec.body.id] })
+  let fileId = '00000000-0000-4000-8000-000000000000'
+  if (opts.withFile) {
+    const [rid] = await uploadFiles(owner, fam.members.bipul.memberId, [
+      { name: 'page-a.jpg', bytes: await fixture('page-a.jpg'), mime: 'image/jpeg' },
+    ])
+    await runJobs()
+    fileId = (await owner.get<{ files: { id: string }[] }>(`/api/v1/records/${rid}`)).body.files[0]?.id ?? fileId
+  }
   void solo
   return {
     fx: {
@@ -59,6 +88,10 @@ async function buildWorld(): Promise<World> {
       otherMember: second.members.mitu.memberId,
       invitationId: inv.body.invitation.id,
       ownerSessionOther: otherSession,
+      ammuRecord: ammuRec.body.id,
+      abbuPrivateRecord: abbuRec.body.id,
+      ammuEpisode: ep.body.id,
+      fileId,
     },
     clients: {
       anon: new Client(),
@@ -120,13 +153,14 @@ describe('authorization matrix', () => {
   })
 
   test('read-only cases (shared world)', async () => {
-    const world = await buildWorld()
+    const world = await buildWorld({ withFile: true })
     const failures: string[] = []
     for (const c of CASES.filter((x) => !x.mutates)) {
       for (const actor of ACTORS) {
         const status = await call(world.clients[actor], c, world.fx)
         const want = expected(c, actor)
-        if (status !== want) failures.push(`${c.route} × ${actor}: got ${status}, want ${want}`)
+        if (status !== want)
+          failures.push(`${c.route}${c.label ? ` [${c.label}]` : ''} × ${actor}: got ${status}, want ${want}`)
       }
     }
     expect(failures).toEqual([])
@@ -139,7 +173,8 @@ describe('authorization matrix', () => {
         const world = await buildWorld()
         const status = await call(world.clients[actor], c, world.fx)
         const want = expected(c, actor)
-        if (status !== want) failures.push(`${c.route} × ${actor}: got ${status}, want ${want}`)
+        if (status !== want)
+          failures.push(`${c.route}${c.label ? ` [${c.label}]` : ''} × ${actor}: got ${status}, want ${want}`)
       }
     }
     expect(failures).toEqual([])

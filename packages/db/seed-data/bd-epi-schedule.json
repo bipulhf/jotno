@@ -1,0 +1,25 @@
+{
+  "_program": "BD_EPI",
+  "_note": "Bangladesh Expanded Programme on Immunization — routine child schedule as reported in 2025–2026 public sources. VERIFY against the current DGHS EPI schedule before launch; editable in the admin panel. Ages are in days from date of birth (6 weeks = 42, 10 weeks = 70, 14 weeks = 98, 9 months = 270, 15 months = 455).",
+  "_sources": [
+    "https://www.jagonews24.com/en/national/news/91363",
+    "https://inceptavaccine.com/immunization-schedule.php",
+    "https://www.tbsnews.net/node/1127251"
+  ],
+  "items": [
+    { "vaccine_code": "BCG",   "dose_number": 1, "due_age_days": 0,   "label_en": "BCG (tuberculosis)",                 "label_bn": "বিসিজি (যক্ষ্মা)" },
+    { "vaccine_code": "PENTA", "dose_number": 1, "due_age_days": 42,  "label_en": "Pentavalent — dose 1",               "label_bn": "পেন্টাভ্যালেন্ট — ১ম ডোজ" },
+    { "vaccine_code": "PENTA", "dose_number": 2, "due_age_days": 70,  "label_en": "Pentavalent — dose 2",               "label_bn": "পেন্টাভ্যালেন্ট — ২য় ডোজ" },
+    { "vaccine_code": "PENTA", "dose_number": 3, "due_age_days": 98,  "label_en": "Pentavalent — dose 3",               "label_bn": "পেন্টাভ্যালেন্ট — ৩য় ডোজ" },
+    { "vaccine_code": "OPV",   "dose_number": 1, "due_age_days": 42,  "label_en": "Oral polio (OPV) — dose 1",          "label_bn": "ওরাল পোলিও (ওপিভি) — ১ম ডোজ" },
+    { "vaccine_code": "OPV",   "dose_number": 2, "due_age_days": 70,  "label_en": "Oral polio (OPV) — dose 2",          "label_bn": "ওরাল পোলিও (ওপিভি) — ২য় ডোজ" },
+    { "vaccine_code": "OPV",   "dose_number": 3, "due_age_days": 98,  "label_en": "Oral polio (OPV) — dose 3",          "label_bn": "ওরাল পোলিও (ওপিভি) — ৩য় ডোজ" },
+    { "vaccine_code": "PCV",   "dose_number": 1, "due_age_days": 42,  "label_en": "Pneumococcal (PCV) — dose 1",        "label_bn": "নিউমোকক্কাল (পিসিভি) — ১ম ডোজ" },
+    { "vaccine_code": "PCV",   "dose_number": 2, "due_age_days": 70,  "label_en": "Pneumococcal (PCV) — dose 2",        "label_bn": "নিউমোকক্কাল (পিসিভি) — ২য় ডোজ" },
+    { "vaccine_code": "PCV",   "dose_number": 3, "due_age_days": 98,  "label_en": "Pneumococcal (PCV) — dose 3",        "label_bn": "নিউমোকক্কাল (পিসিভি) — ৩য় ডোজ" },
+    { "vaccine_code": "FIPV",  "dose_number": 1, "due_age_days": 42,  "label_en": "Injectable polio (fIPV) — dose 1",   "label_bn": "ইনজেক্টেবল পোলিও (এফআইপিভি) — ১ম ডোজ" },
+    { "vaccine_code": "FIPV",  "dose_number": 2, "due_age_days": 98,  "label_en": "Injectable polio (fIPV) — dose 2",   "label_bn": "ইনজেক্টেবল পোলিও (এফআইপিভি) — ২য় ডোজ" },
+    { "vaccine_code": "MR",    "dose_number": 1, "due_age_days": 270, "label_en": "Measles-Rubella (MR) — dose 1",      "label_bn": "হাম-রুবেলা (এমআর) — ১ম ডোজ" },
+    { "vaccine_code": "MR",    "dose_number": 2, "due_age_days": 455, "label_en": "Measles-Rubella (MR) — dose 2",      "label_bn": "হাম-রুবেলা (এমআর) — ২য় ডোজ" }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+ "_note": "Drug classes used for allergy cross-checks (allergy name or generic → class members). Generic names lowercase. Extend in admin later.",
+ "classes": {
+  "penicillin": [
+   "amoxicillin",
+   "ampicillin",
+   "flucloxacillin",
+   "cloxacillin",
+   "phenoxymethylpenicillin",
+   "benzylpenicillin",
+   "amoxicillin + clavulanic acid",
+   "piperacillin"
+  ],
+  "cephalosporin": [
+   "cefixime",
+   "cefuroxime",
+   "ceftriaxone",
+   "cephradine",
+   "cefpodoxime",
+   "cefaclor",
+   "cefalexin",
+   "ceftazidime"
+  ],
+  "nsaid": [
+   "ibuprofen",
+   "diclofenac",
+   "naproxen",
+   "aceclofenac",
+   "ketorolac",
+   "ketorolac tromethamine",
+   "aspirin",
+   "etoricoxib",
+   "celecoxib",
+   "indomethacin",
+   "mefenamic acid"
+  ],
+  "sulfonamide": [
+   "sulfamethoxazole",
+   "sulfamethoxazole + trimethoprim",
+   "co-trimoxazole",
+   "sulfasalazine"
+  ],
+  "macrolide": [
+   "azithromycin",
+   "clarithromycin",
+   "erythromycin"
+  ],
+  "fluoroquinolone": [
+   "ciprofloxacin",
+   "levofloxacin",
+   "moxifloxacin",
+   "ofloxacin"
+  ]
+ },
+ "allergy_aliases": {
+  "penicillin": [
+   "penicillin",
+   "penicillins",
+   "পেনিসিলিন"
+  ],
+  "cephalosporin": [
+   "cephalosporin",
+   "cephalosporins"
+  ],
+  "nsaid": [
+   "nsaid",
+   "nsaids",
+   "painkiller allergy"
+  ],
+  "sulfonamide": [
+   "sulfa",
+   "sulpha",
+   "sulfonamide"
+  ],
+  "macrolide": [
+   "macrolide"
+  ],
+  "fluoroquinolone": [
+   "quinolone",
+   "fluoroquinolone"
+  ]
+ }
+}

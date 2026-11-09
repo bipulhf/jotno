@@ -15,6 +15,7 @@ export const SCENARIOS = [
   'platform_admin',
   'must_change',
   'invite_pending',
+  'quota_storage_full',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -150,6 +151,16 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
           expiresAt: new Date(clock.nowMs() + 7 * 86_400_000),
         })
       return { ...fam, sumi }
+    }
+    case 'quota_storage_full': {
+      // nearly full Free storage for the first family (used with family_basic)
+      const [fam] = await db().select({ id: families.id }).from(families).limit(1)
+      if (fam)
+        await db()
+          .update(families)
+          .set({ planCode: 'free', storageBytes: 499 * 1024 * 1024 })
+          .where(eq(families.id, fam.id))
+      return { familyId: fam?.id ?? null }
     }
     case 'platform_admin': {
       const r = await ensurePlatformAdmin(PHONES.admin, SEED_PASSWORD)
