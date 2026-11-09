@@ -86,3 +86,15 @@ Format:
 - Alternatives considered: MinIO (images `minio/minio`, `quay.io/minio/minio` no longer pullable), RustFS (younger project).
 - Reason: MinIO images are not available from this machine; SeaweedFS speaks S3 incl. presigned URLs and answers CORS preflights for the app origin. Production still uses Cloudflare R2.
 - Affects: infra/docker-compose.*.yml, 03 §1/§6 (MinIO mentions mean "local S3").
+
+## 2026-11-09 — Token adjustments for contrast
+- Decision: added semantic tokens beyond 02 §2.1 — `--jt-line-strong` (input borders, ≥3:1), `--jt-success-ink` (#17766C, text for "normal" flags; leaf #249C90 is 3.4:1 on white so it is used only for icons/borders), `--jt-success-bg`, `--jt-surface-sunken`, `--jt-heading`. Saffron member tab darkened from #C98A0B to #C0840A (2.95 → 3.1:1 on white). Each member colour also has a pale avatar background and a dark initials ink, plus dark-theme variants.
+- Alternatives considered: using spec hex values unchanged.
+- Reason: 02 §2.1 requires every text/background pair to pass WCAG AA, verified by `scripts/contrast-check.ts`.
+- Affects: apps/web/src/styles/tokens.css.
+
+## 2026-11-09 — Fonts: instanced subsets
+- Decision: self-host fonts from Fontsource packages, instanced with fontTools (`scripts/fonts/build_fonts.py`): Anek Bangla pinned to width 87.5 with weight 500–700 (Bengali 103 KB + Latin 30 KB), Noto Sans Bengali Bengali-only 400–700 (74 KB), Atkinson Hyperlegible Next Latin 400–700 (20 KB). Body stack: Atkinson for Latin glyphs, Noto Sans Bengali for Bangla glyphs and Bangla digits.
+- Alternatives considered: shipping the full variable files (Anek Bangla with width axis is 440 KB for Bengali).
+- Reason: performance budget on 4G; semi-condensed headings still match 02 §2.3.
+- Affects: apps/web/public/fonts, styles.

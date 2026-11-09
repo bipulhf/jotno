@@ -1,22 +1,94 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import { LucideProvider } from 'lucide-react'
+import { useEffect } from 'react'
+import { Toaster } from 'sonner'
+import { NotFoundPage } from '~/components/NotFoundPage'
+import { I18nProvider, useI18n } from '~/i18n/context'
+import { getInitialLocale } from '~/i18n/initial-locale'
+import { loadCatalog } from '~/i18n/runtime'
+import { registerServiceWorker } from '~/lib/sw-register'
+import { THEME_BOOT_SCRIPT, watchSystemTheme } from '~/lib/theme'
+import appCss from '~/styles/globals.css?url'
 
 export const Route = createRootRoute({
+  beforeLoad: async () => {
+    const { locale, chosen } = getInitialLocale()
+    await loadCatalog(locale)
+    return { locale, localeChosen: chosen }
+  },
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Jotno' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+      { title: 'Jotno — যত্ন' },
+      { name: 'description', content: "Your family's medical file — organized, searchable, and always with you." },
+      { name: 'theme-color', content: '#F7FAF9' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+      { name: 'apple-mobile-web-app-title', content: 'Jotno' },
     ],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'manifest', href: '/manifest.webmanifest' },
+      { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/icons/favicon-32.png' },
+      { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/icons/favicon-48.png' },
+      { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+      { rel: 'preload', href: '/fonts/atkinson-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      {
+        rel: 'preload',
+        href: '/fonts/noto-sans-bengali.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
+    ],
+    scripts: [{ children: THEME_BOOT_SCRIPT }],
   }),
-  component: () => (
-    <html lang="bn">
+  component: RootComponent,
+  notFoundComponent: NotFoundPage,
+})
+
+function RootComponent() {
+  const { locale } = Route.useRouteContext()
+  return (
+    <I18nProvider initialLocale={locale}>
+      <RootDocument />
+    </I18nProvider>
+  )
+}
+
+function RootDocument() {
+  const { locale, t } = useI18n()
+  useEffect(() => watchSystemTheme(), [])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: register once with the first locale's labels
+  useEffect(() => {
+    registerServiceWorker({ update: t('state.updateAvailable'), refresh: t('action.refresh') })
+  }, [])
+  return (
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
-        <Outlet />
+        <LucideProvider strokeWidth={1.75}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-input focus:bg-surface focus:p-3"
+          >
+            {t('app.skipToContent')}
+          </a>
+          <Outlet />
+          <Toaster
+            position="bottom-center"
+            offset={{ bottom: 'calc(80px + env(safe-area-inset-bottom))' }}
+            mobileOffset={{ bottom: 'calc(80px + env(safe-area-inset-bottom))' }}
+            duration={4000}
+            toastOptions={{ className: 'jt-toast' }}
+          />
+        </LucideProvider>
         <Scripts />
       </body>
     </html>
-  ),
-})
+  )
+}

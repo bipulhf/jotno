@@ -1,0 +1,139 @@
+/* Jotno design tokens (02-ux-design.md §2). Components use the semantic tokens only. */
+:root {
+  /* palette (light) */
+  --jt-teal-900: #0a4f5a;
+  --jt-teal-700: #0b6672;
+  --jt-teal-500: #0f8585;
+  --jt-leaf-500: #249c90;
+  --jt-mint-200: #c9e5dc;
+  --jt-mint-50: #eef7f4;
+
+  /* semantic (light) */
+  --jt-bg: #f7faf9;
+  --jt-surface: #ffffff;
+  --jt-surface-sunken: #eff4f3;
+  --jt-ink: #16292d;
+  --jt-ink-2: #4a5e62;
+  --jt-ink-3: #7a8c90;
+  --jt-line: #dde7e5;
+  --jt-line-strong: #7f9396;
+  --jt-primary: #0b6672;
+  --jt-primary-pressed: #0a4f5a;
+  --jt-on-primary: #ffffff;
+  --jt-heading: #0a4f5a;
+  --jt-focus: #0f8585;
+  --jt-tint: #eef7f4;
+  --jt-tint-line: #c9e5dc;
+  --jt-success: #249c90;
+  --jt-success-ink: #17766c;
+  --jt-success-bg: #e6f4f1;
+  --jt-high: #b83a26;
+  --jt-high-bg: #fbedea;
+  --jt-low: #2c64a8;
+  --jt-low-bg: #eaf1fa;
+  --jt-amber: #9a6510;
+  --jt-amber-bg: #fdf4e3;
+  --jt-scrim: rgb(10 30 34 / 0.45);
+  --jt-shadow-float: 0 6px 24px -8px rgb(10 79 90 / 0.25);
+
+  /* member tab colours (tab / pale avatar background / initials ink) */
+  --jt-m1-tab: #0f8585;
+  --jt-m1-bg: #dcf0ee;
+  --jt-m1-ink: #0a5c5c;
+  --jt-m2-tab: #d0603f;
+  --jt-m2-bg: #fae4dc;
+  --jt-m2-ink: #94391e;
+  --jt-m3-tab: #4c5bb8;
+  --jt-m3-bg: #e3e6f7;
+  --jt-m3-ink: #36428f;
+  --jt-m4-tab: #c0840a;
+  --jt-m4-bg: #f8ecd1;
+  --jt-m4-ink: #7a5304;
+  --jt-m5-tab: #8d4a8f;
+  --jt-m5-bg: #f1e2f1;
+  --jt-m5-ink: #6e346f;
+  --jt-m6-tab: #2b87c4;
+  --jt-m6-bg: #ddeef9;
+  --jt-m6-ink: #1b5e8b;
+  --jt-m7-tab: #6b7f2a;
+  --jt-m7-bg: #e9eed7;
+  --jt-m7-ink: #4d5c1c;
+  --jt-m8-tab: #c2416b;
+  --jt-m8-bg: #f8e1e8;
+  --jt-m8-ink: #942c4e;
+
+  /* type rhythm (Latin defaults; Bangla overrides below) */
+  --jt-fs: 1;
+  --jt-lh: 1.5;
+  --jt-lh-heading: 1.2;
+
+  /* motion */
+  --jt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --jt-dur-press: 120ms;
+  --jt-dur-sheet: 200ms;
+  --jt-dur-page: 280ms;
+
+  color-scheme: light;
+}
+
+:root:lang(bn) {
+  --jt-fs: 1.0625;
+  --jt-lh: 1.7;
+  --jt-lh-heading: 1.35;
+}
+
+[data-theme="dark"] {
+  --jt-bg: #0e1a1c;
+  --jt-surface: #15252a;
+  --jt-surface-sunken: #112023;
+  --jt-ink: #e6f0ee;
+  --jt-ink-2: #a9bcba;
+  --jt-ink-3: #8aa09e;
+  --jt-line: #24383c;
+  --jt-line-strong: #5d7579;
+  --jt-primary: #4fb8b0;
+  --jt-primary-pressed: #7fd0c9;
+  --jt-on-primary: #0e1a1c;
+  --jt-heading: #9fdad3;
+  --jt-focus: #5fc8bf;
+  --jt-tint: #17302f;
+  --jt-tint-line: #2a4a47;
+  --jt-success: #4fbfaf;
+  --jt-success-ink: #6fd3c4;
+  --jt-success-bg: #163330;
+  --jt-high: #f29c88;
+  --jt-high-bg: #3a201b;
+  --jt-low: #8bb8f0;
+  --jt-low-bg: #1a2a40;
+  --jt-amber: #e8b866;
+  --jt-amber-bg: #372c16;
+  --jt-scrim: rgb(0 0 0 / 0.6);
+  --jt-shadow-float: 0 6px 24px -8px rgb(0 0 0 / 0.6);
+
+  --jt-m1-tab: #3fb3b0;
+  --jt-m1-bg: #173c3c;
+  --jt-m1-ink: #a6e3df;
+  --jt-m2-tab: #e8876a;
+  --jt-m2-bg: #43261d;
+  --jt-m2-ink: #f6c4b3;
+  --jt-m3-tab: #8d99e6;
+  --jt-m3-bg: #262b4c;
+  --jt-m3-ink: #c9cff5;
+  --jt-m4-tab: #e3ad3f;
+  --jt-m4-bg: #3e3017;
+  --jt-m4-ink: #f2d79c;
+  --jt-m5-tab: #c58bc6;
+  --jt-m5-bg: #3a2439;
+  --jt-m5-ink: #e7c8e7;
+  --jt-m6-tab: #64b2e6;
+  --jt-m6-bg: #183247;
+  --jt-m6-ink: #bfe0f5;
+  --jt-m7-tab: #a7bd5c;
+  --jt-m7-bg: #2d3418;
+  --jt-m7-ink: #d8e5ac;
+  --jt-m8-tab: #e67d9f;
+  --jt-m8-bg: #42202c;
+  --jt-m8-ink: #f5c3d3;
+
+  color-scheme: dark;
+}

@@ -1,0 +1,229 @@
+{
+  "app": {
+    "name": "Jotno",
+    "tagline": "Your family's medical file — organized, searchable, and always with you.",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "home": "Home",
+    "records": "Records",
+    "add": "Add",
+    "ask": "Ask",
+    "family": "Family",
+    "settings": "Settings",
+    "main": "Main navigation",
+    "toReviewBadge": "{count, plural, one {# document to check} other {# documents to check}}"
+  },
+  "action": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "more": "More options",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "continue": "Continue",
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "done": "Done",
+    "edit": "Edit",
+    "seeAll": "See all",
+    "copy": "Copy",
+    "copied": "Copied",
+    "share": "Share",
+    "skip": "Skip",
+    "next": "Next",
+    "undo": "Undo",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "state": {
+    "loading": "Loading…",
+    "offlineBanner": "You're offline — showing saved information",
+    "offlineAction": "This needs the internet. Connect and try again.",
+    "updateAvailable": "Update available",
+    "errorGeneric": "We couldn't load this. Check your internet and try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page doesn't exist or you don't have access to it.",
+    "goHome": "Go to home"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language",
+    "bn": "বাংলা",
+    "en": "English",
+    "pickTitle": "Choose your language",
+    "pickBody": "You can change this later in Settings."
+  },
+  "recordType": {
+    "prescription": "Prescription",
+    "test_report": "Test report",
+    "bill": "Bill",
+    "pharmacy_entry": "Pharmacy medicine",
+    "vaccination": "Vaccination",
+    "other": "Other"
+  },
+  "flag": {
+    "high": "High",
+    "low": "Low",
+    "normal": "Normal",
+    "abnormal": "Abnormal",
+    "unknown": "Unknown"
+  },
+  "relation": {
+    "self": "Self",
+    "spouse": "Spouse",
+    "father": "Father",
+    "mother": "Mother",
+    "son": "Son",
+    "daughter": "Daughter",
+    "brother": "Brother",
+    "sister": "Sister",
+    "grandfather": "Grandfather",
+    "grandmother": "Grandmother",
+    "father_in_law": "Father-in-law",
+    "mother_in_law": "Mother-in-law",
+    "other": "Other"
+  },
+  "member": {
+    "everyone": "Everyone",
+    "pickMember": "Choose a family member",
+    "private": "Private",
+    "needsCheck": "Please check"
+  },
+  "quota": {
+    "usedOf": "{used} of {limit} this month"
+  },
+  "empty": {
+    "recordsTitle": "No records yet",
+    "recordsBody": "Your family's prescriptions and reports will appear here.",
+    "recordsAction": "Scan your first document"
+  },
+  "pin": {
+    "label": "PIN",
+    "delete": "Delete last digit",
+    "digitsEntered": "{count, plural, =0 {No digits entered} one {# digit entered} other {# digits entered}}"
+  },
+  "confirmSheet": {
+    "typeToConfirm": "Type \"{word}\" to confirm"
+  },
+  "install": {
+    "title": "Install Jotno",
+    "body": "Add Jotno to your home screen to open it like an app.",
+    "action": "Install",
+    "iosTitle": "Add Jotno to your Home Screen",
+    "iosStep1": "Tap the Share button at the bottom of Safari.",
+    "iosStep2": "Scroll down and tap \"Add to Home Screen\".",
+    "iosStep3": "Tap \"Add\" in the top-right corner."
+  },
+  "errors": {
+    "BAD_REQUEST": "Something in the request wasn't right. Please check and try again.",
+    "VALIDATION_FAILED": "Please check the highlighted field.",
+    "UNAUTHENTICATED": "Please log in to continue.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "We couldn't find this. It may have been removed.",
+    "CONFLICT": "This was changed somewhere else. Refresh and try again.",
+    "CSRF_FAILED": "Your session needs a refresh. Reload the page and try again.",
+    "RATE_LIMITED": "Too many tries. Please wait a little and try again.",
+    "LOCKED_OUT": "Too many wrong tries. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "PASSWORD_CHANGE_REQUIRED": "Please set your new password first.",
+    "INVALID_CREDENTIALS": "The mobile number or password is wrong.",
+    "PHONE_TAKEN": "This number already has an account.",
+    "PHONE_INVALID": "Enter a Bangladeshi mobile number, like 01712-345678.",
+    "PASSWORD_TOO_WEAK": "Use at least 8 characters.",
+    "PASSWORD_SAME_AS_PHONE": "Choose a password that is different from your mobile number.",
+    "WRONG_PASSWORD": "Your current password is wrong.",
+    "TOKEN_INVALID": "This link isn't valid. Request a new one.",
+    "TOKEN_EXPIRED": "This link has expired. Request a new one.",
+    "FAMILY_DISABLED": "This family account is disabled. Contact support.",
+    "MEMBER_LIMIT": "Your plan's member limit is reached.",
+    "STORAGE_LIMIT": "Your storage is full.",
+    "AI_UPLOAD_LIMIT": "This month's document reads are used up.",
+    "AI_QUESTION_LIMIT": "This month's questions are used up.",
+    "ALREADY_IN_FAMILY": "This number already belongs to another family. They must leave that family first.",
+    "OWNER_CANNOT_LEAVE": "Transfer ownership to another admin before leaving.",
+    "FILE_TOO_LARGE": "This file is too large. The limit is 20 MB.",
+    "FILE_TYPE": "Only photos (JPEG, PNG, WebP) and PDFs can be uploaded.",
+    "TOO_MANY_PAGES": "A document can have at most 20 pages.",
+    "TRXID_INVALID": "A bKash TrxID has 10 letters and numbers.",
+    "TRXID_DUPLICATE": "This TrxID was already submitted.",
+    "AI_NOT_CONFIGURED": "AI reading isn't available right now. Your file was saved.",
+    "INTERNAL": "Something broke on our side. Please try again.",
+    "NETWORK": "Couldn't connect — check your internet and try again."
+  },
+  "dev": {
+    "title": "Design system",
+    "sampleTitle": "Prescription · Dr. Rahman · Medicine",
+    "sampleMeta": "Popular Diagnostic Centre, Dhanmondi",
+    "s": {
+      "language": "Language and theme",
+      "buttons": "Buttons",
+      "forms": "Forms",
+      "members": "Members",
+      "chips": "Chips and flags",
+      "records": "Records",
+      "states": "States",
+      "sheets": "Sheets",
+      "pin": "PIN pad",
+      "download": "Download original",
+      "toast": "Details confirmed",
+      "scan": "Scan",
+      "primaryBlock": "Confirm details",
+      "nameLabel": "Name",
+      "phoneLabel": "Mobile number",
+      "passwordLabel": "Password",
+      "strong": "Strong",
+      "notes": "Notes",
+      "optional": "optional",
+      "consent": "I agree to the Terms of Use and Privacy Policy.",
+      "fever": "Fever",
+      "cough": "Cough",
+      "headache": "Headache",
+      "mode": "Ask mode",
+      "chat": "Chat",
+      "results": "Results",
+      "severe": "severe",
+      "diabetes": "Diabetes",
+      "episode": "Dengue · Aug 2026",
+      "citation": "Test report · 12 Mar 2026",
+      "month": "November 2026",
+      "date": "9 Nov 2026",
+      "aiReads": "AI document reads",
+      "appLock": "App lock",
+      "on": "On",
+      "openSheet": "Open a sheet",
+      "deleteTitle": "Delete this record?",
+      "deleteBody": "The record and its pages will be deleted for everyone in your family. This can't be undone.",
+      "biometric": "Use fingerprint"
+    }
+  },
+  "add": {
+    "title": "Add to your family file",
+    "scan": {
+      "title": "Scan with camera",
+      "body": "Take photos of a prescription or report, page by page."
+    },
+    "upload": {
+      "title": "Upload photos or PDF",
+      "body": "Choose files from your phone."
+    },
+    "pharmacy": {
+      "title": "Pharmacy medicine",
+      "body": "Medicine bought without a prescription."
+    },
+    "manual": {
+      "title": "Enter manually",
+      "body": "Type a prescription, test result or bill."
+    },
+    "vaccine": {
+      "title": "Vaccination dose",
+      "body": "Record a vaccine that was given."
+    }
+  }
+}

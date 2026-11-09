@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "workspaces": ["apps/*", "packages/*"],
-  "engines": { "bun": ">=1.3" },
+  "engines": {
+    "bun": ">=1.3"
+  },
   "scripts": {
     "dev": "bun run scripts/dev.ts",
     "typecheck": "bun run --filter '*' typecheck",
@@ -27,7 +29,10 @@
     "eval:chat": "bun run --cwd packages/ai eval:chat"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@biomejs/biome": "2.6.6",
+    "@lhci/cli": "0.16.0",
+    "@playwright/test": "1.65.0",
     "@types/bun": "latest",
     "typescript": "5.9.3"
   }

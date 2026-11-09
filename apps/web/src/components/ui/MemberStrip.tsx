@@ -1,0 +1,69 @@
+import { Users } from 'lucide-react'
+import { useT } from '~/i18n/context'
+import { cn } from '~/lib/cn'
+import { MemberAvatar } from './MemberAvatar'
+
+export type StripMember = { id: string; name: string; colorIndex: number; photoUrl?: string | null }
+
+export type MemberStripProps = {
+  members: StripMember[]
+  value: string | null
+  onChange: (id: string | null) => void
+  /** Show the "Everyone" option (filters). Off for required pickers (upload). */
+  allowEveryone?: boolean
+  label: string
+  className?: string | undefined
+}
+
+/** Horizontal, thumb-friendly member picker. Behaves as a radio group. */
+export function MemberStrip({ members, value, onChange, allowEveryone = true, label, className }: MemberStripProps) {
+  const t = useT()
+  const options: (StripMember | null)[] = allowEveryone ? [null, ...members] : members
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn('-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]', className)}
+    >
+      {options.map((m) => {
+        const id = m?.id ?? null
+        const selected = value === id
+        const name = m ? m.name : t('member.everyone')
+        return (
+          // biome-ignore lint/a11y/useSemanticElements: custom radio with avatar content
+          <button
+            key={id ?? 'everyone'}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(id)}
+            className="press flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-card py-1.5"
+          >
+            <span
+              className={cn(
+                'rounded-full p-0.5 ring-2 transition-shadow',
+                selected ? 'ring-primary' : 'ring-transparent',
+              )}
+            >
+              {m ? (
+                <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl ?? null} size={40} />
+              ) : (
+                <span className="inline-flex size-10 items-center justify-center rounded-full bg-tint text-primary">
+                  <Users size={20} aria-hidden />
+                </span>
+              )}
+            </span>
+            <span
+              className={cn(
+                'line-clamp-1 w-full text-center text-sm',
+                selected ? 'font-semibold text-ink' : 'text-ink-2',
+              )}
+            >
+              {name}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}

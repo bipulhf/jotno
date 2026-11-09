@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-bg: var(--jt-bg);
+  --color-surface: var(--jt-surface);
+  --color-sunken: var(--jt-surface-sunken);
+  --color-ink: var(--jt-ink);
+  --color-ink-2: var(--jt-ink-2);
+  --color-ink-3: var(--jt-ink-3);
+  --color-line: var(--jt-line);
+  --color-line-strong: var(--jt-line-strong);
+  --color-primary: var(--jt-primary);
+  --color-primary-pressed: var(--jt-primary-pressed);
+  --color-on-primary: var(--jt-on-primary);
+  --color-heading: var(--jt-heading);
+  --color-focus: var(--jt-focus);
+  --color-tint: var(--jt-tint);
+  --color-tint-line: var(--jt-tint-line);
+  --color-success: var(--jt-success);
+  --color-success-ink: var(--jt-success-ink);
+  --color-success-bg: var(--jt-success-bg);
+  --color-high: var(--jt-high);
+  --color-high-bg: var(--jt-high-bg);
+  --color-low: var(--jt-low);
+  --color-low-bg: var(--jt-low-bg);
+  --color-amber: var(--jt-amber);
+  --color-amber-bg: var(--jt-amber-bg);
+  --color-scrim: var(--jt-scrim);
+
+  --font-heading: "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", "Noto Sans Bengali", system-ui, sans-serif;
+
+  --text-xs: calc(0.8125rem * var(--jt-fs));
+  --text-xs--line-height: var(--jt-lh);
+  --text-sm: calc(0.875rem * var(--jt-fs));
+  --text-sm--line-height: var(--jt-lh);
+  --text-base: calc(1rem * var(--jt-fs));
+  --text-base--line-height: var(--jt-lh);
+  --text-md: calc(1.125rem * var(--jt-fs));
+  --text-md--line-height: var(--jt-lh);
+  --text-lg: calc(1.3125rem * var(--jt-fs));
+  --text-lg--line-height: var(--jt-lh-heading);
+  --text-xl: calc(1.625rem * var(--jt-fs));
+  --text-xl--line-height: var(--jt-lh-heading);
+  --text-2xl: calc(2rem * var(--jt-fs));
+  --text-2xl--line-height: var(--jt-lh-heading);
+
+  --radius-input: 10px;
+  --radius-card: 14px;
+  --radius-sheet: 20px;
+  --shadow-float: var(--jt-shadow-float);
+  --ease-jt: var(--jt-ease);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--jt-bg);
+  }
+  html[data-text-size="large"] {
+    font-size: 112.5%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--jt-bg);
+    color: var(--jt-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--jt-lh);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    color: var(--jt-ink);
+    line-height: var(--jt-lh-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p,
+  li,
+  label {
+    overflow-wrap: anywhere;
+  }
+  :focus-visible {
+    outline: 3px solid var(--jt-focus);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 80ms !important;
+      transition-property: opacity !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility pb-nav {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom) + 16px);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility press {
+  transition:
+    transform var(--jt-dur-press) var(--jt-ease),
+    background-color var(--jt-dur-press) var(--jt-ease),
+    box-shadow var(--jt-dur-press) var(--jt-ease);
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes jt-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}

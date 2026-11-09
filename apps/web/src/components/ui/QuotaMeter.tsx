@@ -1,0 +1,37 @@
+import { useT } from '~/i18n/context'
+import { cn } from '~/lib/cn'
+
+export function QuotaMeter({
+  used,
+  limit,
+  label,
+  className,
+}: {
+  used: number
+  limit: number
+  label: string
+  className?: string | undefined
+}) {
+  const t = useT()
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
+  const tone = pct >= 100 ? 'bg-high' : pct >= 80 ? 'bg-amber' : 'bg-primary'
+  return (
+    <div className={cn('space-y-1', className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+        <span className="font-medium text-ink">{label}</span>
+        <span className="tabular text-ink-2">{t('quota.usedOf', { used, limit })}</span>
+      </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: styled meter; native <meter> can't be themed consistently */}
+      <div
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={used}
+        className="h-1.5 overflow-hidden rounded-full bg-sunken"
+      >
+        <div className={cn('h-full rounded-full', tone)} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  )
+}

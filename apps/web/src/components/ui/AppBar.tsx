@@ -1,0 +1,75 @@
+import { ArrowLeft } from 'lucide-react'
+import { type ReactNode, useEffect, useState } from 'react'
+import { useT } from '~/i18n/context'
+import { cn } from '~/lib/cn'
+import { IconButton } from './IconButton'
+
+export type AppBarProps = {
+  title: string
+  /** Show back button; called on press. */
+  onBack?: (() => void) | undefined
+  /** At most one icon action. */
+  action?: ReactNode
+  /** Overflow menu (OverflowMenu). */
+  overflow?: ReactNode
+  /** Leading slot replacing the back button (e.g. logo on Home). */
+  leading?: ReactNode
+  /** Hide the visible title (still the page h1 for screen readers). */
+  titleHidden?: boolean
+  /** Collapse to a compact height when scrolled (long lists). */
+  collapseOnScroll?: boolean
+  children?: ReactNode
+}
+
+/** 56-px top app bar; the title is the page's single h1. */
+export function AppBar({
+  title,
+  onBack,
+  action,
+  overflow,
+  leading,
+  titleHidden,
+  collapseOnScroll,
+  children,
+}: AppBarProps) {
+  const t = useT()
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    if (!collapseOnScroll) return
+    const onScroll = () => setCompact(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [collapseOnScroll])
+
+  return (
+    <header className="pt-safe sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-sm">
+      <div
+        className={cn(
+          'mx-auto flex max-w-[1200px] items-center gap-1 px-2 transition-[height] md:px-4',
+          compact ? 'h-12' : 'h-14',
+        )}
+      >
+        {leading ??
+          (onBack ? (
+            <IconButton label={t('action.back')} icon={<ArrowLeft size={24} aria-hidden />} onClick={onBack} />
+          ) : (
+            <span className="w-2" />
+          ))}
+        <h1
+          className={cn(
+            'min-w-0 flex-1 truncate font-heading font-semibold text-ink',
+            compact ? 'text-md' : 'text-lg',
+            titleHidden && 'sr-only',
+          )}
+        >
+          {title}
+        </h1>
+        {titleHidden ? <span className="flex-1" /> : null}
+        {action}
+        {overflow}
+      </div>
+      {children}
+    </header>
+  )
+}
