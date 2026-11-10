@@ -296,3 +296,7 @@ Format:
 - The admin panel never touches medical content: a static test walks every module the admin routes import. Things that need record tables run as jobs the admin only enqueues — merging drugs (re-points prescriptions), mapping an unrecognised lab name (re-reads matching results) and counting unrecognised names into `lab_name_stats` (names and counts only).
 - Admin lists are tables from 1024 px and stacked cards below.
 - E2E-102/107's greeting check now accepts all three greetings (see the entry above).
+
+## 2026-11-10 — Security pass (phase 9)
+- Pages get a Content-Security-Policy with a fresh nonce per response: the web server stamps every inline `<script>` the SSR emits (Bun HTMLRewriter) and adds `<meta property="csp-nonce">`, which the router uses for scripts it adds later. `style-src` keeps `'unsafe-inline'` (React style attributes, toast styles); images and uploads may reach the bucket origin (`S3_PUBLIC_ENDPOINT`/`S3_ENDPOINT`). HSTS is sent when `APP_URL` is https. The API sends `default-src 'none'`.
+- Dependency audit runs on production dependencies (`bun run audit` → `bun audit --prod`, clean). The two remaining advisories are in dev-only tools (Lighthouse CI's FTP client, esbuild's dev server) that never ship.

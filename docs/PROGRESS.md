@@ -49,7 +49,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
 | 7 Share, emergency, offline, lock | done | phase-7 | pass | 114 | 99.6% / 93.8% | done (25 issues; 12 major fixed, 1 major deferred, 10 minor fixed, 2 no change) | / perf 99, /login 98, /s 97, /e 98 (median of 3); a11y 100; bp 100 |
 | 8 Plans, admin, lifecycle | done | phase-8 | pass | 130 | 99.6% / 94.0% | done (25 issues; 3 blocking + 13 major fixed, 1 major deferred, 3 minor fixed, 5 minor deferred) | / perf 98, /login 95, /s 95, /e 95 (median of 3, re-run under load avg ~3.6); a11y 100; bp 100 |
-| 9 Polish & deploy | not started | | | | | | |
+| 9 Polish & deploy | in progress | | | | | | |
 
 ## Owner instructions received during the build
 - 2026-11-09: uploaded images always stored as resized JPEG, plus a small-but-clear JPEG variant in object storage (see DECISIONS).
@@ -58,14 +58,14 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 8 — Plans, payments, admin panel, data lifecycle — done. Slices:
-- [x] schema: payment_requests, exports (+ migration); app settings (bKash number, grace days)
-- [x] API: plan & usage, payment requests (TrxID rules), expiry warnings 7d/1d + downgrade after grace (job), push on approve/reject/expiry
-- [x] API: leave family, remove member (login → own family; profile-only → delete), delete family, delete account, export ZIP (self/family, index.html, 24 h link)
-- [x] API: platform admin — dashboard, families (plan, password reset, disable), payments queue, plans & settings, drugs (CRUD, merge, verify, CSV preview/commit), lab tests + unmapped names, vaccine schedule, AI usage & prices, jobs retry; static test: admin never touches record tables
-- [x] web: Settings → Plan (meters, upgrade with bKash steps, TrxID, pending, history), Settings → Data (export, delete account), family lifecycle (leave, remove, transfer, delete family)
-- [x] web: `/admin` (desktop-first, cards < 768 px)
-- [x] tests: API + matrix, e2e 801–808, ux-shots, gates
+Phase 9 — Polish, hardening, deployment — in progress. Slices:
+- [x] security: headers/CSP/HSTS on app, API and public pages; rate limits review; dependency audit; log-redaction test; test routes off in production (test); E2E-904
+- [ ] performance: bundle analysis, landing ≤ 90 KB gz JS, app route ≤ 200 KB gz, admin strings out of the main catalog; LHCI final budgets incl. /app and /app/records
+- [ ] production: Dockerfiles, docker-compose.prod.yml, nginx config, backup script; 08-deployment verified on a local prod-like compose run
+- [ ] copy: Bangla and English pass, `docs/glossary-bn.md`; privacy policy and terms drafts (bn/en); landing page with real screenshots
+- [ ] accessibility: labels, focus order, live regions; large text + 200% zoom (E2E-903); landing without JS (E2E-902)
+- [ ] deferred minor UX items from phases 0–8
+- [ ] final: full regression on all projects (E2E-901), final UX review of every screen, final summary, v1.0.0
 
 ## Phase log
 ### Phase 8 — Plans, payments, admin panel, data lifecycle (done)

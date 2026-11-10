@@ -47,5 +47,8 @@ export const baseSecurityHeaders = createMiddleware<AppEnv>(async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff')
   c.header('Referrer-Policy', 'same-origin')
   c.header('X-Frame-Options', 'DENY')
+  // JSON and redirects only: nothing here should ever render as a page
+  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+  if (env().APP_URL.startsWith('https://')) c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
   if (!c.res.headers.get('Cache-Control')) c.header('Cache-Control', 'no-store')
 })

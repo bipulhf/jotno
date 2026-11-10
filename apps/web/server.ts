@@ -4,6 +4,7 @@
  */
 import { existsSync, statSync } from 'node:fs'
 import { join, normalize } from 'node:path'
+import { baseHeaders, secureHtml } from './security-headers'
 
 const port = Number(process.env.WEB_PORT ?? process.env.PORT ?? 3000)
 const apiProxy = process.env.API_PROXY_URL ?? ''
@@ -65,18 +66,18 @@ const server = Bun.serve({
       const headers: Record<string, string> = { 'Cache-Control': cacheHeader(url.pathname) }
       if (url.pathname === '/sw.js') headers['Service-Worker-Allowed'] = '/'
       if (url.pathname.endsWith('.webmanifest')) headers['Content-Type'] = 'application/manifest+json'
-      return new Response(Bun.file(file), { headers })
+      const res = new Response(Bun.file(file), { headers })
+      baseHeaders(res.headers)
+      return res
     }
     const res = await handler.fetch(req)
     // public share / emergency pages: never indexed, never cached, no referrer (03 §10)
     if (/^\/(s|e)\//.test(url.pathname)) {
-      const headers = new Headers(res.headers)
-      headers.set('X-Robots-Tag', 'noindex, nofollow')
-      headers.set('Cache-Control', 'no-store')
-      headers.set('Referrer-Policy', 'no-referrer')
-      return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      res.headers.set('Cache-Control', 'no-store')
+      res.headers.set('Referrer-Policy', 'no-referrer')
     }
-    return res
+    return secureHtml(res)
   },
 })
 console.log(JSON.stringify({ level: 'info', msg: 'web listening', port: server.port, apiProxy: Boolean(apiProxy) }))

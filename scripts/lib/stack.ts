@@ -83,6 +83,7 @@ export async function startStack(): Promise<() => void> {
         NODE_ENV: 'production',
         WEB_PORT: String(E2E_WEB_PORT),
         API_PROXY_URL: `http://localhost:${E2E_API_PORT}`,
+        S3_PUBLIC_ENDPOINT: TEST_ENV.S3_ENDPOINT as string,
       },
       stdout: 'inherit',
       stderr: 'inherit',
