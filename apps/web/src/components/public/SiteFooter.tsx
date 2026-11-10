@@ -7,7 +7,7 @@ import { ThemeToggle } from '~/components/ui/ThemeToggle'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 
-const linkClass = 'inline-flex min-h-10 items-center text-ink-2 transition-colors hover:text-ink'
+const linkClass = 'inline-flex min-h-11 min-w-11 items-center text-ink-2 transition-colors hover:text-ink'
 
 /** Closing call-to-action panel and the site footer. */
 export function SiteFooter({ cta = true }: { cta?: boolean }) {
@@ -42,7 +42,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
       ) : null}
       <div className="mt-14 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-3">
-          <Link to="/" className="inline-flex items-center gap-2">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2">
             <Logo size="sm" />
             <span className="font-heading text-lg font-bold text-heading">{t('app.name')}</span>
           </Link>

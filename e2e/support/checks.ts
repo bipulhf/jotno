@@ -14,6 +14,18 @@ export async function expectNoMissingTranslations(page: Page): Promise<void> {
 }
 
 export async function expectAxeClean(page: Page): Promise<void> {
+  // entrance animations fade colours in; check the settled page, not a frame in the middle of a fade
+  // (looping ones such as the marquee and scroll-linked reveals never "finish" and are left alone)
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== 'running' ||
+          !(a.timeline instanceof DocumentTimeline) ||
+          a.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY,
+      ),
+  )
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()

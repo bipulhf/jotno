@@ -142,7 +142,7 @@ export function LandingPage({ plans }: { plans: PublicPlanDto[] }) {
               <li
                 key={`${k}-${i < MARQUEE.length ? 'a' : 'b'}`}
                 aria-hidden={i >= MARQUEE.length || undefined}
-                className="font-heading text-lg font-semibold whitespace-nowrap text-ink-3"
+                className="font-heading text-lg font-semibold whitespace-nowrap text-ink-2"
               >
                 {t(`site.marquee.${k}`)}
               </li>
@@ -231,7 +231,13 @@ export function LandingPage({ plans }: { plans: PublicPlanDto[] }) {
           title={t('site.how.title')}
           sub={t('site.how.sub')}
         />
-        <ol className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+        {/* scrolls sideways on phones, so keyboard users can focus it and scroll with the arrow keys */}
+        <ol
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be focusable (WCAG 2.1.1)
+          tabIndex={0}
+          aria-labelledby="how-title"
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0"
+        >
           {STEPS.map((s, i) => (
             <li
               key={s.key}

@@ -78,7 +78,7 @@ export function PublicShell({ title, subtitle, children }: { title?: string; sub
             <Link
               to="/"
               aria-label={t('app.name')}
-              className="flex min-h-12 items-center gap-2 rounded-full pr-2 transition-opacity hover:opacity-80"
+              className="flex min-h-12 min-w-12 items-center gap-2 rounded-full pr-2 transition-opacity hover:opacity-80"
             >
               <Logo />
               <span className="hidden font-heading text-lg font-bold min-[360px]:inline">{t('app.name')}</span>

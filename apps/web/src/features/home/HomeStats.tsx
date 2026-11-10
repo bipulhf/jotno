@@ -36,7 +36,12 @@ export function HomeStats() {
       <h2 id="home-stats" className="sr-only">
         {t('home.stats.title')}
       </h2>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+      <ul
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolls sideways on phones, so it must be focusable
+        tabIndex={0}
+        aria-labelledby="home-stats"
+        className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0"
+      >
         {tiles.map(({ key, icon: Icon, tone, value, of }, i) => (
           <li key={key} className="w-[44%] shrink-0 snap-start md:w-auto">
             <Link
