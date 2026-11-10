@@ -2,6 +2,7 @@ import { CLAIM_STATUSES } from '@jotno/shared/schemas/records'
 import { Plus } from 'lucide-react'
 import { Button } from '~/components/ui/Button'
 import { ChipGroup } from '~/components/ui/ChipGroup'
+import { TagInput } from '~/components/ui/TagInput'
 import { TextArea } from '~/components/ui/TextArea'
 import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
@@ -45,18 +46,17 @@ export function RecordFields({
             value={s.facilityName}
             onChange={(e) => set('facilityName', e.target.value)}
           />
-          <TextArea
+          <TagInput
             label={t('records.complaints')}
             optionalLabel={t('common.optional')}
-            hint={t('records.onePerLine')}
             value={s.complaints}
-            onChange={(e) => set('complaints', e.target.value)}
+            onChange={(v) => set('complaints', v)}
           />
-          <TextArea
+          <TagInput
             label={t('records.diagnoses')}
             optionalLabel={t('common.optional')}
             value={s.diagnoses}
-            onChange={(e) => set('diagnoses', e.target.value)}
+            onChange={(v) => set('diagnoses', v)}
           />
           <section className="space-y-3">
             <h2 className="text-md font-semibold">{t('records.medicines')}</h2>
@@ -90,11 +90,11 @@ export function RecordFields({
               {t('records.med.add')}
             </Button>
           </section>
-          <TextArea
+          <TagInput
             label={t('records.advisedTests')}
             optionalLabel={t('common.optional')}
             value={s.advisedTests}
-            onChange={(e) => set('advisedTests', e.target.value)}
+            onChange={(v) => set('advisedTests', v)}
           />
           <TextField
             label={t('records.followUpDays')}

@@ -794,7 +794,6 @@
     "complaints": "Problems",
     "diagnoses": "Diagnosis",
     "advisedTests": "Tests advised",
-    "onePerLine": "One per line",
     "followUpDays": "Come back after (days)",
     "followUp": "Follow-up",
     "findings": "Findings / impression",
@@ -2354,5 +2353,11 @@
   "shell": {
     "planFree": "Free plan",
     "planPlus": "Jotno Plus"
+  },
+  "tags": {
+    "remove": "Remove {name}",
+    "add": "Add {name}",
+    "placeholder": "Type and press Enter",
+    "addMore": "Add another"
   }
 }

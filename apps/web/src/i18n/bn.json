@@ -794,7 +794,6 @@
     "complaints": "সমস্যা",
     "diagnoses": "রোগ নির্ণয়",
     "advisedTests": "যে টেস্টগুলো করতে দিয়েছেন",
-    "onePerLine": "প্রতি লাইনে একটি",
     "followUpDays": "কত দিন পর আবার দেখাতে হবে",
     "followUp": "আবার দেখা",
     "findings": "রিপোর্টের মন্তব্য",
@@ -2354,5 +2353,11 @@
   "shell": {
     "planFree": "ফ্রি প্ল্যান",
     "planPlus": "যত্ন প্লাস"
+  },
+  "tags": {
+    "remove": "{name} সরান",
+    "add": "{name} যোগ করুন",
+    "placeholder": "লিখে Enter চাপুন",
+    "addMore": "আরও যোগ করুন"
   }
 }

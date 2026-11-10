@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { renderWithI18n } from '../../../test/render'
 import { Button } from './Button'
@@ -12,6 +13,7 @@ import { PinPad } from './PinPad'
 import { QuotaMeter } from './QuotaMeter'
 import { RecordCard } from './RecordCard'
 import { SegmentedControl } from './SegmentedControl'
+import { TagInput } from './TagInput'
 import { TextField } from './TextField'
 
 describe('Button', () => {
@@ -142,5 +144,37 @@ describe('RecordCard', () => {
     expect(screen.getByText('Popular Diagnostic bill')).toBeInTheDocument()
     expect(screen.getByText('Ammu')).toBeInTheDocument()
     expect(screen.getByText('Private')).toBeInTheDocument()
+  })
+})
+
+function TagHarness({ initial = '' }: { initial?: string }) {
+  const [v, setV] = useState(initial)
+  return (
+    <>
+      <TagInput label="Diagnosis" value={v} onChange={setV} />
+      <output data-testid="value">{v}</output>
+    </>
+  )
+}
+
+describe('TagInput', () => {
+  test('Enter and commas add tags; the remove button and Backspace take them out', async () => {
+    const user = userEvent.setup()
+    renderWithI18n(<TagHarness initial="DL" />)
+    const box = screen.getByLabelText('Diagnosis')
+    await user.type(box, 'HTN{Enter}')
+    await user.type(box, 'DM, Headache,')
+    expect(screen.getByTestId('value').textContent).toBe('DL\nHTN\nDM\nHeadache')
+    await user.click(screen.getByRole('button', { name: /HTN/ }))
+    expect(screen.getByTestId('value').textContent).toBe('DL\nDM\nHeadache')
+    await user.type(box, '{Backspace}')
+    expect(screen.getByTestId('value').textContent).toBe('DL\nDM')
+    expect(box).toHaveValue('Headache')
+  })
+  test('a duplicate is not added twice', async () => {
+    const user = userEvent.setup()
+    renderWithI18n(<TagHarness initial="FBS" />)
+    await user.type(screen.getByLabelText('Diagnosis'), 'fbs{Enter}')
+    expect(screen.getByTestId('value').textContent).toBe('FBS')
   })
 })
