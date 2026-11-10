@@ -20,28 +20,24 @@ Implement as CSS variables in `apps/web/src/styles/tokens.css` and expose to Tai
 
 ### 2.1 Colour (light)
 
+Refreshed 2026-11-10 (owner's request): near-black ink with pastel accents. `apps/web/src/styles/tokens.css` is the source of truth; the key values:
+
 | Token | Hex | Use |
 |---|---|---|
-| `--jt-teal-900` | `#0A4F5A` | Headings on tinted surfaces, pressed primary |
-| `--jt-teal-700` | `#0B6672` | **Primary** (buttons, active nav, links) — from logo |
-| `--jt-teal-500` | `#0F8585` | Focus ring, selected chips, chart primary |
-| `--jt-leaf-500` | `#249C90` | Success, "normal" lab flag, positive states — from logo |
-| `--jt-mint-200` | `#C9E5DC` | Borders on tinted cards, selected chip background |
-| `--jt-mint-50` | `#EEF7F4` | Tinted surfaces (info cards, review highlights) |
-| `--jt-paper` | `#F7FAF9` | App background (cool off-white, never cream) |
-| `--jt-surface` | `#FFFFFF` | Cards, sheets |
-| `--jt-ink` | `#16292D` | Primary text |
-| `--jt-ink-2` | `#4A5E62` | Secondary text |
-| `--jt-ink-3` | `#7A8C90` | Tertiary text, placeholders (only on ≥18px or with icons) |
-| `--jt-line` | `#DDE7E5` | Dividers, input borders |
-| `--jt-high` | `#B83A26` | High lab values, destructive actions, allergy chips |
-| `--jt-high-bg` | `#FBEDEA` | |
-| `--jt-low` | `#2C64A8` | Low lab values |
-| `--jt-low-bg` | `#EAF1FA` | |
-| `--jt-amber` | `#9A6510` | Needs-check (low AI confidence), warnings |
-| `--jt-amber-bg` | `#FDF4E3` | |
+| `--jt-primary` / `--jt-ink` / `--jt-heading` | `#16151B` | **Primary** (pill buttons, active nav), text and headings |
+| `--jt-ink-2` | `#5A5963` | Secondary text |
+| `--jt-ink-3` | `#7C7B85` | Tertiary text (only on ≥18px or with icons) |
+| `--jt-bg` | `#FDFDFE` | App background |
+| `--jt-surface` / `--jt-surface-sunken` | `#FFFFFF` / `#F5F5F7` | Cards, sheets / sidebar, wells |
+| `--jt-line` / `--jt-line-strong` | `#E4E4E6` / `#8A8992` | Dividers / input borders |
+| `--jt-lilac` `--jt-sun` `--jt-peach` `--jt-lime` | `#E3D6FE` `#FBE584` `#FB9167` `#E8F9D5` | Feature panels, tiles, icon chips (text on them: `--jt-on-accent`) |
+| `--jt-violet` / `--jt-violet-soft` | `#7E4ED7` / `#F1EAFF` | Focus ring, small accents, tinted surfaces (`--jt-tint`) |
+| `--jt-success-ink` / `-bg` | `#006A3A` / `#DAF7E3` | "Normal" lab flag, positive states |
+| `--jt-high` / `-bg` | `#C0281F` / `#FFE9E4` | High lab values, destructive actions, allergy chips |
+| `--jt-low` / `-bg` | `#1666AA` / `#E6F0FA` | Low lab values |
+| `--jt-amber` / `-bg` | `#834B14` / `#FFF0D5` | Needs-check (low AI confidence), warnings |
 
-Dark theme: background `#0E1A1C`, surface `#15252A`, ink `#E6F0EE`, ink-2 `#A9BCBA`, primary `#4FB8B0`, line `#24383C`; semantic colours lightened to keep ≥ 4.5:1 contrast. Claude Code must verify every text/background pair with a contrast check script in tests (WCAG AA: 4.5:1 body, 3:1 large text and UI components).
+Dark theme: background `#141318`, surface `#1F1E25`, ink `#ECEBF2`, ink-2 `#B5B4BD`, primary `#ECEBF2` (on-primary `#16151B`), line `#33323B`, deep versions of the pastels; semantic colours lightened to keep ≥ 4.5:1 contrast. `bun run contrast` checks every text/background pair (WCAG AA: 4.5:1 body, 3:1 large text and UI components).
 
 ### 2.2 Member tab colours
 Assigned in order of member creation, user-changeable on the member profile. Each has a tab colour and a pale background for avatar fallback:
