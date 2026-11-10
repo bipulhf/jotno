@@ -732,11 +732,11 @@
     "notInList": "Not found in the medicine list — it will be kept as written.",
     "useMember": "Save for {name}",
     "reason": {
-      "date": "date unclear",
-      "field": "unclear",
-      "medicine": "name or dose unclear",
-      "test": "value unclear",
-      "unmatched": "not in the medicine list"
+      "date": "Date unclear",
+      "field": "Unclear",
+      "medicine": "Name or dose unclear",
+      "test": "Value unclear",
+      "unmatched": "Not in the medicine list"
     }
   },
   "viewer": {
@@ -1007,7 +1007,8 @@
     "useResults": "Go to Results",
     "chartUnavailable": "The chart couldn't be loaded.",
     "table": "Table",
-    "openRecord": "Open record"
+    "openRecord": "Open record",
+    "tableMore": "Swipe sideways to see the rest of the table →"
   },
   "chart": {
     "summary": "{test}: {first} to {last}",

@@ -109,7 +109,7 @@ export function NotificationSettings({ isAdmin, family }: { isAdmin: boolean; fa
         <div className="space-y-3 rounded-card border border-line bg-surface p-4">
           <p className="font-medium">{t('reminders.slots')}</p>
           <p className="text-sm text-ink-2">{t('reminders.slotsHint')}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             {SLOTS.map((s) => (
               <TextField
                 key={s}

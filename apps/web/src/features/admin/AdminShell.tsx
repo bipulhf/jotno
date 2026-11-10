@@ -41,13 +41,21 @@ function AdminNav() {
   // phones: the current section is scrolled into view in the tab row (again on every route change)
   // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger, not a value read inside
   useEffect(() => {
-    ref.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
+    const center = () => {
+      const ul = ref.current
+      const el = ul?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement
+      if (!ul || !el || ul.scrollWidth <= ul.clientWidth) return
+      ul.scrollLeft = el.offsetLeft - (ul.clientWidth - el.offsetWidth) / 2
+    }
+    center()
+    const id = requestAnimationFrame(center)
+    return () => cancelAnimationFrame(id)
   }, [path])
   return (
     <nav aria-label={t('admin.navLabel')} className="relative">
       <ul
         ref={ref}
-        className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0"
+        className="relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0"
       >
         {NAV.map((n) => {
           const on = active(n.to, 'exact' in n ? n.exact : false)

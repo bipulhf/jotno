@@ -161,6 +161,9 @@ _(item · what was tried · next idea)_
 - Long button labels on delete/pay sheets; yearly segment wrap at 320; plan meter rows · plan/data · phase 8
 - Public pages' JS: keep the admin strings out of the main catalog and trim hydration so /s and /e keep a margin above 0.95 · public · phase 8
 
+- Native date/time inputs show Latin digits inside Bangla (helper text is Bangla) · forms · phase 9
+- Lab-trend value label close to the selected point; plan-pay amount below the form; records 1366 list pane width · various · phase 9
+
 ## Known limitations
 - Signed-in app routes score ~0.55–0.63 on Lighthouse mobile (simulated slow 4G, 4× CPU) against the 0.85 target: `/app` is client-rendered so the app lock and offline start work (01 §3.11, §11); LCP ≈ 6 s on a cold first visit, repeat visits come from the service worker. LHCI keeps a 0.45 floor and warns on LCP (see DECISIONS 2026-11-10).
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.

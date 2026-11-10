@@ -1007,7 +1007,8 @@
     "useResults": "‘খুঁজুন’-এ যান",
     "chartUnavailable": "চার্টটি দেখানো গেল না।",
     "table": "টেবিল",
-    "openRecord": "পুরো রেকর্ড দেখুন"
+    "openRecord": "পুরো রেকর্ড দেখুন",
+    "tableMore": "টেবিলের বাকি অংশ দেখতে ডানে-বাঁয়ে সরান →"
   },
   "chart": {
     "summary": "{test}: {first} থেকে {last}",

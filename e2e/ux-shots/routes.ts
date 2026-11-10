@@ -201,6 +201,8 @@ export const SHOTS: Shot[] = [
     loginAs: '01711000001',
     widths: [320, 360, 768],
     prepare: async (p) => {
+      // the add sheet loads on first open
+      await p.getByRole('button', { name: /যোগ করুন|^Add$/ }).first().click()
       await p.getByTestId('camera-input').setInputFiles(`${process.cwd()}/e2e/fixtures/docs/page-a.jpg`)
       await p.getByRole('button', { name: /পাতাটি নিন|Use page/ }).waitFor()
       await p.waitForTimeout(800)
@@ -214,6 +216,8 @@ export const SHOTS: Shot[] = [
     loginAs: '01711000001',
     widths: [320, 360, 768],
     prepare: async (p) => {
+      // the add sheet loads on first open
+      await p.getByRole('button', { name: /যোগ করুন|^Add$/ }).first().click()
       await p.getByTestId('camera-input').setInputFiles(`${process.cwd()}/e2e/fixtures/docs/page-a.jpg`)
       await p.getByRole('button', { name: /পাতাটি নিন|Use page/ }).click()
       await p.getByTestId('page-strip').waitFor()

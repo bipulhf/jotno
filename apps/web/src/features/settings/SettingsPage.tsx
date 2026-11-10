@@ -110,12 +110,9 @@ export function SettingsPage() {
             label={t('auth.email')}
             description={
               user?.email
-                ? user.emailVerified
-                  ? t('settings.emailVerified')
-                  : t('settings.emailUnverified')
+                ? `${user.email} · ${user.emailVerified ? t('settings.emailVerified') : t('settings.emailUnverified')}`
                 : t('settings.emailNone')
             }
-            value={user?.email ?? undefined}
             onClick={() => openEdit('email', user?.email ?? '')}
           />
           <Link to="/app/settings/password" className={listRowClass}>

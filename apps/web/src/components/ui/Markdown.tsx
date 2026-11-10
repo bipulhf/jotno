@@ -58,35 +58,53 @@ export function Markdown({ source, className }: { source: string; className?: st
       }
       const [head, ...body] = rows
       blocks.push(
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: a wide table scrolls sideways; keyboard users need to reach it
-        <div key={key++} tabIndex={0} className="my-2 overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
-            {head ? (
-              <thead>
-                <tr>
-                  {head.map((c, n) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
-                    <th key={n} className="border-b border-line-strong px-2 py-1.5 text-left font-semibold">
-                      {inline(c, `th${n}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-            ) : null}
-            <tbody>
-              {body.map((r, rn) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
-                <tr key={rn}>
-                  {r.map((c, n) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
-                    <td key={n} className="border-b border-line px-2 py-1.5 align-top">
-                      {inline(c, `td${rn}-${n}`)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div key={key++} className="my-2">
+          {/* narrow phones: one small card per row so no column is cut off */}
+          <ul className="space-y-2 min-[480px]:hidden">
+            {body.map((r, rn) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
+              <li key={rn} className="rounded-input border border-line px-3 py-2 text-sm">
+                <p className="font-semibold">{inline(r[0] ?? '', `cd${rn}-0`)}</p>
+                {r.slice(1).map((c, n) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
+                  <p key={n}>
+                    <span className="text-ink-2">{head?.[n + 1] ?? ''}: </span>
+                    {inline(c, `cd${rn}-${n + 1}`)}
+                  </p>
+                ))}
+              </li>
+            ))}
+          </ul>
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a wide table scrolls sideways; keyboard users need to reach it */}
+          <div tabIndex={0} className="overflow-x-auto max-[479px]:hidden">
+            <table className="w-full border-collapse text-sm">
+              {head ? (
+                <thead>
+                  <tr>
+                    {head.map((c, n) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
+                      <th key={n} className="border-b border-line-strong px-2 py-1.5 text-left font-semibold">
+                        {inline(c, `th${n}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+              ) : null}
+              <tbody>
+                {body.map((r, rn) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
+                  <tr key={rn}>
+                    {r.map((c, n) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static parsed table
+                      <td key={n} className="border-b border-line px-2 py-1.5 align-top">
+                        {inline(c, `td${rn}-${n}`)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>,
       )
       continue

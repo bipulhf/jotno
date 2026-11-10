@@ -21,6 +21,7 @@ const LabTrendChart = lazy(() => import('~/components/ui/LabTrendChart').then((m
 
 /** Horizontal scroller with a fade on the edge that still has content (wide answer tables). */
 function ScrollFade({ children }: { children: ReactNode }) {
+  const { t } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState(false)
   useEffect(() => {
@@ -48,6 +49,8 @@ function ScrollFade({ children }: { children: ReactNode }) {
           className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-bg to-transparent"
         />
       ) : null}
+      {/* a visible cue that the table continues sideways (fade alone is easy to miss) */}
+      {more ? <p className="px-1 pt-1 text-sm text-ink-2">{t('ask.tableMore')}</p> : null}
     </>
   )
 }
