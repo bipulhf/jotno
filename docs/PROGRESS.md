@@ -49,7 +49,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
 | 7 Share, emergency, offline, lock | done | phase-7 | pass | 114 | 99.6% / 93.8% | done (25 issues; 12 major fixed, 1 major deferred, 10 minor fixed, 2 no change) | / perf 99, /login 98, /s 97, /e 98 (median of 3); a11y 100; bp 100 |
 | 8 Plans, admin, lifecycle | done | phase-8 | pass | 130 | 99.6% / 94.0% | done (25 issues; 3 blocking + 13 major fixed, 1 major deferred, 3 minor fixed, 5 minor deferred) | / perf 98, /login 95, /s 95, /e 95 (median of 3, re-run under load avg ~3.6); a11y 100; bp 100 |
-| 9 Polish & deploy | in progress | | | | | | |
+| 9 Polish & deploy | done | phase-9 | pass | 133 | 99.6% / 94.0% | done (final review of all 126 screen groups; 5 major fixed, 1 major harness artifact, 1 minor fixed, 9 minor deferred) | / perf 99, /login 90, /s 98, /e 96, /app 61, /app/records 60 (median of 3; app routes below the 0.85 target — Known limitations); a11y 100; bp ≥ 96 |
 
 ## Owner instructions received during the build
 - 2026-11-09: uploaded images always stored as resized JPEG, plus a small-but-clear JPEG variant in object storage (see DECISIONS).
@@ -58,16 +58,22 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 9 — Polish, hardening, deployment — in progress. Slices:
+Phase 9 — Polish, hardening, deployment — done. Slices:
 - [x] security: headers/CSP/HSTS on app, API and public pages; rate limits review; dependency audit; log-redaction test; test routes off in production (test); E2E-904
 - [x] performance: bundle analysis, landing ≤ 90 KB gz JS, app route ≤ 200 KB gz, admin strings out of the main catalog; LHCI final budgets incl. /app and /app/records
 - [x] production: Dockerfiles, docker-compose.prod.yml, nginx config, backup script; 08-deployment verified on a local prod-like compose run
 - [x] copy: Bangla and English pass, `docs/glossary-bn.md`; privacy policy and terms drafts (bn/en); landing page with real screenshots
 - [x] accessibility: axe on every e2e screen (zero serious/critical), live regions on toasts/status, large text + 200% zoom (E2E-903); landing without JS (E2E-902)
 - [x] deferred minor UX items from phases 0–8 (the cheap, visible ones; the rest stay listed below)
-- [ ] final: full regression on all projects (E2E-901), final UX review of every screen, final summary, v1.0.0
+- [x] final: full regression on all projects (E2E-901), final UX review of every screen, final summary, v1.0.0
 
 ## Phase log
+### Phase 9 — Polish, hardening, deployment (done)
+- Security: CSP with a fresh nonce per page response, HSTS on https, nosniff/frame/referrer/permissions policies on app, API and public pages; production dependency audit (`bun run audit`, clean); E2E-904.
+- Performance: gzip for static assets, zod out of the entry bundle, consolidated chunks, lazy add sheet and catalog; LHCI now also measures the signed-in app (`/app`, `/app/records`).
+- Production: `infra/Dockerfile`, `infra/docker-compose.prod.yml` (migrations, reference data and bucket check run on start), `infra/nginx/jotno.conf`, `infra/backup.sh`; verified end to end on the local prod-like stack (sign-up → upload to the bucket → worker reads → ready to check).
+- Copy: privacy policy and terms drafts (bn/en), `docs/glossary-bn.md`, landing with real screenshots; E2E-902 (landing without JS), E2E-903 (large text + 200% zoom).
+- Gate: verify pass (unit 305, web 40, api 115, e2e 133 across 4 projects); coverage 99.6% / 94.0%; UX review `docs/ux-review/phase-9.md`; LHCI (median of 3) / 99, /login 90, /s 98, /e 96, /app 61, /app/records 60.
 ### Phase 8 — Plans, payments, admin panel, data lifecycle (done)
 - Settings → Plan: meters, offers, bKash Send Money steps with copyable number, TrxID form (10 characters, unique, one pending at a time), pending and history. Approval extends Plus; notices 7 days and 1 day before expiry; Free after the grace days with nothing deleted (over-limit families can't add members).
 - Family lifecycle: leave (move to an own family with all records), remove member (login → moved; profile-only → deleted after typing the name), transfer ownership, delete family (typed name), delete account (typed word; owner transfers first). Data export (self / family) as a ZIP with originals, records.json and an offline index.html, valid 24 h.
@@ -127,6 +133,18 @@ Phase 9 — Polish, hardening, deployment — in progress. Slices:
 - Tooling: Playwright projects + global page checks (h-scroll, translations, axe, console, tap targets), Vitest, bun test (unit + API integration), ux-shots runner, LHCI runner, coverage gate, verify, synthetic fixtures (16 docs incl. Bangla handwriting-style and multi-page PDFs) + fake-extractor JSON.
 - Tests: unit 72, web 28, api 8, e2e 14 (all projects).
 
+## Final summary (v1.0.0)
+
+**What was built.** Jotno, a Bangla-first PWA for a family's medical file: accounts and families with roles and private records; capture (camera with crop/enhance, photos, PDFs) with AI reading and a human check; records, illnesses, doctors and facilities; search and Ask (cited answers, charts, tables); health tracking (current/past medicines, lab trends, EPI vaccines, spending); push reminders with snooze; share links for doctors with an optional summary; a bilingual public emergency card with QR, wallpaper and wallet card; offline reading and an outbox; app lock with PIN/biometrics; Free/Plus plans with manual bKash payments and expiry handling; leave/remove/delete and ZIP export; a platform admin panel that cannot reach medical content; production images, compose, nginx and encrypted backups.
+
+**Tests (final run).** `bun run verify` passed: typecheck, lint, contrast, unit 305, web 40, API 115 (incl. the authorization matrix over every route and the admin-isolation test), e2e 133 across mobile-chrome, mobile-safari, desktop-chrome and small-android. No skipped or fixme tests.
+
+**Coverage.** `packages/shared` 99.6% lines; `apps/api/src/{authz,services}` 94.0% lines (`docs/coverage/phase-9.txt`).
+
+**Lighthouse (mobile, median of 3).** Landing 0.99 · login 0.90 · public share 0.98 · public emergency 0.96 · `/app` 0.61 · `/app/records` 0.60; accessibility 1.00 everywhere; best practices ≥ 0.96.
+
+**Blockers.** None open.
+
 ## Blockers
 _(item · what was tried · next idea)_
 
@@ -165,6 +183,11 @@ _(item · what was tried · next idea)_
 - Lab-trend value label close to the selected point; plan-pay amount below the form; records 1366 list pane width · various · phase 9
 
 ## Known limitations
+- No live AI run was possible during the build (no API keys). All AI features run on deterministic fake providers in tests and local use; the OpenAI extractor, embedder and Claude chat/summary code paths exist and fall back cleanly (`AI_NOT_CONFIGURED`, documents saved without reading). Run the evals with real keys before launch (checklist below).
+- Real web push delivery wasn't exercised (no VAPID keys, test mode stores notifications in a sink). `PUSH_MODE=webpush` with keys enables it; reminders and plan notices are fully tested through the sink.
+- Landing ships ≈ 165 KB gz JS (guideline 90 KB) while scoring 0.99; a non-hydrated landing would be needed to go lower.
+- Data export builds the ZIP in memory — fine for family-sized data; very large families would need a streaming export.
+- Emergency contact relation is free text (shown as typed on the bilingual card).
 - Signed-in app routes score ~0.55–0.63 on Lighthouse mobile (simulated slow 4G, 4× CPU) against the 0.85 target: `/app` is client-rendered so the app lock and offline start work (01 §3.11, §11); LCP ≈ 6 s on a cold first visit, repeat visits come from the service worker. LHCI keeps a 0.45 floor and warns on LCP (see DECISIONS 2026-11-10).
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.
 
@@ -175,5 +198,9 @@ _(item · what was tried · next idea)_
 - [ ] Verify the EPI schedule against current DGHS guidance
 - [ ] Run `bun run eval:extraction` and `bun run eval:chat` with real API keys and review results
 - [ ] Set `OPENAI_EXTRACTION_MODEL` (current OpenAI flagship vision model) and `OPENAI_SMALL_MODEL` — see developers.openai.com/api/docs/models
-- [ ] Create R2 buckets, VAPID keys, SMTP, domain (see `docs/08-deployment.md`)
+- [ ] Create R2 buckets, VAPID keys, SMTP, domain (see `docs/08-deployment.md`; try it locally first with Part K)
+- [ ] Live AI run: set `AI_PROVIDER=live` with OpenAI and Anthropic keys, run both evals, spot-check Ask and a doctor summary
+- [ ] Turn on real push (`PUSH_MODE=webpush`, VAPID keys) and send a test from Settings → Notifications
+- [ ] Point nginx at the domain, get HTTPS, confirm HSTS and the CSP bucket origin (`S3_PUBLIC_ENDPOINT`) for R2
+- [ ] Set up the nightly backup (Part H) and practise one restore
 - [ ] Set real bKash number and prices in admin
