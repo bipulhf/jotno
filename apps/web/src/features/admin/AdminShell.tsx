@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { Logo } from '~/components/ui/Logo'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { getQueryClient } from '~/lib/query-client'
@@ -70,17 +71,26 @@ function AdminNav() {
                 to={n.to}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'press flex min-h-11 items-center gap-2 rounded-input px-3 text-sm font-medium whitespace-nowrap',
-                  on ? 'bg-primary text-on-primary' : 'text-ink-2 hover:bg-sunken',
+                  'press flex min-h-11 items-center gap-2.5 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors md:rounded-2xl md:px-2.5',
+                  on
+                    ? 'bg-primary text-on-primary md:bg-surface md:text-ink md:shadow-soft'
+                    : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
                 )}
               >
-                <Icon size={18} aria-hidden />
+                <span
+                  className={cn(
+                    'inline-flex items-center justify-center md:size-8 md:rounded-xl',
+                    on && 'md:bg-lilac md:text-on-accent',
+                  )}
+                >
+                  <Icon size={18} aria-hidden />
+                </span>
                 <span className="flex-1">{t(`admin.nav.${n.key}`)}</span>
                 {n.key === 'payments' && pending > 0 ? (
                   <span
                     className={cn(
                       'rounded-full px-1.5 text-xs font-bold tabular',
-                      on ? 'bg-on-primary text-primary' : 'bg-high text-surface',
+                      on ? 'bg-on-primary text-primary md:bg-high md:text-surface' : 'bg-high text-surface',
                     )}
                   >
                     {pending}
@@ -93,42 +103,60 @@ function AdminNav() {
       </ul>
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 -right-4 w-8 bg-gradient-to-l from-surface to-transparent md:hidden"
+        className="pointer-events-none absolute inset-y-0 -right-4 w-8 bg-gradient-to-l from-bg to-transparent md:hidden"
       />
     </nav>
   )
 }
 
-/** Platform admin frame (02 §6.17): desktop-first left nav; on phones a scrolling tab row. */
+/** Platform admin frame (02 §6.17): a full-height sidebar on tablets and laptops; on phones a scrolling tab row. */
 export function AdminShell() {
   const { t } = useI18n()
+  const path = useRouterState({ select: (s) => s.location.pathname })
   return (
     <QueryClientProvider client={getQueryClient()}>
-      <div className="min-h-dvh bg-bg">
-        <header className="pt-safe sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
-            <img src="/icons/logo-96.webp" alt="" width={26} height={32} className="h-8 w-auto" />
+      <div className="min-h-dvh bg-bg md:pl-64">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-4 overflow-y-auto border-r border-line bg-sunken p-4 md:flex">
+          <Link
+            to="/admin"
+            className="flex min-h-12 items-center gap-2 rounded-full px-2 transition-opacity hover:opacity-80"
+          >
+            <Logo />
+            <span className="min-w-0">
+              <span className="block font-heading text-lg leading-tight font-bold text-heading">{t('app.name')}</span>
+              <span className="block text-xs text-ink-2">{t('admin.title')}</span>
+            </span>
+          </Link>
+          <AdminNav />
+          <Link
+            to="/app"
+            className="mt-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-primary"
+          >
+            <ArrowLeft size={18} aria-hidden />
+            {t('admin.backToApp')}
+          </Link>
+        </aside>
+        <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/85 backdrop-blur-md md:hidden">
+          <div className="flex items-center gap-3 px-4 py-2">
+            <Logo size="sm" />
             <p className="flex-1 font-heading text-md font-semibold">{t('admin.title')}</p>
             <Link
               to="/app"
-              className="press inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-primary"
+              className="press inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary hover:bg-sunken"
             >
               <ArrowLeft size={18} aria-hidden />
               {t('admin.backToApp')}
             </Link>
           </div>
-          <div className="mx-auto max-w-7xl px-4 pb-2 md:hidden">
+          <div className="px-4 pb-2">
             <AdminNav />
           </div>
         </header>
-        <div className="mx-auto flex max-w-7xl gap-6 px-4 py-4">
-          <aside className="hidden w-52 shrink-0 md:block">
-            <AdminNav />
-          </aside>
-          <main id="main" className="min-w-0 flex-1 space-y-4">
+        <main id="main" className="min-w-0 px-4 py-4 md:px-6 md:py-6 lg:px-8">
+          <div key={path} className="animate-fade mx-auto max-w-[1600px] space-y-4">
             <Outlet />
-          </main>
-        </div>
+          </div>
+        </main>
       </div>
     </QueryClientProvider>
   )
