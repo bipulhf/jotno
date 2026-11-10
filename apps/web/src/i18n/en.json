@@ -378,7 +378,7 @@
       },
       "s8": {
         "title": "Cookies and this device",
-        "body": "One cookie keeps you signed in, one remembers your language. If you turn on offline use or app lock, some records and a PIN check are saved on this phone; logging out wipes them."
+        "body": "One cookie keeps you signed in, one remembers your language. If you turn on offline use or app lock, some records and a PIN check are saved on this phone; logging out wipes them. To improve the app we use Google Analytics (through Firebase) for anonymous usage statistics: which screens are opened, which buttons are used, page speed and errors, with an internal account id. It never receives your records, files, names, phone number, medicines, test results or questions, and is not used for ads. You can turn it off in Settings → Privacy and your data. Doctor-link and emergency-card pages never use it."
       },
       "s9": {
         "title": "Children",
@@ -645,7 +645,11 @@
     "storage": "Storage",
     "storageUsed": "{used} of {limit}",
     "membersQuota": "Family members",
-    "privacyData": "Privacy and your data"
+    "privacyData": "Privacy and your data",
+    "analytics": {
+      "label": "Share usage statistics",
+      "body": "Anonymous app usage (screens, button taps, speed) through Google Analytics. Never your records, names, numbers or questions."
+    }
   },
   "upload": {
     "started": "Reading your document… we'll let you know when it's ready.",

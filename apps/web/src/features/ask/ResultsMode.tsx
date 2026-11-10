@@ -14,6 +14,7 @@ import { ErrorState } from '~/components/ui/ErrorState'
 import { RecordCard } from '~/components/ui/RecordCard'
 import { Sheet } from '~/components/ui/Sheet'
 import { useI18n } from '~/i18n/context'
+import { track } from '~/lib/analytics'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { useFamily } from '~/lib/queries'
@@ -67,13 +68,21 @@ export function ResultsMode() {
     queryKey: ['search', debounced, filters.members, filters.types, r.from, r.to],
     enabled: active,
     initialPageParam: 0,
-    queryFn: ({ pageParam }) => {
+    queryFn: async ({ pageParam }) => {
       const p = new URLSearchParams({ q: debounced, cursor: String(pageParam) })
       if (filters.members.length) p.set('members', filters.members.join(','))
       if (filters.types.length) p.set('types', filters.types.join(','))
       if (r.from) p.set('from', r.from)
       if (r.to) p.set('to', r.to)
-      return api.get<SearchResultDto>(`/search?${p}`)
+      const out = await api.get<SearchResultDto>(`/search?${p}`)
+      // that a search happened and how it went, never what was searched
+      if (pageParam === 0)
+        track('records_searched', {
+          has_text: Boolean(debounced),
+          filters: filters.members.length + filters.types.length + (filters.preset !== 'all' ? 1 : 0),
+          results: out.items.length >= 10 ? '10+' : String(out.items.length),
+        })
+      return out
     },
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   })

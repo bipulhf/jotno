@@ -1,4 +1,5 @@
 import { type ErrorCode, isApiErrorBody } from '@jotno/shared/errors'
+import { trackApi } from './analytics'
 
 export class ApiError extends Error {
   constructor(
@@ -48,6 +49,7 @@ async function request<T>(method: string, path: string, body?: unknown, opts: Op
     }
     throw new ApiError(res.status, 'INTERNAL', `HTTP ${res.status}`)
   }
+  trackApi(method, path)
   return data as T
 }
 

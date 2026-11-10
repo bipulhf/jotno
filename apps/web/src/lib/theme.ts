@@ -1,3 +1,5 @@
+import { track } from './analytics'
+
 export type ThemePref = 'system' | 'light' | 'dark'
 export type TextSize = 'default' | 'large'
 
@@ -33,6 +35,7 @@ export function resolvedTheme(pref: ThemePref): 'light' | 'dark' {
 }
 
 export function applyTheme(pref: ThemePref): void {
+  if (safeGet(THEME_KEY) !== pref) track('theme_changed', { theme: pref })
   safeSet(THEME_KEY, pref)
   const root = document.documentElement
   root.dataset.theme = resolvedTheme(pref)

@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from '@tanstack/react-router'
 import { LucideProvider } from 'lucide-react'
 import { useEffect } from 'react'
 import { Toaster } from 'sonner'
@@ -6,6 +6,7 @@ import { NotFoundPage } from '~/components/NotFoundPage'
 import { I18nProvider, useI18n } from '~/i18n/context'
 import { getInitialLocale } from '~/i18n/initial-locale'
 import { loadCatalog } from '~/i18n/runtime'
+import { startAnalytics, track, trackPage } from '~/lib/analytics'
 import { registerServiceWorker } from '~/lib/sw-register'
 import { THEME_BOOT_SCRIPT, watchSystemTheme } from '~/lib/theme'
 import appCss from '~/styles/globals.css?url'
@@ -66,7 +67,27 @@ function RootComponent() {
 
 function RootDocument() {
   const { locale, t } = useI18n()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
   useEffect(() => watchSystemTheme(), [])
+  // usage statistics load once the page is idle (never on /s/ and /e/ pages)
+  useEffect(() => {
+    const go = () => void startAnalytics()
+    const id = setTimeout(() => ('requestIdleCallback' in window ? window.requestIdleCallback(go) : go()), 1500)
+    const onError = (e: ErrorEvent) => track('exception', { description: e.error?.name ?? 'Error', fatal: false })
+    const onRejection = (e: PromiseRejectionEvent) =>
+      track('exception', { description: (e.reason as Error | undefined)?.name ?? 'Rejection', fatal: false })
+    const onInstalled = () => track('app_installed')
+    window.addEventListener('error', onError)
+    window.addEventListener('unhandledrejection', onRejection)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      clearTimeout(id)
+      window.removeEventListener('error', onError)
+      window.removeEventListener('unhandledrejection', onRejection)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+  useEffect(() => trackPage(pathname), [pathname])
   // biome-ignore lint/correctness/useExhaustiveDependencies: register once with the first locale's labels
   useEffect(() => {
     // the shared doctor page and the emergency card are for strangers: no service worker, no app download

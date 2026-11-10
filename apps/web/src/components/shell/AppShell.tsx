@@ -6,6 +6,7 @@ import { useEmergencySync } from '~/features/emergency/queries'
 import { LockScreen } from '~/features/lock/LockScreen'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useI18n } from '~/i18n/context'
+import { identify } from '~/lib/analytics'
 import { setApiErrorHandler } from '~/lib/api'
 import { useLocked, watchLock } from '~/lib/app-lock'
 import { startOutboxSync } from '~/lib/outbox-sync'
@@ -36,6 +37,15 @@ function usePrefsSync() {
     applyTextSize(user.textSize)
     if (user.locale !== locale) void setLocale(user.locale)
   }, [user, locale, setLocale])
+  const family = useQuery(familyQuery)
+  const role = me.data?.role
+  const plan = me.data?.family.planCode
+  const size = family.data?.members.length
+  // opaque ids and a few properties for grouping usage statistics; never names or numbers
+  useEffect(() => {
+    if (!user || !role || !plan || size === undefined) return
+    identify({ userId: user.id, locale: user.locale, theme: user.theme, role, plan, familySize: size })
+  }, [user, role, plan, size])
 }
 
 function ShellInner() {

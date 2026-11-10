@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react'
+import { track } from '~/lib/analytics'
 import type { Values } from './format-message'
 import { type Locale, loadCatalog, translate, writeLocaleCookie } from './runtime'
 
@@ -14,6 +15,7 @@ export function I18nProvider({ initialLocale, children }: { initialLocale: Local
   const [locale, setLocaleState] = useState<Locale>(initialLocale)
 
   const setLocale = useCallback(async (next: Locale) => {
+    if (next !== document.documentElement.lang) track('language_changed', { language: next })
     await loadCatalog(next)
     writeLocaleCookie(next)
     document.documentElement.lang = next

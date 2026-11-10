@@ -12,6 +12,7 @@ import { QuotaMeter } from '~/components/ui/QuotaMeter'
 import { Sheet } from '~/components/ui/Sheet'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useI18n } from '~/i18n/context'
+import { track } from '~/lib/analytics'
 import { ApiError, api, errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
 import { rk, useUsage } from '~/lib/record-queries'
@@ -102,6 +103,12 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
           streaming: true,
         },
       ])
+      // what kind of question, never its words
+      track('question_asked', {
+        script: /[ঀ-৿]/.test(question) ? 'bangla' : 'latin',
+        length: question.length < 40 ? 'short' : question.length < 120 ? 'medium' : 'long',
+        new_chat: !threadId,
+      })
       const ctrl = new AbortController()
       abort.current = ctrl
       await streamAnswer(
@@ -124,8 +131,15 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
                 : [...m.steps, st],
             }))
           } else if (e.type === 'action') patchLast((m) => ({ ...m, actions: [...m.actions, e.action] }))
-          else if (e.type === 'done') patchLast((m) => ({ ...m, id: e.messageId, streaming: false }))
-          else if (e.type === 'error') patchLast((m) => ({ ...m, streaming: false, failed: true }))
+          else if (e.type === 'done') {
+            patchLast((m) => {
+              track('answer_received', { steps: m.steps.length, actions: m.actions.length, cited: m.citations.length })
+              return { ...m, id: e.messageId, streaming: false }
+            })
+          } else if (e.type === 'error') {
+            track('answer_failed')
+            patchLast((m) => ({ ...m, streaming: false, failed: true }))
+          }
         },
         ctrl.signal,
       )

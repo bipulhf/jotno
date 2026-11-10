@@ -13,16 +13,26 @@ const bucketOrigin = (() => {
 })()
 const isHttps = (process.env.APP_URL ?? '').startsWith('https://')
 
+/** Google Analytics through Firebase (usage statistics only; see lib/analytics.ts). */
+const GA_SCRIPT = 'https://www.googletagmanager.com'
+const GA_CONNECT = [
+  'https://*.google-analytics.com',
+  'https://*.analytics.google.com',
+  'https://*.googletagmanager.com',
+  'https://firebase.googleapis.com',
+  'https://firebaseinstallations.googleapis.com',
+].join(' ')
+
 export function csp(nonce: string): string {
   const bucket = bucketOrigin ? ` ${bucketOrigin}` : ''
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
+    `script-src 'self' 'nonce-${nonce}' ${GA_SCRIPT}`,
     // React style attributes and the toast library's styles are inline
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob:${bucket}`,
+    `img-src 'self' data: blob:${bucket} https://*.google-analytics.com https://*.googletagmanager.com`,
     `media-src 'self' blob:${bucket}`,
-    `connect-src 'self'${bucket}`,
+    `connect-src 'self'${bucket} ${GA_CONNECT}`,
     "font-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",

@@ -3,6 +3,7 @@ import { formatBdPhone } from '@jotno/shared/phone'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
+  BarChart3,
   Crown,
   DoorOpen,
   FileArchive,
@@ -17,10 +18,11 @@ import {
   User,
   Users,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
+import { Checkbox } from '~/components/ui/Checkbox'
 import { InstallPrompt } from '~/components/ui/InstallPrompt'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
 import { ListGroup, ListRowButton, ListRowInner, listRowClass } from '~/components/ui/ListRow'
@@ -31,6 +33,7 @@ import { Sheet } from '~/components/ui/Sheet'
 import { Skeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
+import { analyticsEnabled, setAnalyticsEnabled } from '~/lib/analytics'
 import { api, errorMessage } from '~/lib/api'
 import { isLockEnabled } from '~/lib/app-lock'
 import { cn } from '~/lib/cn'
@@ -41,6 +44,32 @@ import { applyTextSize, applyTheme, type TextSize, type ThemePref } from '~/lib/
 import { NotificationSettings } from '../reminders/NotificationSettings'
 
 type EditKind = null | 'name' | 'email' | 'family'
+
+/** Usage statistics (Google Analytics) on/off for this device. */
+function AnalyticsRow() {
+  const { t } = useI18n()
+  const [on, setOn] = useState(true)
+  useEffect(() => setOn(analyticsEnabled()), [])
+  return (
+    <div className="flex items-start gap-3 px-4 py-2">
+      <BarChart3 size={22} aria-hidden className="mt-3 shrink-0 text-primary" />
+      <Checkbox
+        className="min-w-0 flex-1"
+        label={
+          <span>
+            <span className="block font-medium text-ink">{t('settings.analytics.label')}</span>
+            <span className="block text-sm text-ink-2">{t('settings.analytics.body')}</span>
+          </span>
+        }
+        checked={on}
+        onChange={(e) => {
+          setAnalyticsEnabled(e.target.checked)
+          setOn(e.target.checked)
+        }}
+      />
+    </div>
+  )
+}
 
 export function SettingsPage() {
   const { t, locale } = useI18n()
@@ -243,6 +272,7 @@ export function SettingsPage() {
               <Link to="/app/settings/data" className={listRowClass}>
                 <ListRowInner icon={<FileArchive size={22} aria-hidden />} label={t('data.rowLabel')} />
               </Link>
+              <AnalyticsRow />
             </ListGroup>
 
             <ListGroup title={t('nav.family')}>
