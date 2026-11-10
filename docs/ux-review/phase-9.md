@@ -4,8 +4,8 @@ Screens: `e2e/ux-shots/phase-9/` — all 126 screen groups (954 shots: 320/360/3
 
 | # | Severity | Screenshot | Issue | Fix |
 |---|---|---|---|---|
-| 1 | major | ask chat-keyboard | Bottom nav visible with the composer focused | No change: the screenshot harness shrinks the whole viewport to fake the keyboard; on Android/iOS only the visual viewport shrinks and the nav steps aside (`useKeyboardInset`, E2E-402 covers it). Hiding on focus alone would also hide the nav after typing on desktop-width phones in landscape |
-| 2 | major | ask chat-history 320/360 | Answer table cut at the right edge with only a faint fade | A visible "swipe sideways" line under tables that continue; the table stays a real table (E2E-4xx checks it) — fixed |
+| 1 | major | ask chat-keyboard | Bottom nav visible with the composer focused | No change: the screenshot harness shrinks the whole viewport to fake the keyboard; on Android/iOS only the visual viewport shrinks and the nav steps aside (`useKeyboardInset`). Hiding on focus alone would also hide the nav after typing on desktop-width phones in landscape |
+| 2 | major | ask chat-history 320/360 | Answer table cut at the right edge with only a faint fade | A visible "swipe sideways" line under tables that continue; the table stays a real table (the phase-4 layout test checks it) — fixed |
 | 3 | major | settings 320 | Reminder time inputs cut off | One column below 360 px — fixed |
 | 4 | major | settings 320 | Email status wrapped around the address | Address and status on their own line under the label — fixed |
 | 5 | major | admin 360 | Active section scrolled out of the tab row | Tab row scrolls the current section to the centre (set directly, after layout) — fixed |
