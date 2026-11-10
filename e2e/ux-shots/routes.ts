@@ -308,6 +308,9 @@ export const SHOTS: Shot[] = [
   { name: 'admin-ai-usage', path: '/admin/ai-usage', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
   { name: 'admin-jobs', path: '/admin/jobs', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
   { name: 'admin-family', path: (s) => `/admin/families/${s.familyId}`, scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 1366], fullPage: true },
+  { name: 'admin-users', path: '/admin/users', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-user', path: (s) => `/admin/users/${s.members.abbu.userId}`, scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 1366], fullPage: true },
+  { name: 'admin-analytics', path: '/admin/analytics', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
   // ── phase 7 ──
   { name: 'member', state: 'care', path: (s) => `/app/family/${s.members.abbu.memberId}`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
   { name: 'share', state: 'records', path: (s) => `/app/share?member=${s.members.abbu.memberId}`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768, 1366] },
