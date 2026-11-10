@@ -129,6 +129,7 @@ export function HeroDemo() {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hovering only pauses the demo; the tab buttons do the work
     <div
+      data-autoplay
       className="relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

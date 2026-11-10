@@ -44,7 +44,7 @@ export function HowItWorks() {
   const [paused, setPaused] = useState(false)
   const [step, setStep] = useAutoCycle(STEPS.length, STEP_MS, paused)
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-24 bg-sunken py-20 md:py-28">
+    <section id="how" data-autoplay aria-labelledby="how-title" className="scroll-mt-24 bg-sunken py-20 md:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
         <div className="space-y-8">
           <div className="reveal space-y-4">
