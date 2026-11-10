@@ -1,8 +1,9 @@
 import { formatDate } from '@jotno/shared/format'
-import type { ChatCitationDto, ChatMessageDto, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
+import type { ChatMessageDto, ChatRefDto, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
+import type { RecordDetailDto } from '@jotno/shared/types/records'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { ArrowUp, MessageCircleQuestion, Square } from 'lucide-react'
+import { ArrowUp, MessageCircleQuestion, Paperclip, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ChatSkeleton } from '~/components/skeletons/AppSkeletons'
@@ -21,13 +22,24 @@ import { ActionCard } from './ActionCard'
 import { AssistantMessage } from './ChatMessage'
 import { ChatSteps } from './ChatSteps'
 import { streamAnswer } from './chat-stream'
+import { RecordPickerSheet } from './RecordPickerSheet'
+import { RecordRefChip } from './RecordRefChip'
 import { suggestedQuestions } from './suggestions'
 import { threadsKey } from './ThreadList'
 
 type Live = ChatMessageDto & { streaming?: boolean; failed?: boolean }
 
 /** Chat mode (01 §6.2): streamed answers with citation chips, inline charts, Stop, quota meter. */
-export function ChatMode({ threadId }: { threadId: string | undefined }) {
+export function ChatMode({
+  threadId,
+  attachRecord,
+  onAttached,
+}: {
+  threadId: string | undefined
+  /** A record to attach to the next question ("Ask about this record"). */
+  attachRecord?: string | undefined
+  onAttached?: (() => void) | undefined
+}) {
   const { t, locale } = useI18n()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -37,7 +49,9 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
   const [messages, setMessages] = useState<Live[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const [record, setRecord] = useState<ChatCitationDto | null>(null)
+  const [record, setRecord] = useState<ChatRefDto | null>(null)
+  const [refs, setRefs] = useState<ChatRefDto[]>([])
+  const [picker, setPicker] = useState(false)
   const [limit, setLimit] = useState(false)
   const abort = useRef<AbortController | null>(null)
   const area = useRef<HTMLTextAreaElement>(null)
@@ -63,6 +77,33 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
     end.current?.scrollIntoView({ block: 'end' })
   }, [messages])
   useEffect(() => () => abort.current?.abort(), [])
+  const attached = useRef(onAttached)
+  attached.current = onAttached
+  // "Ask about this record": the record waits in the composer for the question
+  useEffect(() => {
+    if (!attachRecord || !family.data) return
+    const members = family.data.members
+    let live = true
+    void api
+      .get<RecordDetailDto>(`/records/${attachRecord}`)
+      .then((r) => {
+        if (!live) return
+        const ref: ChatRefDto = {
+          recordId: r.id,
+          recordType: r.type,
+          recordDate: r.recordDate,
+          title: r.title,
+          memberName: members.find((m) => m.id === r.memberId)?.name ?? '',
+        }
+        setRefs((rs) => (rs.some((x) => x.recordId === r.id) ? rs : [...rs, ref].slice(-5)))
+        area.current?.focus()
+      })
+      .catch((e: unknown) => toast.error(errorMessage(e, t)))
+      .finally(() => attached.current?.())
+    return () => {
+      live = false
+    }
+  }, [attachRecord, family.data, t])
 
   const u = usage.data
   const nearLimit = u ? u.aiQuestions >= u.aiQuestionsLimit * 0.8 : false
@@ -71,6 +112,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
   const send = async (raw: string) => {
     const question = raw.trim()
     if (!question || busy) return
+    const attached = refs
     setBusy(true)
     let id = threadId
     try {
@@ -82,6 +124,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
       }
       const now = new Date().toISOString()
       setText('')
+      setRefs([])
       setMessages((ms) => [
         ...ms,
         {
@@ -92,6 +135,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
           charts: [],
           steps: [],
           actions: [],
+          refs: attached,
           createdAt: now,
         },
         {
@@ -102,6 +146,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
           charts: [],
           steps: [],
           actions: [],
+          refs: [],
           createdAt: now,
           streaming: true,
         },
@@ -111,12 +156,14 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
         script: /[ঀ-৿]/.test(question) ? 'bangla' : 'latin',
         length: question.length < 40 ? 'short' : question.length < 120 ? 'medium' : 'long',
         new_chat: !threadId,
+        records: attached.length,
       })
       const ctrl = new AbortController()
       abort.current = ctrl
       await streamAnswer(
         id,
         question,
+        attached.map((r) => r.recordId),
         (e) => {
           if (e.type === 'delta') patchLast((m) => ({ ...m, content: m.content + e.text }))
           else if (e.type === 'citation') {
@@ -152,6 +199,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
       if (e instanceof ApiError && e.code === 'AI_QUESTION_LIMIT') setLimit(true)
       else toast.error(errorMessage(e, t))
       setText(question)
+      setRefs(attached)
     } finally {
       abort.current = null
       setBusy(false)
@@ -212,7 +260,16 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
           <ol className="space-y-5" aria-live="polite" aria-label={t('ask.conversation')}>
             {messages.map((m) =>
               m.role === 'user' ? (
-                <li key={m.id} className="flex justify-end">
+                <li key={m.id} className="flex flex-col items-end gap-1.5">
+                  {m.refs.length ? (
+                    <ul className="flex max-w-[85%] flex-wrap justify-end gap-1.5" aria-label={t('ask.attachedLabel')}>
+                      {m.refs.map((r) => (
+                        <li key={r.recordId} className="max-w-full">
+                          <RecordRefChip value={r} onOpen={() => setRecord(r)} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                   <p className="max-w-[85%] rounded-card rounded-br-md bg-tint px-4 py-2.5 whitespace-pre-line text-ink">
                     {m.content}
                   </p>
@@ -264,6 +321,19 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
           {nearLimit && u ? (
             <QuotaMeter label={t('ask.quota')} used={u.aiQuestions} limit={u.aiQuestionsLimit} />
           ) : null}
+          {refs.length ? (
+            <ul className="flex flex-wrap gap-1.5" aria-label={t('ask.attachedLabel')}>
+              {refs.map((r) => (
+                <li key={r.recordId} className="max-w-full">
+                  <RecordRefChip
+                    value={r}
+                    onOpen={() => setRecord(r)}
+                    onRemove={() => setRefs((rs) => rs.filter((x) => x.recordId !== r.recordId))}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <form
             className="flex items-end gap-2"
             onSubmit={(e) => {
@@ -271,6 +341,15 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
               void send(text)
             }}
           >
+            <button
+              type="button"
+              onClick={() => setPicker(true)}
+              disabled={busy}
+              aria-label={t('ask.attach')}
+              className="press inline-flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-sunken hover:text-ink disabled:text-ink-3"
+            >
+              <Paperclip size={20} aria-hidden />
+            </button>
             <label htmlFor="ask-input" className="sr-only">
               {t('ask.inputLabel')}
             </label>
@@ -345,6 +424,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
       >
         {record ? <RecordDetailPage key={record.recordId} recordId={record.recordId} embedded /> : null}
       </Sheet>
+      <RecordPickerSheet open={picker} onOpenChange={setPicker} value={refs} onDone={setRefs} />
       <Sheet open={limit} onOpenChange={setLimit} title={t('ask.limitTitle')}>
         <div className="space-y-4">
           <p className="text-ink">{t('ask.limitBody')}</p>

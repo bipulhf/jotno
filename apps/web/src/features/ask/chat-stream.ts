@@ -27,6 +27,7 @@ export function parseSseBlocks(buffer: string): { events: ChatStreamEvent[]; res
 export async function streamAnswer(
   threadId: string,
   text: string,
+  recordIds: string[],
   on: (e: ChatStreamEvent) => void,
   signal: AbortSignal,
 ): Promise<void> {
@@ -35,7 +36,7 @@ export async function streamAnswer(
     res = await fetch(`/api/v1/chat/threads/${threadId}/messages`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'text/event-stream', 'x-jotno': '1' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(recordIds.length ? { text, recordIds } : { text }),
       credentials: 'same-origin',
       signal,
     })

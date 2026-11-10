@@ -911,7 +911,8 @@
       "member": "Change member",
       "private": "Make private",
       "share": "Share with family",
-      "download": "Download original"
+      "download": "Download original",
+      "ask": "Ask about this record"
     },
     "moved": "Moved",
     "addedToEpisode": "Added to illness",
@@ -1107,7 +1108,18 @@
     },
     "introTitle": "What would you like to know?",
     "pickResult": "Pick a result to see the record here.",
-    "openFull": "Open full record"
+    "openFull": "Open full record",
+    "attach": "Attach records",
+    "attachTitle": "Ask about records",
+    "attachIntro": "Choose up to 5 records. The answer will look at them first.",
+    "attachSearch": "Filter by member, doctor or type",
+    "attachDone": "Attach {n}",
+    "attachNone": "Attach nothing",
+    "attachMax": "5 records chosen. That is the most for one question.",
+    "attachNoMatch": "No record matches. Load more or try another word.",
+    "attachMore": "Show older records",
+    "removeRef": "Remove {name}",
+    "attachedLabel": "Attached records"
   },
   "chart": {
     "summary": "{test}: {first} to {last}",

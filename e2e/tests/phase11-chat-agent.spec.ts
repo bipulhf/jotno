@@ -2,9 +2,11 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '../support/fixtures'
 import { loginViaApi, PHONES, setLang } from '../support/session'
 
+let fam: { records: { abbuRx: string } }
+
 test.beforeEach(async ({ testApi, context, page }) => {
   await testApi.reset()
-  await testApi.seed('family_with_records')
+  fam = await testApi.seed<typeof fam>('family_with_records')
   await setLang(context, 'bn')
   await loginViaApi(page, PHONES.bipul)
 })
@@ -49,5 +51,44 @@ test.describe('@phase11 agentic chat', () => {
     await card.getByRole('button', { name: 'বাতিল' }).click()
     await expect(card).toContainText('বাতিল করা হয়েছে')
     await expect(card.getByRole('button', { name: 'নিশ্চিত করুন' })).toHaveCount(0)
+  })
+})
+
+test.describe('@phase11 asking about chosen records', () => {
+  test('E2E-1103 records attached from the picker are answered from and shown with the question', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/app/ask?mode=chat')
+    await page.getByRole('button', { name: 'রেকর্ড যোগ করুন' }).click()
+    const sheet = page.getByRole('dialog', { name: 'রেকর্ড নিয়ে প্রশ্ন' })
+    await sheet.getByLabel('সদস্য, ডাক্তার বা ধরন দিয়ে খুঁজুন').fill('Farhana')
+    await sheet.getByRole('list', { name: 'রেকর্ড নিয়ে প্রশ্ন' }).getByRole('button').first().click()
+    await sheet.getByRole('button', { name: /টি যোগ করুন$/ }).click()
+
+    const composer = page.getByRole('list', { name: 'যোগ করা রেকর্ড' })
+    await expect(composer).toContainText('Abbu')
+    await ask(page, 'এতে কী আছে?')
+    // the composer is empty again; only the question keeps its records
+    await expect(composer).toHaveCount(1)
+    const conversation = page.getByRole('list', { name: 'কথোপকথন' })
+    await expect(conversation.getByRole('list', { name: 'যোগ করা রেকর্ড' })).toContainText('Abbu')
+    const answer = lastAnswer(page)
+    await expect(answer).toContainText('আপনার যুক্ত করা রেকর্ডে যা আছে')
+    await expect(answer).toContainText('Osartil')
+    await expect(answer.getByRole('button', { name: /Abbu/ }).first()).toBeVisible()
+  })
+
+  test('E2E-1104 "Ask about this record" opens a chat with the record attached', async ({ page, visit }) => {
+    await visit(`/app/records/${fam.records.abbuRx}`)
+    // laptop: a button beside the record; phone: in the ⋮ menu
+    const action = page.getByRole('button', { name: 'এই রেকর্ড নিয়ে প্রশ্ন করুন' })
+    if (!(await action.first().isVisible())) await page.getByRole('button', { name: 'আরও অপশন' }).first().click()
+    await action.filter({ visible: true }).first().click()
+    await expect(page).toHaveURL(/\/app\/ask\?mode=chat$/)
+    const composer = page.getByRole('list', { name: 'যোগ করা রেকর্ড' })
+    await expect(composer).toContainText('Abbu')
+    await composer.getByRole('button', { name: /সরান$/ }).click()
+    await expect(composer).toHaveCount(0)
   })
 })

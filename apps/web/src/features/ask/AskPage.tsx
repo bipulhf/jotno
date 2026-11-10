@@ -19,6 +19,8 @@ export type AskSearch = {
   thread?: string | undefined
   /** Desktop results: the record open in the right pane. */
   selected?: string | undefined
+  /** Chat: a record to attach to the next question. */
+  ref?: string | undefined
 }
 
 /** Ask tab: Chat | Results; the last-used mode is remembered per device (01 §6). */
@@ -84,7 +86,11 @@ export function AskPage({ search }: { search: AskSearch }) {
         ) : null}
         <div className={cn('mx-auto w-full space-y-4 px-4 pt-3', chat ? 'max-w-[900px] lg:px-0' : 'md:px-6 lg:px-8')}>
           {isDesktop ? null : modeSwitch}
-          {chat ? <ChatMode threadId={search.thread} /> : <ResultsMode selected={search.selected} />}
+          {chat ? (
+            <ChatMode threadId={search.thread} attachRecord={search.ref} onAttached={() => go({ ref: undefined })} />
+          ) : (
+            <ResultsMode selected={search.selected} />
+          )}
         </div>
       </div>
       {isDesktop ? null : (

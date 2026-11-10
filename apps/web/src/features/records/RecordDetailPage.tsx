@@ -2,7 +2,17 @@ import { formatDate } from '@jotno/shared/format'
 import type { RecordDetailDto } from '@jotno/shared/types/records'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { Download, FolderInput, Lock, Pencil, Share2, Trash2, Unlock, UserRound } from 'lucide-react'
+import {
+  Download,
+  FolderInput,
+  Lock,
+  MessageCircleQuestion,
+  Pencil,
+  Share2,
+  Trash2,
+  Unlock,
+  UserRound,
+} from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { toast } from 'sonner'
 import { RecordDetailSkeleton } from '~/components/skeletons/AppSkeletons'
@@ -63,6 +73,13 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
   }
 
   const items: MenuItem[] = []
+  if (r && r.status !== 'needs_review')
+    items.push({
+      key: 'ask',
+      label: t('records.action.ask'),
+      icon: <MessageCircleQuestion size={20} aria-hidden />,
+      onSelect: () => void navigate({ to: '/app/ask', search: { mode: 'chat', ref: recordId } }),
+    })
   if (r?.canEdit) {
     items.push({
       key: 'edit',
@@ -114,7 +131,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
     })
 
   const Icon = r ? RECORD_ICON[r.isImaging ? 'imaging' : r.type] : null
-  const quick = items.filter((i) => ['edit', 'doctor', 'download'].includes(i.key))
+  const quick = items.filter((i) => ['ask', 'edit', 'doctor', 'download'].includes(i.key))
   // desktop: image | fields side by side (02 §3.3); the embedded pane (records list | detail) stays one column
   const split = !embedded && isDesktop && Boolean(r?.files.length)
   return (
