@@ -317,7 +317,7 @@ export function ChatMode({
             : 'sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-surface/95 px-4 pt-2 pb-2 backdrop-blur-sm md:bottom-3 md:mx-0 md:mb-3 md:rounded-panel md:border md:px-3 md:py-2.5 md:shadow-float md:focus-within:border-primary md:focus-within:ring-2 md:focus-within:ring-primary/30'
         }
       >
-        <div className="mx-auto max-w-[720px] space-y-2">
+        <div className="mx-auto max-w-[720px] space-y-2 md:max-w-none">
           {nearLimit && u ? (
             <QuotaMeter label={t('ask.quota')} used={u.aiQuestions} limit={u.aiQuestionsLimit} />
           ) : null}
@@ -372,7 +372,7 @@ export function ChatMode({
                 }
               }}
               placeholder={t('ask.inputPlaceholder')}
-              className="max-h-[154px] min-h-12 flex-1 resize-none rounded-input border border-line-strong/60 bg-surface px-3 py-2.5 text-base leading-[26px] text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 md:border-transparent md:bg-transparent md:focus:border-transparent md:focus:ring-0"
+              className="max-h-[154px] min-h-12 flex-1 resize-none rounded-input border border-line-strong/60 bg-surface px-3 py-2.5 text-base leading-[26px] text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 md:border-transparent md:bg-transparent md:px-1 md:focus:border-transparent md:focus:ring-0"
             />
             {busy ? (
               <button
