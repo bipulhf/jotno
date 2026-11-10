@@ -436,13 +436,16 @@
     "s2": {
       "title": "About you",
       "allergy": "Any medicine allergy?",
-      "allergyHint": "For example: Penicillin"
+      "allergyHint": "For example: Penicillin",
+      "body": "This helps doctors and the emergency card. You can skip it for now."
     },
     "s3": {
       "title": "Who else is in your family?",
       "canLogin": "This person will use Jotno on their own phone",
       "add": "Add this person",
-      "added": "{name} added"
+      "added": "{name} added",
+      "body": "Add children and elders as profiles you manage, or give someone their own login.",
+      "none": "Nobody added yet"
     },
     "s4": {
       "title": "Get the most from Jotno",
@@ -450,8 +453,17 @@
       "notifBody": "For medicine reminders and when a document is ready to check.",
       "notifAction": "Enable notifications",
       "notifOn": "Notifications are on",
-      "notifDenied": "Notifications are blocked in your browser"
-    }
+      "notifDenied": "Notifications are blocked in your browser",
+      "body": "All set. Keep Jotno on your phone and let it remind you."
+    },
+    "step": {
+      "family": "Family",
+      "you": "You",
+      "members": "Members",
+      "finish": "Ready"
+    },
+    "sideTitle": "Your family's medical file, ready in a few minutes",
+    "sideBody": "You can change any of this later from Settings."
   },
   "home": {
     "greeting": {
@@ -1617,10 +1629,22 @@
       "sender": "Number you sent from",
       "amount": "Amount: {amount}",
       "submit": "Submit payment",
-      "sent": "Payment submitted. The plan starts once it's checked"
+      "sent": "Payment submitted. The plan starts once it's checked",
+      "summary": "Summary",
+      "total": "Total",
+      "checkNote": "Your plan turns on once the TrxID is checked.",
+      "monthShort": "Monthly",
+      "yearShort": "Yearly",
+      "planRow": "Plan"
     },
     "overMembers": "You're over the Free member limit. You can't add members until you upgrade. Nobody's data is deleted.",
-    "pendingBodyFull": "TrxID {trx} · {amount}. Usually active within a day. If the TrxID is wrong the payment is rejected and you can submit again."
+    "pendingBodyFull": "TrxID {trx} · {amount}. Usually active within a day. If the TrxID is wrong the payment is rejected and you can submit again.",
+    "current": "Your plan",
+    "usageTitle": "Usage",
+    "perMonth": "/month",
+    "orYear": "or {price} a year",
+    "saveYear": "Save {amount} with a year",
+    "best": "Best for families"
   },
   "data": {
     "title": "Your data",

@@ -1,7 +1,7 @@
 import { formatBytes, formatDate, formatTaka } from '@jotno/shared/format'
 import type { PaymentDto } from '@jotno/shared/types/billing'
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
-import { Check, Clock, Crown } from 'lucide-react'
+import { Check, Clock, Crown, Sparkles } from 'lucide-react'
 import { PlanSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { buttonClass } from '~/components/ui/Button'
@@ -31,23 +31,49 @@ export function PlanPage() {
         title={t('plan.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <div className="mx-auto max-w-[720px] space-y-5 px-4 py-4">
+      <div className="mx-auto max-w-[1120px] px-4 py-5 md:px-6 lg:px-8">
         {q.isPending ? (
           <PlanSkeleton />
         ) : q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : (
-          <>
-            <section className="space-y-4 rounded-card border border-line bg-surface p-4" aria-labelledby="plan-now">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tint text-primary">
-                  <Crown size={22} aria-hidden />
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <section
+              aria-labelledby="plan-now"
+              className={cn(
+                'animate-enter relative overflow-hidden rounded-panel p-6 md:p-8 lg:col-start-1',
+                q.data.plan.code !== 'free' ? 'bg-primary text-on-primary' : 'bg-lilac text-on-accent',
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute -top-20 -right-16 size-56 rounded-full',
+                  q.data.plan.code !== 'free' ? 'bg-on-primary/10' : 'bg-sun/80',
+                )}
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute -right-6 -bottom-24 size-40 rounded-full',
+                  q.data.plan.code !== 'free' ? 'bg-lilac/25' : 'bg-peach/70',
+                )}
+              />
+              <div className="relative space-y-4">
+                <span
+                  className={cn(
+                    'inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold',
+                    q.data.plan.code !== 'free' ? 'bg-on-primary/15' : 'bg-surface/80 text-ink',
+                  )}
+                >
+                  <Crown size={16} aria-hidden />
+                  {t('plan.current')}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <h2 id="plan-now" className="font-heading text-lg font-semibold">
+                <div className="space-y-1">
+                  <h2 id="plan-now" className="font-heading text-3xl font-semibold tracking-tight md:text-[2.5rem]">
                     {name(q.data.plan)}
                   </h2>
-                  <p className="text-sm text-ink-2">
+                  <p className={q.data.plan.code !== 'free' ? 'text-on-primary/75' : 'text-on-accent/80'}>
                     {q.data.expiresAt
                       ? t(q.data.inGrace ? 'plan.ended' : 'plan.until', {
                           date: formatDate(q.data.expiresAt, locale),
@@ -56,23 +82,22 @@ export function PlanPage() {
                   </p>
                 </div>
               </div>
-              {q.data.inGrace ? (
-                <p role="status" className="rounded-input bg-amber-bg p-3 text-sm font-medium text-amber">
-                  {t('plan.graceNote', { n: q.data.graceDays })}
-                </p>
-              ) : null}
-              <UsageMeters usage={q.data.usage} />
-              {q.data.usage.members > q.data.usage.membersLimit ? (
-                <p role="status" className="rounded-input bg-high-bg p-3 text-sm font-medium text-high">
-                  {t('plan.overMembers')}
-                </p>
-              ) : null}
             </section>
 
+            {q.data.inGrace ? (
+              <p role="status" className="rounded-card bg-amber-bg p-4 font-medium text-amber lg:col-start-1">
+                {t('plan.graceNote', { n: q.data.graceDays })}
+              </p>
+            ) : null}
+            {q.data.usage.members > q.data.usage.membersLimit ? (
+              <p role="status" className="rounded-card bg-high-bg p-4 font-medium text-high lg:col-start-1">
+                {t('plan.overMembers')}
+              </p>
+            ) : null}
             {q.data.pending ? (
               <section
                 role="status"
-                className="flex gap-3 rounded-card border border-amber/40 bg-amber-bg p-4 text-ink"
+                className="flex gap-3 rounded-card border border-amber/40 bg-amber-bg p-4 text-ink lg:col-start-1"
               >
                 <Clock size={22} aria-hidden className="mt-0.5 shrink-0 text-amber" />
                 <div className="min-w-0">
@@ -87,44 +112,79 @@ export function PlanPage() {
               </section>
             ) : null}
 
-            {q.data.offers.map((o) => (
-              <section key={o.code} className="space-y-3 rounded-card border-2 border-primary/40 bg-surface p-4">
-                <h2 className="font-heading text-lg font-semibold">{name(o)}</h2>
-                <ul className="space-y-1.5">
-                  {[
-                    t('plan.offer.members', { n: o.limits.members }),
-                    t('plan.offer.reads', { n: o.limits.ai_uploads_month }),
-                    t('plan.offer.questions', { n: o.limits.ai_questions_month }),
-                    t('plan.offer.storage', { size: formatBytes(o.limits.storage_mb * 1024 * 1024, locale) }),
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-2">
-                      <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-success-ink" />
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-                <p className="font-semibold tabular">
-                  {t('plan.prices', {
-                    month: formatTaka(o.priceMonth, locale),
-                    year: formatTaka(o.priceYear, locale),
-                  })}
-                </p>
-                {q.data.canPay && !q.data.pending ? (
-                  <Link
-                    to="/app/settings/plan/pay"
-                    search={{ plan: o.code }}
-                    className={buttonClass('primary', 'md', true)}
-                  >
-                    {q.data.plan.code === o.code ? t('plan.renew') : t('plan.upgrade')}
-                  </Link>
-                ) : !q.data.canPay ? (
-                  <p className="text-sm text-ink-2">{t('plan.askAdmin')}</p>
-                ) : null}
-              </section>
-            ))}
+            {q.data.offers.length ? (
+              <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-6 lg:row-start-1">
+                {q.data.offers.map((o) => {
+                  const save = o.priceMonth * 12 - o.priceYear
+                  return (
+                    <section
+                      key={o.code}
+                      className="animate-enter relative overflow-hidden rounded-panel border-2 border-primary bg-surface p-6 shadow-float"
+                    >
+                      <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-sun px-3 text-sm font-semibold text-on-accent">
+                        <Sparkles size={15} aria-hidden />
+                        {t('plan.best')}
+                      </span>
+                      <h2 className="mt-4 font-heading text-2xl font-semibold">{name(o)}</h2>
+                      <p className="mt-2 flex items-baseline gap-1">
+                        <span className="font-heading text-[2.75rem] leading-none font-bold tracking-tight tabular">
+                          {formatTaka(o.priceMonth, locale)}
+                        </span>
+                        <span className="text-ink-2">{t('plan.perMonth')}</span>
+                      </p>
+                      <p className="mt-1 text-sm text-ink-2">
+                        {t('plan.orYear', { price: formatTaka(o.priceYear, locale) })}
+                      </p>
+                      {save > 0 ? (
+                        <p className="mt-3 inline-flex rounded-full bg-lime px-3 py-1 text-sm font-semibold text-on-accent">
+                          {t('plan.saveYear', { amount: formatTaka(save, locale) })}
+                        </p>
+                      ) : null}
+                      <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+                        {[
+                          t('plan.offer.members', { n: o.limits.members }),
+                          t('plan.offer.reads', { n: o.limits.ai_uploads_month }),
+                          t('plan.offer.questions', { n: o.limits.ai_questions_month }),
+                          t('plan.offer.storage', { size: formatBytes(o.limits.storage_mb * 1024 * 1024, locale) }),
+                        ].map((line) => (
+                          <li key={line} className="flex items-start gap-2.5">
+                            <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+                              <Check size={13} strokeWidth={3} aria-hidden />
+                            </span>
+                            {line}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-6">
+                        {q.data.canPay && !q.data.pending ? (
+                          <Link
+                            to="/app/settings/plan/pay"
+                            search={{ plan: o.code }}
+                            className={buttonClass('primary', 'md', true)}
+                          >
+                            {q.data.plan.code === o.code ? t('plan.renew') : t('plan.upgrade')}
+                          </Link>
+                        ) : !q.data.canPay ? (
+                          <p className="text-sm text-ink-2">{t('plan.askAdmin')}</p>
+                        ) : null}
+                      </div>
+                    </section>
+                  )
+                })}
+              </div>
+            ) : null}
+
+            <section aria-labelledby="plan-usage" className="space-y-3 lg:col-start-1">
+              <h2 id="plan-usage" className="px-1 font-heading text-md font-semibold text-ink-2">
+                {t('plan.usageTitle')}
+              </h2>
+              <div className="rounded-panel border border-line bg-surface p-4 md:p-5">
+                <UsageMeters usage={q.data.usage} />
+              </div>
+            </section>
 
             {q.data.history.length ? (
-              <section className="space-y-2" aria-labelledby="pay-hist">
+              <section className="space-y-2 lg:col-start-1" aria-labelledby="pay-hist">
                 <h2 id="pay-hist" className="px-1 font-heading text-md font-semibold text-ink-2">
                   {t('plan.history')}
                 </h2>
@@ -160,7 +220,7 @@ export function PlanPage() {
                 </ul>
               </section>
             ) : null}
-          </>
+          </div>
         )}
       </div>
     </>
