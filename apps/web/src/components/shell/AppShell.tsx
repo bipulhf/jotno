@@ -66,7 +66,7 @@ function ShellInner() {
   const hideNav = /\/(capture|lock|onboarding|emergency\/qr)/.test(pathname)
   // form screens keep the rail/sidebar on tablet and desktop; only the phone's bottom bar steps aside
   const formScreen =
-    /\/(review\/[^/]+|share|add\/)/.test(pathname) ||
+    /\/(share|add\/)/.test(pathname) ||
     /\/app\/(family\/[^/]+\/edit|settings\/password|settings\/plan\/pay|records\/[^/]+\/edit)$/.test(pathname)
   usePrefsSync()
   // offline: every emergency card on each start, and send whatever waited for internet (01 §11)

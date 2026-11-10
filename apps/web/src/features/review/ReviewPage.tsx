@@ -203,7 +203,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
           <p className="text-ink-2">{t('review.readingBody')}</p>
         </div>
       ) : s ? (
-        <div className="mx-auto max-w-[1500px] lg:grid lg:grid-cols-2 lg:gap-6 lg:px-8">
+        <div className="w-full lg:grid lg:grid-cols-2 lg:gap-6 lg:px-8">
           <div className="lg:sticky lg:top-16 lg:self-start lg:py-4">
             <div className={cn('px-4 pt-3 lg:px-0', hideImage && 'pb-1')}>
               {hideImage ? null : (
@@ -222,7 +222,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
               </Button>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-md space-y-6 px-4 py-4 lg:max-w-none">
+          <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-0">
             {data.status === 'failed' ? (
               <div className="space-y-2">
                 <ErrorState message={t('review.failedBody')} />
@@ -284,7 +284,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
             />
             <RecordFields state={s} set={set} needsCheck={needsCheck} />
             <StickyActionsSpacer />
-            <StickyActions>
+            <StickyActions withNav className="md:max-w-sm">
               <Button block loading={busy} loadingLabel={t('action.saving')} onClick={confirm}>
                 {data.status === 'failed' ? t('review.saveManual') : t('review.confirm')}
               </Button>
