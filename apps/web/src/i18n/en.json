@@ -1507,7 +1507,13 @@
         "off": "Emergency QR turned off",
         "rotate": "New QR made"
       },
-      "rotateHint": "QR codes printed before stop working."
+      "rotateHint": "QR codes printed before stop working.",
+      "card": "Emergency info",
+      "saveTitle": "Keep it with you",
+      "wallpaperHint": "For the phone lock screen, so anyone helping can scan it",
+      "walletHint": "Print it and keep it in a wallet or bag",
+      "manageTitle": "Manage this QR",
+      "offHint": "Scanning will show nothing until you turn it on again."
     },
     "img": {
       "title": "Emergency · জরুরি",
