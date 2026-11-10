@@ -2,6 +2,7 @@ import type { DrugDto } from '@jotno/shared/types/records'
 import { sql } from 'drizzle-orm'
 import { db } from '../db'
 import { allowedEdits } from './drug-match'
+import { findOnMedex } from './medex'
 
 type Row = {
   id: string
@@ -127,7 +128,8 @@ export function leafletOf(therapeuticClass: string | null, sections: { title: st
 export async function drugLookup(
   q: string,
 ): Promise<{ drugs: DrugDto[]; leaflets: (DrugLeaflet & { generic: string })[]; note: string }> {
-  const found = await searchDrugs(q, 5)
+  let found = await searchDrugs(q, 5)
+  if (!found.length && q.trim().length >= 4 && (await findOnMedex(q))) found = await searchDrugs(q, 5)
   const leaflets: (DrugLeaflet & { generic: string })[] = []
   if (found.length) {
     const rows = (await db().execute(sql`

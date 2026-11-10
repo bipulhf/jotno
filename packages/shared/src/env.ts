@@ -36,6 +36,8 @@ export const EnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().default(''),
   ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
   PUSH_MODE: z.enum(['webpush', 'sink']).default('sink'),
+  /** Look up medicines missing from the database on medex.com.bd (only the medicine name is sent). */
+  MEDEX_LOOKUP: z.enum(['on', 'off']).default('off'),
   TEST_ROUTES: bool01,
   PLATFORM_ADMIN_PHONE: z.string().default(''),
   PLATFORM_ADMIN_PASSWORD: z.string().default(''),

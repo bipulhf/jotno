@@ -16,6 +16,7 @@ export type MedicineDraft = MedicineInput & {
   confidence?: number | undefined
   matched?: boolean | undefined
   closeMatch?: boolean | undefined
+  addedOnline?: boolean | undefined
   suggestions?: DrugSuggestion[] | undefined
 }
 
@@ -57,9 +58,11 @@ export function MedicineEditor({
           <TriangleAlert size={16} aria-hidden />
           {value.matched === false
             ? t('review.reason.unmatched')
-            : value.closeMatch
-              ? t('review.reason.close')
-              : t('review.reason.medicine')}
+            : value.addedOnline
+              ? t('review.reason.addedOnline')
+              : value.closeMatch
+                ? t('review.reason.close')
+                : t('review.reason.medicine')}
         </p>
       ) : null}
       <div className="flex items-end gap-2">
@@ -68,7 +71,15 @@ export function MedicineEditor({
             label={t('records.med.name')}
             value={matchedName ?? value.rawText}
             onChange={(v) =>
-              onChange({ ...value, rawText: v, drugId: null, brand: null, generic: null, closeMatch: false })
+              onChange({
+                ...value,
+                rawText: v,
+                drugId: null,
+                brand: null,
+                generic: null,
+                closeMatch: false,
+                addedOnline: false,
+              })
             }
             onPick={(d) =>
               onChange({
@@ -80,6 +91,7 @@ export function MedicineEditor({
                 strength: d.strength,
                 form: d.form,
                 closeMatch: false,
+                addedOnline: false,
               })
             }
           />
@@ -119,6 +131,7 @@ export function MedicineEditor({
                     form: d.form,
                     matched: true,
                     closeMatch: false,
+                    addedOnline: false,
                   })
                 }
               >

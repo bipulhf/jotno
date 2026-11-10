@@ -14,7 +14,8 @@
       "!docs",
       "!e2e/ux-shots",
       "!**/*.json",
-      "!apps/web/public"
+      "!apps/web/public",
+      "!**/test/fixtures/**/*.html"
     ]
   },
   "formatter": {

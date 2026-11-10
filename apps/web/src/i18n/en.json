@@ -753,7 +753,8 @@
       "medicine": "Name or dose unclear",
       "test": "Value unclear",
       "unmatched": "Not in the medicine list",
-      "close": "Close match: check it's the right medicine"
+      "close": "Close match: check it's the right medicine",
+      "addedOnline": "Not in our list, so it was found on MedEx and added: check it's right"
     }
   },
   "viewer": {

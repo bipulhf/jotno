@@ -8,6 +8,8 @@ export type DraftMedicine = NonNullable<RecordDetailsInput['medicines']>[number]
   matched: boolean
   /** Picked from a close (not exact) name match: the user is asked to check it. */
   closeMatch?: boolean
+  /** Not in the list before: found on MedEx and added (unverified). */
+  addedOnline?: boolean
   suggestions: DrugSuggestion[]
 }
 

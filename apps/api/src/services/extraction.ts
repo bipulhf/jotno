@@ -9,6 +9,7 @@ import { decideType, lowConfidenceList, patientNameMismatch, validateDocDate } f
 import { normalizeLab } from '@jotno/shared/labs/normalize'
 import { checkAllergies } from '@jotno/shared/rx/allergy'
 import { parseDosePattern, parseDuration } from '@jotno/shared/rx/dose'
+import { parseMedicineName } from '@jotno/shared/rx/tables'
 import { autoTitle } from '@jotno/shared/schemas/records'
 import { normalizeName } from '@jotno/shared/text/normalize'
 import type { DraftMedicine, DraftTest, ReviewDraft } from '@jotno/shared/types/review'
@@ -19,6 +20,7 @@ import { getObjectBytes } from '../storage/s3'
 import { getExtractor, isAiReady, logAiUsage } from './ai'
 import { matchDrug } from './drug-match'
 import { toCatalog } from './lab-normalize'
+import { findOnMedex, medexEnabled, sameBrand } from './medex'
 import { notifyReviewReady } from './notify'
 import { refundQuota, takeQuota } from './quota'
 
@@ -55,7 +57,18 @@ export async function buildDraft(
   const recordDate = validateDocDate(x.documentDate, ctx.today)
   const medicines: DraftMedicine[] = []
   for (const m of x.medicines) {
-    const { match, suggestions, close } = await matchDrug(m)
+    let { match, suggestions, close } = await matchDrug(m)
+    // not in our list at all (no brand like it): look it up on MedEx, save it, and match again
+    let addedOnline = false
+    const name = parseMedicineName(m.brand ?? m.rawText).name
+    if (!match && medexEnabled() && name && !suggestions.some((d) => sameBrand(name, d.brandName))) {
+      if (await findOnMedex(name)) {
+        ;({ match, suggestions, close } = await matchDrug(m))
+        // found online and not checked by anyone yet: the user is always asked to check it
+        addedOnline = Boolean(match)
+        close = close || addedOnline
+      }
+    }
     const dose = parseDosePattern(m.dosePattern ?? m.rawText)
     const dur =
       m.durationDays !== null || m.isContinuing
@@ -76,6 +89,7 @@ export async function buildDraft(
       confidence: m.confidence,
       matched: Boolean(match),
       ...(close ? { closeMatch: true } : {}),
+      ...(addedOnline ? { addedOnline: true } : {}),
       suggestions,
     })
   }
