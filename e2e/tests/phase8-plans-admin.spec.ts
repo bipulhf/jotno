@@ -138,9 +138,11 @@ test.describe('@phase8 admin', () => {
         'brand_name,generic_name,strength\nTestol,Testolamine,10 mg\n,Nogeneric,5 mg\nOkcef,Cefuroxime,250 mg\n',
       ),
     })
-    await admin.getByRole('button', { name: 'আগে দেখে নিন' }).click()
-    await expect(admin.getByText('২টি সারি ঠিক আছে · ১টিতে সমস্যা')).toBeVisible()
-    await expect(admin.getByText('লাইন ৩: brand_name is empty')).toBeVisible()
+    // the file is checked as soon as it is chosen
+    const dialog = admin.getByRole('dialog', { name: 'CSV থেকে আনুন' })
+    await expect(dialog.getByText('যোগ করার জন্য তৈরি')).toBeVisible()
+    await expect(dialog.getByText('লাইন ৩: brand_name is empty')).toBeVisible()
+    await expect(dialog.getByText('drugs.csv')).toBeVisible()
     await admin.getByRole('button', { name: '২টি ওষুধ যোগ করুন' }).click()
     await expect(admin.getByText('২টি যোগ হয়েছে, ১টি বাদ')).toBeVisible()
     await admin.getByLabel('ব্র্যান্ড বা জেনেরিক নাম').fill('Okcef')

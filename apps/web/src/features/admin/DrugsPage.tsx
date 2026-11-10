@@ -1,4 +1,4 @@
-import type { AdminDrug, DrugImportPreview } from '@jotno/shared/types/admin'
+import type { AdminDrug } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { BadgeCheck, Plus, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -13,6 +13,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { DrugImportSheet } from './DrugImportSheet'
 import { useAdmin } from './queries'
 
 type Draft = Omit<AdminDrug, 'id' | 'source' | 'aliases'> & { id: string | null; aliases: string }
@@ -45,8 +46,6 @@ export function DrugsPage() {
   const [edit, setEdit] = useState<Draft | null>(null)
   const [merge, setMerge] = useState<AdminDrug[]>([])
   const [csvOpen, setCsvOpen] = useState(false)
-  const [csv, setCsv] = useState('')
-  const [preview, setPreview] = useState<DrugImportPreview | null>(null)
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] })
 
   const saveDrug = async () => {
@@ -236,93 +235,7 @@ export function DrugsPage() {
         ) : null}
       </Sheet>
 
-      <Sheet
-        open={csvOpen}
-        onOpenChange={(o) => {
-          setCsvOpen(o)
-          if (!o) setPreview(null)
-        }}
-        title={t('admin.drugs.import')}
-        size="full"
-        footer={
-          preview ? (
-            <Button
-              block
-              disabled={!preview.valid}
-              onClick={async () => {
-                try {
-                  const r = await api.post<{ inserted: number; skipped: number }>('/admin/drugs/import/commit', { csv })
-                  toast.success(t('admin.drugs.imported', { n: r.inserted, skipped: r.skipped }))
-                  setCsvOpen(false)
-                  setPreview(null)
-                  setCsv('')
-                  await refresh()
-                } catch (e) {
-                  toast.error(errorMessage(e, t))
-                }
-              }}
-            >
-              {t('admin.drugs.commit', { valid: preview.valid })}
-            </Button>
-          ) : (
-            <Button
-              block
-              disabled={!csv.trim()}
-              onClick={async () => {
-                try {
-                  setPreview(await api.post<DrugImportPreview>('/admin/drugs/import/preview', { csv }))
-                } catch (e) {
-                  toast.error(errorMessage(e, t))
-                }
-              }}
-            >
-              {t('admin.drugs.preview')}
-            </Button>
-          )
-        }
-      >
-        <div className="space-y-4">
-          <p className="text-ink-2">{t('admin.drugs.csvHelp')}</p>
-          <label className="block space-y-1">
-            <span className="font-medium">{t('admin.drugs.csvFile')}</span>
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              className="block w-full text-sm"
-              onChange={async (e) => {
-                const f = e.target.files?.[0]
-                if (f) {
-                  setCsv(await f.text())
-                  setPreview(null)
-                }
-              }}
-            />
-          </label>
-          {preview ? (
-            <div className="space-y-2" role="status">
-              <p className="font-semibold">
-                {t('admin.drugs.previewSummary', { valid: preview.valid, bad: preview.issues.length })}
-              </p>
-              {preview.issues.length ? (
-                <ul className="space-y-1 rounded-card bg-high-bg p-3 text-sm text-high">
-                  {preview.issues.slice(0, 50).map((i) => (
-                    <li key={`${i.line}-${i.message}`}>
-                      {t('admin.drugs.issue', { line: i.line, message: i.message })}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <ul className="text-sm text-ink-2">
-                {preview.sample.map((s) => (
-                  <li key={`${s.brandName}${s.strength}`}>
-                    {s.brandName} {s.strength ?? ''} · {s.genericName}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      </Sheet>
+      <DrugImportSheet open={csvOpen} onOpenChange={setCsvOpen} onImported={refresh} />
     </>
   )
 }

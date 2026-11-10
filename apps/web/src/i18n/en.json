@@ -1853,7 +1853,20 @@
       "previewSummary": "{valid} rows OK · {bad} with problems",
       "issue": "Line {line}: {message}",
       "commit": "Add {valid} drugs",
-      "imported": "{n} added, {skipped} skipped"
+      "imported": "{n} added, {skipped} skipped",
+      "importIntro": "Add many medicines at once from a spreadsheet saved as CSV.",
+      "drop": "Choose a CSV file or drop it here",
+      "csvOnly": "It is checked right away; nothing is added until you confirm",
+      "changeFile": "Choose another file",
+      "notCsv": "Choose a .csv file",
+      "checking": "Checking the file…",
+      "ready": "ready to add",
+      "problems": "rows with problems",
+      "problemRows": "Rows that will be skipped",
+      "firstRows": "First rows",
+      "columns": "Columns",
+      "columnsHint": "The dark ones are required. Aliases are separated with |, for example নাপা|napa 500.",
+      "sampleCsv": "Download a sample file"
     },
     "lab": {
       "unmapped": "Unrecognised test names",
