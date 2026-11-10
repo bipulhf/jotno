@@ -33,7 +33,7 @@ export function StatTile({
       <dt className="flex items-start gap-1 text-sm text-ink-2">
         {to ? (
           <>
-            <Link to={to} className="min-w-0 flex-1 after:absolute after:inset-0 after:rounded-card">
+            <Link to={to} className="-my-3 min-w-0 flex-1 py-3 after:absolute after:inset-0 after:rounded-card">
               {label}
             </Link>
             <ChevronRight size={16} aria-hidden className="mt-0.5 shrink-0 text-ink-3" />

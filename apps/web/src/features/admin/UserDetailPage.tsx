@@ -199,14 +199,9 @@ function UserBody({
                 rows={[
                   [
                     t('admin.col.family'),
-                    <Link
-                      key="family"
-                      to="/admin/families/$familyId"
-                      params={{ familyId: f.id }}
-                      className="font-semibold text-primary underline-offset-2 hover:underline"
-                    >
+                    <span key="family" className="font-semibold">
                       {f.name}
-                    </Link>,
+                    </span>,
                   ],
                   [t('admin.col.role'), u.role ? t(`family.role.${u.role}`) : '—'],
                   [
