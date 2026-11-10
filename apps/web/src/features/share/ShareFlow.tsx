@@ -26,6 +26,10 @@ import { StepIndicator } from './StepIndicator'
 
 const QrCode = lazy(async () => ({ default: (await import('~/components/ui/QrCode')).QrCode }))
 const EXPIRIES: ShareExpiry[] = ['1h', '24h', '7d']
+/** Tablet and laptop: the actions end the card on the right instead of a full-width bar. */
+const ACTIONS = 'md:border-t md:border-line md:pt-6'
+const ROW = 'flex flex-col gap-2 md:flex-row md:items-center md:justify-end md:gap-3'
+const MAIN = 'md:w-auto md:min-w-60'
 
 /** Share with a doctor (01 §9, 02 §6.13): pick records → summary and expiry → link + QR. */
 export function ShareFlow({
@@ -107,7 +111,8 @@ export function ShareFlow({
   return (
     <>
       <AppBar title={t('share.title', { name: member.data?.name ?? '' })} onBack={step === 3 ? undefined : back} />
-      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:px-8">
+      {/* phone: full width; tablet and laptop: one centred card so rows and buttons don't stretch */}
+      <div className="w-full space-y-5 px-4 py-4 md:mx-auto md:my-8 md:max-w-3xl md:space-y-6 md:rounded-panel md:border md:border-line md:bg-surface md:p-8">
         <StepIndicator step={step} labels={[t('share.step.records'), t('share.step.summary'), t('share.step.link')]} />
         {step === 1 ? (
           list.isPending ? (
@@ -190,10 +195,12 @@ export function ShareFlow({
                 })}
               </ul>
               <StickyActionsSpacer />
-              <StickyActions>
-                <Button block disabled={!sel.length} onClick={() => setStep(2)}>
-                  {t('share.next', { n: sel.length })}
-                </Button>
+              <StickyActions className={ACTIONS}>
+                <div className={ROW}>
+                  <Button block className={MAIN} disabled={!sel.length} onClick={() => setStep(2)}>
+                    {t('share.next', { n: sel.length })}
+                  </Button>
+                </div>
               </StickyActions>
             </>
           )
@@ -232,77 +239,100 @@ export function ShareFlow({
               <p className="text-sm text-ink-2">{t('share.expiryHint')}</p>
             </fieldset>
             <StickyActionsSpacer />
-            <StickyActions>
-              <Button block loading={busy} loadingLabel={t('share.creating')} onClick={() => void create()}>
-                {t('share.create')}
-              </Button>
+            <StickyActions className={ACTIONS}>
+              <div className={ROW}>
+                {/* phones go back with the top bar; on a wide screen the way back sits beside the next step */}
+                <Button variant="ghost" className="hidden md:inline-flex" onClick={() => setStep(1)}>
+                  {t('action.back')}
+                </Button>
+                <Button
+                  block
+                  className={MAIN}
+                  loading={busy}
+                  loadingLabel={t('share.creating')}
+                  onClick={() => void create()}
+                >
+                  {t('share.create')}
+                </Button>
+              </div>
             </StickyActions>
           </>
         ) : null}
         {step === 3 && made && expiresAt ? (
           <>
-            <div className="flex flex-col items-center gap-3 text-center">
-              <h2 className="font-heading text-lg font-semibold">{t('share.ready')}</h2>
-              <p className="text-ink-2">{t('share.scanHint')}</p>
-              <Suspense fallback={<Skeleton className="size-[260px] rounded-card" />}>
-                <QrCode value={made.url} size={260} label={t('share.qrLabel')} />
-              </Suspense>
-              <p className="text-sm font-medium text-ink-2">
-                {t('share.expiresAt', {
-                  time: `${formatDate(expiresAt, locale, 'dayMonth')}, ${formatTime(expiresAt, locale)}`,
-                })}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="share-url" className="font-medium">
-                {t('share.link')}
-              </label>
-              <input
-                id="share-url"
-                readOnly
-                value={made.url}
-                onFocus={(e) => e.currentTarget.select()}
-                className="block min-h-12 w-full rounded-input border border-line-strong bg-sunken px-3 text-sm text-ink"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant="secondary"
-                  icon={<Copy size={20} aria-hidden />}
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(made.url)
-                      toast.success(t('share.copied'))
-                    } catch {
-                      toast.error(t('share.copyFailed'))
-                    }
-                  }}
-                >
-                  {t('share.copy')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  icon={<Share2 size={20} aria-hidden />}
-                  onClick={async () => {
-                    if (!navigator.share) {
-                      await navigator.clipboard?.writeText(made.url).catch(() => {})
-                      toast.success(t('share.copied'))
-                      return
-                    }
-                    await navigator
-                      .share({ title: t('share.shareTitle', { name: member.data?.name ?? '' }), url: made.url })
-                      .catch(() => {})
-                  }}
-                >
-                  {t('share.send')}
-                </Button>
+            {/* phone: one centred column; wide screens: the code on the left, the link on the right */}
+            <div className="space-y-5 md:grid md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-8 md:gap-y-5 md:space-y-0">
+              <div className="space-y-2 text-center md:col-start-2 md:row-start-1 md:self-end md:text-left">
+                <h2 className="font-heading text-lg font-semibold md:text-xl">{t('share.ready')}</h2>
+                <p className="text-ink-2">{t('share.scanHint')}</p>
               </div>
-              {made.share.includeSummary ? <p className="text-sm text-ink-2">{t('share.summaryPending')}</p> : null}
+              <div className="flex flex-col items-center gap-3 md:col-start-1 md:row-span-2 md:row-start-1 md:rounded-card md:border md:border-line md:p-4">
+                <Suspense fallback={<Skeleton className="size-[260px] rounded-card" />}>
+                  <QrCode value={made.url} size={260} label={t('share.qrLabel')} />
+                </Suspense>
+                <p className="text-center text-sm font-medium text-ink-2">
+                  {t('share.expiresAt', {
+                    time: `${formatDate(expiresAt, locale, 'dayMonth')}, ${formatTime(expiresAt, locale)}`,
+                  })}
+                </p>
+              </div>
+              <div className="space-y-2 md:col-start-2">
+                <label htmlFor="share-url" className="font-medium">
+                  {t('share.link')}
+                </label>
+                <input
+                  id="share-url"
+                  readOnly
+                  value={made.url}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="block min-h-12 w-full rounded-input border border-line-strong bg-sunken px-3 text-sm text-ink"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant="secondary"
+                    icon={<Copy size={20} aria-hidden />}
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(made.url)
+                        toast.success(t('share.copied'))
+                      } catch {
+                        toast.error(t('share.copyFailed'))
+                      }
+                    }}
+                  >
+                    {t('share.copy')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    icon={<Share2 size={20} aria-hidden />}
+                    onClick={async () => {
+                      if (!navigator.share) {
+                        await navigator.clipboard?.writeText(made.url).catch(() => {})
+                        toast.success(t('share.copied'))
+                        return
+                      }
+                      await navigator
+                        .share({ title: t('share.shareTitle', { name: member.data?.name ?? '' }), url: made.url })
+                        .catch(() => {})
+                    }}
+                  >
+                    {t('share.send')}
+                  </Button>
+                </div>
+                {made.share.includeSummary ? <p className="text-sm text-ink-2">{t('share.summaryPending')}</p> : null}
+              </div>
             </div>
             <StickyActionsSpacer />
-            <StickyActions>
-              <Button block onClick={() => void navigate({ to: '/app/family/$memberId', params: { memberId } })}>
-                {t('share.done')}
-              </Button>
+            <StickyActions className={ACTIONS}>
+              <div className={ROW}>
+                <Button
+                  block
+                  className={MAIN}
+                  onClick={() => void navigate({ to: '/app/family/$memberId', params: { memberId } })}
+                >
+                  {t('share.done')}
+                </Button>
+              </div>
             </StickyActions>
           </>
         ) : null}
