@@ -1,6 +1,8 @@
+import { formatTaka } from '@jotno/shared/format'
 import type { DrugDto } from '@jotno/shared/types/records'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
+import { useI18n } from '~/i18n/context'
 import { api } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { inputClass } from './Field'
@@ -33,6 +35,7 @@ export function DrugAutocomplete({
   error?: string | undefined
 }) {
   const id = useId()
+  const { locale } = useI18n()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const [q, setQ] = useState(value)
@@ -141,6 +144,7 @@ export function DrugAutocomplete({
                 {d.genericName}
                 {d.form ? ` · ${d.form}` : ''}
                 {shortMaker(d.manufacturer) ? ` · ${shortMaker(d.manufacturer)}` : ''}
+                {d.unitPrice ? ` · ${formatTaka(d.unitPrice, locale)}` : ''}
               </span>
             </div>
           ))}

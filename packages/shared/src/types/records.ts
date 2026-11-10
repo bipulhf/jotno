@@ -124,6 +124,10 @@ export type DrugDto = {
   strength: string | null
   form: string | null
   manufacturer?: string | null
+  /** Price of one unit (tablet, bottle) in BDT, when known. */
+  unitPrice?: number | null
+  /** Pack sizes and prices as the source writes them. */
+  packageInfo?: string | null
 }
 
 export type UsageDto = {

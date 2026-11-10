@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { allowedEdits, matchDrug } from '../src/services/drug-match'
-import { searchDrugs } from '../src/services/drugs'
+import { drugLookup, leafletOf, searchDrugs } from '../src/services/drugs'
 import { resetAll } from './helpers'
 
 beforeAll(async () => {
@@ -59,5 +59,39 @@ describe('close medicine name matching', () => {
   test('the medicine search box finds a brand typed with a typo', async () => {
     expect((await searchDrugs('seklo')).map((d) => d.brandName)).toContain('Seclo')
     expect((await searchDrugs('osartill')).map((d) => d.brandName)).toContain('Osartil')
+  })
+
+  test('search results carry price and pack info when the source has them', async () => {
+    const [napa] = await searchDrugs('napa', 1)
+    expect(napa).toHaveProperty('unitPrice')
+    expect(napa).toHaveProperty('packageInfo')
+  })
+})
+
+describe('chat medicine lookup', () => {
+  test('the leaflet keeps only the sections the chat may quote, trimmed, dosage falling back to Dosage', () => {
+    const long = `${'Take with water. '.repeat(60)}End.`
+    const l = leafletOf('Proton pump inhibitors', [
+      { title: 'Indications', body: 'Ulcers.' },
+      { title: 'Pharmacology', body: 'Not quoted.' },
+      { title: 'Dosage', body: long },
+      { title: 'Side Effects', body: 'Headache.' },
+    ])
+    expect(l).toMatchObject({
+      therapeuticClass: 'Proton pump inhibitors',
+      indications: 'Ulcers.',
+      sideEffects: 'Headache.',
+      contraindications: null,
+      precautions: null,
+    })
+    expect(l.dosage?.length).toBeLessThanOrEqual(602)
+    expect(l.dosage?.endsWith('…')).toBe(true)
+    expect(JSON.stringify(l)).not.toContain('Not quoted')
+  })
+
+  test('the lookup always carries the not-advice note', async () => {
+    const r = await drugLookup('seclo')
+    expect(r.drugs[0]?.brandName).toBe('Seclo')
+    expect(r.note).toMatch(/doctor or pharmacist/)
   })
 })

@@ -21,7 +21,7 @@ import { visibleRecordsWhere } from '../authz/records'
 import { db } from '../db'
 import { notFound } from '../http/errors'
 import { ACTION_TOOLS, isActionTool, proposeAction } from './chat-actions'
-import { searchDrugs } from './drugs'
+import { drugLookup } from './drugs'
 import { labSeries as seriesFor } from './labs'
 import { getRecordDetail } from './record-queries'
 import { searchRecords } from './search'
@@ -450,9 +450,11 @@ const TOOLS = {
     },
   }),
   drug_lookup: tool({
-    description: 'Drug database lookup (brand → generic, strength, form). Empty when unknown.',
+    description:
+      'Medicine database lookup: brand → generic, strength, form, price, and the general leaflet information ' +
+      '(class, uses, usual dosage, side effects, contraindications, precautions). Empty when unknown.',
     args: z.object({ name: z.string().min(1).max(60) }),
-    run: async (_ctx, a) => ({ drugs: await searchDrugs(a.name, 5) }),
+    run: async (_ctx, a) => drugLookup(a.name),
   }),
   show_lab_chart: tool({
     description: 'Show an inline trend chart of a lab test for a member in the answer.',
