@@ -1,49 +1,98 @@
-# Jotno (যত্ন) — build pack for Claude Code
+# Jotno (যত্ন)
 
-This folder is the complete specification for Jotno plus everything Claude Code needs to build it on its own, phase by phase, with tests.
+A mobile-first PWA where Bangladeshi families store, review and search their medical records — prescriptions, test reports, bills, pharmacy medicines — and ask questions about them in Bangla or English.
+
+Bun monorepo:
 
 ```
-CLAUDE.md               ← rules Claude Code loads automatically
-KICKOFF_PROMPT.md       ← what you paste into Claude Code
-docs/01-product-spec.md ← every feature and rule
-docs/02-ux-design.md    ← design system + every screen (mobile first)
-docs/03-architecture.md ← stack, security, PWA, jobs
-docs/04-data-model.md   ← database tables
-docs/05-ai-pipeline.md  ← OpenAI extraction, search, Claude chat, fake providers
-docs/06-testing.md      ← unit / API / e2e / UX screenshot / Lighthouse gates
-docs/07-phases.md       ← phases 0–9 with acceptance criteria
-docs/08-deployment.md   ← VPS + R2 deployment, step by step
-docs/PROGRESS.md        ← Claude Code's progress log (it fills this in)
-docs/DECISIONS.md       ← decisions log
-docs/assets/            ← logo + PWA icons
-docs/seed/              ← EPI schedule, lab test catalog, drug sample, drug classes
+apps/web        TanStack Start + React 19 + Tailwind v4 (the PWA)
+apps/api        Hono API + background worker
+packages/shared zod schemas, types and formatting shared by web and api
+packages/db     Drizzle schema, migrations, reference-data seeding
+packages/ai     extraction, search, chat and summary providers (live + fake)
+e2e             Playwright tests
+infra           Docker, nginx and backup files for production
+docs            spec, design, architecture, progress and decisions
 ```
 
-## How to start the build (one action per step)
+## Requirements
 
-### On your computer (or better: a spare VM)
+- [Bun](https://bun.sh) 1.3 or newer
+- Docker (with Compose), running
 
-1. Install **Docker** (Docker Desktop on Mac/Windows, Docker Engine on Linux).
-2. Start Docker and leave it running.
-3. Install **Bun**: `curl -fsSL https://bun.sh/install | bash`
-4. Close and reopen your terminal.
-5. Check Bun: `bun --version`
-6. Install **Node.js 22 LTS** if you don't have it (needed for some tooling): from nodejs.org.
-7. Install **Claude Code**: `npm install -g @anthropic-ai/claude-code`
-8. Create an empty folder for the project, e.g. `mkdir ~/jotno`
-9. Unzip this pack into it so `CLAUDE.md` sits at `~/jotno/CLAUDE.md`.
-10. Go into the folder: `cd ~/jotno`
-11. Create a git repo: `git init`
-12. Start Claude Code: `claude`
-13. Log in if asked.
-14. Press **Shift+Tab** until the mode indicator shows **auto** mode (it approves safe actions without asking you). See https://code.claude.com/docs/en/permission-modes if your version differs.
-15. Open `KICKOFF_PROMPT.md`, copy the **first message**, paste it into Claude Code, press Enter.
-16. When Claude Code has started working, paste the **/goal** line from `KICKOFF_PROMPT.md` and press Enter.
-17. Leave it running. Type `/goal` (no arguments) any time to see progress, or open `docs/PROGRESS.md`.
+## Run locally
 
-### Good to know
+```sh
+bun install
+bun run dev
+```
 
-- The build is long (many hours of agent work across 10 phases) and uses a lot of your Claude usage. If you hit a usage limit, the goal pauses and resumes when your limit resets, or resume later with the steps in `KICKOFF_PROMPT.md` §3.
-- No API keys are needed to build and test: OpenAI/Anthropic are replaced by deterministic fake providers in tests. You only need real keys for production.
-- Auto mode is safest when the project runs in its own VM or container, away from your other projects and credentials.
-- When the build finishes, follow `docs/08-deployment.md`, and complete the "Before launch" checklist in `docs/PROGRESS.md`.
+`bun run dev` starts Postgres, a local S3 (SeaweedFS) and a mail catcher (Mailpit) in Docker, applies migrations, seeds reference data, then runs the API (with watch), the worker and the web app (Vite HMR).
+
+- App: http://localhost:3000
+- API: http://localhost:3001/api/health
+- Caught emails: http://localhost:58025
+
+There are no demo accounts: sign up with any 11-digit `01…` mobile number. AI and push run on built-in stand-ins (`AI_PROVIDER=fake`, `PUSH_MODE=sink`), so no API keys are needed.
+
+### Platform admin
+
+```sh
+PLATFORM_ADMIN_PHONE=01700000000 PLATFORM_ADMIN_PASSWORD='choose-a-strong-one' bun run admin:ensure
+```
+
+Then log in with that number and open `/admin`.
+
+### Real AI and push
+
+Copy `.env.example` to `.env` and fill in:
+
+- AI: `AI_PROVIDER=live`, `OPENAI_API_KEY`, `OPENAI_EXTRACTION_MODEL`, `OPENAI_SMALL_MODEL`, `ANTHROPIC_API_KEY`
+- Push: `PUSH_MODE=webpush` and the `VAPID_*` keys
+
+Live AI and real push have not been exercised yet; see "Known limitations" in `docs/PROGRESS.md`.
+
+### Production-like stack on your machine
+
+The production containers, with local S3 and mail standing in for Cloudflare R2 and SMTP:
+
+```sh
+cp infra/prodlike.env .env.production
+docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.prodlike.yml --env-file .env.production up -d --build
+```
+
+App at http://localhost:3000. For a real server, follow `docs/08-deployment.md`.
+
+## Commands
+
+| Command                                      | What it does                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| `bun run dev`                                | Local dev stack (above)                                                           |
+| `bun run verify`                             | Typecheck, lint, contrast, unit, web, API and e2e tests — the full gate           |
+| `bun run typecheck` / `bun run lint`         | TypeScript / Biome                                                                |
+| `bun run test:unit`                          | Unit tests (`packages/*`, `apps/api/src`)                                         |
+| `bun run test:web`                           | Web component tests                                                               |
+| `bun run test:api`                           | API integration tests (starts its own test database)                              |
+| `bun run test:e2e`                           | Playwright e2e across mobile-chrome, mobile-safari, desktop-chrome, small-android |
+| `bun run ux:shots`                           | Screenshots of every screen for UX review                                         |
+| `bun run lhci`                               | Lighthouse CI with the project thresholds                                         |
+| `bun run build`                              | Production build of web and API                                                   |
+| `bun run db:generate` / `bun run db:migrate` | Generate / apply Drizzle migrations                                               |
+| `bun run db:seed:reference`                  | Seed EPI schedule, lab catalog, drug sample                                       |
+| `bun run admin:ensure`                       | Create or update the platform admin                                               |
+
+## Docs
+
+- `docs/01-product-spec.md` — features and rules (source of truth)
+- `docs/02-ux-design.md` — design system and screens
+- `docs/03-architecture.md` — stack, security, PWA, jobs
+- `docs/04-data-model.md` — tables
+- `docs/05-ai-pipeline.md` — extraction, search, chat, fake providers
+- `docs/06-testing.md` — test layers and gates
+- `docs/07-phases.md` — build phases
+- `docs/08-deployment.md` — VPS + R2 deployment
+- `docs/PROGRESS.md` — status, test counts, known limitations, "Before launch" checklist
+- `docs/DECISIONS.md` — decisions log
+- `docs/glossary-bn.md` — Bangla terms used across the app
+
+This repository was built phase by phase from the spec with Claude Code; `CLAUDE.md` and `KICKOFF_PROMPT.md` hold the build instructions.
