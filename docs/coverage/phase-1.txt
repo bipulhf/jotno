@@ -1,0 +1,27 @@
+Coverage — phase 1 — 2026-11-09T09:34:19.238Z
+
+packages/shared: 100.0% lines (464/464) PASS
+  packages/shared/src/clock.ts                                            100.0%  (18/18)
+  packages/shared/src/dates.ts                                            100.0%  (82/82)
+  packages/shared/src/digits.ts                                           100.0%  (7/7)
+  packages/shared/src/env.ts                                              100.0%  (55/55)
+  packages/shared/src/errors.ts                                           100.0%  (42/42)
+  packages/shared/src/format.ts                                           100.0%  (96/96)
+  packages/shared/src/phone.ts                                            100.0%  (28/28)
+  packages/shared/src/schemas/auth.ts                                     100.0%  (42/42)
+  packages/shared/src/schemas/common.ts                                   100.0%  (18/18)
+  packages/shared/src/schemas/family.ts                                   100.0%  (76/76)
+
+apps/api/src/{authz,services}: 95.7% lines (743/776) PASS
+  apps/api/src/authz/actor.ts                                             100.0%  (32/32)
+  apps/api/src/authz/guards.ts                                             90.6%  (29/32)
+  apps/api/src/services/accounts.ts                                        96.8%  (211/218)
+  apps/api/src/services/family.ts                                          97.0%  (191/197)
+  apps/api/src/services/invitations.ts                                     99.2%  (126/127)
+  apps/api/src/services/mailer.ts                                          90.2%  (37/41)
+  apps/api/src/services/member-dto.ts                                     100.0%  (24/24)
+  apps/api/src/services/member-move.ts                                     58.3%  (14/24)
+  apps/api/src/services/plans.ts                                          100.0%  (25/25)
+  apps/api/src/services/platform-admin.ts                                  95.1%  (39/41)
+  apps/api/src/services/security-events.ts                                100.0%  (15/15)
+

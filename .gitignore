@@ -18,3 +18,4 @@ e2e/ux-shots/**/index.html
 *.tsbuildinfo
 apps/web/public/sw.js
 apps/web/src/routeTree.gen.ts.bak
+!docs/coverage/
