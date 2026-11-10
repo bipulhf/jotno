@@ -50,6 +50,20 @@ describe('close medicine name matching', () => {
     expect(r.suggestions.some((d) => d.brandName === 'Seclo')).toBe(true)
   })
 
+  test('strengths written the way doctors write them pick the right product', async () => {
+    const extra = await line('NAPA EXTRA 500/65', 'NAPA EXTRA 500/65', null)
+    expect(extra.match?.brandName).toBe('Napa Extra')
+    const napa = await line('NAPA 500', 'NAPA 500', null)
+    expect(napa.match).toMatchObject({ brandName: 'Napa', strength: '500 mg' })
+    expect(napa.close).toBe(false)
+  })
+
+  test('a brand with several strengths and none written is picked but marked to check', async () => {
+    const r = await line('Napa', 'Napa', null)
+    expect(r.match?.brandName).toBe('Napa')
+    expect(r.close).toBe(true)
+  })
+
   test('very short names get no letter slack', () => {
     expect(allowedEdits(3)).toBe(0)
     expect(allowedEdits(5)).toBe(1)

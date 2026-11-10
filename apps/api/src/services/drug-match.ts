@@ -1,4 +1,4 @@
-import { normalizeDrugText, sameStrength } from '@jotno/shared/rx/tables'
+import { numbersAgree, parseMedicineName, strengthNumbers } from '@jotno/shared/rx/tables'
 import type { DrugSuggestion } from '@jotno/shared/types/review'
 import { sql } from '../db'
 
@@ -36,9 +36,11 @@ const sameGeneric = (a: string | null, b: string | null) => {
  * - trigram similarity of brand names, aliases (and generic names when there is no brand);
  * - edit distance, so a brand misread by a letter or two (handwriting, OCR) still matches;
  * - the brand found inside a longer line ("Napa Extra 500 Square").
- * A strong trigram match with an agreeing strength is picked as before. A close match is picked only when it
- * clearly beats the next product and the strength or generic name agrees, and it is marked `close` so the
- * user is asked to check it.
+ * Strengths are compared as the numbers written ("5/20MG" fits "5 mg+20 mg", not "5 mg+40 mg"), counting a
+ * number that is part of the brand ("Mixtard 30"). A strong name match whose strength fits is picked; it is
+ * marked `close` (the user is asked to check) when more than one strength or form of the brand still fits.
+ * A close name match is picked only when it clearly beats the next product and the strength or generic name
+ * agrees, and it is always marked `close`.
  */
 export async function matchDrug(m: {
   brand: string | null
@@ -46,10 +48,13 @@ export async function matchDrug(m: {
   genericGuess: string | null
   strength: string | null
 }): Promise<{ match: DrugSuggestion | null; suggestions: DrugSuggestion[]; close: boolean }> {
-  const base = normalizeDrugText(m.brand ?? m.rawText)
-  const q = base.name.slice(0, 120)
-  const strength = m.strength ?? base.strength
+  const line = parseMedicineName(m.brand ?? m.rawText)
+  const q = line.name.slice(0, 120)
+  // the strength read by the AI when there is one, else the numbers written on the line
+  const written = m.strength ? strengthNumbers(m.strength) : line.numbers
   if (q.length < 2) return { match: null, suggestions: [], close: false }
+  // the brand alone, and with the number written after it for brands that carry one ("mixtard 30")
+  const wholes = [...new Set([q, line.nameWithNumber?.slice(0, 120)].filter((w): w is string => Boolean(w)))]
   const useGeneric = !m.brand && m.genericGuess ? m.genericGuess.toLowerCase() : null
   // the brand may be followed by other words on the line ("napa extra square"): also try its first 1-3 words
   const words = q.split(' ')
@@ -57,7 +62,7 @@ export async function matchDrug(m: {
     .filter((n) => n < words.length)
     .map((n) => ({ text: words.slice(0, n).join(' '), weight: Math.min(0.9, 0.65 + 0.1 * n) }))
     .filter((p) => p.text.length >= 3)
-  const phrases = [{ text: q, weight: 1 }, ...parts]
+  const phrases = [...wholes.map((text) => ({ text, weight: 1 })), ...parts]
   const s = sql()
   const or = (list: ReturnType<typeof s>[]) => list.reduce((a, b) => s`${a} or ${b}`)
   // candidates through the indexes only: trigram GIN for names and phrases, a small alias set, and for the
@@ -77,7 +82,7 @@ export async function matchDrug(m: {
   const rows = await s<Row[]>`
     with hits as (
       select id from drugs where ${or(phrases.map((p) => s`lower(brand_name) % ${p.text}`))}
-        or lower(brand_name) = ${q}
+        or lower(brand_name) = any(${wholes}::text[])
       ${useGeneric ? s`or lower(generic_name) % ${useGeneric}` : s``}
       union
       select id from drugs
@@ -95,11 +100,11 @@ export async function matchDrug(m: {
     ), scored as (
       select d.id, d.brand_name, d.generic_name, d.strength, d.form,
         greatest(
-          similarity(lower(d.brand_name), ${q}),
+          ${wholes.map((w) => s`similarity(lower(d.brand_name), ${w})`).reduce((a, b) => s`${a}, ${b}`)},
           coalesce((select max(similarity(lower(a), ${q})) from unnest(d.aliases) a), 0),
           ${useGeneric ? s`similarity(lower(d.generic_name), ${useGeneric})` : s`0`}
         )::float as trigram,
-        greatest(0 ${editScore(q, 1)})::float as full_close,
+        greatest(0 ${wholes.map((w) => editScore(w, 1)).reduce((a, b) => s`${a} ${b}`, s``)})::float as full_close,
         greatest(0 ${parts.map((p) => s`, similarity(lower(d.brand_name), ${p.text}) * ${p.weight} ${editScore(p.text, p.weight)}`).reduce((x, y) => s`${x} ${y}`, s``)})::float as part_close
       from drugs d join hits using (id)
     )
@@ -118,11 +123,16 @@ export async function matchDrug(m: {
     trigram: r.trigram,
     whole: Math.max(r.trigram, r.full_close),
   }))
-  // ties go to the product whose generic name and strength agree with what the paper says
+  // what the paper says: the numbers fit this product's strength (and any number in its brand), the form fits
+  const fits = (d: (typeof all)[number]): boolean | null =>
+    written.length ? numbersAgree(written, [...strengthNumbers(d.brandName), ...strengthNumbers(d.strength)]) : null
+  const formFits = (d: (typeof all)[number]) => !line.form || !d.form || d.form.includes(line.form)
+  // ties go to the product whose generic name, strength and form agree with the paper
   const rank = (d: (typeof all)[number]) =>
     d.score +
     (sameGeneric(m.genericGuess, d.genericName) ? 0.1 : 0) +
-    (strength && d.strength && sameStrength(strength, d.strength) ? 0.03 : 0)
+    (fits(d) ? 0.05 : 0) +
+    (line.form && formFits(d) ? 0.02 : 0)
   all.sort((a, b) => rank(b) - rank(a) || b.trigram - a.trigram)
   // one entry per brand (the register lists each plant and strength separately); the best variant first
   const seen = new Set<string>()
@@ -135,12 +145,19 @@ export async function matchDrug(m: {
   const strip = ({ trigram: _t, whole: _w, ...d }: (typeof unique)[number]): DrugSuggestion => d
   const suggestions = unique.slice(0, 3).map(strip)
   const top = unique[0]
-  if (!top || !sameStrength(strength, top.strength)) return { match: null, suggestions, close: false }
-  if (top.trigram >= 0.75) return { match: strip(top), suggestions, close: false }
+  if (!top || fits(top) === false) return { match: null, suggestions, close: false }
+  // more than one strength or form of this brand still fits: pick the best, but ask the user to check
+  const brand = top.brandName.toLowerCase()
+  const variants = new Set(
+    all
+      .filter((d) => d.brandName.toLowerCase() === brand && fits(d) !== false && formFits(d))
+      .map((d) => `${d.strength ?? ''}|${d.form ?? ''}`),
+  )
+  if (top.trigram >= 0.75) return { match: strip(top), suggestions, close: variants.size > 1 }
   // a close match must stand out from the next different product, and something besides the name must agree
   const next = unique[1]
   const clearLead = !next || rank(top) - rank(next) >= 0.08
-  const backedUp = Boolean(strength && top.strength) || sameGeneric(m.genericGuess, top.genericName)
+  const backedUp = fits(top) === true || sameGeneric(m.genericGuess, top.genericName)
   // a brand found only in part of the line ("Napa" in "Napa Extra") is suggested, never picked
   if (top.whole >= 0.7 && clearLead && backedUp) return { match: strip(top), suggestions, close: true }
   return { match: null, suggestions, close: false }

@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { checkAllergies, genericParts } from './allergy'
-import { formFromWord, normalizeDrugText, sameStrength, timingFromText } from './tables'
+import {
+  formFromWord,
+  normalizeDrugText,
+  numbersAgree,
+  parseMedicineName,
+  sameStrength,
+  strengthNumbers,
+  timingFromText,
+} from './tables'
 
 describe('form words', () => {
   test.each([
@@ -87,4 +95,38 @@ describe('allergy check', () => {
       'amoxicillin',
       'clavulanic acid',
     ]))
+})
+
+describe('parseMedicineName (lines as doctors write them)', () => {
+  test.each([
+    ['MIXTARD-30', 'mixtard', 'mixtard 30', [30]],
+    ['ERTUMET 2.5/500', 'ertumet', 'ertumet 2.5', [2.5, 500]],
+    ['ABECAB 5/20MG', 'abecab', 'abecab 5', [5, 20]],
+    ['REELIFE DS 25+10MG', 'reelife ds', 'reelife ds 25', [25, 10]],
+    ['DECAREN 100 MG', 'decaren', 'decaren 100', [100]],
+    ['MIXTARD 30/70 U100', 'mixtard', 'mixtard 30', [30, 70, 100]],
+    ['Levocar 330', 'levocar', 'levocar 330', [330]],
+    ['CARDI-Q 50', 'cardi-q', 'cardi-q 50', [50]],
+    ['Napa Extra', 'napa extra', null, []],
+    ['Syp. Napa 120 mg/5 ml', 'napa', 'napa 120', [120, 5]],
+  ])('%s', (raw, name, nameWithNumber, numbers) => {
+    expect(parseMedicineName(raw)).toMatchObject({ name, nameWithNumber, numbers })
+  })
+  test('dose patterns and durations are not strengths', () => {
+    expect(parseMedicineName('Tab. Seclo 20 mg ১+০+১ খাবারের আগে — ১৪ দিন')).toEqual({
+      name: 'seclo',
+      nameWithNumber: 'seclo 20',
+      numbers: [20],
+      form: 'tablet',
+    })
+    expect(parseMedicineName('Tab. Napa 500 mg 1+1+1 — 3 days').numbers).toEqual([500])
+  })
+  test('written numbers fit a strength in order', () => {
+    expect(strengthNumbers('30%+70% in 100 IU/ml')).toEqual([30, 70, 100])
+    expect(numbersAgree([5, 50], strengthNumbers('5 mg+50 mg'))).toBe(true)
+    expect(numbersAgree([5, 50], strengthNumbers('5 mg+25 mg'))).toBe(false)
+    expect(numbersAgree([30, 70, 100], [30, ...strengthNumbers('30%+70% in 100 IU/ml')])).toBe(true)
+    expect(numbersAgree([30, 70, 100], [30, ...strengthNumbers('30%+70% in 40 IU/ml')])).toBe(false)
+    expect(numbersAgree([330], strengthNumbers('500 mg/5 ml'))).toBe(false)
+  })
 })
