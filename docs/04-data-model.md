@@ -144,7 +144,9 @@ Index `(member_id, test_id, measured_on)`.
 
 ## Reference data (seeded; editable in admin)
 
-**drugs**: id, brand_name, generic_name, strength, form, manufacturer null, aliases text[] (incl. Bangla spellings), verified bool, source text. Indexes: trigram on `brand_name`, `generic_name`, GIN on aliases. Seed from `docs/seed/drugs-bd-sample.csv`; importer accepts the same columns.
+**drugs**: id, brand_name, generic_name, strength, form, manufacturer null, aliases text[] (incl. Bangla spellings), verified bool, source text (`drugx`, `admin`, `csv-import`; older data `dgda`, `sample-unverified`), registration_no null (DGDA only), external_id null unique (DrugX brand id), generic_ref → drug_generics null, unit_price numeric null (BDT per unit), package_info text null, in_production bool null. Indexes: trigram on `brand_name`, `generic_name`, GIN on aliases, (first letter, length) of `brand_name` for close matching, unique `external_id`. Production and dev load the DrugX dataset (`bun run db:import:drugs:drugx <csv>`, see DECISIONS 2026-11-10); tests use `docs/seed/drugs-bd-sample.csv`; the admin CSV importer accepts the sample's columns.
+
+**drug_generics**: id, external_id unique (DrugX generic id), name, therapeutic_class null, sections jsonb `[{title, body}]` (monograph in source order: indications, dosage, side effects, …), monograph_url null, created_at, updated_at. One row per generic, shared by all its brands.
 
 **lab_tests**: id, code (slug, unique), name_en, name_bn, category, aliases text[], canonical_unit, conversions jsonb `[{from: "mg/dL", factor: 0.0555, offset: 0}]` (value_canonical = value × factor + offset), value_type enum(numeric, qualitative). Seed from `docs/seed/lab-tests.json`.
 
