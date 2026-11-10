@@ -2141,7 +2141,8 @@
         "records": "Every record in one place",
         "reminders": "Medicine and visit reminders",
         "share": "Doctor links and emergency QR card",
-        "offline": "Works offline, with app lock"
+        "offline": "Works offline, with app lock",
+        "offlineBasic": "Works offline"
       },
       "startFree": "Start free",
       "choose": "Get {plan}",

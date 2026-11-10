@@ -9,7 +9,11 @@ import { cn } from '~/lib/cn'
 export type Billing = 'month' | 'year'
 
 const TONES = ['bg-surface border border-line', 'bg-lilac text-on-accent', 'bg-sun text-on-accent'] as const
-const COMMON = ['records', 'reminders', 'share', 'offline'] as const
+// Free leaves out doctor links, the emergency QR card and app lock
+const FEATURES = {
+  free: ['records', 'reminders', 'offlineBasic'],
+  paid: ['records', 'reminders', 'share', 'offline'],
+} as const
 
 /** Months of the monthly price saved by paying for a year at once (0 when there is no saving). */
 export function monthsSaved(p: Pick<PublicPlanDto, 'priceMonthBdt' | 'priceYearBdt'>): number {
@@ -65,7 +69,7 @@ export function PlanCard({ plan, billing, index }: { plan: PublicPlanDto; billin
             : t('site.pricing.paidNote')}
       </p>
       <ul className="mt-6 space-y-3 border-t border-current/15 pt-6">
-        {[...limits, ...COMMON.map((c) => t(`site.pricing.common.${c}`))].map((line) => (
+        {[...limits, ...FEATURES[free ? 'free' : 'paid'].map((c) => t(`site.pricing.common.${c}`))].map((line) => (
           <li key={line} className="flex gap-3">
             <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
               <Check size={12} aria-hidden />

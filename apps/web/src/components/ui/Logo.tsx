@@ -1,5 +1,8 @@
 import { cn } from '~/lib/cn'
 
+/** Bump when the artwork changes: icon files keep their names and browsers cache them for a week. */
+export const LOGO_VERSION = 2
+
 export type LogoSize = 'sm' | 'md' | 'lg' | 'xl'
 
 const SIZE: Record<LogoSize, { className: string; src: 48 | 96 | 192; w: number; h: number }> = {
@@ -15,14 +18,14 @@ export function Logo({ size = 'md', className }: { size?: LogoSize; className?: 
   return (
     <>
       <img
-        src={`/icons/logo-${s.src}.webp`}
+        src={`/icons/logo-${s.src}.webp?v=${LOGO_VERSION}`}
         alt=""
         width={s.w}
         height={s.h}
         className={cn(s.className, 'dark:hidden', className)}
       />
       <img
-        src={`/icons/logo-dark-${s.src}.webp`}
+        src={`/icons/logo-dark-${s.src}.webp?v=${LOGO_VERSION}`}
         alt=""
         width={s.w}
         height={s.h}

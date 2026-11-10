@@ -128,8 +128,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title ?? 'Jotno', {
       body: data.body ?? '',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/badge-96.png',
+      icon: '/icons/icon-192.png?v=2',
+      badge: '/icons/badge-96.png?v=2',
       ...(data.tag ? { tag: data.tag } : {}),
       data: { url: data.url ?? '/app', extra: data.data ?? null, snoozeToken: data.snoozeToken ?? null },
       ...(data.actions ? { actions: data.actions } : {}),
