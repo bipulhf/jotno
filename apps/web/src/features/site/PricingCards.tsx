@@ -9,9 +9,9 @@ import { cn } from '~/lib/cn'
 export type Billing = 'month' | 'year'
 
 const TONES = ['bg-surface border border-line', 'bg-lilac text-on-accent', 'bg-sun text-on-accent'] as const
-// Free leaves out doctor links, the emergency QR card and app lock
+// Free has the emergency QR card; doctor links and app lock come with a paid plan
 const FEATURES = {
-  free: ['records', 'reminders', 'offlineBasic'],
+  free: ['records', 'reminders', 'qr', 'offlineBasic'],
   paid: ['records', 'reminders', 'share', 'offline'],
 } as const
 

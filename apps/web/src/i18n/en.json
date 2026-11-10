@@ -2272,7 +2272,8 @@
         "reminders": "Medicine and visit reminders",
         "share": "Doctor links and emergency QR card",
         "offline": "Works offline, with app lock",
-        "offlineBasic": "Works offline"
+        "offlineBasic": "Works offline",
+        "qr": "Emergency QR card"
       },
       "startFree": "Start free",
       "choose": "Get {plan}",
