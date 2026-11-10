@@ -12,9 +12,22 @@ const SIZE: Record<LogoSize, { className: string; src: 48 | 96 | 192; w: number;
   xl: { className: 'h-24 w-auto', src: 192, w: 80, h: 96 },
 }
 
-/** The Jotno mark, with a light-ink version for the dark theme. Decorative: pair it with the name. */
-export function Logo({ size = 'md', className }: { size?: LogoSize; className?: string }) {
+/**
+ * The Jotno mark, with a light-ink version for the dark theme. Decorative: pair it with the name.
+ * `inverse` is for marks sitting on the primary (ink) colour, which flips with the theme.
+ */
+export function Logo({
+  size = 'md',
+  className,
+  inverse = false,
+}: {
+  size?: LogoSize
+  className?: string
+  inverse?: boolean
+}) {
   const s = SIZE[size]
+  const onLight = inverse ? 'hidden dark:block' : 'dark:hidden'
+  const onDark = inverse ? 'dark:hidden' : 'hidden dark:block'
   return (
     <>
       <img
@@ -22,14 +35,14 @@ export function Logo({ size = 'md', className }: { size?: LogoSize; className?: 
         alt=""
         width={s.w}
         height={s.h}
-        className={cn(s.className, 'dark:hidden', className)}
+        className={cn(s.className, onLight, className)}
       />
       <img
         src={`/icons/logo-dark-${s.src}.webp?v=${LOGO_VERSION}`}
         alt=""
         width={s.w}
         height={s.h}
-        className={cn(s.className, 'hidden dark:block', className)}
+        className={cn(s.className, onDark, className)}
       />
     </>
   )

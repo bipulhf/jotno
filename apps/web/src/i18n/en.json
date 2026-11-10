@@ -327,7 +327,6 @@
     "sub": "Prescriptions, test reports and bills for everyone in the family, on your phone. Ask questions in Bangla or English.",
     "cta": "Create your family file",
     "privacy": "Only your family can see your records. You can export or delete everything at any time.",
-    "eyebrow": "Made for families in Bangladesh",
     "seeHow": "See how it works"
   },
   "legal": {
@@ -1932,7 +1931,9 @@
       "product": "Product",
       "company": "Help & policies",
       "prefs": "Preferences",
-      "top": "Back to top"
+      "top": "Back to top",
+      "account": "Your account",
+      "write": "Write to us"
     },
     "cta": {
       "title": "Get your family's file in order today",
@@ -1941,12 +1942,7 @@
     },
     "hero": {
       "remindValue": "8:00 am",
-      "remindMeta": "Napa Extra · Ammu",
-      "linkPill": "Doctor link",
-      "linkTitle": "Sent to Dr. Rahman",
-      "linkMeta": "Turns itself off when it expires",
-      "langValue": "বাংলা + English",
-      "langMeta": "Ask the way you speak"
+      "remindMeta": "Napa Extra · Ammu"
     },
     "mock": {
       "greeting": "Good morning, Nusrat",

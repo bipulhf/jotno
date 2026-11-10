@@ -27,18 +27,9 @@ export function Hero() {
       </div>
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-10 pb-16 md:px-6 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pt-20 lg:pb-24">
         <div className="space-y-7 text-center lg:text-left">
-          <div className="animate-enter">
-            <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 text-sm font-semibold text-ink shadow-soft backdrop-blur">
-              <span className="relative flex size-2">
-                <span className="animate-ping-soft absolute inline-flex size-full rounded-full bg-success" />
-                <span className="relative inline-flex size-2 rounded-full bg-success" />
-              </span>
-              {t('landing.eyebrow')}
-            </span>
-          </div>
           <h1
             className="animate-enter text-[2.15rem] leading-[1.15] font-semibold tracking-tight text-heading md:text-[3rem] xl:text-[3.6rem]"
-            style={{ '--i': 1 } as CSSProperties}
+            style={{ '--i': 0 } as CSSProperties}
           >
             {t('landing.headline')}
           </h1>
@@ -75,25 +66,6 @@ export function Hero() {
           </ul>
         </div>
         <div className="animate-enter relative" style={{ '--i': 2 } as CSSProperties}>
-          <div
-            aria-hidden
-            className="animate-float absolute top-24 -left-10 z-10 hidden w-40 rounded-sheet bg-surface p-3.5 shadow-float xl:block"
-            style={{ '--jt-tilt': '-4deg' } as CSSProperties}
-          >
-            <span className="inline-flex rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-on-accent">
-              {t('site.hero.linkPill')}
-            </span>
-            <p className="mt-2 text-sm font-semibold text-ink">{t('site.hero.linkTitle')}</p>
-            <p className="text-xs text-ink-2">{t('site.hero.linkMeta')}</p>
-          </div>
-          <div
-            aria-hidden
-            className="animate-float absolute -right-10 bottom-32 z-10 hidden w-40 rounded-sheet bg-peach p-3.5 text-on-accent shadow-float xl:block"
-            style={{ '--jt-tilt': '4deg', '--i': 1 } as CSSProperties}
-          >
-            <p className="font-heading text-lg leading-tight font-bold">{t('site.hero.langValue')}</p>
-            <p className="text-xs font-medium">{t('site.hero.langMeta')}</p>
-          </div>
           <HeroDemo />
         </div>
       </div>

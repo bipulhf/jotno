@@ -45,13 +45,6 @@ function ShowcasePanel() {
       <div className="relative mt-10 flex justify-center">
         <PhoneMock className="animate-enter" />
         <div
-          className="animate-float absolute top-10 left-0 w-52 rounded-sheet bg-surface p-4 text-ink shadow-float xl:left-6"
-          style={{ '--jt-tilt': '-3deg' } as CSSProperties}
-        >
-          <p className="text-sm font-semibold">{t('site.hero.linkTitle')}</p>
-          <p className="text-sm text-ink-2">{t('site.hero.linkMeta')}</p>
-        </div>
-        <div
           className="animate-float absolute right-0 bottom-16 w-48 rounded-sheet bg-sun p-4 shadow-float xl:right-6"
           style={{ '--jt-tilt': '3deg', '--i': 1 } as CSSProperties}
         >
