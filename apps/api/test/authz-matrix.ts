@@ -763,6 +763,19 @@ export const CASES: Case[] = [
     path: () => '/api/v1/public/emergency/not-a-real-token-at-all/photo',
     expect: { anon: 404, mustChange: 404, ...same(404) },
   },
+  // public website
+  {
+    route: 'GET /api/v1/site/plans',
+    path: () => '/api/v1/site/plans',
+    expect: { anon: 200, mustChange: 200, ...same(200) },
+  },
+  {
+    route: 'POST /api/v1/site/contact',
+    // the honeypot field keeps the matrix from sending mail or tripping the per-IP limit
+    path: () => '/api/v1/site/contact',
+    body: () => ({ name: 'Rahim', reply: 'rahim@example.com', message: 'Hello from the matrix test', website: 'bot' }),
+    expect: { anon: 200, mustChange: 200, ...same(200) },
+  },
   // review (drafts: family admins and the record's own member act on them)
   {
     route: 'GET /api/v1/review/:id',

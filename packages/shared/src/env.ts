@@ -20,6 +20,8 @@ export const EnvSchema = z.object({
   SMTP_URL: z.string().default('smtp://localhost:51025'),
   MAIL_FROM: z.string().default('Jotno <no-reply@jotno.example>'),
   MAILPIT_API_URL: z.string().default(''),
+  /** Where contact-form messages go; empty = the address in MAIL_FROM. */
+  CONTACT_TO: z.string().default(''),
   VAPID_PUBLIC_KEY: z.string().default(''),
   VAPID_PRIVATE_KEY: z.string().default(''),
   VAPID_SUBJECT: z.string().default('mailto:admin@jotno.example'),

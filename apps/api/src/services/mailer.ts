@@ -9,9 +9,20 @@ function mailer(): Transporter {
   return transport
 }
 
-export async function sendMail(to: string, subject: string, text: string): Promise<void> {
+export async function sendMail(
+  to: string,
+  subject: string,
+  text: string,
+  opts: { replyTo?: string | undefined } = {},
+): Promise<void> {
   try {
-    await mailer().sendMail({ from: env().MAIL_FROM, to, subject, text })
+    await mailer().sendMail({
+      from: env().MAIL_FROM,
+      to,
+      subject,
+      text,
+      ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
+    })
   } catch (e) {
     logger().error('mail send failed', { err: e instanceof Error ? e.message : String(e) })
     throw e

@@ -65,4 +65,5 @@ export const LIMITS = {
   signupPerIp: { limit: 10, windowMs: 60 * 60_000 },
   chatPerUser: { limit: 30, windowMs: 60_000 },
   uploadsPerUser: { limit: 60, windowMs: 60 * 60_000 },
+  contactPerIp: { limit: 5, windowMs: 60 * 60_000 },
 } as const

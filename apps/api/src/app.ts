@@ -23,6 +23,7 @@ import { reminderRoutes } from './routes/reminders'
 import { reviewRoutes } from './routes/review'
 import { searchRoutes } from './routes/search'
 import { publicRoutes, sharingRoutes } from './routes/sharing'
+import { siteRoutes } from './routes/site'
 import { trackingRoutes } from './routes/tracking'
 import { uploadRoutes } from './routes/uploads'
 import { registerRecordTables } from './services/register-scoped'
@@ -50,6 +51,7 @@ export function buildV1() {
     .route('/', accountRoutes)
     .route('/admin', adminRoutes)
     .route('/public', publicRoutes)
+    .route('/site', siteRoutes)
     .route('/review', reviewRoutes)
 }
 
