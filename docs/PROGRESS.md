@@ -63,8 +63,8 @@ Phase 9 — Polish, hardening, deployment — in progress. Slices:
 - [x] performance: bundle analysis, landing ≤ 90 KB gz JS, app route ≤ 200 KB gz, admin strings out of the main catalog; LHCI final budgets incl. /app and /app/records
 - [x] production: Dockerfiles, docker-compose.prod.yml, nginx config, backup script; 08-deployment verified on a local prod-like compose run
 - [x] copy: Bangla and English pass, `docs/glossary-bn.md`; privacy policy and terms drafts (bn/en); landing page with real screenshots
-- [ ] accessibility: labels, focus order, live regions; large text + 200% zoom (E2E-903); landing without JS (E2E-902)
-- [ ] deferred minor UX items from phases 0–8
+- [x] accessibility: axe on every e2e screen (zero serious/critical), live regions on toasts/status, large text + 200% zoom (E2E-903); landing without JS (E2E-902)
+- [x] deferred minor UX items from phases 0–8 (the cheap, visible ones; the rest stay listed below)
 - [ ] final: full regression on all projects (E2E-901), final UX review of every screen, final summary, v1.0.0
 
 ## Phase log
@@ -139,7 +139,6 @@ _(item · what was tried · next idea)_
 - Medicine cards all titled "ওষুধ" (number them by name) · review · phase 3
 - Inbox couldn't-read row: add retry + chevrons · review inbox · phase 3
 - Search result snippet repeats the title for pharmacy entries; show a result count · ask · phase 4
-- Dashed EmptyState border reads like a drop zone · shared · phase 4
 - Threads list row highlight edges, search icon in thread filter · ask · phase 4
 - Thread title in the app bar · ask · phase 4
 - Home two-column layout on desktop · home · phase 5
@@ -153,14 +152,13 @@ _(item · what was tried · next idea)_
 - Set-password: log out button indent, link the policies · set-password · phase 1
 - Invitation card buttons wrap unevenly at 320 · home · phase 1
 - Member strip lacks a "more to scroll" hint at 320 · home, new reminder · phase 1/6
-- Notification settings: header status repeats the blocked notice · settings · phase 6
 - Avatar initials small/faint in dark mode · shared · phase 6
 - Home Today rows not tappable · home · phase 6
 - Emergency contact relation as a bilingual picker · emergency · phase 7
 - Share flow header alignment at 1366 · share · phase 7
-- Dark-mode sheet backdrop and disabled destructive button contrast · shared · phase 8
+- Disabled destructive button contrast in dark mode · shared · phase 8 (sheet backdrop darkened in phase 9)
+- Admin lab test pagination and compact mobile cards · admin · phase 8
 - Long button labels on delete/pay sheets; yearly segment wrap at 320; plan meter rows · plan/data · phase 8
-- Admin: stat cards as links, lab test pagination, compact mobile cards · admin · phase 8
 - Public pages' JS: keep the admin strings out of the main catalog and trim hydration so /s and /e keep a margin above 0.95 · public · phase 8
 
 ## Known limitations

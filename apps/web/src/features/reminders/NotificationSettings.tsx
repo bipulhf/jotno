@@ -59,11 +59,14 @@ export function NotificationSettings({ isAdmin, family }: { isAdmin: boolean; fa
         {t('reminders.settings.title')}
       </h2>
       <div className="space-y-4 rounded-card border border-line bg-surface p-4">
-        <p className="flex items-center gap-2">
-          <Bell size={20} aria-hidden className="text-primary" />
-          {t(`reminders.settings.state.${push}`)}
-        </p>
-        <PushNotice state={push} />
+        {push === 'granted' || push === 'default' ? (
+          <p className="flex items-center gap-2">
+            <Bell size={20} aria-hidden className="text-primary" />
+            {t(`reminders.settings.state.${push}`)}
+          </p>
+        ) : (
+          <PushNotice state={push} />
+        )}
         <div className="flex flex-wrap gap-2">
           {push === 'default' ? (
             <Button onClick={async () => setPush(await enablePush())}>{t('reminders.push.enable')}</Button>
