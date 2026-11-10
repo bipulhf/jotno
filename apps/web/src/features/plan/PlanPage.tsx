@@ -62,6 +62,11 @@ export function PlanPage() {
                 </p>
               ) : null}
               <UsageMeters usage={q.data.usage} />
+              {q.data.usage.members > q.data.usage.membersLimit ? (
+                <p role="status" className="rounded-input bg-high-bg p-3 text-sm font-medium text-high">
+                  {t('plan.overMembers')}
+                </p>
+              ) : null}
             </section>
 
             {q.data.pending ? (
@@ -73,7 +78,7 @@ export function PlanPage() {
                 <div className="min-w-0">
                   <p className="font-semibold">{t('plan.pendingTitle')}</p>
                   <p className="text-sm text-ink-2">
-                    {t('plan.pendingBody', {
+                    {t('plan.pendingBodyFull', {
                       trx: q.data.pending.trxId,
                       amount: formatTaka(q.data.pending.amountBdt, locale),
                     })}

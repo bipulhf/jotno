@@ -1,4 +1,4 @@
-import { formatBytes, formatDate } from '@jotno/shared/format'
+import { formatBytes, formatDate, formatNumber } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminFamilyRow } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
@@ -10,6 +10,7 @@ import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
 
 /** Families (01 §14): search by family name, member name or phone. */
@@ -59,16 +60,22 @@ export function FamiliesPage() {
             {
               key: 'owner',
               label: t('admin.col.owner'),
-              cell: (r) =>
-                [r.ownerName, r.ownerPhone ? formatBdPhone(r.ownerPhone, locale) : null].filter(Boolean).join(' · '),
+              cell: (r) => (
+                <span>
+                  {r.ownerName}
+                  {r.ownerPhone ? (
+                    <span className="block whitespace-nowrap">{formatBdPhone(r.ownerPhone, locale)}</span>
+                  ) : null}
+                </span>
+              ),
             },
             {
               key: 'plan',
               label: t('admin.col.plan'),
               cell: (r) =>
-                `${r.planCode}${r.planExpiresAt ? ` · ${formatDate(r.planExpiresAt, locale)}` : ''}${r.disabled ? ` · ${t('admin.families.disabled')}` : ''}`,
+                `${planLabel(r.planCode, t)}${r.planExpiresAt ? ` · ${formatDate(r.planExpiresAt, locale)}` : ''}${r.disabled ? ` · ${t('admin.families.disabled')}` : ''}`,
             },
-            { key: 'members', label: t('admin.col.members'), cell: (r) => r.members },
+            { key: 'members', label: t('admin.col.members'), cell: (r) => formatNumber(r.members, locale) },
             { key: 'storage', label: t('admin.col.storage'), cell: (r) => formatBytes(r.storageBytes, locale) },
             { key: 'created', label: t('admin.col.created'), cell: (r) => formatDate(r.createdAt, locale) },
           ]}

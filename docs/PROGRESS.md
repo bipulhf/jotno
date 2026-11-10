@@ -65,7 +65,7 @@ Phase 8 — Plans, payments, admin panel, data lifecycle — in progress. Slices
 - [x] API: platform admin — dashboard, families (plan, password reset, disable), payments queue, plans & settings, drugs (CRUD, merge, verify, CSV preview/commit), lab tests + unmapped names, vaccine schedule, AI usage & prices, jobs retry; static test: admin never touches record tables
 - [x] web: Settings → Plan (meters, upgrade with bKash steps, TrxID, pending, history), Settings → Data (export, delete account), family lifecycle (leave, remove, transfer, delete family)
 - [x] web: `/admin` (desktop-first, cards < 768 px)
-- [ ] tests: API + matrix, e2e 801–808, ux-shots, gates
+- [x] tests: API + matrix, e2e 801–808, ux-shots, gates
 
 ## Phase log
 ### Phase 7 — Sharing, emergency, offline, app lock (done)
@@ -153,6 +153,9 @@ _(item · what was tried · next idea)_
 - Home Today rows not tappable · home · phase 6
 - Emergency contact relation as a bilingual picker · emergency · phase 7
 - Share flow header alignment at 1366 · share · phase 7
+- Dark-mode sheet backdrop and disabled destructive button contrast · shared · phase 8
+- Long button labels on delete/pay sheets; yearly segment wrap at 320; plan meter rows · plan/data · phase 8
+- Admin: stat cards as links, lab test pagination, compact mobile cards · admin · phase 8
 
 ## Known limitations
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.

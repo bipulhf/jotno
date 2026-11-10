@@ -23,6 +23,7 @@ export const SCENARIOS = [
   'chat_history',
   'with_reminders',
   'with_sharing',
+  'admin_demo',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -161,6 +162,8 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
     }
     case 'family_with_records':
       return (await import('./scenario-records')).seedFamilyWithRecords()
+    case 'admin_demo':
+      return (await import('./scenario-admin')).seedAdminDemo(PHONES.admin, SEED_PASSWORD)
     case 'with_sharing':
       return (await import('./scenario-sharing')).seedWithSharing()
     case 'with_reminders':

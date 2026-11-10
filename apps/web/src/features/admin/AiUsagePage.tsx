@@ -23,29 +23,19 @@ export function AiUsagePage() {
   const n = (v: number) => formatNumber(v, locale)
   return (
     <>
-      <AdminHeader
-        title={t('admin.nav.ai')}
-        action={
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => setEdit({ model: '', inputPerMtokUsd: 0, outputPerMtokUsd: 0 })}
-          >
-            {t('admin.ai.addPrice')}
-          </Button>
-        }
-      />
+      <AdminHeader title={t('admin.nav.ai')} />
       {q.isPending ? (
         <ListSkeleton rows={4} label={t('state.loading')} />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (
         <>
+          <h2 className="font-heading text-md font-semibold">{t('admin.ai.families')}</h2>
           <DataTable
             caption={t('admin.ai.families')}
             rows={q.data.families}
             rowKey={(r) => r.familyId}
-            empty={t('admin.empty')}
+            empty={t('admin.ai.noneYet')}
             columns={[
               { key: 'family', label: t('admin.col.family'), cell: (r) => r.familyName },
               { key: 'up', label: t('plan.aiReads'), cell: (r) => n(r.aiUploads) },
@@ -54,7 +44,16 @@ export function AiUsagePage() {
               { key: 'cost', label: t('admin.col.cost'), cell: (r) => `$${r.costUsd.toFixed(3)}` },
             ]}
           />
-          <h2 className="font-heading text-md font-semibold">{t('admin.ai.prices')}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading text-md font-semibold">{t('admin.ai.prices')}</h2>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setEdit({ model: '', inputPerMtokUsd: 0, outputPerMtokUsd: 0 })}
+            >
+              {t('admin.ai.addPrice')}
+            </Button>
+          </div>
           <DataTable
             caption={t('admin.ai.prices')}
             rows={q.data.prices}

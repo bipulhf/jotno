@@ -15,14 +15,14 @@ import { useAdmin } from './queries'
 const LIMITS = ['members', 'ai_uploads_month', 'ai_questions_month', 'storage_mb'] as const
 
 function PlanCard({ plan, onSaved }: { plan: AdminPlan; onSaved: () => Promise<void> }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [p, setP] = useState(plan)
   const [busy, setBusy] = useState(false)
   useEffect(() => setP(plan), [plan])
   const num = (v: string) => (v === '' ? 0 : Number(v))
   return (
     <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-label={plan.code}>
-      <h2 className="font-heading text-md font-semibold">{plan.code}</h2>
+      <h2 className="font-heading text-md font-semibold">{locale === 'bn' ? plan.nameBn : plan.nameEn}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
           label={t('admin.plans.nameEn')}

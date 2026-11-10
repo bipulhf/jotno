@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export type Column<T> = { key: string; label: string; cell: (row: T) => ReactNode; className?: string }
 
 /**
- * Admin lists (02 §6.17): a real table from 768 px; below that each row is a stacked card
+ * Admin lists (02 §6.17): a real table from 1024 px (beside the nav); below that each row is a stacked card
  * (label · value pairs), so the panel works on a phone.
  */
 export function DataTable<T>({
@@ -24,7 +24,7 @@ export function DataTable<T>({
   if (!rows.length) return <p className="rounded-card border border-line bg-surface p-4 text-ink-2">{empty}</p>
   return (
     <>
-      <ul className="space-y-2 md:hidden" aria-label={caption}>
+      <ul className="space-y-2 lg:hidden" aria-label={caption}>
         {rows.map((r) => (
           <li key={rowKey(r)} className="space-y-1.5 rounded-card border border-line bg-surface p-3">
             {columns.map((c, i) => (
@@ -43,7 +43,7 @@ export function DataTable<T>({
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
+      <div className="hidden overflow-x-auto rounded-card border border-line bg-surface lg:block">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

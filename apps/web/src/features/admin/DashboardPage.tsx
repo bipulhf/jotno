@@ -50,7 +50,7 @@ export function DashboardPage() {
           caption={t('admin.dash.costCaption')}
           rows={d.aiCostThisMonth}
           rowKey={(r) => `${r.provider}/${r.model}`}
-          empty={t('admin.empty')}
+          empty={t('admin.ai.noneYet')}
           columns={[
             { key: 'model', label: t('admin.col.model'), cell: (r) => r.model },
             { key: 'provider', label: t('admin.col.provider'), cell: (r) => r.provider },

@@ -1,4 +1,4 @@
-import { formatDate, formatTime } from '@jotno/shared/format'
+import { formatDate, formatNumber, formatTime } from '@jotno/shared/format'
 import type { AdminJob } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -18,7 +18,7 @@ export function JobsPage() {
   const q = useAdmin<{ jobs: AdminJob[] }>('/jobs')
   return (
     <>
-      <AdminHeader title={t('admin.nav.jobs')} />
+      <AdminHeader title={t('admin.jobs.title')} />
       {q.isPending ? (
         <ListSkeleton rows={4} label={t('state.loading')} />
       ) : q.isError ? (
@@ -36,7 +36,7 @@ export function JobsPage() {
               label: t('admin.jobs.error'),
               cell: (r) => <span className="break-all">{r.lastError ?? '—'}</span>,
             },
-            { key: 'tries', label: t('admin.jobs.tries'), cell: (r) => r.attempts },
+            { key: 'tries', label: t('admin.jobs.tries'), cell: (r) => formatNumber(r.attempts, locale) },
             {
               key: 'when',
               label: t('admin.col.created'),

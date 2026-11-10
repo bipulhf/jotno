@@ -287,3 +287,12 @@ Format:
 
 ## 2026-11-10 — E2E-102/107 greeting check works at any time of day
 - E2E-102 and E2E-107 looked for "শুভ" in the Home greeting, which only appears in the afternoon and evening; the morning greeting is "সুপ্রভাত" (02 §6.2). Run before noon, both failed. The check now accepts any of the three greetings 02 §6.2 lists (`/^(সুপ্রভাত|শুভ বিকাল|শুভ সন্ধ্যা), /`). The tests still check the same thing: that login lands on Home with the greeting. Changing the copy to "শুভ সকাল" instead was rejected because it would contradict the spec.
+
+## 2026-11-10 — Plans, payments, lifecycle, admin (phase 8)
+- One pending bKash payment per family at a time; a wrong TrxID is rejected by the admin with a reason, after which the family can submit again. TrxIDs are stored upper-case and unique across all families. Approval extends from the current expiry when renewing the same plan early, otherwise from now.
+- Plan expiry runs hourly: one notice when the family enters the last 7 days, one in the last day, and the downgrade after the grace days (setting `grace_days`). Notices are recorded per family and expiry date (`plan_notices`) so they are sent once. During the grace days the family keeps Plus limits.
+- Removing a login member works like leaving (they keep their records in a family of their own and see a notice); removing a profile-only member deletes it after typing its name. Only the owner removes another admin. Deleting an account needs the typed word ("মুছে ফেলুন" or "DELETE"); an owner with others must transfer first.
+- Export: "family" scope is for the owner and admins, "self" for everyone; both include only what the requester can see (no one else's private records). Built in memory by a job (fine for family-sized data; very large families are a known limitation), kept 24 h.
+- The admin panel never touches medical content: a static test walks every module the admin routes import. Things that need record tables run as jobs the admin only enqueues — merging drugs (re-points prescriptions), mapping an unrecognised lab name (re-reads matching results) and counting unrecognised names into `lab_name_stats` (names and counts only).
+- Admin lists are tables from 1024 px and stacked cards below.
+- E2E-102/107's greeting check now accepts all three greetings (see the entry above).

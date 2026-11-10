@@ -1,6 +1,6 @@
 import { formatBytes, formatDate, formatTime } from '@jotno/shared/format'
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { Download, FileArchive, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -12,7 +12,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { logout } from '~/lib/logout'
-import { useMe } from '~/lib/queries'
+import { useFamily, useMe } from '~/lib/queries'
 import { exportsKey, useExports } from './queries'
 
 /** Settings → Data (01 §13, §3.9): export my data or the family's, delete my account. */
@@ -26,6 +26,8 @@ export function DataPage() {
   const [busy, setBusy] = useState<null | 'self' | 'family'>(null)
   const [del, setDel] = useState(false)
   const isAdmin = me.data?.role === 'owner' || me.data?.role === 'admin'
+  const family = useFamily()
+  const mustTransfer = me.data?.role === 'owner' && (family.data?.members.length ?? 1) > 1
   const working = ex.data?.some((e) => e.status === 'queued' || e.status === 'building')
 
   const start = async (scope: 'self' | 'family') => {
@@ -111,14 +113,21 @@ export function DataPage() {
             {t('data.deleteTitle')}
           </h2>
           <p className="text-ink-2">{me.data?.role === 'owner' ? t('data.deleteOwnerBody') : t('data.deleteBody')}</p>
-          <OnlineButton
-            variant="destructiveOutline"
-            block
-            icon={<Trash2 size={20} aria-hidden />}
-            onClick={() => setDel(true)}
-          >
-            {t('data.deleteAction')}
-          </OnlineButton>
+          {mustTransfer ? (
+            // 01 §3.9: an owner with others in the family hands over first
+            <Link to="/app/settings/family" className={buttonClass('secondary', 'md', true)}>
+              {t('data.transferFirst')}
+            </Link>
+          ) : (
+            <OnlineButton
+              variant="destructiveOutline"
+              block
+              icon={<Trash2 size={20} aria-hidden />}
+              onClick={() => setDel(true)}
+            >
+              {t('data.deleteAction')}
+            </OnlineButton>
+          )}
         </section>
       </div>
       <ConfirmSheet

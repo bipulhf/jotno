@@ -13,6 +13,7 @@ import {
   Syringe,
   Users,
 } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { getQueryClient } from '~/lib/query-client'
@@ -36,9 +37,18 @@ function AdminNav() {
   const dash = useAdmin<AdminDashboardDto>('/dashboard')
   const pending = dash.data?.pendingPayments ?? 0
   const active = (to: string, exact?: boolean) => (exact ? path === to || path === `${to}/` : path.startsWith(to))
+  const ref = useRef<HTMLUListElement>(null)
+  // phones: the current section is scrolled into view in the tab row (again on every route change)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger, not a value read inside
+  useEffect(() => {
+    ref.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [path])
   return (
-    <nav aria-label={t('admin.navLabel')}>
-      <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0">
+    <nav aria-label={t('admin.navLabel')} className="relative">
+      <ul
+        ref={ref}
+        className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0"
+      >
         {NAV.map((n) => {
           const on = active(n.to, 'exact' in n ? n.exact : false)
           const Icon = n.icon
@@ -69,6 +79,10 @@ function AdminNav() {
           )
         })}
       </ul>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 -right-4 w-8 bg-gradient-to-l from-surface to-transparent md:hidden"
+      />
     </nav>
   )
 }

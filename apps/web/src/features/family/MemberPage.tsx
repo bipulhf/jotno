@@ -261,7 +261,7 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
               ? t('lifecycle.removeLoginBody', { name: m.name })
               : t('lifecycle.removeProfileBody', { name: m.name })
           }
-          confirmLabel={t('lifecycle.remove')}
+          confirmLabel={m.hasLogin ? t('lifecycle.remove') : t('lifecycle.deleteForGood')}
           destructive
           {...(m.hasLogin ? {} : { typedWord: m.name })}
           onConfirm={async () => {

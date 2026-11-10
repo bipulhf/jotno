@@ -256,6 +256,54 @@ export const SHOTS: Shot[] = [
   { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  // ── phase 8 ──
+  { name: 'plan', path: '/app/settings/plan', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
+  { name: 'plan-pay', path: '/app/settings/plan/pay?plan=plus', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
+  { name: 'settings', state: 'data', path: '/app/settings/data', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360] },
+  { name: 'settings', state: 'data-member', path: '/app/settings/data', scenario: 'admin_demo', loginAs: '01711000002', widths: [360] },
+  { name: 'settings', state: 'family-owner', path: '/app/settings/family', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360] },
+  { name: 'settings', state: 'family-member', path: '/app/settings/family', scenario: 'admin_demo', loginAs: '01711000003', widths: [360] },
+  {
+    name: 'settings',
+    state: 'delete-account',
+    path: '/app/settings/data',
+    scenario: 'admin_demo',
+    loginAs: '01711000002',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /অ্যাকাউন্ট মুছে ফেলুন|Delete my account/ }).click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(400)
+    },
+  },
+  {
+    name: 'member',
+    state: 'remove',
+    path: (s) => `/app/family/${s.members.ayaan.memberId}`,
+    scenario: 'admin_demo',
+    loginAs: '01711000001',
+    widths: [360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /আরও অপশন|More options/ }).first().click()
+      await p
+        .locator('[role=menuitem], [role=dialog] button')
+        .filter({ hasText: /পরিবার থেকে সরান|Remove from family/ })
+        .first()
+        .click()
+      await p.getByRole('dialog').getByRole('textbox').waitFor()
+      await p.waitForTimeout(400)
+    },
+  },
+  { name: 'admin', path: '/admin', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-families', path: '/admin/families', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-payments', path: '/admin/payments', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-plans', path: '/admin/plans', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-drugs', path: '/admin/drugs', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-lab-tests', path: '/admin/lab-tests', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-vaccines', path: '/admin/vaccines', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-ai-usage', path: '/admin/ai-usage', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-jobs', path: '/admin/jobs', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-family', path: (s) => `/admin/families/${s.familyId}`, scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 1366], fullPage: true },
   // ── phase 7 ──
   { name: 'member', state: 'care', path: (s) => `/app/family/${s.members.abbu.memberId}`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
   { name: 'share', state: 'records', path: (s) => `/app/share?member=${s.members.abbu.memberId}`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768, 1366] },

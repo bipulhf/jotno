@@ -447,7 +447,9 @@
     "profileOnly": "Profile only",
     "role": {
       "owner": "Owner",
-      "admin": "Admin"
+      "admin": "Admin",
+      "member": "Member",
+      "profile": "Profile only"
     },
     "age": {
       "years": "{n, plural, one {# year} other {# years}}",
@@ -1443,7 +1445,7 @@
     "status": {
       "pending": "Being checked",
       "approved": "Accepted",
-      "rejected": "Not accepted"
+      "rejected": "Rejected"
     },
     "rejectedWhy": "Reason: {reason}",
     "pay": {
@@ -1466,15 +1468,17 @@
       "amount": "Amount: {amount}",
       "submit": "Submit payment",
       "sent": "Payment submitted — the plan starts once it's checked"
-    }
+    },
+    "overMembers": "You're over the Free member limit — you can't add members until you upgrade. Nobody's data is deleted.",
+    "pendingBodyFull": "TrxID {trx} · {amount}. Usually active within a day. If the TrxID is wrong the payment is rejected and you can submit again."
   },
   "data": {
     "title": "Your data",
     "rowLabel": "Export data and delete account",
     "exportTitle": "Download everything",
     "exportBody": "We'll build a ZIP: a folder per person with the original files, all details in one file, and a page you can open without internet. You'll get a notification; the download works for 24 hours.",
-    "exportSelf": "Export my data",
-    "exportFamily": "Export the whole family",
+    "exportSelf": "Download my data",
+    "exportFamily": "Download the family's data",
     "started": "Being prepared — we'll let you know",
     "scope": {
       "self": "My data",
@@ -1494,19 +1498,20 @@
     "deleteOwnerBody": "You own this family. If others are in it, give ownership to another admin first; if you're alone, the family is deleted too.",
     "deleteAction": "Delete my account",
     "deleteConfirmTitle": "Delete your account?",
-    "deleteConfirmBody": "This can't be undone. Type the word below to confirm.",
+    "deleteConfirmBody": "Your account, all your records, files, chats and device logins are deleted for good — this can't be undone. Type the word below to confirm.",
     "deleteWord": "DELETE",
-    "exportFirst": "Export my data first"
+    "exportFirst": "Export my data first",
+    "transferFirst": "Transfer ownership first"
   },
   "lifecycle": {
     "title": "Family",
     "ownerRow": "Ownership or delete family",
-    "transferTitle": "Give ownership",
+    "transferTitle": "Transfer ownership",
     "transferBody": "Another admin becomes the family owner; you stay an admin.",
     "transferNoAdmin": "First make someone with a login an admin.",
     "transferPick": "Who will be the new owner?",
-    "transfer": "Give ownership",
-    "transferred": "Ownership given",
+    "transfer": "Transfer ownership",
+    "transferred": "Ownership transferred",
     "leaveTitle": "Leave the family",
     "leaveBody": "You'll move to a new family of your own. All your records go with you.",
     "leave": "Leave the family",
@@ -1521,7 +1526,8 @@
     "removeTitle": "Remove {name}?",
     "removeLoginBody": "{name} moves to a new family of their own, with all their records. They'll be told next time they log in.",
     "removeProfileBody": "{name}'s profile and all records are deleted for good. Type the name to confirm.",
-    "removed": "{name} removed"
+    "removed": "{name} removed",
+    "deleteForGood": "Delete for good"
   },
   "admin": {
     "title": "Jotno admin",
@@ -1683,14 +1689,16 @@
       "prices": "Model prices (USD per million tokens)",
       "input": "Input price",
       "output": "Output price",
-      "addPrice": "Add model price"
+      "addPrice": "Add model price",
+      "noneYet": "No AI calls yet this month"
     },
     "jobs": {
       "none": "No failed jobs",
       "type": "Type",
       "error": "Error",
       "tries": "Tries",
-      "retried": "Queued again"
+      "retried": "Queued again",
+      "title": "Failed jobs"
     },
     "open": "Open the admin panel"
   }

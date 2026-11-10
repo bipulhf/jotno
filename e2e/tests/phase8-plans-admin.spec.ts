@@ -196,19 +196,19 @@ test.describe('@phase8 lifecycle', () => {
 
   test('E2E-807 export my data and the family’s: a ZIP with index.html and the files', async ({ page, testApi }) => {
     await page.goto('/app/settings/data')
-    await page.getByRole('button', { name: 'পুরো পরিবারের তথ্য নামান' }).click()
+    await page.getByRole('button', { name: 'পরিবারের তথ্য ডাউনলোড' }).click()
     await expect(page.getByText('তৈরি হচ্ছে — শেষ হলে জানানো হবে')).toBeVisible()
     await testApi.runJobs()
     await page.reload()
     const [dl] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('link', { name: 'নামান' }).first().click(),
+      page.getByRole('link', { name: 'ডাউনলোড' }).first().click(),
     ])
     const { readFile } = await import('node:fs/promises')
     const zip = (await readFile(await dl.path())).toString('latin1')
     expect(zip.startsWith('PK')).toBe(true)
     for (const name of ['index.html', 'records.json', 'Abbu/', '.jpg']) expect(zip).toContain(name)
-    await page.getByRole('button', { name: 'আমার তথ্য নামান' }).click()
+    await page.getByRole('button', { name: 'আমার তথ্য ডাউনলোড' }).click()
     await testApi.runJobs()
     const list = (await (await page.request.get('/api/v1/exports')).json()) as {
       exports: { scope: string; status: string }[]

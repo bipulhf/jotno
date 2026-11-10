@@ -1,4 +1,4 @@
-import { formatBytes, formatDate, formatTaka } from '@jotno/shared/format'
+import { formatBytes, formatDate, formatNumber, formatTaka } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminFamilyDetail } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
@@ -16,6 +16,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { planLabel } from './plan-label'
 import { adminKey, useAdmin } from './queries'
 
 /**
@@ -69,9 +70,9 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
               [
                 [
                   t('admin.col.plan'),
-                  `${q.data.planCode}${q.data.planExpiresAt ? ` · ${formatDate(q.data.planExpiresAt, locale)}` : ''}`,
+                  `${planLabel(q.data.planCode, t)}${q.data.planExpiresAt ? ` · ${formatDate(q.data.planExpiresAt, locale)}` : ''}`,
                 ],
-                [t('admin.col.members'), String(q.data.members)],
+                [t('admin.col.members'), formatNumber(q.data.members, locale)],
                 [t('admin.col.storage'), formatBytes(q.data.storageBytes, locale)],
                 [
                   t('admin.families.usage'),
@@ -143,7 +144,8 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
                 {
                   key: 'phone',
                   label: t('admin.col.phone'),
-                  cell: (r) => (r.phone ? formatBdPhone(r.phone, locale) : '—'),
+                  cell: (r) =>
+                    r.phone ? <span className="whitespace-nowrap">{formatBdPhone(r.phone, locale)}</span> : '—',
                 },
               ]}
               actions={(r) =>

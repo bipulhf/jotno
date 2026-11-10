@@ -83,10 +83,10 @@ export function PayPage({ planCode }: { planCode: string }) {
               <h2 id="pay-how" className="font-heading text-md font-semibold">
                 {t('plan.pay.howTitle')}
               </h2>
-              <div className="flex items-center gap-3 rounded-input bg-sunken p-3">
+              <div className="flex flex-col items-start gap-2 rounded-input bg-sunken p-3 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-ink-2">{t('plan.pay.sendTo')}</p>
-                  <p className="text-xl font-semibold tabular" data-testid="bkash-number">
+                  <p className="text-xl font-semibold whitespace-nowrap tabular" data-testid="bkash-number">
                     {formatBdPhone(q.data.bkashNumber, locale)}
                   </p>
                 </div>

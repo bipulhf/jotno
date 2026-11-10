@@ -15,6 +15,7 @@ import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
 
 const TONE: Record<AdminPaymentRow['status'], string> = {
@@ -77,10 +78,19 @@ export function PaymentsPage() {
             {
               key: 'amount',
               label: t('admin.col.amount'),
-              cell: (r) => `${formatTaka(r.amountBdt, locale)} · ${r.planCode} · ${t(`plan.period.${r.period}`)}`,
+              cell: (r) =>
+                `${formatTaka(r.amountBdt, locale)} · ${planLabel(r.planCode, t)} · ${t(`plan.period.${r.period}`)}`,
             },
-            { key: 'trx', label: 'TrxID', cell: (r) => <span className="font-semibold tabular">{r.trxId}</span> },
-            { key: 'sender', label: t('admin.col.sender'), cell: (r) => formatBdPhone(r.senderPhone, locale) },
+            {
+              key: 'trx',
+              label: 'TrxID',
+              cell: (r) => <span className="font-semibold whitespace-nowrap tabular">{r.trxId}</span>,
+            },
+            {
+              key: 'sender',
+              label: t('admin.col.sender'),
+              cell: (r) => <span className="whitespace-nowrap">{formatBdPhone(r.senderPhone, locale)}</span>,
+            },
             {
               key: 'when',
               label: t('admin.col.submitted'),
@@ -91,7 +101,9 @@ export function PaymentsPage() {
               key: 'status',
               label: t('admin.col.status'),
               cell: (r) => (
-                <span className={cn('rounded-full px-2 py-0.5 text-sm font-semibold', TONE[r.status])}>
+                <span
+                  className={cn('rounded-full px-2 py-0.5 text-sm font-semibold whitespace-nowrap', TONE[r.status])}
+                >
                   {t(`plan.status.${r.status}`)}
                 </span>
               ),
