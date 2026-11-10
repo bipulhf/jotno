@@ -1,3 +1,4 @@
+import { adminAnalyticsQuerySchema, adminFamilyPlanSchema, adminUserListQuerySchema } from '@jotno/shared/schemas/admin'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { clientIp } from '../auth/session'
@@ -8,6 +9,7 @@ import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
 import { retryJob } from '../jobs/queue'
 import { resetPasswordToPhone } from '../services/accounts'
+import { analytics } from '../services/admin-analytics'
 import {
   commitDrugCsv,
   createDrug,
@@ -40,6 +42,7 @@ import {
   setModelPrice,
   userOfFamily,
 } from '../services/admin-overview'
+import { searchUsers, userDetail } from '../services/admin-users'
 import { approvePayment, rejectPayment } from '../services/billing'
 
 const limits = z.object({
@@ -71,19 +74,11 @@ export const adminRoutes = new Hono<AppEnv>()
     c.json({ families: await searchFamilies(c.req.valid('query').q) }),
   )
   .get('/families/:id', uuidParams, async (c) => c.json(await familyDetail(c.req.param('id'))))
-  .put(
-    '/families/:id/plan',
-    uuidParams,
-    v(
-      'json',
-      z.object({ planCode: z.string().min(1).max(20), expiresAt: z.string().datetime({ offset: true }).nullable() }),
-    ),
-    async (c) => {
-      const b = c.req.valid('json')
-      await setFamilyPlan(c.req.param('id'), b.planCode, b.expiresAt)
-      return c.json(await familyDetail(c.req.param('id')))
-    },
-  )
+  .put('/families/:id/plan', uuidParams, v('json', adminFamilyPlanSchema), async (c) => {
+    const b = c.req.valid('json')
+    await setFamilyPlan(c.req.param('id'), b.planCode, b.expiresAt)
+    return c.json(await familyDetail(c.req.param('id')))
+  })
   .put('/families/:id/disabled', uuidParams, v('json', z.object({ disabled: z.boolean() })), async (c) => {
     await setFamilyDisabled(c.req.param('id'), c.req.valid('json').disabled)
     return c.json(await familyDetail(c.req.param('id')))
@@ -96,6 +91,12 @@ export const adminRoutes = new Hono<AppEnv>()
     })
     return c.json({ ok: true })
   })
+  .get('/users', v('query', adminUserListQuerySchema), async (c) => {
+    const q = c.req.valid('query')
+    return c.json(await searchUsers(q.q, q.page))
+  })
+  .get('/users/:id', uuidParams, async (c) => c.json(await userDetail(c.req.param('id'))))
+  .get('/analytics', v('query', adminAnalyticsQuerySchema), async (c) => c.json(await analytics(c.req.valid('query'))))
   .get('/payments', async (c) => c.json({ payments: await paymentQueue() }))
   .post('/payments/:id/approve', uuidParams, async (c) =>
     c.json(await approvePayment(actorOf(c).userId, c.req.param('id'))),
