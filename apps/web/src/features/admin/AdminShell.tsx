@@ -6,6 +6,7 @@ import {
   Banknote,
   BarChart3,
   Bot,
+  ChevronDown,
   FlaskConical,
   LayoutDashboard,
   ListChecks,
@@ -15,8 +16,9 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
+import { Sheet } from '~/components/ui/Sheet'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { getQueryClient } from '~/lib/query-client'
@@ -109,6 +111,83 @@ function AdminNav() {
   )
 }
 
+/** Phones: the current section as a button that opens every section as a grid of tiles. */
+function AdminMobileNav() {
+  const { t } = useI18n()
+  const path = useRouterState({ select: (s) => s.location.pathname })
+  const dash = useAdmin<AdminDashboardDto>('/dashboard')
+  const pending = dash.data?.pendingPayments ?? 0
+  const [open, setOpen] = useState(false)
+  const isOn = (n: (typeof NAV)[number]) =>
+    'exact' in n && n.exact ? path === n.to || path === `${n.to}/` : path.startsWith(n.to)
+  const current = NAV.find(isOn) ?? NAV[0]
+  const CurrentIcon = current.icon
+  // close the sheet once a section opens
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger, not a value read inside
+  useEffect(() => setOpen(false), [path])
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className="press flex min-h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-3 text-left shadow-soft"
+      >
+        <span className="inline-flex size-8 items-center justify-center rounded-full bg-lilac text-on-accent">
+          <CurrentIcon size={18} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs text-ink-2">{t('admin.navLabel')}</span>
+          <span className="block truncate font-semibold text-ink">{t(`admin.nav.${current.key}`)}</span>
+        </span>
+        {pending > 0 ? (
+          <span className="rounded-full bg-high px-2 text-xs font-bold text-surface tabular">{pending}</span>
+        ) : null}
+        <ChevronDown size={20} aria-hidden className="text-ink-2" />
+      </button>
+      <Sheet open={open} onOpenChange={setOpen} title={t('admin.navLabel')}>
+        <nav aria-label={t('admin.navLabel')}>
+          <ul className="grid grid-cols-2 gap-2 pb-2 min-[480px]:grid-cols-3">
+            {NAV.map((n) => {
+              const on = isOn(n)
+              const Icon = n.icon
+              return (
+                <li key={n.to}>
+                  <Link
+                    to={n.to}
+                    aria-current={on ? 'page' : undefined}
+                    className={cn(
+                      'press relative flex min-h-20 flex-col justify-between gap-2 rounded-card border p-3 text-sm font-semibold',
+                      on
+                        ? 'border-primary bg-primary text-on-primary'
+                        : 'border-line bg-surface text-ink hover:bg-sunken',
+                    )}
+                  >
+                    <Icon size={20} aria-hidden />
+                    <span>{t(`admin.nav.${n.key}`)}</span>
+                    {n.key === 'payments' && pending > 0 ? (
+                      <span className="absolute top-2.5 right-2.5 rounded-full bg-high px-1.5 text-xs font-bold text-surface tabular">
+                        {pending}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+          <Link
+            to="/app"
+            className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full border border-line font-semibold text-ink hover:bg-sunken"
+          >
+            <ArrowLeft size={18} aria-hidden />
+            {t('admin.backToApp')}
+          </Link>
+        </nav>
+      </Sheet>
+    </>
+  )
+}
+
 /** Platform admin frame (02 §6.17): a full-height sidebar on tablets and laptops; on phones a scrolling tab row. */
 export function AdminShell() {
   const { t } = useI18n()
@@ -136,7 +215,7 @@ export function AdminShell() {
           </Link>
         </aside>
         <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/85 backdrop-blur-md md:hidden">
-          <div className="flex items-center gap-3 px-4 py-2">
+          <div className="flex items-center gap-3 px-4 pt-2">
             <Logo size="sm" />
             <p className="flex-1 font-heading text-md font-semibold">{t('admin.title')}</p>
             <Link
@@ -147,8 +226,8 @@ export function AdminShell() {
               {t('admin.backToApp')}
             </Link>
           </div>
-          <div className="px-4 pb-2">
-            <AdminNav />
+          <div className="px-4 pt-1 pb-3">
+            <AdminMobileNav />
           </div>
         </header>
         <main id="main" className="min-w-0 px-4 py-4 md:px-6 md:py-6 lg:px-8">

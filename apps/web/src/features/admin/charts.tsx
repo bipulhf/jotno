@@ -45,7 +45,10 @@ export function BarChart({
   const step = Math.max(1, Math.ceil(data.length / 6))
   const showTick = (i: number) => (data.length - 1 - i) % step === 0
   return (
-    <figure aria-labelledby={`${id}-t`} className="min-w-0 space-y-2 rounded-card border border-line bg-surface p-3">
+    <figure
+      aria-labelledby={`${id}-t`}
+      className="min-w-0 space-y-2 overflow-hidden rounded-card border border-line bg-surface p-3"
+    >
       <figcaption className="space-y-0.5">
         <span id={`${id}-t`} className="block font-semibold">
           {title}
@@ -84,7 +87,11 @@ export function BarChart({
             {data.map((d, i) => (
               <span
                 key={d.key}
-                className="min-w-0 flex-1 overflow-visible text-center text-[11px] whitespace-nowrap text-ink-2"
+                // the first and last labels grow inward so they never spill past the card on a phone
+                className={cn(
+                  'flex min-w-0 flex-1 overflow-visible text-[11px] whitespace-nowrap text-ink-2',
+                  i === 0 ? 'justify-start' : i === data.length - 1 ? 'justify-end' : 'justify-center',
+                )}
               >
                 {showTick(i) ? d.tick : ''}
               </span>
