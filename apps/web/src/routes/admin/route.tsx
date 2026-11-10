@@ -3,6 +3,7 @@ import { AdminShell } from '~/features/admin/AdminShell'
 import { ApiError } from '~/lib/api'
 import { meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
+import { pageHead } from '~/lib/seo'
 
 /** `/admin`: platform admins only; everyone else goes back to the app (or to login). */
 export const Route = createFileRoute('/admin')({
@@ -17,6 +18,6 @@ export const Route = createFileRoute('/admin')({
       throw e
     }
   },
-  head: () => ({ meta: [{ title: 'Jotno admin' }, { name: 'robots', content: 'noindex, nofollow' }] }),
+  head: (ctx) => pageHead(ctx, { key: 'admin', index: false }),
   component: AdminShell,
 })

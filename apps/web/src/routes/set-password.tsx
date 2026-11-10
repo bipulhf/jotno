@@ -6,9 +6,11 @@ import { SetPasswordPage } from '~/features/auth/SetPasswordPage'
 import { useT } from '~/i18n/context'
 import { meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
+import { pageHead } from '~/lib/seo'
 
 export const Route = createFileRoute('/set-password')({
   ssr: false,
+  head: (ctx) => pageHead(ctx, { key: 'setPassword', index: false }),
   component: () => (
     <QueryClientProvider client={getQueryClient()}>
       <Gate />

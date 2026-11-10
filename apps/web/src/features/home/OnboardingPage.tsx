@@ -15,6 +15,7 @@ import { PhoneField } from '~/components/ui/PhoneField'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextField } from '~/components/ui/TextField'
 import { BloodGroupPicker, LoginShareHelp, RelationPicker, SexPicker } from '~/features/family/fields'
+import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -203,6 +204,7 @@ export function OnboardingPage() {
   ]
   const bodies = [t('onboarding.s1.body'), t('onboarding.s2.body'), t('onboarding.s3.body'), t('onboarding.s4.body')]
   const panel = 'rounded-panel border border-line bg-surface p-5 shadow-soft md:p-6'
+  useDocumentTitle(titles[step])
 
   return (
     <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

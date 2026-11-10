@@ -3,9 +3,11 @@ import { AppShell } from '~/components/shell/AppShell'
 import { ApiError } from '~/lib/api'
 import { meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
+import { pageHead } from '~/lib/seo'
 
 export const Route = createFileRoute('/app')({
   ssr: false,
+  head: (ctx) => pageHead(ctx, { key: 'app', index: false }),
   beforeLoad: async ({ location }) => {
     try {
       const me = await getQueryClient().ensureQueryData(meQuery)

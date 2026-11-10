@@ -2,6 +2,7 @@ import type { MeDto } from '@jotno/shared/types/api'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { PinPad } from '~/components/ui/PinPad'
+import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n/context'
 import { checkPin, type LockConfig, lockState, MAX_FAILURES, readLock, verifyBiometric } from '~/lib/app-lock'
 import { logout } from '~/lib/logout'
@@ -16,6 +17,7 @@ export function LockScreen() {
   const [config, setConfig] = useState<LockConfig | null>(null)
   const [me, setMe] = useState<MeDto | undefined>()
   const [errorKey, setErrorKey] = useState(0)
+  useDocumentTitle(t('lock.enterPin'))
   const [left, setLeft] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const prompted = useRef(false)

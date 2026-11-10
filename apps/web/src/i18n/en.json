@@ -2362,5 +2362,63 @@
     "add": "Add {name}",
     "placeholder": "Type and press Enter",
     "addMore": "Add another"
+  },
+  "seo": {
+    "home": {
+      "title": "Jotno: your family's medical file, prescriptions and reports in one place",
+      "description": "Photograph prescriptions, test reports, bills and medicines; search and ask in Bangla or English, get medicine reminders, and show a doctor everything in one link. Free to start."
+    },
+    "pricing": {
+      "title": "Pricing and plans",
+      "description": "Start free with your family's records, or move to Plus for more members, more AI reads and more storage. Pay with bKash, no card needed."
+    },
+    "contact": {
+      "title": "Contact us",
+      "description": "Questions about Jotno, your plan or your family's records? Write to us and we will reply by email."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How Jotno keeps your family's medical records private: who can see what, what the Jotno team can never open, and how to download or delete your data."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "The terms for using Jotno: your account, your family's records, plans and payments, and what Jotno is not (a doctor)."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your family's medical file with your mobile number and password."
+    },
+    "signup": {
+      "title": "Create your family's file",
+      "description": "Create a free Jotno account with your mobile number and keep every family member's prescriptions and reports together."
+    },
+    "forgot": {
+      "title": "Forgot password"
+    },
+    "reset": {
+      "title": "Set a new password"
+    },
+    "verify": {
+      "title": "Verify your email"
+    },
+    "setPassword": {
+      "title": "Choose your password"
+    },
+    "share": {
+      "title": "Health records shared with a doctor"
+    },
+    "emergency": {
+      "title": "Emergency information"
+    },
+    "app": {
+      "title": "Your family's medical file"
+    },
+    "admin": {
+      "title": "Admin"
+    },
+    "dev": {
+      "title": "UI kit"
+    },
+    "ogAlt": "Jotno: your family's medical file"
   }
 }

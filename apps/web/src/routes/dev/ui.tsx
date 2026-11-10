@@ -30,12 +30,14 @@ import { TextArea } from '~/components/ui/TextArea'
 import { TextField } from '~/components/ui/TextField'
 import { TimelineGroup } from '~/components/ui/TimelineGroup'
 import { useI18n } from '~/i18n/context'
+import { pageHead } from '~/lib/seo'
 import { applyTheme, getThemePref, type ThemePref } from '~/lib/theme'
 
 const devUiEnabled = import.meta.env.DEV || import.meta.env.VITE_DEV_UI === '1'
 
 export const Route = createFileRoute('/dev/ui')({
   ssr: false,
+  head: (ctx) => pageHead(ctx, { key: 'dev', index: false }),
   beforeLoad: () => {
     if (!devUiEnabled) throw notFound()
   },

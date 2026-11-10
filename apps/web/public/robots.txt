@@ -1,0 +1,14 @@
+# Jotno: the public site may be indexed; family records, shared doctor links and emergency cards never are.
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /admin
+Disallow: /api/
+Disallow: /s/
+Disallow: /e/
+Disallow: /dev/
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /set-password
+
+Sitemap: https://jotno.bipulhf.dev/sitemap.xml

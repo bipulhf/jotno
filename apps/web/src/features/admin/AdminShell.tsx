@@ -19,6 +19,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { Sheet } from '~/components/ui/Sheet'
+import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { getQueryClient } from '~/lib/query-client'
@@ -242,6 +243,7 @@ export function AdminShell() {
 
 /** Page title + optional right-side action, used on every admin screen. */
 export function AdminHeader({ title, action }: { title: string; action?: React.ReactNode }) {
+  useDocumentTitle(title)
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="font-heading text-xl font-semibold">{title}</h1>

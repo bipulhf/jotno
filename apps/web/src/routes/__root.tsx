@@ -5,8 +5,9 @@ import { Toaster } from 'sonner'
 import { NotFoundPage } from '~/components/NotFoundPage'
 import { I18nProvider, useI18n } from '~/i18n/context'
 import { getInitialLocale } from '~/i18n/initial-locale'
-import { loadCatalog } from '~/i18n/runtime'
+import { loadCatalog, translate } from '~/i18n/runtime'
 import { startAnalytics, track, trackPage } from '~/lib/analytics'
+import { localeOf } from '~/lib/seo'
 import { registerServiceWorker } from '~/lib/sw-register'
 import { THEME_BOOT_SCRIPT, watchSystemTheme } from '~/lib/theme'
 import appCss from '~/styles/globals.css?url'
@@ -17,12 +18,15 @@ export const Route = createRootRoute({
     await loadCatalog(locale)
     return { locale }
   },
-  head: () => ({
+  head: (ctx) => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { title: 'Jotno · যত্ন' },
-      { name: 'description', content: "Your family's medical file: organized, searchable, and always with you." },
+      // defaults; every page sets its own title (and public pages their description and social card)
+      { title: translate(localeOf(ctx), 'seo.home.title') },
+      { name: 'description', content: translate(localeOf(ctx), 'seo.home.description') },
+      { name: 'application-name', content: 'Jotno' },
+      { name: 'format-detection', content: 'telephone=no' },
       { name: 'theme-color', content: '#FDFDFE' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'mobile-web-app-capable', content: 'yes' },

@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
+import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { IconButton } from './IconButton'
@@ -33,6 +34,7 @@ export function AppBar({
   children,
 }: AppBarProps) {
   const t = useT()
+  useDocumentTitle(title)
   const [compact, setCompact] = useState(false)
   useEffect(() => {
     if (!collapseOnScroll) return
