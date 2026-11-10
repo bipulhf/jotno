@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { Sheet } from '~/components/ui/Sheet'
 import { useDocumentTitle } from '~/hooks/use-document-title'
+import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { getQueryClient } from '~/lib/query-client'
@@ -191,6 +192,7 @@ function AdminMobileNav() {
 
 /** Platform admin frame (02 §6.17): a full-height sidebar on tablets and laptops; on phones a scrolling tab row. */
 export function AdminShell() {
+  useSignedInPage()
   const { t } = useI18n()
   return (
     <QueryClientProvider client={getQueryClient()}>

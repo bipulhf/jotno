@@ -304,6 +304,8 @@ test.describe('@phase1 accounts & family', () => {
     await visit('/app')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await visit('/app/family')
+    // the login page only shows signed out (signed in, it goes straight to the app)
+    await page.context().clearCookies({ name: 'jt_sid' })
     await visit(`/login`)
   })
 

@@ -52,7 +52,34 @@ test.describe('@phase13 titles and search engines', () => {
     await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
     await visit('/app/settings')
     await expect(page).toHaveTitle('সেটিংস | যত্ন')
+  })
+
+  test('E2E-1303 app pages need a login, login and sign-up skip to the app, and Back after logout shows no app @critical', async ({
+    page,
+    context,
+    testApi,
+  }) => {
+    await testApi.reset()
+    await testApi.seed('family_with_records')
+    await setLang(context, 'bn')
+    await page.goto('/app/records')
+    await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Frecords/)
     await page.goto('/forgot')
     await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
+
+    await loginViaApi(page, PHONES.bipul)
+    for (const path of ['/login', '/signup', '/forgot']) {
+      await page.goto(path)
+      await expect(page, path).toHaveURL(/\/app\/?$/)
+    }
+    await page.goto('/login?next=%2Fapp%2Freminders')
+    await expect(page).toHaveURL(/\/app\/reminders/)
+
+    await page.goto('/app/settings')
+    await page.getByRole('button', { name: 'লগ আউট' }).click()
+    await expect(page).toHaveURL(/\/login/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/login/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('লগইন')
   })
 })

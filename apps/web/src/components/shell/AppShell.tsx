@@ -5,6 +5,7 @@ import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useEmergencySync } from '~/features/emergency/queries'
 import { LockScreen } from '~/features/lock/LockScreen'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
+import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
 import { identify } from '~/lib/analytics'
 import { setApiErrorHandler } from '~/lib/api'
@@ -49,6 +50,7 @@ function usePrefsSync() {
 }
 
 function ShellInner() {
+  useSignedInPage()
   const [addOpen, setAddOpenState] = useState(false)
   const [addMounted, setAddMounted] = useState(false)
   const setAddOpen = (o: boolean) => {
