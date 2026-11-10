@@ -2,14 +2,7 @@ import type { MeDto } from '@jotno/shared/types/api'
 import { useEffect, useRef, useState } from 'react'
 import { PinPad } from '~/components/ui/PinPad'
 import { useI18n } from '~/i18n/context'
-import {
-  checkPin,
-  type LockConfig,
-  lockState,
-  MAX_FAILURES,
-  readLock,
-  verifyBiometric,
-} from '~/lib/app-lock'
+import { checkPin, type LockConfig, lockState, MAX_FAILURES, readLock, verifyBiometric } from '~/lib/app-lock'
 import { logout } from '~/lib/logout'
 import { readMe } from '~/lib/offline-store'
 
