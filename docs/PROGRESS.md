@@ -48,7 +48,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 5 Health tracking | done | phase-5 | pass | 88 | 99.7% / 94.1% | done (23 issues; 2 blocking + 11 major fixed or scheduled, 6 minor fixed, 4 minor deferred) | / perf 98, /login perf 89 (median of 3); a11y 100; bp 100 |
 | 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
 | 7 Share, emergency, offline, lock | done | phase-7 | pass | 114 | 99.6% / 93.8% | done (25 issues; 12 major fixed, 1 major deferred, 10 minor fixed, 2 no change) | / perf 99, /login 98, /s 97, /e 98 (median of 3); a11y 100; bp 100 |
-| 8 Plans, admin, lifecycle | not started | | | | | | |
+| 8 Plans, admin, lifecycle | in progress | | | | | | |
 | 9 Polish & deploy | not started | | | | | | |
 
 ## Owner instructions received during the build
@@ -58,15 +58,14 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 7 — Sharing, emergency, offline, app lock — done. Slices:
-- [x] schema: shares, emergency_cards (+ migration)
-- [x] AI: Summarizer (fake + Claude), `share_summary` job, quota
-- [x] API: shares create/list/revoke + public share (files via short-lived URLs), emergency card get/edit/public/rotate + list for offline + public card; authz matrix
-- [x] web: share flow (records → summary → expiry → link + QR), shares list, public `/s/:token` (SSR, printable, expired page)
-- [x] web: emergency card view/editor, QR screen, wallpaper + wallet card PNG, public `/e/:token` (SSR, bilingual)
-- [x] web: offline store (IndexedDB: me/family, recently viewed records LRU 30, emergency cards), offline banner + action guards, offline upload queue, wipe on logout
-- [x] web: app lock (PIN PBKDF2, timeout, WebAuthn biometric, lock screen, 5 wrong → sign out)
-- [x] tests: API + matrix, e2e 701–708, ux-shots, gates
+Phase 8 — Plans, payments, admin panel, data lifecycle — in progress. Slices:
+- [x] schema: payment_requests, exports (+ migration); app settings (bKash number, grace days)
+- [x] API: plan & usage, payment requests (TrxID rules), expiry warnings 7d/1d + downgrade after grace (job), push on approve/reject/expiry
+- [x] API: leave family, remove member (login → own family; profile-only → delete), delete family, delete account, export ZIP (self/family, index.html, 24 h link)
+- [x] API: platform admin — dashboard, families (plan, password reset, disable), payments queue, plans & settings, drugs (CRUD, merge, verify, CSV preview/commit), lab tests + unmapped names, vaccine schedule, AI usage & prices, jobs retry; static test: admin never touches record tables
+- [ ] web: Settings → Plan (meters, upgrade with bKash steps, TrxID, pending, history), Settings → Data (export, delete account), family lifecycle (leave, remove, transfer, delete family)
+- [ ] web: `/admin` (desktop-first, cards < 768 px)
+- [ ] tests: API + matrix, e2e 801–808, ux-shots, gates
 
 ## Phase log
 ### Phase 7 — Sharing, emergency, offline, app lock (done)

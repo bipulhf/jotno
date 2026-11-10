@@ -72,3 +72,13 @@ export const vaccineScheduleItems = pgTable(
   },
   (t) => [uniqueIndex('vaccine_schedule_uq').on(t.program, t.vaccineCode, t.doseNumber)],
 )
+
+/**
+ * Lab test names seen in reports that didn't map to a catalogue test, with how often (01 §14).
+ * Filled by a job from `lab_results`, so the admin panel reads only names and counts — never results.
+ */
+export const labNameStats = pgTable('lab_name_stats', {
+  rawName: text('raw_name').primaryKey(),
+  count: integer('count').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})

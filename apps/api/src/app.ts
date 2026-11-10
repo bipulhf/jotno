@@ -6,6 +6,8 @@ import { errorBody, handleError } from './http/errors'
 import { accessLog, baseSecurityHeaders, csrf, requestId } from './http/middleware'
 import type { AppEnv } from './http/types'
 import { registerAllJobs } from './jobs/registry'
+import { accountRoutes } from './routes/account'
+import { adminRoutes } from './routes/admin'
 import { authRoutes } from './routes/auth'
 import { chatRoutes } from './routes/chat'
 import { drugRoutes } from './routes/drugs'
@@ -45,6 +47,8 @@ export function buildV1() {
     .route('/', trackingRoutes)
     .route('/', reminderRoutes)
     .route('/', sharingRoutes)
+    .route('/', accountRoutes)
+    .route('/admin', adminRoutes)
     .route('/public', publicRoutes)
     .route('/review', reviewRoutes)
 }
