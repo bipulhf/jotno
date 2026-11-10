@@ -816,7 +816,9 @@
       "add": "Add medicine",
       "remove": "Remove medicine {n}",
       "didYouMean": "Did you mean:",
-      "orOneOf": "Or one of these?"
+      "orOneOf": "Or one of these?",
+      "doseCol": "Dose and when",
+      "howLongCol": "How long"
     },
     "slot": {
       "morning": "Morning",
@@ -953,7 +955,9 @@
     "detailPane": "Selected record",
     "pickOne": "Choose a record on the left to see it here.",
     "referredBy": "Referred by (doctor)",
-    "followUpHint": "Number of days, e.g. 7"
+    "followUpHint": "Number of days, e.g. 7",
+    "type": "Type",
+    "forMember": "For"
   },
   "limits": {
     "storage": {

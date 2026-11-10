@@ -31,13 +31,6 @@ import { EpisodeFormSheet } from './EpisodeFormSheet'
 import { RecordSections } from './RecordSections'
 import { recordTitle } from './record-display'
 
-/** Doctor / speciality / facility parts not already in the title. */
-function metaLine(r: RecordDetailDto, title: string): string {
-  return [r.doctor?.name, r.doctor?.specialty, r.facility?.name]
-    .filter((x): x is string => Boolean(x) && !title.includes(x as string))
-    .join(' · ')
-}
-
 const FileViewer = lazy(() => import('~/components/ui/FileViewer').then((m) => ({ default: m.FileViewer })))
 
 type SheetKind = null | 'member' | 'episode' | 'privacy' | 'delete' | 'newEpisode'
@@ -121,6 +114,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
     })
 
   const Icon = r ? RECORD_ICON[r.isImaging ? 'imaging' : r.type] : null
+  const quick = items.filter((i) => ['edit', 'doctor', 'download'].includes(i.key))
   // desktop: image | fields side by side (02 §3.3); the embedded pane (records list | detail) stays one column
   const split = !embedded && isDesktop && Boolean(r?.files.length)
   return (
@@ -161,46 +155,81 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
         ) : (
           <>
             {r.files.length ? (
-              <div className={cn(split && 'sticky top-20')}>
+              <div className={cn(split && 'sticky top-20 max-h-[calc(100dvh-6rem)]')}>
                 <Suspense fallback={<Skeleton className="h-64 rounded-card" />}>
                   <FileViewer files={r.files} title={recordTitle(r, t)} tall={split} />
                 </Suspense>
               </div>
             ) : null}
             <div className="min-w-0 space-y-6">
-              <Card className="flex items-start gap-3 p-4">
-                {Icon ? (
-                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-input bg-tint text-primary">
-                    <Icon size={22} aria-hidden />
-                  </span>
-                ) : null}
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-semibold break-words">{recordTitle(r, t)}</p>
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
+              {/* the title is already the page heading: here only the facts, then the actions */}
+              <section className="space-y-4 rounded-card border border-line bg-surface p-4">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:gap-x-6">
+                  <div className="flex items-center gap-3">
+                    {Icon ? (
+                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-input bg-tint text-primary">
+                        <Icon size={20} aria-hidden />
+                      </span>
+                    ) : null}
+                    <div className="min-w-0">
+                      <p className="text-sm text-ink-2">{t('records.type')}</p>
+                      <p className="font-medium">{t(`recordType.${r.type}`)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
                     {member ? (
                       <MemberAvatar
                         name={member.name}
                         colorIndex={member.colorIndex}
                         photoUrl={member.photoUrl}
-                        size={24}
+                        size={40}
                       />
                     ) : null}
-                    <span className="whitespace-nowrap">{member?.name}</span>
-                    <span aria-hidden>·</span>
-                    <span className="tabular whitespace-nowrap">
+                    <div className="min-w-0">
+                      <p className="text-sm text-ink-2">{t('records.forMember')}</p>
+                      <p className="truncate font-medium">{member?.name}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-sm text-ink-2">{t('records.date')}</p>
+                    <p className="font-medium tabular">
                       {r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate')}
-                    </span>
-                  </p>
-                  {metaLine(r, recordTitle(r, t)) ? (
-                    <p className="text-sm text-ink-2">{metaLine(r, recordTitle(r, t))}</p>
+                    </p>
+                  </div>
+                  {r.doctor?.name ? (
+                    <div className="col-span-2 sm:col-span-1">
+                      <p className="text-sm text-ink-2">{t('records.doctor')}</p>
+                      <p className="font-medium break-words">
+                        {r.doctor.name}
+                        {r.doctor.specialty ? <span className="text-ink-2"> · {r.doctor.specialty}</span> : null}
+                      </p>
+                    </div>
                   ) : null}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  {r.facility?.name ? (
+                    <div className="col-span-2">
+                      <p className="text-sm text-ink-2">{t('records.facility')}</p>
+                      <p className="font-medium break-words">{r.facility.name}</p>
+                    </div>
+                  ) : null}
+                </div>
+                {r.episode || r.visibility === 'private' || r.status === 'file_only' ? (
+                  <div className="flex flex-wrap gap-1.5">
                     {r.episode ? <Chip variant="episode">{r.episode.title}</Chip> : null}
                     {r.visibility === 'private' ? <Chip variant="private">{t('member.private')}</Chip> : null}
                     {r.status === 'file_only' ? <Chip>{t('records.fileOnly')}</Chip> : null}
                   </div>
-                </div>
-              </Card>
+                ) : null}
+                {/* tablet and up: the main actions in view (phones keep them in the ⋮ menu) */}
+                {quick.length ? (
+                  <div className="hidden flex-wrap gap-2 border-t border-line pt-4 md:flex">
+                    {quick.map((a) => (
+                      <Button key={a.key} variant="secondary" size="sm" icon={a.icon} onClick={a.onSelect}>
+                        {a.label}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
               {r.status === 'file_only' && r.canEdit && !r.medicines.length && !r.tests.length && !r.bill ? (
                 <Card tone="tinted" className="space-y-3 p-4">
                   {r.extractionMeta?.reason === 'quota_exhausted' ? (

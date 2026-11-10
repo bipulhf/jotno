@@ -15,6 +15,22 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
+/** "Diagnosis" with its items as tags. */
+function Tags({ label, items }: { label: string; items: string[] }) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-sm text-ink-2">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {items.map((x) => (
+          <span key={x} className="rounded-full bg-tint px-3 py-1 text-ink">
+            {x}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** Type-specific content of a record (medicines, tests, bill, vaccination, notes). */
 export function RecordSections({ r }: { r: RecordDetailDto }) {
   const { t, locale } = useI18n()
@@ -28,44 +44,52 @@ export function RecordSections({ r }: { r: RecordDetailDto }) {
       ) : null}
       {d.complaints.length || d.diagnoses.length ? (
         <Section title={t('records.clinical')}>
-          <Card className="space-y-2 p-4">
-            {d.complaints.length ? (
-              <p>
-                <span className="font-medium">{t('records.complaints')}: </span>
-                {d.complaints.join(', ')}
-              </p>
-            ) : null}
-            {d.diagnoses.length ? (
-              <p>
-                <span className="font-medium">{t('records.diagnoses')}: </span>
-                {d.diagnoses.join(', ')}
-              </p>
-            ) : null}
+          <Card className="space-y-3 p-4">
+            {d.complaints.length ? <Tags label={t('records.complaints')} items={d.complaints} /> : null}
+            {d.diagnoses.length ? <Tags label={t('records.diagnoses')} items={d.diagnoses} /> : null}
           </Card>
         </Section>
       ) : null}
       {r.medicines.length ? (
         <Section title={t('records.medicines')}>
-          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-            {r.medicines.map((m) => (
-              <li key={m.id} className="space-y-1 p-4">
-                <p className="font-semibold break-words">
-                  {m.brand && m.strength ? `${m.brand} ${m.strength}` : m.rawText}
-                </p>
-                {m.generic ? <p className="text-sm text-ink-2">{m.generic}</p> : null}
-                <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink">
-                  {m.dosePattern ? <span className="tabular font-semibold">{m.dosePattern}</span> : null}
-                  {m.timing !== 'none' ? <span>{t(`records.timing.${m.timing}`)}</span> : null}
-                  {m.isContinuing ? (
-                    <span>{t('records.med.continuing')}</span>
-                  ) : m.durationDays ? (
-                    <span>{t('records.med.forDays', { n: m.durationDays })}</span>
-                  ) : null}
-                </p>
-                {m.instructions ? <p className="text-sm text-ink-2">{m.instructions}</p> : null}
-              </li>
-            ))}
-          </ul>
+          {/* phones: one card per medicine; tablet and up: a table of name, dose, when and how long */}
+          <div className="overflow-hidden rounded-card border border-line bg-surface">
+            <div
+              aria-hidden
+              className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 border-b border-line bg-sunken px-4 py-2 text-sm font-medium text-ink-2 md:grid"
+            >
+              <span>{t('records.medicines')}</span>
+              <span>{t('records.med.doseCol')}</span>
+              <span>{t('records.med.howLongCol')}</span>
+            </div>
+            <ul className="divide-y divide-line">
+              {r.medicines.map((m) => (
+                <li
+                  key={m.id}
+                  className="space-y-1 p-4 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-3 md:space-y-0"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">
+                      {m.brand && m.strength ? `${m.brand} ${m.strength}` : m.rawText}
+                    </p>
+                    {m.generic ? <p className="text-sm text-ink-2">{m.generic}</p> : null}
+                    {m.instructions ? <p className="text-sm text-ink-2">{m.instructions}</p> : null}
+                  </div>
+                  <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink md:flex-col md:gap-0.5">
+                    {m.dosePattern ? <span className="tabular font-semibold">{m.dosePattern}</span> : null}
+                    {m.timing !== 'none' ? <span>{t(`records.timing.${m.timing}`)}</span> : null}
+                  </p>
+                  <p className="text-sm text-ink">
+                    {m.isContinuing
+                      ? t('records.med.continuing')
+                      : m.durationDays
+                        ? t('records.med.forDays', { n: m.durationDays })
+                        : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Section>
       ) : null}
       {r.tests.length ? (
@@ -141,14 +165,21 @@ export function RecordSections({ r }: { r: RecordDetailDto }) {
       ) : null}
       {d.advisedTests.length ? (
         <Section title={t('records.advisedTests')}>
-          <p>{d.advisedTests.join(', ')}</p>
+          <div className="flex flex-wrap gap-2">
+            {d.advisedTests.map((x) => (
+              <span key={x} className="rounded-full bg-tint px-3 py-1 text-ink">
+                {x}
+              </span>
+            ))}
+          </div>
         </Section>
       ) : null}
       {d.followUp ? (
         <Section title={t('records.followUp')}>
           <p>
-            {d.followUp.text}
-            {d.followUp.dueDate ? ` · ${formatDate(d.followUp.dueDate, locale)}` : ''}
+            {[d.followUp.text, d.followUp.dueDate ? formatDate(d.followUp.dueDate, locale) : null]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </Section>
       ) : null}
