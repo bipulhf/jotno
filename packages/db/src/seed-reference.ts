@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm'
 import { createDb, createSql, type Db } from './client'
 import { parseDrugCsv } from './csv'
 import { importDgdaDrugs } from './import-drugs'
+import { drugxFile, importDrugx } from './import-drugx'
 import { appSettings, plans } from './schema/core'
 import { drugs, type LabConversion, labTests, vaccineScheduleItems } from './schema/reference'
 
@@ -70,8 +71,21 @@ export async function seedReference(db: Db): Promise<void> {
   const [{ n: drugCount } = { n: 0 }] = (await db.execute(sql`select count(*)::int as n from drugs`)) as unknown as {
     n: number
   }[]
-  if (drugCount === 0) {
-    // Real data (DGDA register) everywhere except tests, which keep the small deterministic sample
+  // DrugX (docs/DECISIONS.md, 2026-11-10) when DRUGX_CSV points at the export: imported once, replacing the
+  // older register and re-linking records; tests always keep the small deterministic sample
+  const drugxPath = process.env.DRUGX_CSV
+  if (process.env.NODE_ENV !== 'test' && drugxPath && existsSync(drugxPath)) {
+    const [{ n: drugxCount } = { n: 0 }] = (await db.execute(
+      sql`select count(*)::int as n from drugs where source = 'drugx'`,
+    )) as unknown as { n: number }[]
+    if (drugxCount === 0) {
+      const r = await importDrugx(db, drugxFile(drugxPath), seedFile('drugs-bd-sample.csv'))
+      console.log(
+        `drugx: ${r.upsertedBrands} brands written, ${r.relinkedItems} items re-linked, ${r.deleted} old rows deleted`,
+      )
+    }
+  } else if (drugCount === 0) {
+    // otherwise the DGDA register everywhere except tests, which keep the small deterministic sample
     if (process.env.NODE_ENV !== 'test' && existsSync(seedPath(DGDA_EXPORT))) {
       await importDgdaDrugs(db, seedFile(DGDA_EXPORT), seedFile('drugs-bd-sample.csv'))
     } else {
