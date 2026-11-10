@@ -26,7 +26,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
           </section>
         ))}
         <p className="text-ink-2">{t('legal.notADoctor')}</p>
-        <p className="text-sm text-ink-3">{t('legal.updated', { date: formatDate(UPDATED, locale) })}</p>
+        <p className="text-sm text-ink-2">{t('legal.updated', { date: formatDate(UPDATED, locale) })}</p>
       </div>
     </SiteShell>
   )
