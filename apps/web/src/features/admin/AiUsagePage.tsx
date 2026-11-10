@@ -11,6 +11,7 @@ import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
+import { ChatModelSettings } from './ChatModelSettings'
 import { DataTable } from './DataTable'
 import { useAdmin } from './queries'
 
@@ -24,6 +25,7 @@ export function AiUsagePage() {
   return (
     <>
       <AdminHeader title={t('admin.nav.ai')} />
+      <ChatModelSettings />
       {q.isPending ? (
         <AdminTableSkeleton rows={4} />
       ) : q.isError ? (

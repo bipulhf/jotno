@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, test } from 'bun:test'
+import type { ChatActionDto, ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
+import type { ReminderDto } from '@jotno/shared/types/reminders'
+import { doctorLineFor } from '../src/services/chat'
+import { type Client, errCode, type FamilyBasic, loginAs, resetAll, seed } from './helpers'
+
+type Fam = FamilyBasic & { records: { bipulNapa: string; abbuPrivate: string; abbuEcg: string } }
+let fam: Fam
+let owner: Client
+let abbu: Client
+
+beforeEach(async () => {
+  await resetAll()
+  fam = await seed<Fam>('family_with_records')
+  owner = await loginAs('01711000001')
+  abbu = await loginAs('01711000003')
+})
+
+async function ask(c: Client, threadId: string, question: string) {
+  const res = await c.raw('POST', `/api/v1/chat/threads/${threadId}/messages`, { text: question })
+  expect(res.status).toBe(200)
+  const events = (await res.text())
+    .split('\n')
+    .filter((l) => l.startsWith('data: '))
+    .map((l) => JSON.parse(l.slice(6)) as ChatStreamEvent)
+  return { events, text: events.map((e) => (e.type === 'delta' ? e.text : '')).join('') }
+}
+const newThread = async (c: Client) => (await c.post<ChatThreadDto>('/api/v1/chat/threads')).body.id
+const actionsOf = (events: ChatStreamEvent[]) =>
+  events.flatMap((e) => (e.type === 'action' ? [e.action] : [])) as ChatActionDto[]
+
+describe('agentic chat', () => {
+  test('the answer streams in pieces, shows each tool step and ends by pointing to a doctor', async () => {
+    const t = await newThread(owner)
+    const { events, text } = await ask(owner, t, 'What medicines is Ammu taking?')
+    expect(events.filter((e) => e.type === 'delta').length).toBeGreaterThan(3)
+    const steps = events.filter((e) => e.type === 'step')
+    expect(steps.some((s) => s.type === 'step' && s.tool === 'list_family_members' && s.status === 'running')).toBe(
+      true,
+    )
+    expect(steps.some((s) => s.type === 'step' && s.status === 'done')).toBe(true)
+    expect(text).toMatch(/consult your doctor|confirm with your doctor/i)
+    const saved = await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)
+    const answer = saved.body.messages.at(-1)
+    expect(answer?.steps.length).toBeGreaterThan(0)
+    expect(answer?.steps.every((s) => s.status === 'done' || s.status === 'error')).toBe(true)
+  })
+
+  test('the doctor line is added once, in the answer language', () => {
+    expect(doctorLineFor('আম্মুর শেষ রিপোর্ট ১২ অক্টোবর।', 'en')).toBe('এ বিষয়ে সবসময় আপনার ডাক্তারের পরামর্শ নিন।')
+    expect(doctorLineFor('The last report was on 12 October.', 'bn')).toBe('Always consult your doctor about this.')
+    expect(doctorLineFor('Done. Please confirm with your doctor or pharmacist.', 'en')).toBeNull()
+    expect(doctorLineFor('হয়ে গেছে। এ বিষয়ে আপনার ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।', 'bn')).toBeNull()
+  })
+
+  test('a prepared reminder does nothing until confirmed, then exists once', async () => {
+    const t = await newThread(owner)
+    const { events, text } = await ask(owner, t, 'Remind Ammu about her night medicine')
+    const [action] = actionsOf(events)
+    expect(action?.kind).toBe('reminder')
+    expect(action?.status).toBe('pending')
+    expect(action?.memberId).toBe(fam.members.ammu.memberId)
+    expect(text).toContain('Confirm')
+    const before = await owner.get<{ reminders: ReminderDto[] }>('/api/v1/reminders')
+    expect(before.body.reminders.some((r) => r.title.includes('night medicine'))).toBe(false)
+
+    const ok = await owner.post<ChatActionDto>(`/api/v1/chat/actions/${action?.id}/confirm`)
+    expect(ok.status).toBe(200)
+    expect(ok.body.status).toBe('confirmed')
+    expect(ok.body.result?.reminderId).toBeTruthy()
+    const after = await owner.get<{ reminders: ReminderDto[] }>('/api/v1/reminders')
+    expect(after.body.reminders.filter((r) => r.title.includes('night medicine')).length).toBe(1)
+
+    const again = await owner.post(`/api/v1/chat/actions/${action?.id}/confirm`)
+    expect(again.status).toBe(409)
+    // the thread remembers the action and its outcome
+    const saved = await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)
+    expect(saved.body.messages.at(-1)?.actions[0]?.status).toBe('confirmed')
+  })
+
+  test('a prepared doctor link gives its address once confirmed; a cancelled action cannot be confirmed', async () => {
+    const t = await newThread(owner)
+    const { events } = await ask(owner, t, 'Make a doctor link for Abbu')
+    const [link] = actionsOf(events)
+    expect(link?.kind).toBe('share_link')
+    if (link?.preview.kind !== 'share_link') throw new Error('expected a share preview')
+    expect(link.preview.records.length).toBeGreaterThan(0)
+    const ok = await owner.post<ChatActionDto>(`/api/v1/chat/actions/${link.id}/confirm`)
+    expect(ok.body.result?.url).toMatch(/\/s\//)
+
+    const t2 = await newThread(owner)
+    const [reminder] = actionsOf((await ask(owner, t2, 'Remind Ammu about her night medicine')).events)
+    const cancel = await owner.post<ChatActionDto>(`/api/v1/chat/actions/${reminder?.id}/cancel`)
+    expect(cancel.body.status).toBe('cancelled')
+    const late = await owner.post(`/api/v1/chat/actions/${reminder?.id}/confirm`)
+    expect(late.status).toBe(409)
+    expect(errCode(late)).toBe('CONFLICT')
+  })
+
+  test('nothing is prepared for a member the user cannot manage', async () => {
+    const t = await newThread(abbu)
+    const { events } = await ask(abbu, t, 'Remind Ammu about her night medicine')
+    expect(actionsOf(events)).toEqual([])
+    expect(events.some((e) => e.type === 'step' && e.tool === 'propose_reminder' && e.status === 'error')).toBe(true)
+  })
+
+  test('only the user who asked can confirm', async () => {
+    const t = await newThread(owner)
+    const [action] = actionsOf((await ask(owner, t, 'Remind Ammu about her night medicine')).events)
+    const other = await abbu.post(`/api/v1/chat/actions/${action?.id}/confirm`)
+    expect(other.status).toBe(404)
+  })
+})

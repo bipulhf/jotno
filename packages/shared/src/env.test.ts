@@ -27,7 +27,9 @@ describe('env', () => {
   })
   test('aiConfigured', () => {
     expect(aiConfigured({ AI_PROVIDER: 'fake', OPENAI_API_KEY: '', ANTHROPIC_API_KEY: '' })).toBe(true)
-    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: '' })).toBe(false)
+    // chat moved to OpenAI: the Anthropic key is optional now
+    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: '', ANTHROPIC_API_KEY: 'y' })).toBe(false)
+    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: '' })).toBe(true)
     expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'y' })).toBe(true)
   })
 })

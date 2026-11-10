@@ -23,6 +23,7 @@ import {
   refreshUnmapped,
   searchDrugs,
   unmappedLabNames,
+  updateAiSettings,
   updateDrug,
   updateLabTest,
   updatePlan,
@@ -43,6 +44,7 @@ import {
   userOfFamily,
 } from '../services/admin-overview'
 import { searchUsers, userDetail } from '../services/admin-users'
+import { aiSettings } from '../services/ai'
 import { approvePayment, rejectPayment } from '../services/billing'
 
 const limits = z.object({
@@ -142,6 +144,24 @@ export const adminRoutes = new Hono<AppEnv>()
     async (c) => {
       await updateSettings(c.req.valid('json'))
       return c.json(await getSettings())
+    },
+  )
+  .get('/ai-settings', async (c) => c.json(await aiSettings()))
+  .put(
+    '/ai-settings',
+    v(
+      'json',
+      z.object({
+        chatModel: z
+          .string()
+          .trim()
+          .regex(/^[a-z0-9][a-z0-9.-]{1,59}$/),
+        chatEffort: z.enum(['low', 'medium', 'high']),
+      }),
+    ),
+    async (c) => {
+      await updateAiSettings(c.req.valid('json'))
+      return c.json(await aiSettings())
     },
   )
   .get(

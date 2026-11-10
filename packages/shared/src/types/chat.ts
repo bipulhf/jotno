@@ -8,6 +8,55 @@ export type ChatCitationDto = {
 }
 export type ChatChartDto = { chartId: string; memberId: string; test: string }
 
+/** One thing the assistant did while answering: a tool it used, shown as a step above the answer. */
+export type ChatStepDto = {
+  id: string
+  /** Tool name, e.g. `search_records`; the app turns it into a sentence. */
+  tool: string
+  status: 'running' | 'done' | 'error'
+  /** Short, safe detail for the step label (a search phrase, a member name, a test). */
+  detail: string | null
+}
+
+export type ChatActionKind = 'reminder' | 'share_link' | 'emergency_update' | 'pharmacy_entry'
+export type ChatActionStatus = 'pending' | 'confirmed' | 'cancelled' | 'failed'
+
+/** Something the assistant prepared; it only happens when the user confirms it. */
+export type ChatActionDto = {
+  id: string
+  kind: ChatActionKind
+  status: ChatActionStatus
+  memberId: string
+  memberName: string
+  /** What will happen, as the user reviews it (fields depend on `kind`). */
+  preview: ChatActionPreview
+  /** After confirming: e.g. the doctor link's address. */
+  result: { url?: string; recordId?: string; reminderId?: string } | null
+}
+
+export type ChatActionPreview =
+  | {
+      kind: 'reminder'
+      title: string
+      body: string | null
+      schedule:
+        | { type: 'once'; at: string[] }
+        | { type: 'repeat'; every: 'day' | 'week' | 'month'; time: string; start: string; end: string | null }
+    }
+  | {
+      kind: 'share_link'
+      records: { id: string; title: string; date: string | null }[]
+      expiresIn: string
+      includeSummary: boolean
+    }
+  | {
+      kind: 'emergency_update'
+      note?: string | null
+      contacts?: { name: string; relation: string; phone: string }[]
+      medicines?: string[] | null
+    }
+  | { kind: 'pharmacy_entry'; date: string; medicines: string[] }
+
 export type ChatMessageDto = {
   id: string
   role: 'user' | 'assistant'
@@ -15,6 +64,8 @@ export type ChatMessageDto = {
   content: string
   citations: ChatCitationDto[]
   charts: ChatChartDto[]
+  steps: ChatStepDto[]
+  actions: ChatActionDto[]
   createdAt: string
 }
 
@@ -27,6 +78,8 @@ export type ChatStreamEvent =
   | { type: 'delta'; text: string }
   | ({ type: 'citation' } & ChatCitationDto)
   | ({ type: 'chart' } & ChatChartDto)
+  | ({ type: 'step' } & ChatStepDto)
+  | { type: 'action'; action: ChatActionDto }
   | { type: 'done'; messageId: string; title: string | null }
   | { type: 'error'; code: string }
 

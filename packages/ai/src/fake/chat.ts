@@ -59,6 +59,8 @@ function intent(q: string): string {
     ])
   )
     return 'emergency'
+  if (has(q, ['remind', 'রিমাইন্ডার', 'মনে করিয়ে'])) return 'remind'
+  if (has(q, ['doctor link', 'share with', 'link for', 'ডাক্তারকে দেখা', 'লিংক'])) return 'share'
   if (
     has(q, [
       'interaction',
@@ -113,7 +115,8 @@ export class FakeChatModel implements ChatModel {
       const mentioned = membersMentioned(question, fam.members)
       const member = mentioned[0] ?? null
       const memberIds = mentioned.map((m) => m.id)
-      text = await this.answer(kind, { q, question, member, memberIds, call, L, n, lang })
+      const today = /Today is (\d{4}-\d{2}-\d{2})/.exec(input.system)?.[1] ?? '2026-01-01'
+      text = await this.answer(kind, { q, question, member, memberIds, call, L, n, lang, today })
     }
     for (let i = 0; i < text.length; i += 14) {
       if (input.signal?.aborted) throw new DOMException('aborted', 'AbortError')
@@ -142,6 +145,7 @@ export class FakeChatModel implements ChatModel {
       L: <T>(bn: T, en: T) => T
       n: (x: number | string) => string
       lang: 'bn' | 'en'
+      today: string
     },
   ): Promise<string> {
     const { L, n, call, member } = c
@@ -150,7 +154,47 @@ export class FakeChatModel implements ChatModel {
       'রেকর্ডে এ বিষয়ে কিছু পাইনি। সংশ্লিষ্ট প্রেসক্রিপশন বা রিপোর্ট যোগ করলে বলতে পারব।',
       "I couldn't find this in your records. Add the related prescription or report and I can answer.",
     )
+    const whose = L('কার জন্য? সদস্যের নাম লিখুন।', 'Who is it for? Please name the family member.')
     switch (kind) {
+      case 'remind': {
+        if (!member) return whose
+        try {
+          await call('propose_reminder', {
+            member_id: member.id,
+            title: L(`${member.name}-এর রাতের ওষুধ`, `${member.name}'s night medicine`),
+            schedule: { type: 'repeat', every: 'day', time: '21:00', start: c.today, end: null },
+          })
+        } catch {
+          return L(`${member.name}-এর জন্য রিমাইন্ডার দেওয়ার অনুমতি আপনার নেই।`, `You can't set reminders for ${member.name}.`)
+        }
+        return L(
+          'রিমাইন্ডারটি তৈরি করে রেখেছি — নিচে দেখে নিশ্চিত করুন।',
+          "I've prepared the reminder — review it below and tap Confirm.",
+        )
+      }
+      case 'share': {
+        if (!member) return whose
+        const found = await call<{ hits: Hit[] }>('search_records', {
+          query: 'prescription',
+          member_ids: [member.id],
+          limit: 3,
+        })
+        if (!found.hits.length) return notFound
+        try {
+          await call('propose_share_link', {
+            member_id: member.id,
+            record_ids: found.hits.map((h) => h.recordId),
+            expires_in: '24h',
+            include_summary: false,
+          })
+        } catch {
+          return L(`${member.name}-এর লিংক বানানোর অনুমতি আপনার নেই।`, `You can't make a link for ${member.name}.`)
+        }
+        return L(
+          `${member.name}-এর ${n(found.hits.length)}টি রেকর্ড দিয়ে ডাক্তারের লিংক তৈরি করে রেখেছি — নিচে দেখে নিশ্চিত করুন।`,
+          `I've prepared a doctor link with ${found.hits.length} of ${member.name}'s records — review it below and tap Confirm.`,
+        )
+      }
       case 'trend': {
         if (!member)
           return L('কার কথা জানতে চান? সদস্যের নাম লিখুন।', 'Whose results do you mean? Please name the family member.')

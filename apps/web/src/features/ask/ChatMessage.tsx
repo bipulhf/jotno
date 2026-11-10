@@ -13,7 +13,12 @@ import { api } from '~/lib/api'
 import { cn } from '~/lib/cn'
 
 /** The safety line the assistant ends medicine answers with (05 §6.3) — shown as a quiet note. */
-const DOCTOR_LINES = ['এ বিষয়ে আপনার ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।', 'Please confirm with your doctor or pharmacist.']
+const DOCTOR_LINES = [
+  'এ বিষয়ে আপনার ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।',
+  'Please confirm with your doctor or pharmacist.',
+  'এ বিষয়ে সবসময় আপনার ডাক্তারের পরামর্শ নিন।',
+  'Always consult your doctor about this.',
+]
 
 const KINDS = ['prescription', 'test_report', 'bill', 'pharmacy_entry', 'vaccination', 'other'] as const
 

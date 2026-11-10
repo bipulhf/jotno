@@ -1005,7 +1005,76 @@
     "chartUnavailable": "চার্টটি দেখানো গেল না।",
     "table": "টেবিল",
     "openRecord": "পুরো রেকর্ড দেখুন",
-    "tableMore": "টেবিলের বাকি অংশ দেখতে ডানে-বাঁয়ে সরান →"
+    "tableMore": "টেবিলের বাকি অংশ দেখতে ডানে-বাঁয়ে সরান →",
+    "step": {
+      "list_family_members": "পরিবারের সদস্যদের দেখছি",
+      "get_member_profile": "সদস্যের প্রোফাইল খুলছি",
+      "search_records": "রেকর্ড খুঁজছি",
+      "get_record": "একটি রেকর্ড খুলছি",
+      "list_medications": "ওষুধের তালিকা দেখছি",
+      "get_lab_series": "টেস্টের ফলগুলো জড়ো করছি",
+      "list_lab_tests": "কোন কোন টেস্ট আছে দেখছি",
+      "get_spending": "খরচের হিসাব করছি",
+      "list_doctors_and_facilities": "ডাক্তার ও হাসপাতাল দেখছি",
+      "list_episodes": "অসুখগুলো দেখছি",
+      "drug_lookup": "ওষুধের তথ্য খুঁজছি",
+      "show_lab_chart": "চার্ট তৈরি করছি",
+      "propose_reminder": "রিমাইন্ডার তৈরি করছি",
+      "propose_share_link": "ডাক্তারের লিংক তৈরি করছি",
+      "propose_emergency_update": "জরুরি কার্ডের পরিবর্তন তৈরি করছি",
+      "propose_pharmacy_entry": "ফার্মেসির ওষুধ যোগের তথ্য তৈরি করছি",
+      "other": "কাজ করছি"
+    },
+    "stepStatus": {
+      "running": "চলছে",
+      "done": "হয়েছে",
+      "error": "করা যায়নি"
+    },
+    "stepThinking": "ভাবছি…",
+    "stepWriting": "উত্তর লিখছি…",
+    "stepsDone": "{count}টি জিনিস দেখে উত্তর দিয়েছি",
+    "action": {
+      "kind": {
+        "reminder": "রিমাইন্ডার",
+        "share_link": "ডাক্তারের লিংক",
+        "emergency_update": "জরুরি কার্ডের পরিবর্তন",
+        "pharmacy_entry": "ফার্মেসির ওষুধ"
+      },
+      "status": {
+        "pending": "তৈরি — দেখে নিশ্চিত করুন",
+        "confirmed": "হয়ে গেছে",
+        "cancelled": "বাতিল করা হয়েছে",
+        "failed": "করা যায়নি"
+      },
+      "member": "কার জন্য",
+      "title": "শিরোনাম",
+      "note": "নোট",
+      "when": "কখন",
+      "every": {
+        "day": "প্রতিদিন {time}-এ, {start} থেকে",
+        "week": "প্রতি সপ্তাহে {time}-এ, {start} থেকে",
+        "month": "প্রতি মাসে {time}-এ, {start} থেকে"
+      },
+      "records": "রেকর্ড",
+      "untitled": "রেকর্ড",
+      "expires": "খোলা থাকবে",
+      "contacts": "যোগাযোগ",
+      "medicines": "ওষুধ",
+      "date": "তারিখ",
+      "cleared": "সরিয়ে দেওয়া হবে",
+      "confirm": "নিশ্চিত করুন",
+      "cancel": "বাতিল",
+      "reviewNote": "আপনি নিশ্চিত না করা পর্যন্ত কিছুই বদলাবে না।",
+      "openLink": "লিংক খুলুন",
+      "copyLink": "লিংক কপি করুন",
+      "copied": "লিংক কপি হয়েছে",
+      "done": {
+        "reminder": "রিমাইন্ডার চালু হয়েছে",
+        "share_link": "ডাক্তারের লিংক তৈরি",
+        "emergency_update": "জরুরি কার্ড আপডেট হয়েছে",
+        "pharmacy_entry": "ফার্মেসির ওষুধ যোগ হয়েছে"
+      }
+    }
   },
   "chart": {
     "summary": "{test}: {first} থেকে {last}",
@@ -1778,7 +1847,18 @@
       "input": "ইনপুট দাম",
       "output": "আউটপুট দাম",
       "addPrice": "মডেলের দাম যোগ করুন",
-      "noneYet": "এ মাসে এখনো AI ব্যবহার হয়নি"
+      "noneYet": "এ মাসে এখনো AI ব্যবহার হয়নি",
+      "chatTitle": "জিজ্ঞাসা: চ্যাটের মডেল",
+      "chatBody": "জিজ্ঞাসায় কোন মডেল উত্তর দেবে। বদলালে আধা মিনিটের মধ্যে চালু হয়।",
+      "chatModel": "মডেল আইডি",
+      "chatModelHint": "OpenAI বা Claude (claude-…) মডেলের আইডি লিখুন; Claude মডেলের জন্য Anthropic কী লাগবে।",
+      "chatEffort": "চিন্তার মাত্রা",
+      "effort": {
+        "low": "কম",
+        "medium": "মাঝারি",
+        "high": "বেশি"
+      },
+      "chatSaved": "চ্যাটের মডেল সেভ হয়েছে"
     },
     "jobs": {
       "none": "কোনো ব্যর্থ জব নেই",

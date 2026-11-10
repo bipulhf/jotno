@@ -6,15 +6,18 @@ import { FakeEmbedder } from '@jotno/ai/fake/embedder'
 import { FakeExtractor } from '@jotno/ai/fake/extractor'
 import { FakeSummarizer } from '@jotno/ai/fake/summarizer'
 import { FakeTitler } from '@jotno/ai/fake/titler'
+import { OpenAIChatModel } from '@jotno/ai/openai/chat'
 import { OpenAIEmbedder } from '@jotno/ai/openai/embedder'
 import { OpenAIExtractor } from '@jotno/ai/openai/extractor'
 import { OpenAITitler } from '@jotno/ai/openai/titler'
 import type { ChatModel, DocumentExtractor, Embedder, Summarizer, Titler, Usage } from '@jotno/ai/types'
 import { aiModelPrices, aiUsageLog } from '@jotno/db/schema/ai'
+import { clock } from '@jotno/shared/clock'
 import { aiConfigured } from '@jotno/shared/env'
 import { eq } from 'drizzle-orm'
 import { env } from '../config'
 import { db } from '../db'
+import { setting } from './billing'
 
 let extractor: DocumentExtractor | null = null
 
@@ -57,13 +60,42 @@ export function getEmbedder(): Embedder {
   return embedder
 }
 
-export function getChatModel(): ChatModel {
-  if (!chatModel) {
-    const e = env()
-    chatModel =
-      e.AI_PROVIDER === 'live' ? new AnthropicChatModel(e.ANTHROPIC_API_KEY, e.ANTHROPIC_MODEL) : new FakeChatModel()
+export type ChatEffort = 'low' | 'medium' | 'high'
+export type AiSettings = { chatModel: string; chatEffort: ChatEffort }
+
+/** Chat model and effort picked by the platform admin (app_settings), with env defaults. */
+export async function aiSettings(): Promise<AiSettings> {
+  const e = env()
+  return {
+    chatModel: await setting('chat_model', e.OPENAI_CHAT_MODEL || e.OPENAI_EXTRACTION_MODEL),
+    chatEffort: await setting<ChatEffort>('chat_effort', 'low'),
   }
-  return chatModel
+}
+
+let chatCache: { key: string; model: ChatModel; at: number } | null = null
+
+/**
+ * The chat model: OpenAI by default, Claude when the admin picks a `claude-*` model (and the key exists).
+ * Re-read every 30 s so a change in the admin panel applies without a restart; tests use the fake.
+ */
+export async function getChatModel(): Promise<ChatModel> {
+  if (chatModel) return chatModel
+  const e = env()
+  if (e.AI_PROVIDER !== 'live') {
+    chatModel = new FakeChatModel()
+    return chatModel
+  }
+  if (chatCache && clock.nowMs() - chatCache.at < 30_000) return chatCache.model
+  const s = await aiSettings()
+  const key = `${s.chatModel}|${s.chatEffort}`
+  if (chatCache?.key !== key) {
+    const model =
+      s.chatModel.startsWith('claude') && e.ANTHROPIC_API_KEY
+        ? new AnthropicChatModel(e.ANTHROPIC_API_KEY, s.chatModel)
+        : new OpenAIChatModel(e.OPENAI_API_KEY, s.chatModel, s.chatEffort)
+    chatCache = { key, model, at: clock.nowMs() }
+  } else chatCache.at = clock.nowMs()
+  return chatCache.model
 }
 
 export function getTitler(): Titler {

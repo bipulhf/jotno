@@ -7,6 +7,7 @@ import { uuidParams } from '../http/params'
 import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
 import { answerQuestion, createThread, deleteThread, getThread, listThreads, prepareQuestion } from '../services/chat'
+import { cancelAction, confirmAction } from '../services/chat-actions'
 import { chartSeries } from '../services/chat-tools'
 
 const Ask = z.object({ text: z.string().trim().min(1).max(2000) })
@@ -36,6 +37,9 @@ export const chatRoutes = new Hono<AppEnv>()
       await answerQuestion(actor, id, text, emit, ctrl.signal)
     })
   })
+  // things the assistant prepared happen only when the user who asked confirms them
+  .post('/actions/:id/confirm', uuidParams, async (c) => c.json(await confirmAction(actorOf(c), c.req.param('id'))))
+  .post('/actions/:id/cancel', uuidParams, async (c) => c.json(await cancelAction(actorOf(c), c.req.param('id'))))
   .get(
     '/lab-series',
     v('query', z.object({ member: z.string().uuid(), test: z.string().min(1).max(80) })),

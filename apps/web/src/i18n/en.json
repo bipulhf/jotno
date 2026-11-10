@@ -1005,7 +1005,76 @@
     "chartUnavailable": "The chart couldn't be loaded.",
     "table": "Table",
     "openRecord": "Open record",
-    "tableMore": "Swipe sideways to see the rest of the table →"
+    "tableMore": "Swipe sideways to see the rest of the table →",
+    "step": {
+      "list_family_members": "Checking who is in the family",
+      "get_member_profile": "Opening the member's profile",
+      "search_records": "Searching the records",
+      "get_record": "Opening a record",
+      "list_medications": "Looking at the medicines",
+      "get_lab_series": "Collecting the test results",
+      "list_lab_tests": "Listing the tests on file",
+      "get_spending": "Adding up the spending",
+      "list_doctors_and_facilities": "Looking at doctors and hospitals",
+      "list_episodes": "Looking at illnesses",
+      "drug_lookup": "Looking up the medicine",
+      "show_lab_chart": "Drawing the chart",
+      "propose_reminder": "Preparing a reminder",
+      "propose_share_link": "Preparing a doctor link",
+      "propose_emergency_update": "Preparing an emergency card change",
+      "propose_pharmacy_entry": "Preparing a pharmacy entry",
+      "other": "Working"
+    },
+    "stepStatus": {
+      "running": "in progress",
+      "done": "done",
+      "error": "could not be done"
+    },
+    "stepThinking": "Thinking…",
+    "stepWriting": "Writing the answer…",
+    "stepsDone": "{count, plural, one {Looked at # thing} other {Looked at # things}}",
+    "action": {
+      "kind": {
+        "reminder": "Reminder",
+        "share_link": "Doctor link",
+        "emergency_update": "Emergency card change",
+        "pharmacy_entry": "Pharmacy medicine"
+      },
+      "status": {
+        "pending": "Ready — review and confirm",
+        "confirmed": "Done",
+        "cancelled": "Cancelled",
+        "failed": "Could not be done"
+      },
+      "member": "For",
+      "title": "Title",
+      "note": "Note",
+      "when": "When",
+      "every": {
+        "day": "Every day at {time}, from {start}",
+        "week": "Every week at {time}, from {start}",
+        "month": "Every month at {time}, from {start}"
+      },
+      "records": "Records",
+      "untitled": "Record",
+      "expires": "Open for",
+      "contacts": "Contacts",
+      "medicines": "Medicines",
+      "date": "Date",
+      "cleared": "Removed",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "reviewNote": "Nothing changes until you confirm.",
+      "openLink": "Open link",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "done": {
+        "reminder": "Reminder set",
+        "share_link": "Doctor link ready",
+        "emergency_update": "Emergency card updated",
+        "pharmacy_entry": "Pharmacy medicine added"
+      }
+    }
   },
   "chart": {
     "summary": "{test}: {first} to {last}",
@@ -1778,7 +1847,18 @@
       "input": "Input price",
       "output": "Output price",
       "addPrice": "Add model price",
-      "noneYet": "No AI calls yet this month"
+      "noneYet": "No AI calls yet this month",
+      "chatTitle": "Ask: chat model",
+      "chatBody": "Which model answers questions in Ask. Changes apply within half a minute.",
+      "chatModel": "Model ID",
+      "chatModelHint": "OpenAI model (e.g. gpt-6.1-terra) or a Claude model (claude-…, needs the Anthropic key).",
+      "chatEffort": "Reasoning",
+      "effort": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "chatSaved": "Chat model saved"
     },
     "jobs": {
       "none": "No failed jobs",

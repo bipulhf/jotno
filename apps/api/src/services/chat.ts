@@ -5,7 +5,14 @@ import { clock } from '@jotno/shared/clock'
 import { toLocalDate } from '@jotno/shared/dates'
 import { formatDate } from '@jotno/shared/format'
 import { CitationStream } from '@jotno/shared/search/citations'
-import type { ChatMessageDto, ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
+import type {
+  ChatActionDto,
+  ChatMessageDto,
+  ChatStepDto,
+  ChatStreamEvent,
+  ChatThreadDetailDto,
+  ChatThreadDto,
+} from '@jotno/shared/types/chat'
 import { and, asc, desc, eq } from 'drizzle-orm'
 import { takeToken } from '../auth/rate-limit'
 import type { Actor } from '../authz/actor'
@@ -13,7 +20,8 @@ import { db } from '../db'
 import { AppError, notFound } from '../http/errors'
 import { logger } from '../logger'
 import { getChatModel, getTitler, isAiReady, logAiUsage } from './ai'
-import { runTool, type ToolContext, toolDefs } from './chat-tools'
+import { actionsByMessage, attachActions } from './chat-actions'
+import { runTool, stepDetail, type ToolContext, toolDefs } from './chat-tools'
 import { refundQuota, takeQuota } from './quota'
 
 const HISTORY_TURNS = 10
@@ -24,14 +32,29 @@ function nextTime(after: Date | undefined): Date {
   return new Date(after && after.getTime() >= now ? after.getTime() + 1 : now)
 }
 
-const toDto = (m: typeof chatMessages.$inferSelect): ChatMessageDto => ({
+const toDto = (m: typeof chatMessages.$inferSelect, actions: ChatActionDto[] = []): ChatMessageDto => ({
   id: m.id,
   role: m.role,
   content: m.content,
   citations: m.citations,
   charts: m.charts,
+  steps: m.steps,
+  actions,
   createdAt: m.createdAt.toISOString(),
 })
+
+/** Every answer ends by pointing to a doctor (owner's rule); added when the model left it out. */
+const DOCTOR_LINES = {
+  bn: 'এ বিষয়ে সবসময় আপনার ডাক্তারের পরামর্শ নিন।',
+  en: 'Always consult your doctor about this.',
+}
+const HAS_DOCTOR_LINE = /ডাক্তার(?:ের)?(?: বা ফার্মাসিস্টের)? পরামর্শ নিন|consult (?:your|a) doctor|confirm with your doctor/i
+
+export function doctorLineFor(answer: string, locale: 'bn' | 'en'): string | null {
+  if (HAS_DOCTOR_LINE.test(answer)) return null
+  const lang = /[ঀ-৿]/.test(answer) ? 'bn' : /[a-z]/i.test(answer) ? 'en' : locale
+  return DOCTOR_LINES[lang]
+}
 
 async function ownThread(actor: Actor, id: string) {
   const [t] = await db()
@@ -70,7 +93,13 @@ export async function getThread(actor: Actor, id: string): Promise<ChatThreadDet
     .from(chatMessages)
     .where(eq(chatMessages.threadId, id))
     .orderBy(asc(chatMessages.createdAt))
-  return { id: t.id, title: t.title, updatedAt: t.updatedAt.toISOString(), messages: msgs.map(toDto) }
+  const actions = await actionsByMessage(actor, id)
+  return {
+    id: t.id,
+    title: t.title,
+    updatedAt: t.updatedAt.toISOString(),
+    messages: msgs.map((m) => toDto(m, actions.get(m.id))),
+  }
 }
 
 export async function deleteThread(actor: Actor, id: string): Promise<void> {
@@ -78,15 +107,16 @@ export async function deleteThread(actor: Actor, id: string): Promise<void> {
   await db().delete(chatThreads).where(eq(chatThreads.id, id))
 }
 
-async function systemPrompt(actor: Actor): Promise<string> {
+async function systemPrompt(actor: Actor): Promise<{ prompt: string; memberNames: Map<string, string> }> {
   const [me] = await db().select({ name: users.name }).from(users).where(eq(users.id, actor.userId))
   const fam = await db()
     .select({ id: members.id, name: members.displayName, relation: members.relation })
     .from(members)
     .where(eq(members.familyId, actor.familyId))
-  return PROMPT.replace('{today}', `${toLocalDate(clock.now())} (${formatDate(clock.now(), 'en')})`)
+  const prompt = PROMPT.replace('{today}', `${toLocalDate(clock.now())} (${formatDate(clock.now(), 'en')})`)
     .replace('{userName}', me?.name ?? 'a family member')
     .replace('{membersList}', fam.map((m) => `${m.name} (${m.relation}, id ${m.id})`).join('; '))
+  return { prompt, memberNames: new Map(fam.map((m) => [m.id, m.name])) }
 }
 
 /** Checks done before the stream opens, so the client gets a normal JSON error (limit sheet). */
@@ -128,7 +158,8 @@ export async function answerQuestion(
     { role: 'user' as const, content: text },
   ]
 
-  const ctx: ToolContext = { actor, returned: new Map(), charts: [] }
+  const ctx: ToolContext = { actor, returned: new Map(), charts: [], threadId, actions: [] }
+  const steps: ChatStepDto[] = []
   const cs = new CitationStream((id) => ctx.returned.has(id))
   let out = ''
   let chartsSent = 0
@@ -147,11 +178,13 @@ export async function answerQuestion(
     }
   }
   let pending = Promise.resolve()
-  let usage: Awaited<ReturnType<ReturnType<typeof getChatModel>['run']>>['usage'] | null = null
+  let usage: Awaited<ReturnType<Awaited<ReturnType<typeof getChatModel>>['run']>>['usage'] | null = null
   let failed: string | null = null
+  const { prompt, memberNames } = await systemPrompt(actor)
   try {
-    const res = await getChatModel().run({
-      system: await systemPrompt(actor),
+    const model = await getChatModel()
+    const res = await model.run({
+      system: prompt,
       history,
       tools: toolDefs(),
       locale: actor.locale,
@@ -159,12 +192,31 @@ export async function answerQuestion(
       maxRounds: 8,
       maxTokens: 1500,
       callTool: async (name, args) => {
-        const r = await runTool(ctx, name, args)
-        for (; chartsSent < ctx.charts.length; chartsSent++) {
-          const ch = ctx.charts[chartsSent]
-          if (ch) await emit({ type: 'chart', ...ch })
+        // each tool call is a visible step: running now, then done or failed
+        const step: ChatStepDto = {
+          id: crypto.randomUUID(),
+          tool: name,
+          status: 'running',
+          detail: stepDetail(args, memberNames),
         }
-        return r
+        await pending
+        await emit({ type: 'step', ...step })
+        const before = ctx.actions?.length ?? 0
+        try {
+          const r = await runTool(ctx, name, args)
+          steps.push({ ...step, status: 'done' })
+          await emit({ type: 'step', ...step, status: 'done' })
+          for (const action of ctx.actions?.slice(before) ?? []) await emit({ type: 'action', action })
+          for (; chartsSent < ctx.charts.length; chartsSent++) {
+            const ch = ctx.charts[chartsSent]
+            if (ch) await emit({ type: 'chart', ...ch })
+          }
+          return r
+        } catch (e) {
+          steps.push({ ...step, status: 'error' })
+          await emit({ type: 'step', ...step, status: 'error' })
+          throw e
+        }
       },
       onText: (delta) => {
         // keep emission ordered even though the model's callback is synchronous
@@ -178,6 +230,10 @@ export async function answerQuestion(
   }
   await pending
   await flush(cs.finish())
+  if (out.trim()) {
+    const line = doctorLineFor(out, actor.locale)
+    if (line) await flush({ text: `\n\n${line}`, cited: [] })
+  }
 
   if (failed && !out.trim()) {
     await refundQuota(actor.familyId, 'ai_questions')
@@ -192,6 +248,12 @@ export async function answerQuestion(
       content: out,
       citations,
       charts: ctx.charts,
+      steps: steps.map((st) => ({
+        id: st.id,
+        tool: st.tool,
+        status: st.status === 'error' ? 'error' : 'done',
+        detail: st.detail,
+      })),
       usage: usage
         ? {
             inputTokens: usage.inputTokens,
@@ -203,6 +265,12 @@ export async function answerQuestion(
       createdAt: nextTime(userMsg.createdAt),
     })
     .returning()
+  if (msg)
+    await attachActions(
+      threadId,
+      msg.id,
+      (ctx.actions ?? []).map((a) => a.id),
+    )
   if (usage) await logAiUsage(usage, 'chat', { familyId: actor.familyId, userId: actor.userId })
 
   const thread = await ownThread(actor, threadId)

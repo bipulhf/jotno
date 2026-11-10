@@ -1,5 +1,5 @@
 import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { families, users } from './identity'
+import { families, members, users } from './identity'
 
 export const chatRole = pgEnum('chat_role', ['user', 'assistant'])
 
@@ -13,6 +13,8 @@ export type ChatCitation = {
 }
 export type ChatChart = { chartId: string; memberId: string; test: string }
 export type ChatUsage = { inputTokens: number; outputTokens: number; model: string; provider: string }
+/** One thing the assistant did while answering (a tool call), shown as a step in the answer. */
+export type ChatStep = { id: string; tool: string; status: 'done' | 'error'; detail: string | null }
 
 /** Chat threads are private to the user who created them (01 §6.2). */
 export const chatThreads = pgTable(
@@ -44,7 +46,47 @@ export const chatMessages = pgTable(
     citations: jsonb('citations').$type<ChatCitation[]>().notNull().default([]),
     charts: jsonb('charts').$type<ChatChart[]>().notNull().default([]),
     usage: jsonb('usage').$type<ChatUsage | null>(),
+    steps: jsonb('steps').$type<ChatStep[]>().notNull().default([]),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('chat_messages_thread').on(t.threadId, t.createdAt)],
+)
+
+export const chatActionKind = pgEnum('chat_action_kind', [
+  'reminder',
+  'share_link',
+  'emergency_update',
+  'pharmacy_entry',
+])
+export const chatActionStatus = pgEnum('chat_action_status', ['pending', 'confirmed', 'cancelled', 'failed'])
+
+/**
+ * Something the assistant prepared for the user (a reminder, a doctor link, an emergency-card change,
+ * a pharmacy medicine). Nothing changes until the user who asked confirms it.
+ */
+export const chatActions = pgTable(
+  'chat_actions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    threadId: uuid('thread_id')
+      .notNull()
+      .references(() => chatThreads.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id').references(() => chatMessages.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    kind: chatActionKind('kind').notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    status: chatActionStatus('status').notNull().default('pending'),
+    result: jsonb('result').$type<Record<string, unknown> | null>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (t) => [index('chat_actions_thread').on(t.threadId, t.createdAt)],
 )

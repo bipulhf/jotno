@@ -83,6 +83,18 @@ export const ADMIN_CASES: Case[] = [
     mutates: true,
   },
   {
+    route: 'GET /api/v1/admin/ai-settings',
+    path: () => '/api/v1/admin/ai-settings',
+    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
+  },
+  {
+    route: 'PUT /api/v1/admin/ai-settings',
+    path: () => '/api/v1/admin/ai-settings',
+    body: () => ({ chatModel: 'gpt-6.1-terra', chatEffort: 'low' }),
+    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
+    mutates: true,
+  },
+  {
     route: 'PUT /api/v1/admin/settings',
     path: () => '/api/v1/admin/settings',
     body: () => ({ bkashNumber: '01700000000', graceDays: 3, supportContact: 'support@jotno.example' }),

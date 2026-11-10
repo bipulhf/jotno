@@ -82,6 +82,12 @@ async function buildWorld(opts: { withFile?: boolean } = {}): Promise<World> {
       (await owner.get<{ files: { id: string }[] }>(`/api/v1/records/${rid}?draft=1`)).body.files[0]?.id ?? fileId
   }
   void solo
+  // a reminder the assistant prepared for the owner, still waiting for confirmation
+  const actionThread = (await owner.post<{ id: string }>('/api/v1/chat/threads')).body.id
+  await owner.post(`/api/v1/chat/threads/${actionThread}/messages`, { text: 'Remind Ammu about her night medicine' })
+  const detail = await owner.get<{ messages: { actions: { id: string }[] }[] }>(`/api/v1/chat/threads/${actionThread}`)
+  const ownerAction = detail.body.messages.flatMap((m) => m.actions)[0]?.id
+  if (!ownerAction) throw new Error('fixture: no prepared action')
   return {
     fx: {
       familyId: fam.familyId,
@@ -98,6 +104,7 @@ async function buildWorld(opts: { withFile?: boolean } = {}): Promise<World> {
       ammuEpisode: ep.body.id,
       ammuDraft: ammuDraft as string,
       ownerThread: (await owner.post<{ id: string }>('/api/v1/chat/threads')).body.id,
+      ownerAction,
       fileId,
       ownerUserId: fam.members.bipul.userId as string,
     },

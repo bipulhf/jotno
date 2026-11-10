@@ -16,7 +16,9 @@ import { ApiError, api, errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
 import { rk, useUsage } from '~/lib/record-queries'
 import { RecordDetailPage } from '../records/RecordDetailPage'
+import { ActionCard } from './ActionCard'
 import { AssistantMessage } from './ChatMessage'
+import { ChatSteps } from './ChatSteps'
 import { streamAnswer } from './chat-stream'
 import { suggestedQuestions } from './suggestions'
 import { threadsKey } from './ThreadsDrawer'
@@ -78,8 +80,27 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
       setText('')
       setMessages((ms) => [
         ...ms,
-        { id: `u-${now}`, role: 'user', content: question, citations: [], charts: [], createdAt: now },
-        { id: `a-${now}`, role: 'assistant', content: '', citations: [], charts: [], createdAt: now, streaming: true },
+        {
+          id: `u-${now}`,
+          role: 'user',
+          content: question,
+          citations: [],
+          charts: [],
+          steps: [],
+          actions: [],
+          createdAt: now,
+        },
+        {
+          id: `a-${now}`,
+          role: 'assistant',
+          content: '',
+          citations: [],
+          charts: [],
+          steps: [],
+          actions: [],
+          createdAt: now,
+          streaming: true,
+        },
       ])
       const ctrl = new AbortController()
       abort.current = ctrl
@@ -94,7 +115,16 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
           } else if (e.type === 'chart') {
             const { type: _t, ...c } = e
             patchLast((m) => ({ ...m, charts: [...m.charts, c] }))
-          } else if (e.type === 'done') patchLast((m) => ({ ...m, id: e.messageId, streaming: false }))
+          } else if (e.type === 'step') {
+            const { type: _t, ...st } = e
+            patchLast((m) => ({
+              ...m,
+              steps: m.steps.some((x) => x.id === st.id)
+                ? m.steps.map((x) => (x.id === st.id ? st : x))
+                : [...m.steps, st],
+            }))
+          } else if (e.type === 'action') patchLast((m) => ({ ...m, actions: [...m.actions, e.action] }))
+          else if (e.type === 'done') patchLast((m) => ({ ...m, id: e.messageId, streaming: false }))
           else if (e.type === 'error') patchLast((m) => ({ ...m, streaming: false, failed: true }))
         },
         ctrl.signal,
@@ -166,10 +196,11 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
                   </p>
                 </li>
               ) : (
-                <li key={m.id}>
+                <li key={m.id} className="space-y-3">
+                  <ChatSteps steps={m.steps} working={Boolean(m.streaming)} />
                   {m.failed && !m.content ? (
                     <p className="text-high">{t('ask.failed')}</p>
-                  ) : (
+                  ) : m.content || !m.streaming ? (
                     <AssistantMessage
                       content={m.content}
                       citations={m.citations}
@@ -177,7 +208,20 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
                       streaming={m.streaming}
                       onOpenRecord={setRecord}
                     />
-                  )}
+                  ) : null}
+                  {m.actions.map((a) => (
+                    <ActionCard
+                      key={a.id}
+                      action={a}
+                      onChange={(next) =>
+                        setMessages((ms) =>
+                          ms.map((x) =>
+                            x.id === m.id ? { ...x, actions: x.actions.map((y) => (y.id === next.id ? next : y)) } : x,
+                          ),
+                        )
+                      }
+                    />
+                  ))}
                 </li>
               ),
             )}

@@ -13,22 +13,27 @@ import { labTests } from '@jotno/db/schema/reference'
 import { clock } from '@jotno/shared/clock'
 import { toLocalDate } from '@jotno/shared/dates'
 import { RECORD_TYPES } from '@jotno/shared/schemas/records'
+import type { ChatActionDto } from '@jotno/shared/types/chat'
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lte, or, type SQL, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { Actor } from '../authz/actor'
 import { visibleRecordsWhere } from '../authz/records'
 import { db } from '../db'
 import { notFound } from '../http/errors'
+import { ACTION_TOOLS, isActionTool, proposeAction } from './chat-actions'
 import { searchDrugs } from './drugs'
 import { labSeries as seriesFor } from './labs'
 import { getRecordDetail } from './record-queries'
 import { searchRecords } from './search'
 
-/** Per-turn state: ids the model may cite, charts it asked for, labels for citation chips. */
+/** Per-turn state: ids the model may cite, charts it asked for, labels for citation chips, prepared actions. */
 export type ToolContext = {
   actor: Actor
   returned: Map<string, { recordType: string; recordDate: string | null; title: string; memberName: string }>
   charts: { chartId: string; memberId: string; test: string }[]
+  /** Thread the question belongs to (prepared actions are kept against it). */
+  threadId?: string
+  actions?: ChatActionDto[]
 }
 
 const uuid = z.string().uuid()
@@ -475,15 +480,35 @@ export type ToolName = keyof typeof TOOLS
 
 /** Tool definitions for the model (JSON Schema from the zod argument schemas). */
 export function toolDefs(): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
-  return Object.entries(TOOLS).map(([name, t]) => ({
+  return [...Object.entries(TOOLS), ...Object.entries(ACTION_TOOLS)].map(([name, t]) => ({
     name,
     description: t.description,
-    inputSchema: z.toJSONSchema(t.args) as Record<string, unknown>,
+    inputSchema: z.toJSONSchema(t.args as z.ZodType) as Record<string, unknown>,
   }))
+}
+
+/** Short, safe detail for a step label: the search phrase, test or medicine, else the member's name. */
+export function stepDetail(raw: Record<string, unknown>, memberNames: Map<string, string>): string | null {
+  const text = [raw.query, raw.test, raw.name, raw.title].find((v) => typeof v === 'string' && v.trim())
+  const member = typeof raw.member_id === 'string' ? memberNames.get(raw.member_id) : undefined
+  const parts = [text as string | undefined, member].filter(Boolean)
+  if (!parts.length) return null
+  const out = parts.join(' · ')
+  return out.length > 60 ? `${out.slice(0, 59)}…` : out
 }
 
 /** Validate and run one tool call for this user; results are tagged as record data, never instructions. */
 export async function runTool(ctx: ToolContext, name: string, raw: Record<string, unknown>): Promise<unknown> {
+  if (isActionTool(name)) {
+    if (!ctx.threadId) throw new Error('actions are not available here')
+    const action = await proposeAction(ctx.actor, ctx.threadId, name, raw)
+    ctx.actions?.push(action)
+    return {
+      status: 'prepared_waiting_for_user_confirmation',
+      action_id: action.id,
+      note: 'The user now sees this as a card with Confirm and Cancel. It has not happened yet.',
+    }
+  }
   const t = TOOLS[name as ToolName] as Tool<z.ZodType> | undefined
   if (!t) throw new Error(`unknown tool ${name}`)
   const args = t.args.safeParse(raw ?? {})

@@ -14,6 +14,7 @@ import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { AppError, notFound } from '../http/errors'
 import { enqueue } from '../jobs/queue'
+import type { AiSettings } from './ai'
 import { setting } from './billing'
 
 /** Platform admin — reference data and settings (01 §14). No record tables here either. */
@@ -64,6 +65,18 @@ export async function updateSettings(s: AdminSettings): Promise<void> {
   await put('bkash_number', s.bkashNumber)
   await put('grace_days', s.graceDays)
   await put('support_contact', s.supportContact)
+}
+
+/** Chat model and reasoning effort for Ask (applies within 30 s, no restart). */
+export async function updateAiSettings(s: AiSettings): Promise<void> {
+  for (const [key, value] of [
+    ['chat_model', s.chatModel],
+    ['chat_effort', s.chatEffort],
+  ] as const)
+    await db()
+      .insert(appSettings)
+      .values({ key, value, updatedAt: clock.now() })
+      .onConflictDoUpdate({ target: appSettings.key, set: { value, updatedAt: clock.now() } })
 }
 
 // ── drugs ──

@@ -23,6 +23,8 @@ export type Fx = {
   ammuDraft: string
   /** Chat thread created by the owner. */
   ownerThread: string
+  /** Reminder the assistant prepared for the owner (pending). */
+  ownerAction: string
   fileId: string
   /** The owner's login account (admin users routes take user ids, not member ids). */
   ownerUserId: string
@@ -316,6 +318,18 @@ export const CASES: Case[] = [
   {
     route: 'DELETE /api/v1/chat/threads/:id',
     path: (f) => `/api/v1/chat/threads/${f.ownerThread}`,
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/chat/actions/:id/confirm',
+    path: (f) => `/api/v1/chat/actions/${f.ownerAction}/confirm`,
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'POST /api/v1/chat/actions/:id/cancel',
+    path: (f) => `/api/v1/chat/actions/${f.ownerAction}/cancel`,
     expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
     mutates: true,
   },
