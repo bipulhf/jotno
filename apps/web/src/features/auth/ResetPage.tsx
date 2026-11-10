@@ -5,11 +5,11 @@ import { CircleCheck } from 'lucide-react'
 import { useState } from 'react'
 import { z } from 'zod'
 import { PublicShell } from '~/components/public/PublicShell'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { PasswordField } from '~/components/ui/PasswordField'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { applyServerError, fieldError, useZodForm } from '~/lib/form'
@@ -44,7 +44,7 @@ export function ResetPage({ token }: { token: string }) {
   return (
     <PublicShell title={check.isError ? t('auth.reset.invalidTitle') : t('auth.reset.title')}>
       {check.isPending ? (
-        <ListSkeleton rows={1} label={t('state.loading')} />
+        <FormSkeleton fields={2} />
       ) : check.isError ? (
         <div className="space-y-4">
           <ErrorState message={errorMessage(check.error, t)} />

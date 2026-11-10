@@ -6,6 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Eye, EyeOff, RefreshCw, Save, Trash2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { ChipGroup } from '~/components/ui/ChipGroup'
@@ -16,7 +17,7 @@ import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { MemberStrip } from '~/components/ui/MemberStrip'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton, Skeleton } from '~/components/ui/Skeleton'
+import { Skeleton } from '~/components/ui/Skeleton'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { EpisodeFormSheet } from '~/features/records/EpisodeFormSheet'
 import { RecordFields } from '~/features/records/RecordFields'
@@ -189,7 +190,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
       {q.isPending || family.isPending ? (
         <div className="space-y-4 p-4">
           <Skeleton className="h-60 rounded-card" />
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <FormSkeleton fields={4} />
         </div>
       ) : q.isError || !data ? (
         <div className="p-4">

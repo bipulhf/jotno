@@ -76,10 +76,7 @@ function ShellInner() {
       <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[80px] lg:pl-64'}>
         <OfflineBanner />
         <main id="main" className={hideNav ? '' : 'pb-nav md:pb-8'}>
-          {/* each screen fades up a little as it opens */}
-          <div key={pathname} className="animate-fade">
-            <Outlet />
-          </div>
+          <Outlet />
         </main>
       </div>
       <AppNav

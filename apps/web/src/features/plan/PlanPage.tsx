@@ -2,10 +2,10 @@ import { formatBytes, formatDate, formatTaka } from '@jotno/shared/format'
 import type { PaymentDto } from '@jotno/shared/types/billing'
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { Check, Clock, Crown } from 'lucide-react'
+import { PlanSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -33,7 +33,7 @@ export function PlanPage() {
       />
       <div className="mx-auto max-w-[720px] space-y-5 px-4 py-4">
         {q.isPending ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <PlanSkeleton />
         ) : q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : (

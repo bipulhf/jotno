@@ -6,6 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { BellPlus, Plus, Syringe } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { GroupedRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { Chip } from '~/components/ui/Chip'
@@ -13,7 +14,6 @@ import { DateField } from '~/components/ui/DateField'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -60,7 +60,7 @@ export function VaccinesTab({ memberId, canEdit }: { memberId: string; canEdit: 
   const [place, setPlace] = useState('')
   const [busy, setBusy] = useState(false)
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
-  if (q.isPending) return <ListSkeleton rows={4} label={t('state.loading')} />
+  if (q.isPending) return <GroupedRowsSkeleton groups={2} rows={3} />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   const v = q.data
   const visits = groupVisits(v.schedule)

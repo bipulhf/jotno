@@ -2,10 +2,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { ChipGroup } from '~/components/ui/ChipGroup'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
@@ -30,7 +30,7 @@ export function EditRecordPage({ recordId }: { recordId: string }) {
       <AppBar title={t('records.action.edit')} onBack={back} />
       {rec.isPending || family.isPending ? (
         <div className="p-4">
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <FormSkeleton fields={4} />
         </div>
       ) : rec.isError || !r || !family.data ? (
         <div className="p-4">

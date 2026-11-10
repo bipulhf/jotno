@@ -6,10 +6,10 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { AdminDetailSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
@@ -51,7 +51,7 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
         {t('admin.nav.families')}
       </Link>
       {q.isPending ? (
-        <ListSkeleton rows={4} label={t('state.loading')} />
+        <AdminDetailSkeleton />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (

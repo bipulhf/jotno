@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Card } from '~/components/ui/Card'
 import { Chip } from '~/components/ui/Chip'
@@ -12,7 +13,6 @@ import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { RecordCard } from '~/components/ui/RecordCard'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
@@ -61,7 +61,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
       />
       <div className="mx-auto max-w-[960px] space-y-5 px-4 py-4">
         {ep.isPending ? (
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <RecordListSkeleton rows={3} />
         ) : ep.isError || !e ? (
           <ErrorState message={errorMessage(ep.error, t)} onRetry={() => void ep.refetch()} />
         ) : (
@@ -86,7 +86,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
               </div>
             </Card>
             {list.isPending ? (
-              <ListSkeleton rows={2} label={t('state.loading')} />
+              <RecordListSkeleton rows={2} />
             ) : items.length ? (
               <div className="space-y-2">
                 {items.map((r) => (

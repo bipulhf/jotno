@@ -1,7 +1,7 @@
 import { e164ToLocal } from '@jotno/shared/phone'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { ListSkeleton } from '~/components/ui/Skeleton'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { SetPasswordPage } from '~/features/auth/SetPasswordPage'
 import { useT } from '~/i18n/context'
 import { meQuery } from '~/lib/queries'
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/set-password')({
 function Gate() {
   const t = useT()
   const me = useQuery(meQuery)
-  if (me.isPending) return <ListSkeleton rows={2} label={t('state.loading')} />
+  if (me.isPending) return <FormSkeleton fields={2} />
   if (me.isError) {
     window.location.assign('/login')
     return null

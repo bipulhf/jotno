@@ -5,6 +5,7 @@ import { Link } from '@tanstack/react-router'
 import { Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { SpendingSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
 import { ChoiceChip } from '~/components/ui/Chip'
@@ -13,7 +14,6 @@ import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { MonthBars } from '~/components/ui/MonthBars'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { useSpending } from './queries'
@@ -88,7 +88,7 @@ export function SpendingView({ memberId }: { memberId?: string | undefined }) {
         </div>
       ) : null}
       {q.isPending ? (
-        <ListSkeleton rows={3} label={t('state.loading')} />
+        <SpendingSkeleton />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (

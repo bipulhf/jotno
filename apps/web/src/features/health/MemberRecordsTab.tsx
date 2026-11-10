@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { Camera } from 'lucide-react'
+import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { RecordCard } from '~/components/ui/RecordCard'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
@@ -17,7 +17,7 @@ export function MemberRecordsTab({ memberId }: { memberId: string }) {
   const list = useRecordList({ member: memberId, types: [] })
   const member = family.data?.members.find((m) => m.id === memberId)
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
-  if (list.isPending) return <ListSkeleton rows={3} label={t('state.loading')} />
+  if (list.isPending) return <RecordListSkeleton rows={3} />
   if (list.isError) return <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
   if (!items.length)
     return (

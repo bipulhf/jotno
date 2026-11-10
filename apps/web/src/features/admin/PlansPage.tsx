@@ -2,10 +2,10 @@ import type { AdminPlan, AdminSettings } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -106,7 +106,7 @@ export function PlansPage() {
         q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <AdminTableSkeleton rows={3} cols={4} />
         )
       ) : (
         <>

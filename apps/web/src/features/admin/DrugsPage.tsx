@@ -3,11 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { BadgeCheck, Plus, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -124,7 +124,7 @@ export function DrugsPage() {
         </div>
       ) : null}
       {list.isPending ? (
-        <ListSkeleton rows={5} label={t('state.loading')} />
+        <AdminTableSkeleton />
       ) : list.isError ? (
         <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
       ) : (

@@ -6,6 +6,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { KeyRound, Pencil, ShieldCheck, ShieldMinus, UserMinus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { MemberHeaderSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { AllergyChip, Chip, ConditionChip } from '~/components/ui/Chip'
@@ -16,7 +17,6 @@ import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
 import { PhoneField } from '~/components/ui/PhoneField'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useMe, useMember } from '~/lib/queries'
@@ -149,7 +149,7 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
       />
       <div className="mx-auto max-w-[720px] space-y-6 px-4 py-5">
         {member.isPending ? (
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <MemberHeaderSkeleton />
         ) : member.isError || !m ? (
           <ErrorState message={errorMessage(member.error, t)} onRetry={() => void member.refetch()} />
         ) : (

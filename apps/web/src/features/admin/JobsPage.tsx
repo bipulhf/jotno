@@ -2,9 +2,9 @@ import { formatDate, formatNumber, formatTime } from '@jotno/shared/format'
 import type { AdminJob } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
@@ -20,7 +20,7 @@ export function JobsPage() {
     <>
       <AdminHeader title={t('admin.jobs.title')} />
       {q.isPending ? (
-        <ListSkeleton rows={4} label={t('state.loading')} />
+        <AdminTableSkeleton rows={4} />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (

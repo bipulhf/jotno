@@ -3,13 +3,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Plus, Settings, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { FamilyGridSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Chip } from '~/components/ui/Chip'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { IconButton } from '~/components/ui/IconButton'
 import { ListGroup, ListRowStatic } from '~/components/ui/ListRow'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
-import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useFamily, useFamilyInvitations, useMe } from '~/lib/queries'
@@ -61,11 +61,7 @@ export function FamilyPage() {
       />
       <div className="mx-auto max-w-[1500px] space-y-6 px-4 py-4 md:px-6 lg:px-8">
         {family.isPending ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-40 rounded-card" />
-            ))}
-          </div>
+          <FamilyGridSkeleton />
         ) : family.isError ? (
           <ErrorState message={errorMessage(family.error, t)} onRetry={() => void family.refetch()} />
         ) : (

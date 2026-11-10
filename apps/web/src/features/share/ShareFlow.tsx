@@ -6,6 +6,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { Copy, Lock, Share2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
@@ -13,7 +14,7 @@ import { ChoiceChip } from '~/components/ui/Chip'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { RECORD_ICON, type RecordKind } from '~/components/ui/RecordCard'
-import { ListSkeleton, Skeleton } from '~/components/ui/Skeleton'
+import { Skeleton } from '~/components/ui/Skeleton'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -110,7 +111,7 @@ export function ShareFlow({
         <StepIndicator step={step} labels={[t('share.step.records'), t('share.step.summary'), t('share.step.link')]} />
         {step === 1 ? (
           list.isPending ? (
-            <ListSkeleton rows={4} label={t('state.loading')} />
+            <RecordListSkeleton rows={4} />
           ) : list.isError ? (
             <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
           ) : !items.length ? (

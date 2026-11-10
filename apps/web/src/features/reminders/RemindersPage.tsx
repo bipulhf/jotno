@@ -6,6 +6,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { Bell, BellRing, Pause, Play, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { RowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
@@ -14,7 +15,6 @@ import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { enablePush, type PushState, pushState } from '~/lib/push'
@@ -140,7 +140,7 @@ export function RemindersPage() {
           />
         ) : null}
         {q.isPending ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <RowsSkeleton rows={3} heading trailing />
         ) : q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : !all.length ? (

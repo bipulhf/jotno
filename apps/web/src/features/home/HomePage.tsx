@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Camera, Info, LogOut, Settings, X } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
+import { MemberStripSkeleton, RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
@@ -13,7 +14,6 @@ import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { MemberStrip } from '~/components/ui/MemberStrip'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { RecordCard } from '~/components/ui/RecordCard'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { recordCardProps } from '~/features/records/record-display'
 import { useI18n } from '~/i18n/context'
 import { api } from '~/lib/api'
@@ -121,7 +121,7 @@ export function HomePage() {
       />
       <div className="space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
         {family.isPending ? (
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <MemberStripSkeleton />
         ) : family.data ? (
           <MemberStrip
             label={t('home.filterByMember')}
@@ -158,7 +158,7 @@ export function HomePage() {
                 ) : null}
               </div>
               {recent.isPending ? (
-                <ListSkeleton rows={2} label={t('state.loading')} />
+                <RecordListSkeleton rows={4} grid />
               ) : recentItems.length ? (
                 <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
                   {recentItems.map((r, i) => (

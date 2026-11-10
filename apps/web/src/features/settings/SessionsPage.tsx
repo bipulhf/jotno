@@ -3,11 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { MonitorSmartphone } from 'lucide-react'
 import { toast } from 'sonner'
+import { RowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Chip } from '~/components/ui/Chip'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useSessions } from '~/lib/queries'
@@ -33,7 +33,7 @@ export function SessionsPage() {
       <AppBar title={t('settings.sessions')} onBack={() => void navigate({ to: '/app/settings' })} />
       <div className="mx-auto max-w-[720px] space-y-4 px-4 py-5">
         {sessions.isPending ? (
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <RowsSkeleton rows={2} trailing />
         ) : sessions.isError ? (
           <ErrorState message={errorMessage(sessions.error, t)} onRetry={() => void sessions.refetch()} />
         ) : (

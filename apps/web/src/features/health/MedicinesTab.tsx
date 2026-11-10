@@ -6,11 +6,11 @@ import { Link } from '@tanstack/react-router'
 import { BellPlus, Pill } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { GroupedRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { ReminderSetupSheet, remindable } from '../reminders/ReminderSetupSheet'
@@ -80,7 +80,7 @@ export function MedicinesTab({ memberId }: { memberId: string }) {
   const q = useMedicines(memberId)
   const [stop, setStop] = useState<MedicationDto | null>(null)
   const [remind, setRemind] = useState<MedicationDto | null>(null)
-  if (q.isPending) return <ListSkeleton rows={3} label={t('state.loading')} />
+  if (q.isPending) return <GroupedRowsSkeleton groups={2} rows={2} />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   const { current, past } = q.data
   if (!current.length && !past.length)

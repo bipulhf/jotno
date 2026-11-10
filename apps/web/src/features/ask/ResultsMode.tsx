@@ -5,6 +5,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronDown, Clock, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ChoiceChip } from '~/components/ui/Chip'
 import { DateField } from '~/components/ui/DateField'
@@ -12,7 +13,6 @@ import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { RecordCard } from '~/components/ui/RecordCard'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -205,7 +205,7 @@ export function ResultsMode() {
           />
         )
       ) : res.isPending ? (
-        <ListSkeleton rows={4} label={t('state.loading')} />
+        <RecordListSkeleton rows={4} />
       ) : res.isError ? (
         <ErrorState message={errorMessage(res.error, t)} onRetry={() => void res.refetch()} />
       ) : !items.length ? (
@@ -227,7 +227,7 @@ export function ResultsMode() {
       {active && items.length ? (
         <>
           <div ref={sentinel} />
-          {res.isFetchingNextPage ? <ListSkeleton rows={1} label={t('state.loading')} /> : null}
+          {res.isFetchingNextPage ? <RecordListSkeleton rows={1} /> : null}
         </>
       ) : null}
 

@@ -1,11 +1,11 @@
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { Pencil, QrCode as QrIcon } from 'lucide-react'
 import { useState } from 'react'
+import { EmergencySkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OnlineButton } from '~/components/ui/OnlineButton'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -33,7 +33,7 @@ export function EmergencyPage({ memberId }: { memberId: string }) {
       />
       <div className="mx-auto max-w-[720px] space-y-4 px-4 py-4">
         {q.isPending ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <EmergencySkeleton />
         ) : q.isError ? (
           <ErrorState
             message={q.error instanceof OfflineMissing ? t('state.notOffline') : errorMessage(q.error, t)}

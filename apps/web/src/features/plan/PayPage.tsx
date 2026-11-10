@@ -6,13 +6,13 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OnlineButton } from '~/components/ui/OnlineButton'
 import { PhoneField } from '~/components/ui/PhoneField'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
@@ -65,7 +65,7 @@ export function PayPage({ planCode }: { planCode: string }) {
       <AppBar title={t('plan.pay.title')} onBack={back} />
       <div className="mx-auto max-w-md space-y-5 px-4 py-4">
         {q.isPending ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <FormSkeleton fields={2} />
         ) : q.isError || !offer ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : (

@@ -273,6 +273,10 @@
     }
   }
 }
+/* Loading placeholders appear only if loading takes a moment (no flash when the cache answers fast) */
+@utility skeleton-in {
+  animation: jt-fade 240ms var(--jt-ease) 180ms both;
+}
 /* Cards and tiles that open something: lift a little on hover (mouse only) */
 @utility hover-lift {
   transition:

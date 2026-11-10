@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
 import { PublicShell } from '~/components/public/PublicShell'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Card } from '~/components/ui/Card'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 
@@ -19,7 +19,7 @@ export function VerifyEmailPage({ token }: { token: string }) {
   return (
     <PublicShell title={t('auth.verify.title')}>
       {q.isPending ? (
-        <ListSkeleton rows={1} label={t('state.loading')} />
+        <FormSkeleton fields={1} />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} />
       ) : (

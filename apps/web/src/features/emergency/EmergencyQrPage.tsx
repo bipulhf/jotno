@@ -4,12 +4,13 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { CreditCard, RefreshCw, Smartphone, Sun } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { toast } from 'sonner'
+import { EmergencySkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OnlineButton } from '~/components/ui/OnlineButton'
-import { ListSkeleton, Skeleton } from '~/components/ui/Skeleton'
+import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { OfflineMissing } from '~/lib/offline-store'
@@ -85,7 +86,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
       />
       <div className="mx-auto max-w-[480px] space-y-5 px-4 py-4">
         {q.isPending ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <EmergencySkeleton />
         ) : q.isError || !card ? (
           <ErrorState
             message={q.error instanceof OfflineMissing ? t('state.notOffline') : errorMessage(q.error, t)}

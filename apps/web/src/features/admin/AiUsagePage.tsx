@@ -3,10 +3,10 @@ import type { AdminAiUsageRow, AdminModelPrice } from '@jotno/shared/types/admin
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -25,7 +25,7 @@ export function AiUsagePage() {
     <>
       <AdminHeader title={t('admin.nav.ai')} />
       {q.isPending ? (
-        <ListSkeleton rows={4} label={t('state.loading')} />
+        <AdminTableSkeleton rows={4} />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (

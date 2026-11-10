@@ -2,10 +2,10 @@ import { localizeDigits } from '@jotno/shared/digits'
 import { formatDate } from '@jotno/shared/format'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight, FlaskConical } from 'lucide-react'
+import { GroupedRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { FlagPill } from '~/components/ui/FlagPill'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { Sparkline } from '~/components/ui/Sparkline'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
@@ -18,7 +18,7 @@ type Flag = 'high' | 'low' | 'normal' | 'abnormal' | 'unknown'
 export function TestsTab({ memberId }: { memberId: string }) {
   const { t, locale } = useI18n()
   const q = useMemberTests(memberId)
-  if (q.isPending) return <ListSkeleton rows={4} label={t('state.loading')} />
+  if (q.isPending) return <GroupedRowsSkeleton groups={2} rows={2} />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   if (!q.data.length)
     return (

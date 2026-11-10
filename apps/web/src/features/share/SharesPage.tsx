@@ -5,12 +5,12 @@ import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { Link2, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { RowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button, buttonClass } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -52,7 +52,7 @@ export function SharesPage({ memberId }: { memberId: string }) {
       <div className="mx-auto max-w-[960px] space-y-4 px-4 py-4">
         {member.data ? <p className="text-ink-2">{t('share.listHint', { name: member.data.name })}</p> : null}
         {q.isPending ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <RowsSkeleton rows={3} trailing />
         ) : q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : !q.data.length ? (

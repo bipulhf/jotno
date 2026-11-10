@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Camera, FolderPlus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
+import { RecordListSkeleton, RowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Chip, ChoiceChip } from '~/components/ui/Chip'
@@ -14,7 +15,6 @@ import { MemberStrip } from '~/components/ui/MemberStrip'
 import { PullToRefresh } from '~/components/ui/PullToRefresh'
 import { RecordCard } from '~/components/ui/RecordCard'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TimelineGroup } from '~/components/ui/TimelineGroup'
 import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
@@ -130,7 +130,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                   ))}
                 </fieldset>
                 {list.isPending ? (
-                  <ListSkeleton rows={4} label={t('state.loading')} />
+                  <RecordListSkeleton rows={5} />
                 ) : list.isError ? (
                   <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
                 ) : items.length === 0 ? (
@@ -174,7 +174,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                       </TimelineGroup>
                     ))}
                     <div ref={sentinel} />
-                    {list.isFetchingNextPage ? <ListSkeleton rows={1} label={t('state.loading')} /> : null}
+                    {list.isFetchingNextPage ? <RecordListSkeleton rows={1} /> : null}
                   </div>
                 )}
               </>
@@ -188,7 +188,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                   {t('records.episode.new')}
                 </Button>
                 {episodes.isPending ? (
-                  <ListSkeleton rows={2} label={t('state.loading')} />
+                  <RowsSkeleton rows={2} />
                 ) : !episodes.data?.length ? (
                   <EmptyState title={t('records.episode.emptyTitle')} body={t('records.episode.emptyBody')} />
                 ) : (

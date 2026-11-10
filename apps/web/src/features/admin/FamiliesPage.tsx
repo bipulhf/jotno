@@ -3,9 +3,9 @@ import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminFamilyRow } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
@@ -37,7 +37,7 @@ export function FamiliesPage() {
         onChange={(e) => setText(e.target.value)}
       />
       {list.isPending ? (
-        <ListSkeleton rows={4} label={t('state.loading')} />
+        <AdminTableSkeleton />
       ) : list.isError ? (
         <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
       ) : (

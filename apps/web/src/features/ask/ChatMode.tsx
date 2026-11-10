@@ -5,11 +5,11 @@ import { useNavigate } from '@tanstack/react-router'
 import { ArrowUp, MessageCircleQuestion, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { ChatSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { QuotaMeter } from '~/components/ui/QuotaMeter'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useI18n } from '~/i18n/context'
 import { ApiError, api, errorMessage } from '~/lib/api'
@@ -131,7 +131,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
     <div className="flex min-h-[calc(100dvh-56px-64px-env(safe-area-inset-bottom)-76px)] flex-col md:min-h-[calc(100dvh-56px-76px)]">
       <div className="flex-1 space-y-5 pb-4">
         {loading ? (
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <ChatSkeleton />
         ) : thread.isError && !messages.length ? (
           <ErrorState message={errorMessage(thread.error, t)} onRetry={() => void thread.refetch()} />
         ) : !messages.length ? (

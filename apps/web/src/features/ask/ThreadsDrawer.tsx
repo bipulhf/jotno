@@ -4,11 +4,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageSquarePlus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { RowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { IconButton } from '~/components/ui/IconButton'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -51,7 +51,7 @@ export function ThreadsDrawer({
           </Button>
           <TextField label={t('ask.searchThreads')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           {q.isPending ? (
-            <ListSkeleton rows={3} label={t('state.loading')} />
+            <RowsSkeleton rows={4} />
           ) : !list.length ? (
             <p className="py-6 text-center text-ink-2">{t('ask.noThreads')}</p>
           ) : (

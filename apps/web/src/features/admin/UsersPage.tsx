@@ -4,9 +4,9 @@ import type { AdminUserPage, AdminUserRow } from '@jotno/shared/types/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
@@ -46,7 +46,7 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
         onChange={(e) => setText(e.target.value)}
       />
       {list.isPending ? (
-        <ListSkeleton rows={5} label={t('state.loading')} />
+        <AdminTableSkeleton />
       ) : list.isError ? (
         <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
       ) : (

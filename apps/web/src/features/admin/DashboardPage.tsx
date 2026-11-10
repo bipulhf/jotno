@@ -3,9 +3,9 @@ import type { AdminDashboardDto } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
 import { BarChart3, UserRound } from 'lucide-react'
 import { lazy, Suspense } from 'react'
+import { AdminTilesSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
@@ -28,7 +28,7 @@ export function DashboardPage() {
   const { t, locale } = useI18n()
   const q = useAdmin<AdminDashboardDto>('/dashboard')
   const n = (v: number) => formatNumber(v, locale)
-  if (q.isPending) return <ListSkeleton rows={3} label={t('state.loading')} />
+  if (q.isPending) return <AdminTilesSkeleton />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   const d = q.data
   const total = d.aiCostThisMonth.reduce((a, c) => a + c.costUsd, 0)

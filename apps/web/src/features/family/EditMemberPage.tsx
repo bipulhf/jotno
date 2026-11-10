@@ -6,13 +6,13 @@ import { useNavigate } from '@tanstack/react-router'
 import { Camera } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { DateField } from '~/components/ui/DateField'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
@@ -259,7 +259,7 @@ export function EditMemberPage({ memberId }: { memberId: string }) {
       />
       {member.isPending ? (
         <div className="p-4">
-          <ListSkeleton rows={3} label={t('state.loading')} />
+          <FormSkeleton fields={5} />
         </div>
       ) : member.isError ? (
         <div className="p-4">

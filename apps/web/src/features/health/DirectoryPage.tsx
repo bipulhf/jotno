@@ -5,6 +5,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { ChevronRight, Merge, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { RowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
@@ -14,7 +15,6 @@ import { ErrorState } from '~/components/ui/ErrorState'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -126,7 +126,7 @@ export function DirectoryPage() {
           </div>
         ) : null}
         {q.isPending ? (
-          <ListSkeleton rows={4} label={t('state.loading')} />
+          <RowsSkeleton rows={4} avatar />
         ) : q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : !entries.length ? (

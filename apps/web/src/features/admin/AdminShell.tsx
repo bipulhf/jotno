@@ -112,7 +112,6 @@ function AdminNav() {
 /** Platform admin frame (02 §6.17): a full-height sidebar on tablets and laptops; on phones a scrolling tab row. */
 export function AdminShell() {
   const { t } = useI18n()
-  const path = useRouterState({ select: (s) => s.location.pathname })
   return (
     <QueryClientProvider client={getQueryClient()}>
       <div className="min-h-dvh bg-bg md:pl-64">
@@ -153,7 +152,7 @@ export function AdminShell() {
           </div>
         </header>
         <main id="main" className="min-w-0 px-4 py-4 md:px-6 md:py-6 lg:px-8">
-          <div key={path} className="animate-fade mx-auto max-w-[1600px] space-y-4">
+          <div className="mx-auto max-w-[1600px] space-y-4">
             <Outlet />
           </div>
         </main>

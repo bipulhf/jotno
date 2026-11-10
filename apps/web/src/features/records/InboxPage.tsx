@@ -5,6 +5,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Inbox as InboxIcon, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
+import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { EmptyState } from '~/components/ui/EmptyState'
@@ -12,7 +13,6 @@ import { ErrorState } from '~/components/ui/ErrorState'
 import { IconButton } from '~/components/ui/IconButton'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { PullToRefresh } from '~/components/ui/PullToRefresh'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
@@ -47,7 +47,7 @@ export function InboxPage() {
       <PullToRefresh onRefresh={() => inbox.refetch()}>
         <div className="mx-auto max-w-[960px] space-y-6 px-4 py-4">
           {inbox.isPending ? (
-            <ListSkeleton rows={3} label={t('state.loading')} />
+            <RecordListSkeleton rows={3} />
           ) : inbox.isError ? (
             <ErrorState message={errorMessage(inbox.error, t)} onRetry={() => void inbox.refetch()} />
           ) : !inbox.data.items.length ? (

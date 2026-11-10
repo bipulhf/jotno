@@ -5,6 +5,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { ChoiceChip } from '~/components/ui/Chip'
@@ -12,7 +13,6 @@ import { DateField } from '~/components/ui/DateField'
 import { DrugAutocomplete } from '~/components/ui/DrugAutocomplete'
 import { IconButton } from '~/components/ui/IconButton'
 import { MemberStrip } from '~/components/ui/MemberStrip'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
@@ -210,7 +210,7 @@ export function ManualPage({ type, member }: { type: RecordFormType; member: str
         />
       ) : (
         <div className="p-4">
-          <ListSkeleton rows={2} label={t('state.loading')} />
+          <FormSkeleton fields={3} />
         </div>
       )}
     </>

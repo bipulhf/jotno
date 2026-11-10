@@ -3,6 +3,7 @@ import { localizeDigits } from '@jotno/shared/digits'
 import { formatDate, formatNumber } from '@jotno/shared/format'
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ChartSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Card } from '~/components/ui/Card'
 import { ChoiceChip } from '~/components/ui/Chip'
@@ -67,7 +68,7 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
       />
       <div className="mx-auto max-w-[960px] space-y-4 px-4 py-4">
         {q.isPending ? (
-          <Skeleton className="h-72 rounded-card" />
+          <ChartSkeleton />
         ) : q.isError || !s ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         ) : (

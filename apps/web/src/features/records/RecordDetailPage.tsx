@@ -5,6 +5,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { Download, FolderInput, Lock, Pencil, Share2, Trash2, Unlock, UserRound } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { toast } from 'sonner'
+import { RecordDetailSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
@@ -16,7 +17,7 @@ import { MemberStrip } from '~/components/ui/MemberStrip'
 import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
 import { RECORD_ICON } from '~/components/ui/RecordCard'
 import { Sheet } from '~/components/ui/Sheet'
-import { ListSkeleton, Skeleton } from '~/components/ui/Skeleton'
+import { Skeleton } from '~/components/ui/Skeleton'
 import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -149,10 +150,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
         )}
       >
         {rec.isPending ? (
-          <>
-            <Skeleton className="h-64 rounded-card" />
-            <ListSkeleton rows={2} label={t('state.loading')} />
-          </>
+          <RecordDetailSkeleton split={split} />
         ) : rec.isError || !r ? (
           <ErrorState
             message={rec.error instanceof OfflineMissing ? t('state.notOffline') : errorMessage(rec.error, t)}

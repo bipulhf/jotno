@@ -2,10 +2,10 @@ import { formatTime } from '@jotno/shared/format'
 import type { AdminAnalyticsDto } from '@jotno/shared/types/admin'
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import { AnalyticsSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
-import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
@@ -59,7 +59,7 @@ export function AnalyticsPage() {
         />
       </div>
       {q.isPending ? (
-        <ListSkeleton rows={6} label={t('state.loading')} />
+        <AnalyticsSkeleton />
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (
