@@ -36,7 +36,7 @@ export function PublicEmergencyPage({ card }: { card: PublicEmergencyDto | null 
               className="press mt-2 inline-flex min-h-12 items-center gap-2 rounded-input bg-high px-5 font-semibold text-surface"
             >
               <Phone size={20} aria-hidden />
-              <Bi k="call999" className="text-left" />
+              <Bi k="call999" v={{ bn: { num: '৯৯৯' }, en: { num: '999' } }} className="text-left" />
             </a>
           </div>
         )}

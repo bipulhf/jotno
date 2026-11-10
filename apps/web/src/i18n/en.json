@@ -1354,7 +1354,7 @@
         "severe": "গুরুতর",
         "goneTitle": "এই কার্ড আর খোলা নেই",
         "goneBody": "পরিবার QR বন্ধ করেছে বা বদলে দিয়েছে।",
-        "call999": "জরুরি প্রয়োজনে ৯৯৯-এ কল করুন"
+        "call999": "জরুরি প্রয়োজনে {num}-এ কল করুন"
       },
       "en": {
         "title": "Emergency information",
@@ -1377,7 +1377,7 @@
         "severe": "Severe",
         "goneTitle": "This card is no longer available",
         "goneBody": "The family turned this QR off or changed it.",
-        "call999": "Call 999 in an emergency"
+        "call999": "Call {num} in an emergency"
       }
     }
   },
