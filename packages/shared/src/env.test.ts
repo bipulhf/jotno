@@ -26,10 +26,10 @@ describe('env', () => {
     expect(testRoutesEnabled({ NODE_ENV: 'test', TEST_ROUTES: false })).toBe(false)
   })
   test('aiConfigured', () => {
-    expect(aiConfigured({ AI_PROVIDER: 'fake', OPENAI_API_KEY: '', ANTHROPIC_API_KEY: '' })).toBe(true)
+    expect(aiConfigured({ AI_PROVIDER: 'fake', OPENAI_API_KEY: '' })).toBe(true)
     // chat moved to OpenAI: the Anthropic key is optional now
-    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: '', ANTHROPIC_API_KEY: 'y' })).toBe(false)
-    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: '' })).toBe(true)
-    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'y' })).toBe(true)
+    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: '' })).toBe(false)
+    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x' })).toBe(true)
+    expect(aiConfigured({ AI_PROVIDER: 'live', OPENAI_API_KEY: 'x' })).toBe(true)
   })
 })

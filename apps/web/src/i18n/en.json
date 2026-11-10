@@ -280,7 +280,7 @@
       "consentTermsBefore": "I agree to the",
       "and": "and",
       "consentTermsAfter": ".",
-      "consentAi": "My documents will be read by OpenAI and my questions answered by Anthropic Claude to provide the service.",
+      "consentAi": "My documents will be read and my questions answered by OpenAI to provide the service.",
       "consentRequired": "Please tick this to continue.",
       "haveAccount": "Already have an account?"
     },
@@ -338,7 +338,7 @@
     "notADoctor": "Jotno organizes your records. It is not a doctor.",
     "summary": {
       "p1": "Your records are stored on Jotno's servers and in secure cloud storage.",
-      "p2": "Documents you upload are read by OpenAI to extract details. Questions you ask are answered by Anthropic Claude. Neither may use your data to train their models.",
+      "p2": "Documents you upload are read by OpenAI to extract details, and OpenAI also answers the questions you ask. It may not use your data to train its models.",
       "p3": "We never sell your data. The Jotno team cannot open your records, files or chats.",
       "p4": "Private records are visible only to the person they belong to.",
       "p5": "You can export all your data or delete your account at any time from Settings.",
@@ -360,7 +360,7 @@
       },
       "s3": {
         "title": "AI processing",
-        "body": "When AI reading is on, the pages you upload are sent to OpenAI to read the details, and your questions in Ask and doctor summaries go to Anthropic (Claude). We send only what each step needs and ask both not to keep or train on it. You can save any document without AI reading."
+        "body": "When AI reading is on, the pages you upload are sent to OpenAI to read the details, and your questions in Ask and doctor summaries also go to OpenAI. We send only what each step needs and ask OpenAI not to keep or train on it. You can save any document without AI reading."
       },
       "s4": {
         "title": "Who can see what",
@@ -1905,7 +1905,7 @@
       "chatTitle": "Ask: chat model",
       "chatBody": "Which model answers questions in Ask. Changes apply within half a minute.",
       "chatModel": "Model ID",
-      "chatModelHint": "OpenAI model (e.g. gpt-6.1-terra) or a Claude model (claude-…, needs the Anthropic key).",
+      "chatModelHint": "An OpenAI model ID, for example gpt-6.1-terra. Doctor summaries use the same model.",
       "chatEffort": "Reasoning",
       "effort": {
         "low": "Low",

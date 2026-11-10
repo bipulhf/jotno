@@ -1,6 +1,4 @@
 import { join } from 'node:path'
-import { AnthropicChatModel } from '@jotno/ai/anthropic/chat'
-import { AnthropicSummarizer } from '@jotno/ai/anthropic/summarizer'
 import { FakeChatModel } from '@jotno/ai/fake/chat'
 import { FakeEmbedder } from '@jotno/ai/fake/embedder'
 import { FakeExtractor } from '@jotno/ai/fake/extractor'
@@ -9,6 +7,7 @@ import { FakeTitler } from '@jotno/ai/fake/titler'
 import { OpenAIChatModel } from '@jotno/ai/openai/chat'
 import { OpenAIEmbedder } from '@jotno/ai/openai/embedder'
 import { OpenAIExtractor } from '@jotno/ai/openai/extractor'
+import { OpenAISummarizer } from '@jotno/ai/openai/summarizer'
 import { OpenAITitler } from '@jotno/ai/openai/titler'
 import type { ChatModel, DocumentExtractor, Embedder, Summarizer, Titler, Usage } from '@jotno/ai/types'
 import { aiModelPrices, aiUsageLog } from '@jotno/db/schema/ai'
@@ -75,7 +74,7 @@ export async function aiSettings(): Promise<AiSettings> {
 let chatCache: { key: string; model: ChatModel; at: number } | null = null
 
 /**
- * The chat model: OpenAI by default, Claude when the admin picks a `claude-*` model (and the key exists).
+ * The chat model, always OpenAI (users agree to OpenAI reading their documents and answering questions).
  * Re-read every 30 s so a change in the admin panel applies without a restart; tests use the fake.
  */
 export async function getChatModel(): Promise<ChatModel> {
@@ -89,10 +88,7 @@ export async function getChatModel(): Promise<ChatModel> {
   const s = await aiSettings()
   const key = `${s.chatModel}|${s.chatEffort}`
   if (chatCache?.key !== key) {
-    const model =
-      s.chatModel.startsWith('claude') && e.ANTHROPIC_API_KEY
-        ? new AnthropicChatModel(e.ANTHROPIC_API_KEY, s.chatModel)
-        : new OpenAIChatModel(e.OPENAI_API_KEY, s.chatModel, s.chatEffort)
+    const model = new OpenAIChatModel(e.OPENAI_API_KEY, s.chatModel, s.chatEffort)
     chatCache = { key, model, at: clock.nowMs() }
   } else chatCache.at = clock.nowMs()
   return chatCache.model
@@ -111,13 +107,16 @@ export function getTitler(): Titler {
 
 let summarizer: Summarizer | null = null
 
-export function getSummarizer(): Summarizer {
-  if (!summarizer) {
-    const e = env()
-    summarizer =
-      e.AI_PROVIDER === 'live' ? new AnthropicSummarizer(e.ANTHROPIC_API_KEY, e.ANTHROPIC_MODEL) : new FakeSummarizer()
+/** Doctor share summaries: OpenAI, with the chat model the admin picked. */
+export async function getSummarizer(): Promise<Summarizer> {
+  if (summarizer) return summarizer
+  const e = env()
+  if (e.AI_PROVIDER !== 'live') {
+    summarizer = new FakeSummarizer()
+    return summarizer
   }
-  return summarizer
+  const s = await aiSettings()
+  return new OpenAISummarizer(e.OPENAI_API_KEY, s.chatModel)
 }
 
 export function setChatModelForTests(m: ChatModel | null): void {

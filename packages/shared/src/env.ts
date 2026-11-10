@@ -33,8 +33,6 @@ export const EnvSchema = z.object({
   OPENAI_CHAT_MODEL: z.string().default(''),
   OPENAI_EMBEDDING_MODEL: z.string().default('text-embedding-3-small'),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
-  ANTHROPIC_API_KEY: z.string().default(''),
-  ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
   PUSH_MODE: z.enum(['webpush', 'sink']).default('sink'),
   /** Look up medicines missing from the database on medex.com.bd (only the medicine name is sent). */
   MEDEX_LOOKUP: z.enum(['on', 'off']).default('off'),
@@ -72,12 +70,10 @@ export function testRoutesEnabled(env: Pick<Env, 'NODE_ENV' | 'TEST_ROUTES'>): b
 
 /**
  * Live AI is usable when the provider is live, the OpenAI key exists and an extraction model is set.
- * Reading and chat run on OpenAI; the Anthropic key is only needed when the admin picks a Claude chat model
- * and for doctor summaries.
+ * Reading, chat and doctor summaries all run on OpenAI.
  */
 export function aiConfigured(
-  env: Pick<Env, 'AI_PROVIDER' | 'OPENAI_API_KEY' | 'ANTHROPIC_API_KEY'> &
-    Partial<Pick<Env, 'OPENAI_EXTRACTION_MODEL'>>,
+  env: Pick<Env, 'AI_PROVIDER' | 'OPENAI_API_KEY'> & Partial<Pick<Env, 'OPENAI_EXTRACTION_MODEL'>>,
 ): boolean {
   if (env.AI_PROVIDER === 'fake') return true
   return env.OPENAI_API_KEY !== '' && (env.OPENAI_EXTRACTION_MODEL ?? 'set') !== ''

@@ -291,7 +291,7 @@ export async function runShareSummary(shareId: string): Promise<void> {
   const actor = await loadActor(s.createdByUserId)
   for (let attempt = 1; actor && attempt <= 2; attempt++) {
     try {
-      const { markdown, usage } = await getSummarizer().doctorSummary(await summaryInput(actor, s))
+      const { markdown, usage } = await (await getSummarizer()).doctorSummary(await summaryInput(actor, s))
       await logAiUsage(usage, 'share_summary', { familyId: s.familyId, userId: s.createdByUserId })
       await db()
         .update(shares)

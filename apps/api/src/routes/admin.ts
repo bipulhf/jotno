@@ -155,7 +155,9 @@ export const adminRoutes = new Hono<AppEnv>()
         chatModel: z
           .string()
           .trim()
-          .regex(/^[a-z0-9][a-z0-9.-]{1,59}$/),
+          .regex(/^[a-z0-9][a-z0-9.-]{1,59}$/)
+          // users agree to OpenAI only: no other provider's models
+          .refine((m) => !m.startsWith('claude'), { message: 'Use an OpenAI model' }),
         chatEffort: z.enum(['low', 'medium', 'high']),
       }),
     ),
