@@ -1,17 +1,29 @@
-import { formatBytes, formatNumber } from '@jotno/shared/format'
+import { formatBytes, formatNumber, formatTaka } from '@jotno/shared/format'
 import type { AdminDashboardDto } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
+import { BarChart3, UserRound } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { ListSkeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
+import { sum, usd } from './analytics-format'
 import { DataTable } from './DataTable'
 import { useAdmin } from './queries'
+import { StatTile } from './StatTile'
 
-const usd = (v: number, digits = 2) => `$${v.toFixed(digits)}`
+const Sparkline = lazy(() => import('~/components/ui/Sparkline').then((m) => ({ default: m.Sparkline })))
 
-/** Admin dashboard (01 §14): totals, activity, AI cost this month, storage, queue health. */
+/** Decorative trend line under a tile (the tile's number carries the value). */
+const trend = (values: number[]) => (
+  <Suspense fallback={<span className="block h-6" />}>
+    <Sparkline values={values} className="block" />
+  </Suspense>
+)
+
+/** Admin dashboard (01 §14): totals, activity, trends, AI cost this month, storage, queue health. */
 export function DashboardPage() {
   const { t, locale } = useI18n()
   const q = useAdmin<AdminDashboardDto>('/dashboard')
@@ -19,37 +31,66 @@ export function DashboardPage() {
   if (q.isPending) return <ListSkeleton rows={3} label={t('state.loading')} />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   const d = q.data
-  const tiles: [string, string, string?][] = [
-    [t('admin.dash.families'), n(d.families)],
-    [t('admin.dash.users'), n(d.users)],
-    [t('admin.dash.active7'), n(d.active7d)],
-    [t('admin.dash.active30'), n(d.active30d)],
-    [t('admin.dash.uploads'), n(d.uploadsThisMonth)],
-    [t('admin.dash.questions'), n(d.questionsThisMonth)],
-    [t('admin.dash.storage'), formatBytes(d.storageBytes, locale)],
-    [t('admin.dash.pending'), n(d.pendingPayments), '/admin/payments'],
-    [t('admin.dash.queued'), n(d.jobs.queued)],
-    [t('admin.dash.failed'), n(d.jobs.failed), '/admin/jobs'],
-  ]
   const total = d.aiCostThisMonth.reduce((a, c) => a + c.costUsd, 0)
   return (
     <>
-      <AdminHeader title={t('admin.nav.dashboard')} />
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        {tiles.map(([label, value, to]) => (
-          <div key={label} className="relative rounded-card border border-line bg-surface p-3 hover:bg-sunken">
-            <dt className="text-sm text-ink-2">
-              {to ? (
-                <Link to={to} className="after:absolute after:inset-0">
-                  {label}
-                </Link>
-              ) : (
-                label
-              )}
-            </dt>
-            <dd className="font-heading text-xl font-semibold tabular">{value}</dd>
+      <AdminHeader
+        title={t('admin.nav.dashboard')}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Link to="/admin/users" className={buttonClass('secondary', 'sm')}>
+              <UserRound size={16} aria-hidden />
+              {t('admin.dash.seeUsers')}
+            </Link>
+            <Link to="/admin/analytics" className={buttonClass('primary', 'sm')}>
+              <BarChart3 size={16} aria-hidden />
+              {t('admin.dash.seeAnalytics')}
+            </Link>
           </div>
-        ))}
+        }
+      />
+      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <StatTile
+          label={t('admin.dash.trendSignups')}
+          value={n(sum(d.trends.signupsDaily))}
+          to="/admin/analytics"
+          chart={trend(d.trends.signupsDaily)}
+        />
+        <StatTile
+          label={t('admin.dash.trendQuestions')}
+          value={n(sum(d.trends.questionsMonthly))}
+          to="/admin/analytics"
+          chart={trend(d.trends.questionsMonthly)}
+        />
+        <StatTile
+          label={t('admin.dash.trendRevenue')}
+          value={formatTaka(sum(d.trends.revenueMonthly), locale)}
+          to="/admin/analytics"
+          chart={trend(d.trends.revenueMonthly)}
+        />
+      </dl>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <StatTile label={t('admin.dash.families')} value={n(d.families)} to="/admin/families" />
+        <StatTile label={t('admin.dash.users')} value={n(d.users)} to="/admin/users" />
+        <StatTile label={t('admin.dash.paying')} value={n(d.trends.payingFamilies)} />
+        <StatTile label={t('admin.dash.active7')} value={n(d.active7d)} />
+        <StatTile label={t('admin.dash.active30')} value={n(d.active30d)} />
+        <StatTile label={t('admin.dash.uploads')} value={n(d.uploadsThisMonth)} />
+        <StatTile label={t('admin.dash.questions')} value={n(d.questionsThisMonth)} />
+        <StatTile label={t('admin.dash.storage')} value={formatBytes(d.storageBytes, locale)} />
+        <StatTile
+          label={t('admin.dash.pending')}
+          value={n(d.pendingPayments)}
+          to="/admin/payments"
+          tone={d.pendingPayments ? 'warning' : 'plain'}
+        />
+        <StatTile label={t('admin.dash.queued')} value={n(d.jobs.queued)} />
+        <StatTile
+          label={t('admin.dash.failed')}
+          value={n(d.jobs.failed)}
+          to="/admin/jobs"
+          tone={d.jobs.failed ? 'warning' : 'plain'}
+        />
       </dl>
       <section className="space-y-2" aria-labelledby="cost-h">
         <h2 id="cost-h" className="font-heading text-md font-semibold">

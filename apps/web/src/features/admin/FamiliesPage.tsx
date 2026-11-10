@@ -3,6 +3,7 @@ import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminFamilyRow } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { ListSkeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
@@ -10,6 +11,7 @@ import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { PlanSheet, type PlanTarget } from './PlanSheet'
 import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
 
@@ -18,6 +20,7 @@ export function FamiliesPage() {
   const { t, locale } = useI18n()
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
+  const [planFor, setPlanFor] = useState<PlanTarget | null>(null)
   useEffect(() => {
     const id = setTimeout(() => setQ(text.trim()), 300)
     return () => clearTimeout(id)
@@ -79,8 +82,19 @@ export function FamiliesPage() {
             { key: 'storage', label: t('admin.col.storage'), cell: (r) => formatBytes(r.storageBytes, locale) },
             { key: 'created', label: t('admin.col.created'), cell: (r) => formatDate(r.createdAt, locale) },
           ]}
+          actions={(r) => (
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={t('admin.planSheet.changeFor', { family: r.name })}
+              onClick={() => setPlanFor(r)}
+            >
+              {t('admin.planSheet.change')}
+            </Button>
+          )}
         />
       )}
+      <PlanSheet family={planFor} open={planFor !== null} onOpenChange={(o) => !o && setPlanFor(null)} />
     </>
   )
 }

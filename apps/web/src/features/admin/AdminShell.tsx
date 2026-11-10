@@ -4,6 +4,7 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import {
   ArrowLeft,
   Banknote,
+  BarChart3,
   Bot,
   FlaskConical,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Pill,
   Settings2,
   Syringe,
+  UserRound,
   Users,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -21,6 +23,8 @@ import { useAdmin } from './queries'
 
 const NAV = [
   { to: '/admin', key: 'dashboard', icon: LayoutDashboard, exact: true },
+  { to: '/admin/analytics', key: 'analytics', icon: BarChart3 },
+  { to: '/admin/users', key: 'users', icon: UserRound },
   { to: '/admin/families', key: 'families', icon: Users },
   { to: '/admin/payments', key: 'payments', icon: Banknote },
   { to: '/admin/plans', key: 'plans', icon: Settings2 },
@@ -102,7 +106,7 @@ export function AdminShell() {
     <QueryClientProvider client={getQueryClient()}>
       <div className="min-h-dvh bg-bg">
         <header className="pt-safe sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
+          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
             <img src="/icons/logo-96.webp" alt="" width={26} height={32} className="h-8 w-auto" />
             <p className="flex-1 font-heading text-md font-semibold">{t('admin.title')}</p>
             <Link
@@ -113,11 +117,11 @@ export function AdminShell() {
               {t('admin.backToApp')}
             </Link>
           </div>
-          <div className="mx-auto max-w-6xl px-4 pb-2 md:hidden">
+          <div className="mx-auto max-w-7xl px-4 pb-2 md:hidden">
             <AdminNav />
           </div>
         </header>
-        <div className="mx-auto flex max-w-6xl gap-6 px-4 py-4">
+        <div className="mx-auto flex max-w-7xl gap-6 px-4 py-4">
           <aside className="hidden w-52 shrink-0 md:block">
             <AdminNav />
           </aside>

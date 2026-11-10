@@ -4,40 +4,32 @@ import type { AdminFamilyDetail } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { ListSkeleton } from '~/components/ui/Skeleton'
-import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { PlanSheet } from './PlanSheet'
 import { planLabel } from './plan-label'
 import { adminKey, useAdmin } from './queries'
 
 /**
- * One family (01 §14): plan, expiry, members, usage, storage, payments. Actions: change plan/expiry,
- * reset a login's password, disable. Nothing about records, files or chats is shown or reachable.
+ * One family (01 §14): plan, expiry, members, usage, storage, payments. Actions: change plan/expiry
+ * (the plan sheet), reset a login's password, disable. Nothing about records, files or chats is shown or reachable.
  */
 export function FamilyDetailPage({ familyId }: { familyId: string }) {
   const { t, locale } = useI18n()
   const qc = useQueryClient()
   const path = `/families/${familyId}`
   const q = useAdmin<AdminFamilyDetail>(path)
-  const [plan, setPlan] = useState<'free' | 'plus'>('free')
-  const [until, setUntil] = useState('')
+  const [planOpen, setPlanOpen] = useState(false)
   const [reset, setReset] = useState<{ userId: string; name: string } | null>(null)
   const [disable, setDisable] = useState(false)
-  useEffect(() => {
-    if (!q.data) return
-    setPlan(q.data.planCode === 'plus' ? 'plus' : 'free')
-    setUntil(q.data.planExpiresAt ? q.data.planExpiresAt.slice(0, 10) : '')
-  }, [q.data])
-
   const save = async (fn: () => Promise<unknown>, done: string) => {
     try {
       await fn()
@@ -92,41 +84,24 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
             </p>
           ) : null}
 
-          <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-labelledby="plan-h">
-            <h2 id="plan-h" className="font-heading text-md font-semibold">
-              {t('admin.families.planTitle')}
-            </h2>
-            <SegmentedControl<'free' | 'plus'>
-              label={t('admin.col.plan')}
-              value={plan}
-              onChange={setPlan}
-              segments={[
-                { value: 'free', label: t('admin.planFree') },
-                { value: 'plus', label: t('admin.planPlus') },
-              ]}
-            />
-            {plan === 'plus' ? (
-              <TextField
-                label={t('admin.families.until')}
-                type="date"
-                value={until}
-                onChange={(e) => setUntil(e.target.value)}
-              />
-            ) : null}
-            <Button
-              onClick={() =>
-                void save(
-                  () =>
-                    api.put(`/admin${path}/plan`, {
-                      planCode: plan,
-                      expiresAt: plan === 'plus' && until ? `${until}T23:59:00+06:00` : null,
-                    }),
-                  t('admin.saved'),
-                )
-              }
-            >
-              {t('admin.families.savePlan')}
-            </Button>
+          <section
+            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4"
+            aria-labelledby="plan-h"
+          >
+            <div className="min-w-0">
+              <h2 id="plan-h" className="font-heading text-md font-semibold">
+                {t('admin.families.planTitle')}
+              </h2>
+              <p className="text-ink-2">
+                {q.data.planExpiresAt && q.data.planCode !== 'free'
+                  ? t('admin.planSheet.nowUntil', {
+                      plan: planLabel(q.data.planCode, t),
+                      date: formatDate(q.data.planExpiresAt, locale),
+                    })
+                  : t('admin.planSheet.now', { plan: planLabel(q.data.planCode, t) })}
+              </p>
+            </div>
+            <Button onClick={() => setPlanOpen(true)}>{t('admin.planSheet.change')}</Button>
           </section>
 
           <section className="space-y-2" aria-labelledby="mem-h">
@@ -184,6 +159,7 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
             {q.data.disabled ? t('admin.families.enable') : t('admin.families.disable')}
           </Button>
 
+          <PlanSheet family={q.data} open={planOpen} onOpenChange={setPlanOpen} />
           <ConfirmSheet
             open={reset !== null}
             onOpenChange={(o) => !o && setReset(null)}

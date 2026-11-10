@@ -13,9 +13,10 @@ import type {
   AdminModelPrice,
   AdminPaymentRow,
 } from '@jotno/shared/types/admin'
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, ilike, inArray, or, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { AppError, notFound } from '../http/errors'
+import { activeUsersSince, dashboardTrends } from './admin-analytics'
 import { toPaymentDto } from './billing'
 
 /**
@@ -29,14 +30,7 @@ export async function dashboard(): Promise<AdminDashboardDto> {
   const now = clock.now()
   const period = monthPeriod(now)
   const since = (days: number) => new Date(now.getTime() - days * 86_400_000)
-  const activeSince = async (days: number) =>
-    (
-      await db()
-        .select({ n: sql<number>`count(distinct ${sessions.userId})::int` })
-        .from(sessions)
-        .where(and(gte(sessions.lastSeenAt, since(days)), isNull(sessions.revokedAt)))
-    )[0]?.n ?? 0
-  const [[fams], [us], [counters], cost, [jq], [jf], [pend], a7, a30] = await Promise.all([
+  const [[fams], [us], [counters], cost, [jq], [jf], [pend], a7, a30, trends] = await Promise.all([
     db()
       .select({ n: count(), bytes: sql<number>`coalesce(sum(${families.storageBytes}), 0)::bigint` })
       .from(families),
@@ -61,8 +55,9 @@ export async function dashboard(): Promise<AdminDashboardDto> {
     db().select({ n: count() }).from(jobs).where(eq(jobs.status, 'queued')),
     db().select({ n: count() }).from(jobs).where(eq(jobs.status, 'failed')),
     db().select({ n: count() }).from(paymentRequests).where(eq(paymentRequests.status, 'pending')),
-    activeSince(7),
-    activeSince(30),
+    activeUsersSince(since(7)),
+    activeUsersSince(since(30)),
+    dashboardTrends(now),
   ])
   return {
     families: fams?.n ?? 0,
@@ -75,6 +70,7 @@ export async function dashboard(): Promise<AdminDashboardDto> {
     storageBytes: Number(fams?.bytes ?? 0),
     jobs: { queued: jq?.n ?? 0, failed: jf?.n ?? 0 },
     pendingPayments: pend?.n ?? 0,
+    trends,
   }
 }
 

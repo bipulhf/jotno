@@ -24,6 +24,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAiUsageRouteImport } from './routes/admin/ai-usage'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as AdminDrugsRouteImport } from './routes/admin/drugs'
 import { Route as AdminJobsRouteImport } from './routes/admin/jobs'
 import { Route as AdminLabTestsRouteImport } from './routes/admin/lab-tests'
@@ -44,6 +45,8 @@ import { Route as ETokenRouteImport } from './routes/e.$token'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AdminFamiliesIndexRouteImport } from './routes/admin/families.index'
 import { Route as AdminFamiliesFamilyIdRouteImport } from './routes/admin/families.$familyId'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin/users.index'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin/users.$userId'
 import { Route as AppAddManualRouteImport } from './routes/app/add/manual'
 import { Route as AppAddPharmacyRouteImport } from './routes/app/add/pharmacy'
 import { Route as AppAddVaccineRouteImport } from './routes/app/add/vaccine'
@@ -145,6 +148,11 @@ const AdminAiUsageRoute = AdminAiUsageRouteImport.update({
   path: '/ai-usage',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminDrugsRoute = AdminDrugsRouteImport.update({
   id: '/drugs',
   path: '/drugs',
@@ -243,6 +251,16 @@ const AdminFamiliesIndexRoute = AdminFamiliesIndexRouteImport.update({
 const AdminFamiliesFamilyIdRoute = AdminFamiliesFamilyIdRouteImport.update({
   id: '/families/$familyId',
   path: '/families/$familyId',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AppAddManualRoute = AppAddManualRouteImport.update({
@@ -390,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/ai-usage': typeof AdminAiUsageRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/drugs': typeof AdminDrugsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/lab-tests': typeof AdminLabTestsRoute
@@ -410,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/admin/families/$familyId': typeof AdminFamiliesFamilyIdRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
@@ -421,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/admin/families/': typeof AdminFamiliesIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/app/family/': typeof AppFamilyIndexRoute
   '/app/records/': typeof AppRecordsIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
@@ -450,6 +471,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/ai-usage': typeof AdminAiUsageRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/drugs': typeof AdminDrugsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/lab-tests': typeof AdminLabTestsRoute
@@ -469,6 +491,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
   '/admin/families/$familyId': typeof AdminFamiliesFamilyIdRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
@@ -480,6 +503,7 @@ export interface FileRoutesByTo {
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/admin/families': typeof AdminFamiliesIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
   '/app/family': typeof AppFamilyIndexRoute
   '/app/records': typeof AppRecordsIndexRoute
   '/app/review': typeof AppReviewIndexRoute
@@ -512,6 +536,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/ai-usage': typeof AdminAiUsageRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/drugs': typeof AdminDrugsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/lab-tests': typeof AdminLabTestsRoute
@@ -532,6 +557,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/admin/families/$familyId': typeof AdminFamiliesFamilyIdRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
@@ -543,6 +569,7 @@ export interface FileRoutesById {
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/admin/families/': typeof AdminFamiliesIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/app/family/': typeof AppFamilyIndexRoute
   '/app/records/': typeof AppRecordsIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
@@ -576,6 +603,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/admin/ai-usage'
+    | '/admin/analytics'
     | '/admin/drugs'
     | '/admin/jobs'
     | '/admin/lab-tests'
@@ -596,6 +624,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/app/'
     | '/admin/families/$familyId'
+    | '/admin/users/$userId'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
@@ -607,6 +636,7 @@ export interface FileRouteTypes {
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/admin/families/'
+    | '/admin/users/'
     | '/app/family/'
     | '/app/records/'
     | '/app/review/'
@@ -636,6 +666,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/admin/ai-usage'
+    | '/admin/analytics'
     | '/admin/drugs'
     | '/admin/jobs'
     | '/admin/lab-tests'
@@ -655,6 +686,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/admin/families/$familyId'
+    | '/admin/users/$userId'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
@@ -666,6 +698,7 @@ export interface FileRouteTypes {
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/admin/families'
+    | '/admin/users'
     | '/app/family'
     | '/app/records'
     | '/app/review'
@@ -697,6 +730,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/admin/ai-usage'
+    | '/admin/analytics'
     | '/admin/drugs'
     | '/admin/jobs'
     | '/admin/lab-tests'
@@ -717,6 +751,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/app/'
     | '/admin/families/$familyId'
+    | '/admin/users/$userId'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
@@ -728,6 +763,7 @@ export interface FileRouteTypes {
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/admin/families/'
+    | '/admin/users/'
     | '/app/family/'
     | '/app/records/'
     | '/app/review/'
@@ -871,6 +907,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAiUsageRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/drugs': {
       id: '/admin/drugs'
       path: '/drugs'
@@ -1009,6 +1052,20 @@ declare module '@tanstack/react-router' {
       path: '/families/$familyId'
       fullPath: '/admin/families/$familyId'
       preLoaderRoute: typeof AdminFamiliesFamilyIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/app/add/manual': {
@@ -1191,6 +1248,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteRouteChildren {
   AdminAiUsageRoute: typeof AdminAiUsageRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminDrugsRoute: typeof AdminDrugsRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminLabTestsRoute: typeof AdminLabTestsRoute
@@ -1199,11 +1257,14 @@ interface AdminRouteRouteChildren {
   AdminVaccinesRoute: typeof AdminVaccinesRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminFamiliesFamilyIdRoute: typeof AdminFamiliesFamilyIdRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminFamiliesIndexRoute: typeof AdminFamiliesIndexRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAiUsageRoute: AdminAiUsageRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminDrugsRoute: AdminDrugsRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminLabTestsRoute: AdminLabTestsRoute,
@@ -1212,7 +1273,9 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminVaccinesRoute: AdminVaccinesRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminFamiliesFamilyIdRoute: AdminFamiliesFamilyIdRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminFamiliesIndexRoute: AdminFamiliesIndexRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
