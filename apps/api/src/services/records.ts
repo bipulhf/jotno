@@ -25,6 +25,7 @@ import { canSetPrivate, editableRecord, memberForRecords } from '../authz/record
 import { db, type Tx } from '../db'
 import { AppError, notFound } from '../http/errors'
 import { enqueue } from '../jobs/queue'
+import { findOrAddDrug } from './drug-learn'
 import { writeDetails } from './record-details'
 import { recordChanged } from './record-events'
 
@@ -120,6 +121,10 @@ export async function createPharmacyEntry(actor: Actor, input: Pharmacy): Promis
       })
       .returning()
     if (!rec) throw new Error('insert failed')
+    // a medicine that is in no list yet is added, so it can be found next time
+    const learned: (string | null)[] = []
+    for (const m of input.medicines)
+      learned.push(drugRows.some((dr) => dr.id === m.drugId) ? null : await findOrAddDrug(tx, { rawText: m.name }))
     await tx.insert(prescriptionItems).values(
       input.medicines.map((m, i) => {
         const drug = drugRows.find((dr) => dr.id === m.drugId)
@@ -128,7 +133,7 @@ export async function createPharmacyEntry(actor: Actor, input: Pharmacy): Promis
           familyId: rec.familyId,
           memberId: rec.memberId,
           visibility: rec.visibility,
-          drugId: drug?.id ?? null,
+          drugId: drug?.id ?? learned[i] ?? null,
           rawText: m.name,
           brand: drug?.brandName ?? m.name,
           generic: drug?.genericName ?? null,

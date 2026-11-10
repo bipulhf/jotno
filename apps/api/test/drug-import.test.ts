@@ -86,7 +86,10 @@ describe('DrugX import', () => {
         expect(first.deleted).toBeGreaterThan(20)
 
         const sources = await tx.selectDistinct({ s: drugs.source }).from(drugs)
-        expect(sources.map((x) => x.s)).toEqual(['drugx'])
+        // the old register and sample are gone; DrugX and medicines families saved stay
+        expect(sources.map((x) => x.s).sort()).toEqual(expect.arrayContaining(['drugx']))
+        expect(sources.map((x) => x.s)).not.toContain('sample-unverified')
+        expect(sources.map((x) => x.s)).not.toContain('dgda')
         const [linked] = await tx
           .select({ externalId: drugs.externalId, price: drugs.unitPrice, generic: drugGenerics.therapeuticClass })
           .from(prescriptionItems)

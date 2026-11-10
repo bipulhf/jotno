@@ -26,8 +26,8 @@ export type DrugxImportResult = {
   deleted: number
 }
 
-/** Rows kept besides DrugX: medicines an admin added by hand or by CSV upload, and ones found on MedEx. */
-export const KEPT_SOURCES = [DRUGX_SOURCE, 'admin', 'csv-import', 'medex']
+/** Rows kept besides DrugX: medicines an admin added by hand or by CSV upload, found on MedEx, or saved by families. */
+export const KEPT_SOURCES = [DRUGX_SOURCE, 'admin', 'csv-import', 'medex', 'user']
 
 /** Too many records would lose their medicine link: nothing was changed. */
 export class RelinkTooLow extends Error {

@@ -42,8 +42,9 @@ export async function chunkInput(recordId: string): Promise<ChunkRecord | null> 
     .from(prescriptionItems)
     .innerJoin(drugs, eq(drugs.id, prescriptionItems.drugId))
     .where(eq(prescriptionItems.recordId, recordId))
-  const aliases = new Map(aliasRows.map((r) => [r.id, r.aliases]))
-  // medicines typed by hand (no drug link): borrow aliases of the same brand ("Napa Extra" → "নাপা এক্সট্রা")
+  const aliases = new Map(aliasRows.filter((r) => r.aliases.length).map((r) => [r.id, r.aliases]))
+  // medicines typed by hand, or linked to a row without spellings: borrow aliases of the same brand
+  // ("Napa Extra" → "নাপা এক্সট্রা")
   const unlinked = d.medicines.filter((m) => !aliases.has(m.id))
   const brandOf = (m: (typeof d.medicines)[number]) =>
     (m.brand ?? m.rawText)

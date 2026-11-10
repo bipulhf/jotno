@@ -40,6 +40,24 @@ async function directoryMatch(
   return r && r.s >= 0.6 ? { id: r.id, name: r.name } : null
 }
 
+/**
+ * Match one medicine line to the list; when no brand like it is there, look it up on MedEx, save it, and
+ * match again (the user is always asked to check a medicine found online).
+ */
+export async function matchMedicine(m: Parameters<typeof matchDrug>[0]) {
+  let { match, suggestions, close } = await matchDrug(m)
+  let addedOnline = false
+  const name = parseMedicineName(m.brand ?? m.rawText).name
+  if (!match && medexEnabled() && name && !suggestions.some((d) => sameBrand(name, d.brandName))) {
+    if (await findOnMedex(name)) {
+      ;({ match, suggestions, close } = await matchDrug(m))
+      addedOnline = Boolean(match)
+      close = close || addedOnline
+    }
+  }
+  return { match, suggestions, close, addedOnline }
+}
+
 /** Deterministic post-processing of a validated extraction into an editable draft (05 §1.5). */
 export async function buildDraft(
   x: ExtractionResult,
@@ -57,18 +75,7 @@ export async function buildDraft(
   const recordDate = validateDocDate(x.documentDate, ctx.today)
   const medicines: DraftMedicine[] = []
   for (const m of x.medicines) {
-    let { match, suggestions, close } = await matchDrug(m)
-    // not in our list at all (no brand like it): look it up on MedEx, save it, and match again
-    let addedOnline = false
-    const name = parseMedicineName(m.brand ?? m.rawText).name
-    if (!match && medexEnabled() && name && !suggestions.some((d) => sameBrand(name, d.brandName))) {
-      if (await findOnMedex(name)) {
-        ;({ match, suggestions, close } = await matchDrug(m))
-        // found online and not checked by anyone yet: the user is always asked to check it
-        addedOnline = Boolean(match)
-        close = close || addedOnline
-      }
-    }
+    const { match, suggestions, close, addedOnline } = await matchMedicine(m)
     const dose = parseDosePattern(m.dosePattern ?? m.rawText)
     const dur =
       m.durationDays !== null || m.isContinuing

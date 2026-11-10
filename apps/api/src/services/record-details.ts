@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm'
 import type { z } from 'zod'
 import type { Tx } from '../db'
 import { upsertDoctor, upsertFacility } from './directory'
+import { findOrAddDrug } from './drug-learn'
 import { normalizeLabResult } from './lab-normalize'
 
 export type Details = z.output<typeof RecordDetailsInput>
@@ -40,6 +41,9 @@ export async function writeDetails(tx: Tx, rec: RecordRow, d: Details): Promise<
 
   await tx.delete(prescriptionItems).where(eq(prescriptionItems.recordId, rec.id))
   if (d.medicines.length) {
+    // a medicine that is in no list yet is added, so the next prescription with it matches
+    const drugIds: (string | null)[] = []
+    for (const m of d.medicines) drugIds.push(m.drugId ?? (await findOrAddDrug(tx, m)))
     await tx.insert(prescriptionItems).values(
       d.medicines.map((m, i) => {
         const dose = parseDosePattern(m.dosePattern ?? m.rawText)
@@ -47,7 +51,7 @@ export async function writeDetails(tx: Tx, rec: RecordRow, d: Details): Promise<
         return {
           recordId: rec.id,
           ...denorm,
-          drugId: m.drugId ?? null,
+          drugId: drugIds[i] ?? null,
           rawText: m.rawText,
           brand: m.brand ?? null,
           generic: m.generic ?? null,
