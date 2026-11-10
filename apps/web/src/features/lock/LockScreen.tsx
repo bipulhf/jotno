@@ -1,5 +1,6 @@
 import type { MeDto } from '@jotno/shared/types/api'
 import { useEffect, useRef, useState } from 'react'
+import { Logo } from '~/components/ui/Logo'
 import { PinPad } from '~/components/ui/PinPad'
 import { useI18n } from '~/i18n/context'
 import { checkPin, type LockConfig, lockState, MAX_FAILURES, readLock, verifyBiometric } from '~/lib/app-lock'
@@ -61,7 +62,7 @@ export function LockScreen() {
       className="pt-safe flex min-h-dvh flex-col items-center justify-between bg-bg px-6 pb-[max(24px,env(safe-area-inset-bottom))]"
     >
       <div className="flex flex-col items-center gap-3 pt-12 text-center">
-        <img src="/icons/logo-96.webp" alt="" width={40} height={48} className="h-12 w-auto" />
+        <Logo size="lg" />
         <h1 className="font-heading text-xl font-semibold">
           {first ? t('lock.welcome', { name: first }) : t('lock.welcomeAnon')}
         </h1>

@@ -1,6 +1,6 @@
 /**
  * Copy PWA icons from docs/assets and produce small in-app logo variants.
- * Run: bun run scripts/icons.ts
+ * Run: uv run scripts/icons/recolor_logo.py, then bun run scripts/icons.ts
  */
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -21,15 +21,21 @@ for (const f of [
 ]) {
   copyFileSync(join(assets, f), join(out, f))
 }
-for (const size of [48, 96, 192]) {
-  await sharp(join(assets, 'logo.png'))
-    .resize({ height: size })
-    .webp({ quality: 90 })
-    .toFile(join(out, `logo-${size}.webp`))
-  await sharp(join(assets, 'logo.png'))
-    .resize({ height: size })
-    .png({ compressionLevel: 9 })
-    .toFile(join(out, `logo-${size}.png`))
+// logo.png / logo-dark.png come from scripts/icons/recolor_logo.py (light and dark theme variants)
+for (const [src, name] of [
+  ['logo.png', 'logo'],
+  ['logo-dark.png', 'logo-dark'],
+] as const) {
+  for (const size of [48, 96, 192]) {
+    await sharp(join(assets, src))
+      .resize({ height: size })
+      .webp({ quality: 90 })
+      .toFile(join(out, `${name}-${size}.webp`))
+    await sharp(join(assets, src))
+      .resize({ height: size })
+      .png({ compressionLevel: 9 })
+      .toFile(join(out, `${name}-${size}.png`))
+  }
 }
 // small monochrome badge for Android notification tray
 await sharp(join(assets, 'icon-192.png')).resize(96, 96).grayscale().png().toFile(join(out, 'badge-96.png'))

@@ -5,6 +5,7 @@ import { Clock, Link2Off, Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '~/components/ui/Button'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
+import { Logo } from '~/components/ui/Logo'
 import { Markdown } from '~/components/ui/Markdown'
 import { RECORD_ICON, type RecordKind } from '~/components/ui/RecordCard'
 import { ThemeToggle } from '~/components/ui/ThemeToggle'
@@ -15,7 +16,7 @@ function Header() {
   return (
     <header className="pt-safe mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 pt-3 pb-2 print:pt-0">
       <Link to="/" aria-label={t('app.name')} className="flex min-h-12 min-w-12 items-center gap-2">
-        <img src="/icons/logo-96.webp" alt="" width={30} height={36} className="h-9 w-auto" />
+        <Logo />
         <span className="font-heading text-lg font-semibold text-heading">{t('app.name')}</span>
       </Link>
       <div className="flex shrink-0 items-center gap-1 print:hidden">

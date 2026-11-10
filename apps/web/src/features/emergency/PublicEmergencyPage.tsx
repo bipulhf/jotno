@@ -1,5 +1,6 @@
 import type { PublicEmergencyDto } from '@jotno/shared/types/sharing'
 import { Phone, ShieldOff } from 'lucide-react'
+import { Logo } from '~/components/ui/Logo'
 import { ThemeToggle } from '~/components/ui/ThemeToggle'
 import { useI18n } from '~/i18n/context'
 import { Bi, EmergencyCard } from './EmergencyCard'
@@ -11,7 +12,7 @@ export function PublicEmergencyPage({ card }: { card: PublicEmergencyDto | null 
     <div className="min-h-dvh bg-bg print:bg-[transparent]">
       <header className="pt-safe mx-auto flex max-w-xl items-center justify-between gap-3 px-4 pt-3 pb-2 print:hidden">
         <span className="flex min-h-12 items-center gap-2">
-          <img src="/icons/logo-96.webp" alt="" width={30} height={36} className="h-9 w-auto" />
+          <Logo />
           <span className="font-heading text-lg font-semibold text-heading">{t('emergency.bi.app')}</span>
         </span>
         <ThemeToggle />
