@@ -65,6 +65,13 @@ const PAIRS: [string, string, number, string][] = [
   ['jt-amber', 'jt-surface', 4.5, 'warning text'],
   ['jt-amber', 'jt-amber-bg', 4.5, 'needs-check fields'],
   ['jt-surface', 'jt-high', 4.5, 'destructive filled button label'],
+  ['jt-on-accent', 'jt-lilac', 4.5, 'text on lilac panels'],
+  ['jt-on-accent', 'jt-sun', 4.5, 'text on sun panels'],
+  ['jt-on-accent', 'jt-peach', 4.5, 'text on peach panels'],
+  ['jt-on-accent', 'jt-lime', 4.5, 'text on lime panels'],
+  ['jt-ink', 'jt-violet-soft', 4.5, 'text on soft violet'],
+  ['jt-violet', 'jt-surface', 4.5, 'violet accent text / links'],
+  ['jt-violet', 'jt-violet-soft', 4.5, 'violet text on soft violet pill'],
 ]
 for (let i = 1; i <= 8; i++) {
   PAIRS.push([`jt-m${i}-tab`, 'jt-surface', 3, `member ${i} tab vs card`])

@@ -30,6 +30,14 @@
   --color-amber: var(--jt-amber);
   --color-amber-bg: var(--jt-amber-bg);
   --color-scrim: var(--jt-scrim);
+  --color-lilac: var(--jt-lilac);
+  --color-sun: var(--jt-sun);
+  --color-peach: var(--jt-peach);
+  --color-lime: var(--jt-lime);
+  --color-violet: var(--jt-violet);
+  --color-violet-soft: var(--jt-violet-soft);
+  --color-coral: var(--jt-coral);
+  --color-on-accent: var(--jt-on-accent);
 
   /* Latin glyphs come from Hanken Grotesk, Bangla from SolaimanLipi (each face is a unicode-range subset) */
   --font-heading: "Hanken Grotesk", "SolaimanLipi", system-ui, sans-serif;
@@ -50,10 +58,12 @@
   --text-2xl: calc(2rem * var(--jt-fs));
   --text-2xl--line-height: var(--jt-lh-heading);
 
-  --radius-input: 10px;
-  --radius-card: 14px;
-  --radius-sheet: 20px;
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --radius-panel: 32px;
   --shadow-float: var(--jt-shadow-float);
+  --shadow-soft: var(--jt-shadow-soft);
   --ease-jt: var(--jt-ease);
 }
 
@@ -101,6 +111,31 @@
   a {
     touch-action: manipulation;
   }
+  /* Everything that acts on a click shows the pointer (Tailwind's preflight resets buttons to default) */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="option"],
+  a[href],
+  label[for],
+  label:has(input:not(:disabled)),
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="date"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--jt-lilac);
+    color: var(--jt-on-accent);
+  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
@@ -109,6 +144,7 @@
     *::before,
     *::after {
       animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 80ms !important;
       transition-property: opacity !important;
@@ -133,6 +169,96 @@
     box-shadow var(--jt-dur-press) var(--jt-ease);
   &:active {
     transform: scale(0.98);
+  }
+}
+
+/* ── Motion (02 §2.6): short, eased, and off with prefers-reduced-motion ── */
+@keyframes jt-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes jt-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--jt-tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--jt-tilt, 0deg));
+  }
+}
+@keyframes jt-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes jt-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page and section entrance; stagger children with style={{ '--i': n }} */
+@utility animate-enter {
+  animation: jt-enter var(--jt-dur-reveal) var(--jt-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@utility animate-fade {
+  animation: jt-fade 400ms var(--jt-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@utility animate-pop {
+  animation: jt-pop 260ms var(--jt-ease) both;
+}
+@utility animate-float {
+  animation: jt-float 6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.5s);
+}
+@utility animate-marquee {
+  animation: jt-marquee 40s linear infinite;
+}
+/* Fades up as it scrolls into view (scroll-driven; browsers without support just show it) */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: jt-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+/* Cards and tiles that open something: lift a little on hover (mouse only) */
+@utility hover-lift {
+  transition:
+    transform 220ms var(--jt-ease),
+    box-shadow 220ms var(--jt-ease),
+    border-color 220ms var(--jt-ease);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--jt-shadow-float);
+    }
+  }
+  &:active {
+    transform: scale(0.99);
   }
 }
 

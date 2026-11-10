@@ -22,7 +22,7 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'Jotno — যত্ন' },
       { name: 'description', content: "Your family's medical file — organized, searchable, and always with you." },
-      { name: 'theme-color', content: '#F7FAF9' },
+      { name: 'theme-color', content: '#FDFDFE' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },

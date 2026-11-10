@@ -25,7 +25,8 @@ function Inner({ icon, label, value, description, tone = 'default', chevron = tr
   )
 }
 
-const rowClass = 'press flex min-h-14 w-full items-center gap-3 px-4 py-2 hover:bg-sunken active:bg-sunken'
+const rowClass =
+  'press flex min-h-14 w-full items-center gap-3 px-4 py-2 transition-colors hover:bg-sunken active:bg-sunken'
 
 /** Grouped list row (settings style, 56 px). */
 export function ListRowButton({

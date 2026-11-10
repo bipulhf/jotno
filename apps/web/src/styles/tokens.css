@@ -1,40 +1,43 @@
 /* Jotno design tokens (02-ux-design.md §2). Components use the semantic tokens only. */
 :root {
-  /* palette (light) */
-  --jt-teal-900: #0a4f5a;
-  --jt-teal-700: #0b6672;
-  --jt-teal-500: #0f8585;
-  --jt-leaf-500: #249c90;
-  --jt-mint-200: #c9e5dc;
-  --jt-mint-50: #eef7f4;
+  /* palette (light) — warm-neutral ink with pastel accents (2026-11-10 refresh) */
+  --jt-lilac: #e3d6fe;
+  --jt-sun: #fbe584;
+  --jt-peach: #fb9167;
+  --jt-lime: #e8f9d5;
+  --jt-violet: #7e4ed7;
+  --jt-violet-soft: #f1eaff;
+  --jt-coral: #f56f57;
+  --jt-on-accent: #16151b;
 
   /* semantic (light) */
-  --jt-bg: #f7faf9;
+  --jt-bg: #fdfdfe;
   --jt-surface: #ffffff;
-  --jt-surface-sunken: #eff4f3;
-  --jt-ink: #16292d;
-  --jt-ink-2: #4a5e62;
-  --jt-ink-3: #7a8c90;
-  --jt-line: #dde7e5;
-  --jt-line-strong: #7f9396;
-  --jt-primary: #0b6672;
-  --jt-primary-pressed: #0a4f5a;
-  --jt-on-primary: #ffffff;
-  --jt-heading: #0a4f5a;
-  --jt-focus: #0f8585;
-  --jt-tint: #eef7f4;
-  --jt-tint-line: #c9e5dc;
-  --jt-success: #249c90;
-  --jt-success-ink: #17766c;
-  --jt-success-bg: #e6f4f1;
-  --jt-high: #b83a26;
-  --jt-high-bg: #fbedea;
-  --jt-low: #2c64a8;
-  --jt-low-bg: #eaf1fa;
-  --jt-amber: #9a6510;
-  --jt-amber-bg: #fdf4e3;
-  --jt-scrim: rgb(10 30 34 / 0.45);
-  --jt-shadow-float: 0 6px 24px -8px rgb(10 79 90 / 0.25);
+  --jt-surface-sunken: #f5f5f7;
+  --jt-ink: #16151b;
+  --jt-ink-2: #5a5963;
+  --jt-ink-3: #7c7b85;
+  --jt-line: #e4e4e6;
+  --jt-line-strong: #8a8992;
+  --jt-primary: #16151b;
+  --jt-primary-pressed: #34333d;
+  --jt-on-primary: #fafafd;
+  --jt-heading: #16151b;
+  --jt-focus: #7e4ed7;
+  --jt-tint: #f1eaff;
+  --jt-tint-line: #e3d6fe;
+  --jt-success: #12a594;
+  --jt-success-ink: #006a3a;
+  --jt-success-bg: #daf7e3;
+  --jt-high: #c0281f;
+  --jt-high-bg: #ffe9e4;
+  --jt-low: #1666aa;
+  --jt-low-bg: #e6f0fa;
+  --jt-amber: #834b14;
+  --jt-amber-bg: #fff0d5;
+  --jt-scrim: rgb(22 21 27 / 0.45);
+  --jt-shadow-float: 0 2px 4px rgb(33 32 43 / 0.05), 0 18px 40px -12px rgb(33 32 43 / 0.18);
+  --jt-shadow-soft: 0 1px 2px rgb(33 32 43 / 0.05), 0 6px 16px -4px rgb(33 32 43 / 0.08);
 
   /* member tab colours (tab / pale avatar background / initials ink) */
   --jt-m1-tab: #0f8585;
@@ -72,6 +75,7 @@
   --jt-dur-press: 120ms;
   --jt-dur-sheet: 200ms;
   --jt-dur-page: 280ms;
+  --jt-dur-reveal: 600ms;
 
   color-scheme: light;
 }
@@ -83,32 +87,42 @@
 }
 
 [data-theme="dark"] {
-  --jt-bg: #0e1a1c;
-  --jt-surface: #15252a;
-  --jt-surface-sunken: #112023;
-  --jt-ink: #e6f0ee;
-  --jt-ink-2: #a9bcba;
-  --jt-ink-3: #8aa09e;
-  --jt-line: #24383c;
-  --jt-line-strong: #5d7579;
-  --jt-primary: #4fb8b0;
-  --jt-primary-pressed: #7fd0c9;
-  --jt-on-primary: #0e1a1c;
-  --jt-heading: #9fdad3;
-  --jt-focus: #5fc8bf;
-  --jt-tint: #17302f;
-  --jt-tint-line: #2a4a47;
-  --jt-success: #4fbfaf;
-  --jt-success-ink: #6fd3c4;
-  --jt-success-bg: #163330;
-  --jt-high: #f29c88;
-  --jt-high-bg: #3a201b;
+  --jt-lilac: #3b3157;
+  --jt-sun: #4d4423;
+  --jt-peach: #5c3326;
+  --jt-lime: #263421;
+  --jt-violet: #b48cf0;
+  --jt-violet-soft: #2b2440;
+  --jt-coral: #fb8a74;
+  --jt-on-accent: #f1f0f6;
+
+  --jt-bg: #141318;
+  --jt-surface: #1f1e25;
+  --jt-surface-sunken: #19181e;
+  --jt-ink: #ecebf2;
+  --jt-ink-2: #b5b4bd;
+  --jt-ink-3: #8f8e98;
+  --jt-line: #33323b;
+  --jt-line-strong: #6e6d77;
+  --jt-primary: #ecebf2;
+  --jt-primary-pressed: #ffffff;
+  --jt-on-primary: #16151b;
+  --jt-heading: #f4f3f9;
+  --jt-focus: #b48cf0;
+  --jt-tint: #2b2440;
+  --jt-tint-line: #42375e;
+  --jt-success: #4fc4b4;
+  --jt-success-ink: #6ed7a0;
+  --jt-success-bg: #1a3326;
+  --jt-high: #f49a88;
+  --jt-high-bg: #3d211c;
   --jt-low: #8bb8f0;
   --jt-low-bg: #1a2a40;
-  --jt-amber: #e8b866;
-  --jt-amber-bg: #372c16;
+  --jt-amber: #f0c06e;
+  --jt-amber-bg: #3a2d16;
   --jt-scrim: rgb(0 0 0 / 0.72);
-  --jt-shadow-float: 0 6px 24px -8px rgb(0 0 0 / 0.6);
+  --jt-shadow-float: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  --jt-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -4px rgb(0 0 0 / 0.4);
 
   --jt-m1-tab: #3fb3b0;
   --jt-m1-bg: #173c3c;

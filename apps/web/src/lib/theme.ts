@@ -39,7 +39,7 @@ export function applyTheme(pref: ThemePref): void {
   root.dataset.themePref = pref
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', root.dataset.theme === 'dark' ? '#0E1A1C' : '#F7FAF9')
+    ?.setAttribute('content', root.dataset.theme === 'dark' ? '#141318' : '#FDFDFE')
 }
 
 export function getTextSize(): TextSize {
