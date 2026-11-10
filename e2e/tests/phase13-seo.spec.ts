@@ -82,4 +82,21 @@ test.describe('@phase13 titles and search engines', () => {
     await expect(page).toHaveURL(/\/login/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('লগইন')
   })
+
+  test('E2E-1304 the top bar hides while scrolling down and comes back on scrolling up', async ({ page, context }) => {
+    await setLang(context, 'bn')
+    await page.goto('/')
+    const header = page.locator('header').first()
+    const top = async () => (await header.boundingBox())?.y ?? 0
+    // the page must be interactive (its scroll listener attached) before scrolling
+    await page.waitForLoadState('networkidle')
+    const scrollTo = async (y: number) => {
+      await page.evaluate((to) => window.scrollTo(0, to), y)
+      await page.waitForTimeout(80)
+    }
+    for (const y of [300, 700, 1200]) await scrollTo(y)
+    await expect.poll(top).toBeLessThan(-20)
+    for (const y of [1100, 900]) await scrollTo(y)
+    await expect.poll(top).toBeGreaterThanOrEqual(-1)
+  })
 })

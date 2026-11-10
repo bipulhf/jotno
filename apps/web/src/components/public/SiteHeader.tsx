@@ -6,6 +6,7 @@ import { IconButton } from '~/components/ui/IconButton'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
 import { Logo } from '~/components/ui/Logo'
 import { ThemeToggle } from '~/components/ui/ThemeToggle'
+import { useHideOnScroll } from '~/hooks/use-hide-on-scroll'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 
@@ -21,6 +22,9 @@ export function SiteHeader() {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [focusInside, setFocusInside] = useState(false)
+  // out of the way while reading down the page, back as soon as the page scrolls up (never while its menu is open)
+  const hidden = useHideOnScroll(!open && !focusInside)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8)
     on()
@@ -28,7 +32,14 @@ export function SiteHeader() {
     return () => window.removeEventListener('scroll', on)
   }, [])
   return (
-    <header className="pt-safe sticky top-0 z-40 px-3 pt-3 md:px-6">
+    <header
+      className={cn(
+        'pt-safe sticky top-0 z-40 px-3 pt-3 transition-transform duration-300 ease-out motion-reduce:transition-none md:px-6',
+        hidden && '-translate-y-[calc(100%+12px)]',
+      )}
+      onFocusCapture={() => setFocusInside(true)}
+      onBlurCapture={() => setFocusInside(false)}
+    >
       <nav
         aria-label={t('site.nav.label')}
         className={cn(
