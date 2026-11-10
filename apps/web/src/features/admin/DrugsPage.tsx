@@ -262,7 +262,7 @@ export function DrugsPage() {
                 }
               }}
             >
-              {t('admin.drugs.commit', { n: preview.valid })}
+              {t('admin.drugs.commit', { valid: preview.valid })}
             </Button>
           ) : (
             <Button
