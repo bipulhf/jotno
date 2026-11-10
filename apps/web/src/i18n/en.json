@@ -1442,7 +1442,10 @@
       "page": "{title}, page {n}",
       "disclaimer": "The family keeps these records in the Jotno app. Jotno does not give medical advice.",
       "expiredTitle": "This link has expired",
-      "expiredBody": "The link no longer works. Ask the person who sent it for a new one."
+      "expiredBody": "The link no longer works. Ask the person who sent it for a new one.",
+      "onPage": "On this page",
+      "openFull": "Open full size",
+      "aiMade": "Made by AI"
     },
     "activeCount": "{n, plural, one {# link active} other {# links active}}"
   },
