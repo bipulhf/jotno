@@ -80,7 +80,9 @@ export function PricingPage({ plans }: { plans: PublicPlanDto[] }) {
 
       <section aria-labelledby="faq-title" className="mx-auto max-w-4xl px-4 md:px-6">
         <SectionHead id="faq-title" eyebrow={t('site.faq.eyebrow')} title={t('site.faq.title')} />
-        <Faq keys={['pay', 'members', 'safe', 'offline']} />
+        <div className="mt-10">
+          <Faq keys={['pay', 'members', 'safe', 'offline']} />
+        </div>
       </section>
     </SiteShell>
   )

@@ -93,43 +93,6 @@ export function ScanMock() {
   )
 }
 
-export function TrendMock() {
-  const t = useT()
-  const bars = [62, 74, 58, 49, 41]
-  return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md">
-      <div className="rounded-sheet bg-surface p-5 shadow-float">
-        <div className="flex items-center justify-between text-sm text-ink-2">
-          <span>{t('site.mock.trend.member')}</span>
-          <span>{t('site.mock.trend.count')}</span>
-        </div>
-        <p className="mt-1 font-heading text-lg font-semibold text-ink">{t('site.mock.trend.title')}</p>
-        <div className="mt-5 flex h-36 items-end gap-3">
-          {bars.map((h, i) => (
-            <span
-              key={h}
-              className={cn('animate-enter flex-1 rounded-t-xl', i === bars.length - 1 ? 'bg-primary' : 'bg-lilac')}
-              style={{ height: `${h + 30}%`, '--i': i } as React.CSSProperties}
-            />
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-success-bg px-3 py-1 text-xs font-semibold text-success-ink">
-            {t('site.mock.trend.down')}
-          </span>
-          <span className="rounded-full bg-amber-bg px-3 py-1 text-xs font-semibold text-amber">
-            {t('site.mock.trend.check')}
-          </span>
-        </div>
-      </div>
-      <div className="animate-float absolute -top-6 -right-3 rounded-card bg-peach px-4 py-3 text-on-accent shadow-float md:top-auto md:right-auto md:-bottom-6 md:-left-8">
-        <p className="font-heading text-2xl font-bold">{t('site.mock.trend.badgeValue')}</p>
-        <p className="text-xs font-semibold">{t('site.mock.trend.badgeLabel')}</p>
-      </div>
-    </div>
-  )
-}
-
 export function AskMock() {
   const t = useT()
   return (
@@ -151,45 +114,6 @@ export function AskMock() {
         style={{ '--i': 4 } as React.CSSProperties}
       >
         {t('site.mock.ask.q2')}
-      </div>
-    </div>
-  )
-}
-
-export function RemindMock() {
-  const t = useT()
-  const rows = [
-    ['morning', 'sun', Pill],
-    ['visit', 'lilac', CalendarClock],
-    ['night', 'peach', Pill],
-  ] as const
-  return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md">
-      <div className="space-y-2.5 rounded-sheet bg-surface p-5 shadow-float">
-        <p className="font-heading text-lg font-semibold text-ink">{t('site.mock.remind.title')}</p>
-        {rows.map(([k, tone, Icon], i) => (
-          <div
-            key={k}
-            className="animate-enter flex items-center gap-3 rounded-card border border-line p-3"
-            style={{ '--i': i } as React.CSSProperties}
-          >
-            <span
-              className={cn(
-                'inline-flex size-10 items-center justify-center rounded-xl text-on-accent',
-                tone === 'sun' ? 'bg-sun' : tone === 'lilac' ? 'bg-lilac' : 'bg-peach',
-              )}
-            >
-              <Icon size={18} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-ink">{t(`site.mock.remind.${k}.title`)}</span>
-              <span className="block text-xs text-ink-2">{t(`site.mock.remind.${k}.meta`)}</span>
-            </span>
-            <span className="inline-flex size-7 items-center justify-center rounded-full bg-sunken text-ink-2">
-              <Bell size={14} />
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   )

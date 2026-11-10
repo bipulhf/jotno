@@ -7,7 +7,7 @@ export const FAQ_KEYS = ['safe', 'doctor', 'offline', 'pay', 'members'] as const
 export function Faq({ keys = FAQ_KEYS }: { keys?: readonly (typeof FAQ_KEYS)[number][] }) {
   const t = useT()
   return (
-    <div className="mt-10 divide-y divide-line border-y border-line">
+    <div className="divide-y divide-line border-y border-line">
       {keys.map((k) => (
         <details key={k} className="reveal group py-2">
           <summary className="flex min-h-14 list-none items-center justify-between gap-4 rounded-card px-1 py-3 text-md font-semibold text-ink transition-colors hover:text-ink-2 [&::-webkit-details-marker]:hidden">

@@ -1940,16 +1940,13 @@
       "primary": "Start now"
     },
     "hero": {
-      "remindLabel": "Medicine reminder",
       "remindValue": "8:00 am",
       "remindMeta": "Napa Extra · Ammu",
       "linkPill": "Doctor link",
       "linkTitle": "Sent to Dr. Rahman",
       "linkMeta": "Turns itself off when it expires",
       "langValue": "বাংলা + English",
-      "langMeta": "Ask the way you speak",
-      "familyValue": "Whole family",
-      "familyMeta": "One profile for each person"
+      "langMeta": "Ask the way you speak"
     },
     "mock": {
       "greeting": "Good morning, Nusrat",
@@ -1999,15 +1996,6 @@
         "badgeLabel": "Fields read",
         "badgeValue": "4 of 4"
       },
-      "trend": {
-        "member": "Abbu",
-        "count": "5 reports",
-        "title": "Blood sugar over time",
-        "down": "Going down",
-        "check": "1 out of range",
-        "badgeValue": "5",
-        "badgeLabel": "Reports in one chart"
-      },
       "ask": {
         "q": "When was Abbu's last sugar test?",
         "a": "On 12 October. The result was a little above the normal range.",
@@ -2015,7 +2003,6 @@
         "q2": "Show me his medicines too"
       },
       "remind": {
-        "title": "Today's reminders",
         "morning": {
           "title": "Ammu — morning medicine",
           "meta": "8:00 am · after breakfast"
@@ -2023,10 +2010,6 @@
         "visit": {
           "title": "Abbu — doctor visit",
           "meta": "Thursday · Dr. Rahman"
-        },
-        "night": {
-          "title": "Abbu — night medicine",
-          "meta": "9:00 pm · after dinner"
         }
       }
     },
@@ -2043,38 +2026,26 @@
       "offline": "Works offline",
       "lock": "App lock"
     },
-    "why": {
-      "eyebrow": "Why Jotno",
-      "body": "Medical papers get lost in drawers, phone galleries and WhatsApp chats. Jotno keeps every prescription, report and bill for the whole family in one place — read for you, searchable in Bangla or English, and private from the start."
-    },
     "features": {
       "title": "Everything your family's health needs, in one app",
       "sub": "Built for the way families in Bangladesh actually keep their medical papers."
     },
     "panel": {
       "scan": {
-        "pill": "Snap and save",
         "title": "One photo — Jotno does the rest",
-        "body": "Take a photo of a prescription, test report or bill. AI reads the doctor, medicines, doses and results — you just check and save.",
-        "cta": "Try it free"
+        "body": "Take a photo of a prescription, test report or bill. AI reads the doctor, medicines, doses and results — you just check and save."
       },
       "trend": {
-        "pill": "Test results",
         "title": "See how results change over time",
-        "body": "Every result is filed under the right family member. See at a glance what is out of range and what is going up or down.",
-        "cta": "Start tracking"
+        "body": "Every result is filed under the right family member. See at a glance what is out of range and what is going up or down."
       },
       "ask": {
-        "pill": "Ask",
         "title": "Ask in your own words",
-        "body": "Ask in Bangla or English. Answers come from your own records, with the source next to them.",
-        "cta": "Ask your first question"
+        "body": "Ask in Bangla or English. Answers come from your own records, with the source next to them."
       },
       "family": {
-        "pill": "The whole family",
         "title": "Reminders for everyone, from one place",
-        "body": "Parents, children, yourself — everyone has their own profile. Medicine and doctor-visit reminders go to whoever needs them.",
-        "cta": "Add your family"
+        "body": "Parents, children, yourself — everyone has their own profile. Medicine and doctor-visit reminders go to whoever needs them."
       }
     },
     "privacy": {
@@ -2103,16 +2074,20 @@
       "sub": "You can start today. All you need is your mobile number.",
       "open": {
         "title": "Open your family file",
-        "body": "Sign up with your mobile number, then add your family members."
+        "body": "Sign up with your mobile number, then add your family members.",
+        "n": "1"
       },
       "snap": {
         "title": "Snap your papers",
-        "body": "Photograph prescriptions, reports and bills — AI sorts out the details."
+        "body": "Photograph prescriptions, reports and bills — AI sorts out the details.",
+        "n": "2"
       },
       "ask": {
         "title": "Ask and share",
-        "body": "Ask questions, get reminders, and send a link to the doctor when you need to."
-      }
+        "body": "Ask questions, get reminders, and send a link to the doctor when you need to.",
+        "n": "3"
+      },
+      "familyTitle": "Your family"
     },
     "pricingPreview": {
       "title": "Simple pricing",
@@ -2141,7 +2116,8 @@
       "members": {
         "q": "How many family members can I add?",
         "a": "It depends on the plan — the limits for each plan are on the pricing page."
-      }
+      },
+      "more": "Didn't find your answer? Write to us — we read every message."
     },
     "pricing": {
       "title": "The right plan for your family",
@@ -2224,6 +2200,39 @@
         "ask": "Ask in Bangla or English",
         "remind": "Reminders for everyone"
       }
+    },
+    "trust": {
+      "lang": "Bangla and English",
+      "private": "Private by default",
+      "offline": "Works offline"
+    },
+    "demo": {
+      "tab": {
+        "scan": "Scan",
+        "ask": "Ask",
+        "remind": "Remind"
+      },
+      "now": "now",
+      "clock": "8:58",
+      "date": "Thursday, 13 November"
+    },
+    "bento": {
+      "family": {
+        "title": "A profile for everyone",
+        "body": "Parents, children and grandparents each get their own records, medicines and vaccines."
+      },
+      "share": {
+        "title": "Show the doctor, then turn it off",
+        "body": "Send a link with only the records you pick. It stops working when it expires, or whenever you turn it off.",
+        "expires": "7 days"
+      },
+      "qr": {
+        "title": "An emergency card in the wallet",
+        "body": "A QR code that shows blood group, allergies and who to call — nothing else.",
+        "blood": "Blood group B+",
+        "allergy": "Allergy: penicillin"
+      },
+      "cta": "Try everything free"
     }
   },
   "shell": {
