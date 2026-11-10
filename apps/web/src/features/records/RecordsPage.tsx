@@ -85,8 +85,8 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
           className={cn(
             'mx-auto px-4 py-3',
             twoPane
-              ? 'grid max-w-[1280px] grid-cols-[minmax(0,400px)_minmax(0,1fr)] items-start gap-6'
-              : 'max-w-[960px]',
+              ? 'grid max-w-[1600px] grid-cols-[minmax(0,440px)_minmax(0,1fr)] items-start gap-6 lg:px-8'
+              : 'max-w-[1400px] md:px-6',
           )}
         >
           <div className="min-w-0 space-y-4">
@@ -165,7 +165,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                               key={r.id}
                               to="/app/records/$recordId"
                               params={{ recordId: r.id }}
-                              className="block rounded-card"
+                              className="hover-lift block rounded-card"
                             >
                               <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
                             </Link>

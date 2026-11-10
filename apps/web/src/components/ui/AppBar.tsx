@@ -43,11 +43,11 @@ export function AppBar({
   }, [collapseOnScroll])
 
   return (
-    <header className="pt-safe sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-sm">
+    <header className="pt-safe sticky top-0 z-40 border-b border-line/70 bg-bg/85 backdrop-blur-md">
       <div
         className={cn(
-          'mx-auto flex max-w-[1200px] items-center gap-1 px-2 transition-[height] md:px-4',
-          compact ? 'h-12' : 'h-14',
+          'flex w-full items-center gap-1 px-2 transition-[height] duration-300 md:px-6 lg:px-8',
+          compact ? 'h-12' : 'h-14 lg:h-16',
         )}
       >
         {leading ??
@@ -59,7 +59,7 @@ export function AppBar({
         <h1
           className={cn(
             'min-w-0 flex-1 truncate font-heading font-semibold text-ink',
-            compact ? 'text-md' : 'text-lg',
+            compact ? 'text-md' : 'text-lg lg:text-xl',
             titleHidden && 'sr-only',
           )}
         >

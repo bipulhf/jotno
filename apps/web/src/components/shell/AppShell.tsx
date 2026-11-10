@@ -73,10 +73,13 @@ function ShellInner() {
   }, [navigate])
   return (
     <AddSheetContext.Provider value={{ open: () => setAddOpen(true) }}>
-      <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[72px] lg:pl-60'}>
+      <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[80px] lg:pl-64'}>
         <OfflineBanner />
         <main id="main" className={hideNav ? '' : 'pb-nav md:pb-8'}>
-          <Outlet />
+          {/* each screen fades up a little as it opens */}
+          <div key={pathname} className="animate-fade">
+            <Outlet />
+          </div>
         </main>
       </div>
       <AppNav

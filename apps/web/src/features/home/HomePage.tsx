@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Camera, Info, LogOut, MessageCircleQuestion, Settings, ShoppingBag, X } from 'lucide-react'
-import { useState } from 'react'
+import { Camera, Info, LogOut, Settings, X } from 'lucide-react'
+import { type CSSProperties, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { IconButton } from '~/components/ui/IconButton'
+import { Logo } from '~/components/ui/Logo'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { MemberStrip } from '~/components/ui/MemberStrip'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
@@ -21,6 +22,9 @@ import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
 import { HomeHealth } from '../health/HomeHealth'
 import { greetingKey } from './greeting'
+import { HomeFamily } from './HomeFamily'
+import { HomeHero } from './HomeHero'
+import { HomeStats } from './HomeStats'
 import { InvitationCards } from './InvitationCards'
 import { ReviewCard } from './ReviewCard'
 
@@ -67,8 +71,10 @@ export function HomePage() {
         titleHidden
         leading={
           <div className="flex min-w-0 flex-1 items-center gap-2 pl-2">
-            <img src="/icons/logo-48.webp" alt="" width={28} height={34} className="h-8 w-auto lg:hidden" />
-            <p className="truncate font-heading text-lg font-semibold">{greeting}</p>
+            <span className="contents lg:hidden">
+              <Logo size="sm" />
+            </span>
+            <p className="truncate font-heading text-lg font-semibold">{family.data?.name ?? t('app.name')}</p>
           </div>
         }
         overflow={
@@ -113,7 +119,7 @@ export function HomePage() {
           />
         }
       />
-      <div className="mx-auto max-w-[960px] space-y-5 px-4 py-4">
+      <div className="space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
         {family.isPending ? (
           <ListSkeleton rows={2} label={t('state.loading')} />
         ) : family.data ? (
@@ -129,78 +135,66 @@ export function HomePage() {
             onChange={setMember}
           />
         ) : null}
-        <NoticeCard />
-        <InvitationCards />
-        <ReviewCard />
-        <HomeHealth member={member} members={members} />
-        <section aria-labelledby="recent" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 id="recent" className="text-md font-semibold">
-              {t('home.recent')}
-            </h2>
-            {recentItems.length ? (
-              <Link
-                to="/app/records"
-                search={member ? { member } : {}}
-                className="inline-flex min-h-11 items-center font-semibold text-primary"
-              >
-                {t('action.seeAll')}
-              </Link>
-            ) : null}
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-6">
+          <div className="min-w-0 space-y-5">
+            <HomeHero greeting={greeting} familyName={family.data?.name ?? ''} />
+            <NoticeCard />
+            <InvitationCards />
+            <ReviewCard />
+            <HomeStats />
+            <section aria-labelledby="recent" className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 id="recent" className="text-md font-semibold lg:text-lg">
+                  {t('home.recent')}
+                </h2>
+                {recentItems.length ? (
+                  <Link
+                    to="/app/records"
+                    search={member ? { member } : {}}
+                    className="inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-primary transition-colors hover:bg-sunken"
+                  >
+                    {t('action.seeAll')}
+                  </Link>
+                ) : null}
+              </div>
+              {recent.isPending ? (
+                <ListSkeleton rows={2} label={t('state.loading')} />
+              ) : recentItems.length ? (
+                <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
+                  {recentItems.map((r, i) => (
+                    <Link
+                      key={r.id}
+                      to="/app/records/$recordId"
+                      params={{ recordId: r.id }}
+                      className="animate-enter hover-lift block rounded-card"
+                      style={{ '--i': i } as CSSProperties}
+                    >
+                      <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} className="h-full" />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  icon={<Camera size={28} aria-hidden />}
+                  title={t('empty.recordsTitle')}
+                  body={t('empty.recordsBody')}
+                  action={
+                    <Button block onClick={add.open}>
+                      {t('empty.recordsAction')}
+                    </Button>
+                  }
+                />
+              )}
+            </section>
           </div>
-          {recent.isPending ? (
-            <ListSkeleton rows={2} label={t('state.loading')} />
-          ) : recentItems.length ? (
-            <div className="space-y-2">
-              {recentItems.map((r) => (
-                <Link key={r.id} to="/app/records/$recordId" params={{ recordId: r.id }} className="block rounded-card">
-                  <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon={<Camera size={28} aria-hidden />}
-              title={t('empty.recordsTitle')}
-              body={t('empty.recordsBody')}
-              action={
-                <Button block onClick={add.open}>
-                  {t('empty.recordsAction')}
-                </Button>
-              }
+          <aside className="min-w-0 space-y-5" aria-label={t('home.side')}>
+            <HomeHealth member={member} members={members} />
+            <HomeFamily
+              members={family.data?.members ?? []}
+              canAdd={me.data?.role === 'owner' || me.data?.role === 'admin'}
             />
-          )}
-        </section>
-        {recentItems.length < 5 ? (
-          <section aria-labelledby="quick" className="space-y-3">
-            <h2 id="quick" className="text-md font-semibold">
-              {t('home.quick.title')}
-            </h2>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { k: 'scan', icon: Camera, onClick: add.open },
-                { k: 'pharmacy', icon: ShoppingBag, onClick: add.open },
-              ].map(({ k, icon: Icon, onClick }) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={onClick}
-                  className="press flex min-h-24 flex-col items-center justify-center gap-2 rounded-card border border-line bg-surface p-2 text-center text-sm font-medium"
-                >
-                  <Icon size={24} aria-hidden className="text-primary" />
-                  {t(`home.quick.${k}`)}
-                </button>
-              ))}
-              <Link
-                to="/app/ask"
-                className="press flex min-h-24 flex-col items-center justify-center gap-2 rounded-card border border-line bg-surface p-2 text-center text-sm font-medium"
-              >
-                <MessageCircleQuestion size={24} aria-hidden className="text-primary" />
-                {t('home.quick.ask')}
-              </Link>
-            </div>
-          </section>
-        ) : null}
+          </aside>
+        </div>
       </div>
     </>
   )

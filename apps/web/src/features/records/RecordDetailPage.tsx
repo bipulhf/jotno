@@ -144,7 +144,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
         className={cn(
           'mx-auto px-4 py-4',
           split
-            ? 'grid max-w-[1200px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6'
+            ? 'grid max-w-[1500px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6 lg:px-8'
             : 'max-w-[720px] space-y-6',
         )}
       >

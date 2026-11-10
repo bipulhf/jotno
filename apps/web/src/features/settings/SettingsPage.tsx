@@ -92,7 +92,7 @@ export function SettingsPage() {
   return (
     <>
       <AppBar title={t('nav.settings')} onBack={() => void navigate({ to: '/app/family' })} />
-      <div className="mx-auto max-w-[720px] space-y-6 px-4 py-5">
+      <div className="mx-auto max-w-[960px] space-y-6 px-4 py-5">
         <ListGroup title={t('settings.account')}>
           <ListRowButton
             icon={<User size={22} aria-hidden />}

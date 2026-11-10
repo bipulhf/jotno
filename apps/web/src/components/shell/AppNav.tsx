@@ -1,8 +1,10 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { Plus, Settings } from 'lucide-react'
+import { Logo } from '~/components/ui/Logo'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { NAV_ITEMS, type NavItem } from './nav-items'
+import { SidebarAccount } from './SidebarAccount'
 
 function useIsActive() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -44,16 +46,17 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'press relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 pt-1',
-          active ? 'text-primary' : 'text-ink-2',
+          'press relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 pt-1 transition-colors',
+          active ? 'text-ink' : 'text-ink-2',
         )}
       >
         <span
-          aria-hidden
-          className={cn('absolute top-0 h-[3px] w-10 rounded-b-full', active ? 'bg-primary' : 'bg-transparent')}
-        />
-        <span className="relative">
-          <Icon size={24} aria-hidden />
+          className={cn(
+            'relative inline-flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300',
+            active ? 'bg-lilac text-on-accent' : 'bg-transparent',
+          )}
+        >
+          <Icon size={22} aria-hidden />
           {item.key === 'home' ? <Badge count={reviewCount} label={badgeLabel} /> : null}
         </span>
         <span className={cn('nav-label leading-tight', active && 'font-semibold')}>{t(`nav.${item.key}`)}</span>
@@ -74,15 +77,20 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'press relative flex items-center rounded-card',
+          'press relative flex items-center rounded-2xl transition-colors',
           rail
             ? 'min-h-16 w-16 nav-label flex-col justify-center gap-1 text-center'
-            : 'min-h-12 gap-3 px-3 font-medium',
-          active ? 'bg-tint text-primary' : 'text-ink-2 hover:bg-sunken',
+            : 'min-h-12 gap-3 px-2.5 font-medium',
+          active ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
         )}
       >
-        <span className="relative">
-          <Icon size={24} aria-hidden />
+        <span
+          className={cn(
+            'relative inline-flex size-9 items-center justify-center rounded-xl transition-colors',
+            active ? 'bg-lilac text-on-accent' : '',
+          )}
+        >
+          <Icon size={22} aria-hidden />
           {item.key === 'home' ? <Badge count={reviewCount} label={badgeLabel} /> : null}
         </span>
         <span className={cn(active && 'font-semibold')}>{label}</span>
@@ -96,7 +104,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
       <nav
         aria-label={t('nav.main')}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-float md:hidden',
+          'fixed inset-x-0 bottom-0 z-40 rounded-t-[24px] border-t border-line/70 bg-surface/90 pb-[env(safe-area-inset-bottom)] shadow-float backdrop-blur-md md:hidden',
           hidden && 'hidden',
         )}
       >
@@ -124,13 +132,13 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-[72px] flex-col items-center gap-2 border-r border-line bg-surface py-4 md:flex lg:hidden'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-[80px] flex-col items-center gap-2 border-r border-line bg-sunken py-4 md:flex lg:hidden'
         }
       >
         <button
           type="button"
           onClick={onAdd}
-          className="press mb-4 inline-flex w-16 flex-col items-center justify-center gap-1 rounded-card bg-primary py-2 text-on-primary shadow-float"
+          className="press mb-4 inline-flex w-16 flex-col items-center justify-center gap-1 rounded-2xl bg-primary py-2 text-on-primary shadow-float hover:bg-primary-pressed"
         >
           <Plus size={26} aria-hidden />
           <span className="nav-label font-semibold leading-tight">{t('nav.add')}</span>
@@ -145,34 +153,29 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-1 border-r border-line bg-surface p-4 lg:flex'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-64 flex-col gap-1 border-r border-line bg-sunken p-4 lg:flex'
         }
       >
-        <Link to="/app" className="mb-4 flex items-center gap-2 px-2">
-          <img src="/icons/logo-96.webp" alt="" width={32} height={38} className="h-9 w-auto" />
-          <span className="font-heading text-xl font-semibold text-heading">{t('app.name')}</span>
+        <Link
+          to="/app"
+          className="mb-5 flex min-h-12 items-center gap-2 rounded-full px-2 transition-opacity hover:opacity-80"
+        >
+          <Logo />
+          <span className="font-heading text-xl font-bold text-heading">{t('app.name')}</span>
         </Link>
         <button
           type="button"
           onClick={onAdd}
-          className="press mb-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-input bg-primary px-4 font-semibold text-on-primary"
+          className="press mb-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-4 font-semibold text-on-primary shadow-soft hover:bg-primary-pressed hover:shadow-float"
         >
           <Plus size={22} aria-hidden />
           {t('nav.add')}
         </button>
         {NAV_ITEMS.map((i) => sideItem(i, false))}
         {sidebarExtra}
-        <div className="mt-auto">
-          <Link
-            to="/app/settings"
-            className={cn(
-              'press flex min-h-12 items-center gap-3 rounded-card px-3 font-medium',
-              isActive({ to: '/app/settings' }) ? 'bg-tint text-primary' : 'text-ink-2 hover:bg-sunken',
-            )}
-          >
-            <Settings size={24} aria-hidden />
-            {t('nav.settings')}
-          </Link>
+        <div className="mt-auto space-y-2">
+          {sideItem({ key: 'settings', to: '/app/settings', icon: Settings }, false)}
+          <SidebarAccount />
         </div>
       </nav>
     </>

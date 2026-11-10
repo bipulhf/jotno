@@ -502,7 +502,19 @@
       "reading": "{count, plural, one {Reading # document…} other {Reading # documents…}}",
       "failed": "{count, plural, one {# document couldn't be read} other {# documents couldn't be read}}",
       "open": "Review now"
-    }
+    },
+    "side": "Today and coming up",
+    "hero": {
+      "sub": "{family} — today at a glance."
+    },
+    "stats": {
+      "title": "This month",
+      "members": "members of {of}",
+      "uploads": "AI-read documents of {of}",
+      "questions": "questions of {of}",
+      "storage": "used of {of}"
+    },
+    "addMember": "Add a member"
   },
   "family": {
     "members": "Family members",

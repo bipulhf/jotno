@@ -59,7 +59,7 @@ export function FamilyPage() {
           </Link>
         }
       />
-      <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-4">
+      <div className="mx-auto max-w-[1500px] space-y-6 px-4 py-4 md:px-6 lg:px-8">
         {family.isPending ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (

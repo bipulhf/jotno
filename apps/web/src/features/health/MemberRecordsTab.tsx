@@ -30,7 +30,12 @@ export function MemberRecordsTab({ memberId }: { memberId: string }) {
   return (
     <div className="space-y-2">
       {items.slice(0, 20).map((r) => (
-        <Link key={r.id} to="/app/records/$recordId" params={{ recordId: r.id }} className="block rounded-card">
+        <Link
+          key={r.id}
+          to="/app/records/$recordId"
+          params={{ recordId: r.id }}
+          className="hover-lift block rounded-card"
+        >
           <RecordCard {...recordCardProps(r, member, t, locale)} />
         </Link>
       ))}

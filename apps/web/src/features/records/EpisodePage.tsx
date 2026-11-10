@@ -59,7 +59,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
           ) : null
         }
       />
-      <div className="mx-auto max-w-[720px] space-y-5 px-4 py-4">
+      <div className="mx-auto max-w-[960px] space-y-5 px-4 py-4">
         {ep.isPending ? (
           <ListSkeleton rows={2} label={t('state.loading')} />
         ) : ep.isError || !e ? (
@@ -94,7 +94,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
                     key={r.id}
                     to="/app/records/$recordId"
                     params={{ recordId: r.id }}
-                    className="block rounded-card"
+                    className="hover-lift block rounded-card"
                   >
                     <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} episode={null} />
                   </Link>

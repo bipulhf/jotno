@@ -202,7 +202,7 @@ export function ReviewPage({ recordId }: { recordId: string }) {
           <p className="text-ink-2">{t('review.readingBody')}</p>
         </div>
       ) : s ? (
-        <div className="mx-auto max-w-[1200px] lg:grid lg:grid-cols-2 lg:gap-6 lg:px-4">
+        <div className="mx-auto max-w-[1500px] lg:grid lg:grid-cols-2 lg:gap-6 lg:px-8">
           <div className="lg:sticky lg:top-16 lg:self-start lg:py-4">
             <div className={cn('px-4 pt-3 lg:px-0', hideImage && 'pb-1')}>
               {hideImage ? null : (

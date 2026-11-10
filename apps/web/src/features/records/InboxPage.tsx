@@ -45,7 +45,7 @@ export function InboxPage() {
     <>
       <AppBar title={t('review.title')} onBack={() => void navigate({ to: '/app' })} />
       <PullToRefresh onRefresh={() => inbox.refetch()}>
-        <div className="mx-auto max-w-[720px] space-y-6 px-4 py-4">
+        <div className="mx-auto max-w-[960px] space-y-6 px-4 py-4">
           {inbox.isPending ? (
             <ListSkeleton rows={3} label={t('state.loading')} />
           ) : inbox.isError ? (

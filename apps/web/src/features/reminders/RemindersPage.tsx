@@ -115,7 +115,7 @@ export function RemindersPage() {
         title={t('reminders.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
       />
-      <div className="mx-auto max-w-[720px] space-y-4 px-4 py-4">
+      <div className="mx-auto max-w-[960px] space-y-4 px-4 py-4">
         {push === 'default' ? (
           <Card tone="tinted" className="flex flex-wrap items-center gap-3 p-4">
             <BellRing size={22} aria-hidden className="shrink-0 text-primary" />

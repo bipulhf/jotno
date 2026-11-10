@@ -14,7 +14,7 @@ export function SpendingPage() {
         title={t('health.spend.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
       />
-      <div className="mx-auto max-w-[760px] px-4 py-4">
+      <div className="mx-auto max-w-[960px] px-4 py-4">
         <SpendingView />
       </div>
     </>

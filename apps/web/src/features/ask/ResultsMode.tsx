@@ -214,7 +214,7 @@ export function ResultsMode() {
         <ul className="space-y-2" aria-label={t('ask.resultsLabel')}>
           {items.map((it) => (
             <li key={it.id}>
-              <Link to="/app/records/$recordId" params={{ recordId: it.id }} className="block rounded-card">
+              <Link to="/app/records/$recordId" params={{ recordId: it.id }} className="hover-lift block rounded-card">
                 <RecordCard
                   {...recordCardProps(it, members.get(it.memberId), t, locale)}
                   snippet={it.snippet ? highlight(it.snippet, terms) : null}
