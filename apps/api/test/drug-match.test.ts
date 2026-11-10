@@ -32,22 +32,25 @@ describe('close medicine name matching', () => {
     expect(r.close).toBe(true)
   })
 
-  test('a close name alone, with nothing else agreeing, is only suggested', async () => {
+  test('an almost-identical name alone is a match, marked for the user to check', async () => {
     const r = await line('Tab. Secl0', 'Secl0', null)
-    expect(r.match).toBeNull()
-    expect(r.suggestions[0]?.brandName).toBe('Seclo')
+    expect(r.match?.brandName).toBe('Seclo')
+    expect(r.close).toBe(true)
   })
 
-  test('a wrong strength or a different first letter is never picked', async () => {
-    expect((await line('Tab. Secl0 40 mg', 'Secl0', '40 mg')).match).toBeNull()
+  test('a strength that does not fit still names the medicine, but always asks to check', async () => {
+    const wrong = await line('Tab. Secl0 40 mg', 'Secl0', '40 mg')
+    expect(wrong.match?.brandName).toBe('Seclo')
+    expect(wrong.close).toBe(true)
+    // a different first letter is a different name
     expect((await line('Tab. Xeclo 20 mg', 'Xeclo', '20 mg')).match).toBeNull()
   })
 
-  test('a brand found only in part of the line is suggested, never picked', async () => {
-    // "Seclo Max" is not in the register: plain Seclo is a different product, so it is only offered
+  test('a brand found in part of the line is a match, marked for the user to check', async () => {
+    // "Seclo Max" is not in the register: plain Seclo is picked, and the user confirms or changes it
     const r = await line('Cap. Seclo Max 20 mg', 'Seclo Max', '20 mg')
-    expect(r.match).toBeNull()
-    expect(r.suggestions.some((d) => d.brandName === 'Seclo')).toBe(true)
+    expect(r.match?.brandName).toBe('Seclo')
+    expect(r.close).toBe(true)
   })
 
   test('strengths written the way doctors write them pick the right product', async () => {

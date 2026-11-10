@@ -137,6 +137,7 @@ export function MedicineEditor({
               >
                 {d.brandName}
                 {d.strength ? ` ${d.strength}` : ''}
+                {d.form ? <span className="text-ink-2"> · {d.form}</span> : null}
               </ChoiceChip>
             ))}
           </div>

@@ -39,16 +39,20 @@ const sameGeneric = (a: string | null, b: string | null) => {
  * Strengths are compared as the numbers written ("5/20MG" fits "5 mg+20 mg", not "5 mg+40 mg"), counting a
  * number that is part of the brand ("Mixtard 30"). A strong name match whose strength fits is picked; it is
  * marked `close` (the user is asked to check) when more than one strength or form of the brand still fits.
- * A close name match is picked only when it clearly beats the next product and the strength or generic name
- * agrees, and it is always marked `close`.
+ * An almost-identical name (a letter or two off, or found in part of the line) is picked too, as is a name whose
+ * strength doesn't fit; both are always marked `close` so the user checks them.
  */
 export async function matchDrug(m: {
   brand: string | null
   rawText: string
   genericGuess: string | null
   strength: string | null
+  /** The form read by the AI (tablet, injection…), when there is one. */
+  form?: string | null
 }): Promise<{ match: DrugSuggestion | null; suggestions: DrugSuggestion[]; close: boolean }> {
-  const line = parseMedicineName(m.brand ?? m.rawText)
+  const parsed = parseMedicineName(m.brand ?? m.rawText)
+  // the form from the AI, else from the brand or the whole line ("Tab." stays on the line when the brand is split)
+  const line = { ...parsed, form: m.form ?? parsed.form ?? parseMedicineName(m.rawText).form }
   const q = line.name.slice(0, 120)
   // the strength read by the AI when there is one, else the numbers written on the line
   const written = m.strength ? strengthNumbers(m.strength) : line.numbers
@@ -113,16 +117,21 @@ export async function matchDrug(m: {
       from scored
      order by score desc, trigram desc, brand_name
      limit 40`
-  const all = rows.map((r) => ({
-    id: r.id,
-    brandName: r.brand_name,
-    genericName: r.generic_name,
-    strength: r.strength,
-    form: r.form,
-    score: Math.round(r.score * 100) / 100,
-    trigram: r.trigram,
-    whole: Math.max(r.trigram, r.full_close),
-  }))
+  const all = rows.map((r) => {
+    // a brand that carries a number ("Mixtard 30") is the same name as "MIXTARD" with "30/70 u100" as strength
+    const stem = parseMedicineName(r.brand_name).name === q && /\d/.test(r.brand_name)
+    const trigram = stem ? Math.max(r.trigram, 0.95) : r.trigram
+    return {
+      id: r.id,
+      brandName: r.brand_name,
+      genericName: r.generic_name,
+      strength: r.strength,
+      form: r.form,
+      score: Math.round(Math.max(r.score, trigram) * 100) / 100,
+      trigram,
+      whole: Math.max(trigram, r.full_close),
+    }
+  })
   // what the paper says: the numbers fit this product's strength (and any number in its brand), the form fits
   const fits = (d: (typeof all)[number]): boolean | null =>
     written.length ? numbersAgree(written, [...strengthNumbers(d.brandName), ...strengthNumbers(d.strength)]) : null
@@ -143,22 +152,31 @@ export async function matchDrug(m: {
     return true
   })
   const strip = ({ trigram: _t, whole: _w, ...d }: (typeof unique)[number]): DrugSuggestion => d
-  const suggestions = unique.slice(0, 3).map(strip)
   const top = unique[0]
-  if (!top || fits(top) === false) return { match: null, suggestions, close: false }
-  // more than one strength or form of this brand still fits: pick the best, but ask the user to check
-  const brand = top.brandName.toLowerCase()
+  const brand = top?.brandName.toLowerCase()
+  // the other strengths and forms of the best brand come first, so a wrong strength is one tap to fix
+  const seenVariant = new Set<string>()
+  const otherVariants = all.filter((d) => {
+    const key = `${d.strength ?? ''}|${d.form ?? ''}`
+    if (d.brandName.toLowerCase() !== brand || d.id === top?.id || seenVariant.has(key)) return false
+    seenVariant.add(key)
+    return fits(d) !== false
+  })
+  const suggestions = [...(top ? [top] : []), ...otherVariants.slice(0, 2), ...unique.slice(1)].slice(0, 4).map(strip)
+  if (!top) return { match: null, suggestions, close: false }
+  // more than one strength or form of this brand still fits, or another brand of the same name ("Mixtard 30"
+  // and "Mixtard 50" for "Mixtard"): pick the best, but ask the user to check
   const variants = new Set(
     all
       .filter((d) => d.brandName.toLowerCase() === brand && fits(d) !== false && formFits(d))
       .map((d) => `${d.strength ?? ''}|${d.form ?? ''}`),
   )
-  if (top.trigram >= 0.75) return { match: strip(top), suggestions, close: variants.size > 1 }
-  // a close match must stand out from the next different product, and something besides the name must agree
-  const next = unique[1]
-  const clearLead = !next || rank(top) - rank(next) >= 0.08
-  const backedUp = fits(top) === true || sameGeneric(m.genericGuess, top.genericName)
-  // a brand found only in part of the line ("Napa" in "Napa Extra") is suggested, never picked
-  if (top.whole >= 0.7 && clearLead && backedUp) return { match: strip(top), suggestions, close: true }
+  const sameName = unique.filter((d) => d.trigram >= 0.95 && fits(d) !== false).length > 1
+  // the same name with a strength that fits: picked as sure unless several products still fit
+  if (top.trigram >= 0.75 && fits(top) !== false)
+    return { match: strip(top), suggestions, close: variants.size > 1 || sameName }
+  // an almost-identical name (a letter or two off, or part of the line) is a match too, but the user checks it,
+  // and so does a strength that doesn't fit what the paper says
+  if (top.score >= 0.6) return { match: strip(top), suggestions, close: true }
   return { match: null, suggestions, close: false }
 }

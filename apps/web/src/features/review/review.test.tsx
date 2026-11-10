@@ -89,7 +89,7 @@ describe('MedicineEditor', () => {
         needsCheck
       />,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Seclo 20 mg' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Seclo 20 mg/ }))
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ drugId: 'd1', generic: 'Omeprazole', matched: true }),
     )
