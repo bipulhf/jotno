@@ -135,7 +135,7 @@ export function LandingPage({ plans }: { plans: PublicPlanDto[] }) {
       </section>
 
       {/* marquee */}
-      <div className="border-y border-line bg-surface py-5" aria-label={t('site.marquee.label')}>
+      <section className="border-y border-line bg-surface py-5" aria-label={t('site.marquee.label')}>
         <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
           <ul className="animate-marquee flex shrink-0 gap-10 pr-10">
             {[...MARQUEE, ...MARQUEE].map((k, i) => (
@@ -149,7 +149,7 @@ export function LandingPage({ plans }: { plans: PublicPlanDto[] }) {
             ))}
           </ul>
         </div>
-      </div>
+      </section>
 
       {/* why */}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-20 md:grid-cols-[220px_1fr] md:px-6 md:py-28">
