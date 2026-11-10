@@ -14,10 +14,20 @@ export type MemberStripProps = {
   allowEveryone?: boolean
   label: string
   className?: string | undefined
+  /** Wrapping pills with a small avatar (toolbars on wide screens) instead of the sideways strip. */
+  pills?: boolean
 }
 
 /** Horizontal, thumb-friendly member picker. Behaves as a radio group. */
-export function MemberStrip({ members, value, onChange, allowEveryone = true, label, className }: MemberStripProps) {
+export function MemberStrip({
+  members,
+  value,
+  onChange,
+  allowEveryone = true,
+  label,
+  className,
+  pills = false,
+}: MemberStripProps) {
   const t = useT()
   const options: (StripMember | null)[] = allowEveryone ? [null, ...members] : members
   const ref = useRef<HTMLDivElement>(null)
@@ -35,12 +45,41 @@ export function MemberStrip({ members, value, onChange, allowEveryone = true, la
       ref={ref}
       role="radiogroup"
       aria-label={label}
-      className={cn('relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]', className)}
+      className={cn(
+        pills ? 'flex flex-wrap gap-2' : 'relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]',
+        className,
+      )}
     >
       {options.map((m) => {
         const id = m?.id ?? null
         const selected = value === id
         const name = m ? m.name : t('member.everyone')
+        if (pills)
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: custom radio with avatar content
+            <button
+              key={id ?? 'everyone'}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(id)}
+              className={cn(
+                'press inline-flex min-h-11 items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm transition-colors',
+                selected
+                  ? 'border-primary bg-tint font-semibold text-ink'
+                  : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink',
+              )}
+            >
+              {m ? (
+                <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl ?? null} size={32} />
+              ) : (
+                <span className="inline-flex size-8 items-center justify-center rounded-full bg-tint text-primary">
+                  <Users size={16} aria-hidden />
+                </span>
+              )}
+              <span className="max-w-[10rem] truncate">{name}</span>
+            </button>
+          )
         return (
           // biome-ignore lint/a11y/useSemanticElements: custom radio with avatar content
           <button

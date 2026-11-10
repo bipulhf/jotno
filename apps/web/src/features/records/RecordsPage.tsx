@@ -66,6 +66,55 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
     return () => io.disconnect()
   }, [list])
 
+  const memberFilter = family.data ? (
+    <MemberStrip
+      label={t('home.filterByMember')}
+      pills={isDesktop}
+      members={family.data.members.map((m) => ({
+        id: m.id,
+        name: m.name,
+        colorIndex: m.colorIndex,
+        photoUrl: m.photoUrl,
+      }))}
+      value={search.member ?? null}
+      onChange={(id) => setSearch({ member: id ?? undefined })}
+    />
+  ) : null
+  const viewSwitch = (
+    <SegmentedControl
+      label={t('records.view')}
+      value={view}
+      onChange={(v) => setSearch({ view: v })}
+      segments={[
+        { value: 'timeline', label: t('records.timeline') },
+        { value: 'episodes', label: t('records.episodes') },
+      ]}
+    />
+  )
+  const typeFilter = (
+    <fieldset
+      className={
+        isDesktop
+          ? 'flex min-w-0 flex-wrap gap-2'
+          : '-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]'
+      }
+    >
+      <legend className="sr-only">{t('records.filterType')}</legend>
+      <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
+        {t('records.allTypes')}
+      </ChoiceChip>
+      {TYPES.map((ty) => (
+        <ChoiceChip
+          key={ty}
+          selected={search.type === ty}
+          onClick={() => setSearch({ type: search.type === ty ? undefined : ty })}
+        >
+          {t(`records.typePlural.${ty}`)}
+        </ChoiceChip>
+      ))}
+    </fieldset>
+  )
+
   return (
     <>
       <AppBar
@@ -83,59 +132,36 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
         }
       />
       <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
+        {isDesktop ? (
+          // laptop: every filter in one bar above the list and the record, so the list starts at the top
+          <div className="px-4 pt-3 lg:px-8">
+            <div className="space-y-3 rounded-panel border border-line bg-surface p-3">
+              {memberFilter}
+              <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+                <div className="min-w-0 flex-1">{view === 'timeline' ? typeFilter : null}</div>
+                <div className="w-[260px] shrink-0">{viewSwitch}</div>
+              </div>
+            </div>
+          </div>
+        ) : null}
         <div
           className={cn(
             'mx-auto px-4 py-3',
             twoPane
-              ? 'grid grid-cols-[minmax(0,480px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]'
+              ? 'grid grid-cols-[minmax(0,400px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]'
               : 'md:px-6 lg:px-8',
           )}
         >
           <div className="min-w-0 space-y-4">
-            {family.data ? (
-              <MemberStrip
-                label={t('home.filterByMember')}
-                members={family.data.members.map((m) => ({
-                  id: m.id,
-                  name: m.name,
-                  colorIndex: m.colorIndex,
-                  photoUrl: m.photoUrl,
-                }))}
-                value={search.member ?? null}
-                onChange={(id) => setSearch({ member: id ?? undefined })}
-              />
-            ) : null}
-            <SegmentedControl
-              label={t('records.view')}
-              value={view}
-              onChange={(v) => setSearch({ view: v })}
-              segments={[
-                { value: 'timeline', label: t('records.timeline') },
-                { value: 'episodes', label: t('records.episodes') },
-              ]}
-            />
+            {isDesktop ? null : (
+              <>
+                {memberFilter}
+                {viewSwitch}
+              </>
+            )}
             {view === 'timeline' ? (
               <>
-                <fieldset
-                  className={cn(
-                    '-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]',
-                    twoPane && 'mx-0 flex-wrap overflow-visible px-0',
-                  )}
-                >
-                  <legend className="sr-only">{t('records.filterType')}</legend>
-                  <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
-                    {t('records.allTypes')}
-                  </ChoiceChip>
-                  {TYPES.map((ty) => (
-                    <ChoiceChip
-                      key={ty}
-                      selected={search.type === ty}
-                      onClick={() => setSearch({ type: search.type === ty ? undefined : ty })}
-                    >
-                      {t(`records.typePlural.${ty}`)}
-                    </ChoiceChip>
-                  ))}
-                </fieldset>
+                {isDesktop ? null : typeFilter}
                 {list.isPending ? (
                   <RecordListSkeleton rows={5} />
                 ) : list.isError ? (
@@ -163,9 +189,12 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                               search={clean({ ...search, selected: r.id })}
                               replace
                               aria-current={shown === r.id ? 'true' : undefined}
-                              className="block rounded-card aria-[current]:ring-2 aria-[current]:ring-primary"
+                              className="block rounded-card transition-shadow hover:shadow-soft aria-[current]:ring-2 aria-[current]:ring-primary/60 aria-[current]:[&>*]:bg-tint"
                             >
-                              <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
+                              <RecordCard
+                                {...recordCardProps(r, members.get(r.memberId), t, locale)}
+                                variant="compact"
+                              />
                             </Link>
                           ) : (
                             <Link
