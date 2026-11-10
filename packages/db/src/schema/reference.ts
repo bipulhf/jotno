@@ -4,6 +4,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   smallint,
@@ -14,6 +15,29 @@ import {
 } from 'drizzle-orm/pg-core'
 
 export const labValueType = pgEnum('lab_value_type', ['numeric', 'qualitative'])
+
+export type MonographSection = { title: string; body: string }
+
+/**
+ * One generic (active ingredient set) with its prescribing information, stored once and shared by every
+ * brand of it (DrugX `generic_id`).
+ */
+export const drugGenerics = pgTable(
+  'drug_generics',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** DrugX generic id: stable key for refreshing. */
+    externalId: text('external_id').notNull(),
+    name: text('name').notNull(),
+    therapeuticClass: text('therapeutic_class'),
+    /** Monograph sections in source order (indications, dosage, side effects, …), plain text. */
+    sections: jsonb('sections').$type<MonographSection[]>().notNull().default(sql`'[]'::jsonb`),
+    monographUrl: text('monograph_url'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('drug_generics_external_id').on(t.externalId)],
+)
 
 export const drugs = pgTable(
   'drugs',
@@ -29,6 +53,14 @@ export const drugs = pgTable(
     source: text('source').notNull().default('manual'),
     /** DGDA registration (DAR) number: stable key for refreshing from the regulator's export. */
     registrationNo: text('registration_no'),
+    /** DrugX brand id: stable key for refreshing from the DrugX dataset. */
+    externalId: text('external_id'),
+    genericRef: uuid('generic_ref').references(() => drugGenerics.id, { onDelete: 'set null' }),
+    /** Price of one unit (tablet, bottle, vial) in BDT, when known. */
+    unitPrice: numeric('unit_price', { precision: 12, scale: 2, mode: 'number' }),
+    /** Pack sizes and prices as the source writes them ("Unit Price: ৳ 35.00 (12s pack: ৳ 420.00)"). */
+    packageInfo: text('package_info'),
+    inProduction: boolean('in_production'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -37,6 +69,8 @@ export const drugs = pgTable(
     index('drugs_generic_trgm').using('gin', sql`lower(${t.genericName}) gin_trgm_ops`),
     index('drugs_aliases_gin').using('gin', t.aliases),
     uniqueIndex('drugs_registration_no').on(t.registrationNo),
+    uniqueIndex('drugs_external_id').on(t.externalId),
+    index('drugs_generic_ref').on(t.genericRef),
   ],
 )
 
