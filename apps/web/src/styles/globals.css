@@ -132,6 +132,34 @@
   input[type="range"] {
     cursor: pointer;
   }
+  /* Scrollbars: thin, rounded, theme-coloured (standard properties; WebKit pseudo-elements for Safari) */
+  html {
+    scrollbar-color: var(--jt-scroll-thumb) transparent;
+  }
+  * {
+    scrollbar-width: thin;
+  }
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--jt-scroll-thumb);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--jt-scroll-thumb-hover);
+    }
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+  }
   ::selection {
     background: var(--jt-lilac);
     color: var(--jt-on-accent);

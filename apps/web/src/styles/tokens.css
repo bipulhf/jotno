@@ -38,6 +38,8 @@
   --jt-scrim: rgb(22 21 27 / 0.45);
   --jt-shadow-float: 0 2px 4px rgb(33 32 43 / 0.05), 0 18px 40px -12px rgb(33 32 43 / 0.18);
   --jt-shadow-soft: 0 1px 2px rgb(33 32 43 / 0.05), 0 6px 16px -4px rgb(33 32 43 / 0.08);
+  --jt-scroll-thumb: #cfced6;
+  --jt-scroll-thumb-hover: #8a8992;
 
   /* member tab colours (tab / pale avatar background / initials ink) */
   --jt-m1-tab: #0f8585;
@@ -123,6 +125,8 @@
   --jt-scrim: rgb(0 0 0 / 0.72);
   --jt-shadow-float: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -12px rgb(0 0 0 / 0.6);
   --jt-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -4px rgb(0 0 0 / 0.4);
+  --jt-scroll-thumb: #3d3c46;
+  --jt-scroll-thumb-hover: #6e6d77;
 
   --jt-m1-tab: #3fb3b0;
   --jt-m1-bg: #173c3c;
