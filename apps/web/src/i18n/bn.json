@@ -1879,7 +1879,6 @@
       "paying": "টাকা দেওয়া পরিবার",
       "revenueThisMonth": "এ মাসের আয়",
       "revenueTotal": "{n} মাসে মোট আয়",
-      "pendingValue": "{count}টি · {amount}",
       "revenueMonthly": "প্রতি মাসের আয় (গৃহীত পেমেন্ট)",
       "expiring": "৩০ দিনের মধ্যে যেসব প্ল্যানের মেয়াদ শেষ",
       "expiringNone": "আগামী ৩০ দিনে কোনো প্ল্যানের মেয়াদ শেষ হচ্ছে না",

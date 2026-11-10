@@ -147,10 +147,8 @@ export function MoneySection({ a }: { a: A }) {
         />
         <StatTile
           label={t('admin.dash.pending')}
-          value={t('admin.analytics.pendingValue', {
-            count: a.revenue.pending.count,
-            amount: tk(a.revenue.pending.amountBdt),
-          })}
+          value={n(a.revenue.pending.count)}
+          hint={tk(a.revenue.pending.amountBdt)}
           to="/admin/payments"
           tone={a.revenue.pending.count ? 'warning' : 'plain'}
         />
@@ -376,8 +374,9 @@ export function PushJobsSection({ a }: { a: A }) {
             value={
               a.jobs.oldestQueuedAt
                 ? formatRelative(new Date(a.jobs.oldestQueuedAt), new Date(a.generatedAt), locale)
-                : t('admin.analytics.nothingWaiting')
+                : '—'
             }
+            hint={a.jobs.oldestQueuedAt ? undefined : t('admin.analytics.nothingWaiting')}
           />
         </Tiles>
         <h3 className="pt-1 font-semibold">{t('admin.analytics.byType')}</h3>

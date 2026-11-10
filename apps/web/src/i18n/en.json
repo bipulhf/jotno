@@ -1879,7 +1879,6 @@
       "paying": "Paying families",
       "revenueThisMonth": "Revenue this month",
       "revenueTotal": "Revenue, last {n} months",
-      "pendingValue": "{count} · {amount}",
       "revenueMonthly": "Revenue per month (approved payments)",
       "expiring": "Plans ending in the next 30 days",
       "expiringNone": "No plan ends in the next 30 days",
