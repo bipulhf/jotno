@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useEmergencySync } from '~/features/emergency/queries'
 import { LockScreen } from '~/features/lock/LockScreen'
@@ -13,10 +13,13 @@ import { familyQuery, meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
 import { useInbox } from '~/lib/record-queries'
 import { applyTextSize, applyTheme } from '~/lib/theme'
-import { AddSheet } from './AddSheet'
 import { AppNav } from './AppNav'
 import { AddSheetContext } from './add-sheet-context'
 import { UploadPill } from './UploadPill'
+
+// The add sheet (radix/vaul + upload helpers) loads on first open, and quietly once the app is idle.
+const loadAddSheet = () => import('./AddSheet')
+const AddSheet = lazy(async () => ({ default: (await loadAddSheet()).AddSheet }))
 
 /** Keep device prefs in sync with the account (language, theme, text size). */
 function usePrefsSync() {
@@ -36,7 +39,17 @@ function usePrefsSync() {
 }
 
 function ShellInner() {
-  const [addOpen, setAddOpen] = useState(false)
+  const [addOpen, setAddOpenState] = useState(false)
+  const [addMounted, setAddMounted] = useState(false)
+  const setAddOpen = (o: boolean) => {
+    if (o) setAddMounted(true)
+    setAddOpenState(o)
+  }
+  useEffect(() => {
+    const idle = () => void loadAddSheet()
+    const id = setTimeout(() => ('requestIdleCallback' in window ? window.requestIdleCallback(idle) : idle()), 4000)
+    return () => clearTimeout(id)
+  }, [])
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hideNav =
@@ -71,7 +84,11 @@ function ShellInner() {
         hidden={hideNav || keyboard > 0}
         reviewCount={(inbox.data?.counts.ready ?? 0) + (inbox.data?.counts.failed ?? 0)}
       />
-      <AddSheet open={addOpen} onOpenChange={setAddOpen} family={family.data} myMemberId={me.data?.memberId} />
+      {addMounted ? (
+        <Suspense fallback={null}>
+          <AddSheet open={addOpen} onOpenChange={setAddOpen} family={family.data} myMemberId={me.data?.memberId} />
+        </Suspense>
+      ) : null}
       {hideNav ? null : <UploadPill />}
     </AddSheetContext.Provider>
   )

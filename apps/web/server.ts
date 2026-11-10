@@ -2,7 +2,7 @@
  * Production web server (Bun): static client assets, the service worker, `/api` proxy (when no nginx),
  * and TanStack Start SSR for everything else.
  */
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join, normalize } from 'node:path'
 import { baseHeaders, secureHtml } from './security-headers'
 
@@ -20,6 +20,24 @@ function staticFile(pathname: string): string | null {
   if (!full.startsWith(clientDir)) return null
   if (existsSync(full) && statSync(full).isFile()) return full
   return null
+}
+
+/**
+ * Text assets are gzipped once and kept in memory (immutable hashed files), so the app is compressed
+ * even without nginx in front; behind nginx the same headers apply.
+ */
+const GZ_TYPES = /\.(js|mjs|css|json|svg|webmanifest|txt|html|map)$/
+const gzCache = new Map<string, Uint8Array>()
+function gzipped(file: string): Uint8Array | null {
+  if (!GZ_TYPES.test(file)) return null
+  let out = gzCache.get(file)
+  if (!out) {
+    const bytes = new Uint8Array(readFileSync(file))
+    if (bytes.length < 1024) return null
+    out = Bun.gzipSync(bytes, { level: 9 })
+    gzCache.set(file, out)
+  }
+  return out
 }
 
 function cacheHeader(pathname: string): string {
@@ -66,7 +84,13 @@ const server = Bun.serve({
       const headers: Record<string, string> = { 'Cache-Control': cacheHeader(url.pathname) }
       if (url.pathname === '/sw.js') headers['Service-Worker-Allowed'] = '/'
       if (url.pathname.endsWith('.webmanifest')) headers['Content-Type'] = 'application/manifest+json'
-      const res = new Response(Bun.file(file), { headers })
+      const gz = /\bgzip\b/.test(req.headers.get('accept-encoding') ?? '') ? gzipped(file) : null
+      if (gz) {
+        headers['Content-Encoding'] = 'gzip'
+        headers.Vary = 'Accept-Encoding'
+        headers['Content-Type'] = Bun.file(file).type
+      }
+      const res = new Response(gz ? (gz as unknown as BodyInit) : Bun.file(file), { headers })
       baseHeaders(res.headers)
       return res
     }

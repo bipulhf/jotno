@@ -1,15 +1,15 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { z } from 'zod'
 import { ResetPage } from '~/features/auth/ResetPage'
 import { getQueryClient } from '~/lib/query-client'
+import { clean, str } from '~/lib/search-params'
 
 export const Route = createFileRoute('/reset-password')({
   ssr: false,
-  validateSearch: z.object({ token: z.string().default('') }),
+  validateSearch: (s: Record<string, unknown>) => clean({ token: str(s.token) }),
   component: () => (
     <QueryClientProvider client={getQueryClient()}>
-      <ResetPage token={Route.useSearch().token} />
+      <ResetPage token={Route.useSearch().token ?? ''} />
     </QueryClientProvider>
   ),
 })

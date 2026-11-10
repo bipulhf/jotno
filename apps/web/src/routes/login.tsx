@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { z } from 'zod'
 import { LoginPage } from '~/features/auth/LoginPage'
+import { clean, str } from '~/lib/search-params'
 
 export const Route = createFileRoute('/login')({
-  validateSearch: z.object({ next: z.string().optional() }),
+  validateSearch: (s: Record<string, unknown>) => clean({ next: str(s.next) }),
   head: () => ({ meta: [{ title: 'Jotno — Log in' }] }),
   component: () => <LoginPage next={Route.useSearch().next} />,
 })

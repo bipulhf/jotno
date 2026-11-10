@@ -5,6 +5,7 @@ import { AppBar } from '~/components/ui/AppBar'
 import { IconButton } from '~/components/ui/IconButton'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { useT } from '~/i18n/context'
+import { clean } from '~/lib/search-params'
 import { ChatMode } from './ChatMode'
 import { ResultsMode } from './ResultsMode'
 import { type AskMode, lastMode, saveMode } from './search-prefs'
@@ -20,7 +21,7 @@ export function AskPage({ search }: { search: AskSearch }) {
   const mode: AskMode = search.mode ?? lastMode()
   useEffect(() => saveMode(mode), [mode])
   const go = (patch: Partial<AskSearch>) =>
-    void navigate({ to: '/app/ask', search: { ...search, mode, ...patch }, replace: true })
+    void navigate({ to: '/app/ask', search: clean({ ...search, mode, ...patch }), replace: true })
   return (
     <>
       <AppBar

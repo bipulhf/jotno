@@ -1,8 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { z } from 'zod'
 import { AskPage } from '~/features/ask/AskPage'
+import { clean, oneOf, uuid } from '~/lib/search-params'
 
 export const Route = createFileRoute('/app/ask')({
-  validateSearch: z.object({ mode: z.enum(['chat', 'results']).optional(), thread: z.string().uuid().optional() }),
+  validateSearch: (s: Record<string, unknown>) =>
+    clean({
+      mode: oneOf(s.mode, ['chat', 'results'] as const),
+      thread: uuid(s.thread),
+    }),
   component: () => <AskPage search={Route.useSearch()} />,
 })

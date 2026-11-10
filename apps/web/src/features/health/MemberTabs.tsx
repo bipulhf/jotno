@@ -27,7 +27,7 @@ export function MemberTabs({ memberId, tab }: { memberId: string; tab: MemberTab
             <Link
               to="/app/family/$memberId"
               params={{ memberId }}
-              search={{ tab: k === 'overview' ? undefined : k }}
+              search={k === 'overview' ? {} : { tab: k }}
               replace
               aria-current={tab === k ? 'page' : undefined}
               className={cn(

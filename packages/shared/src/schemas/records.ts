@@ -1,8 +1,8 @@
 import { z } from 'zod'
+import { RECORD_TYPES, type RecordType } from '../record-types'
 import { isoDateSchema } from './common'
 
-export const RECORD_TYPES = ['prescription', 'test_report', 'bill', 'pharmacy_entry', 'vaccination', 'other'] as const
-export type RecordType = (typeof RECORD_TYPES)[number]
+export { RECORD_TYPES, type RecordType }
 export const UPLOAD_TYPE_HINTS = ['prescription', 'test_report', 'bill', 'other'] as const
 export const RECORD_STATUSES = ['uploading', 'processing', 'needs_review', 'confirmed', 'failed', 'file_only'] as const
 export type RecordStatus = (typeof RECORD_STATUSES)[number]

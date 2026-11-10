@@ -1,12 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { z } from 'zod'
 import { ShareFlow } from '~/features/share/ShareFlow'
+import { clean, uuid } from '~/lib/search-params'
 
 export const Route = createFileRoute('/app/share')({
-  validateSearch: z.object({
-    member: z.string().uuid(),
-    record: z.string().uuid().optional(),
-    episode: z.string().uuid().optional(),
+  validateSearch: (s: Record<string, unknown>) => ({
+    member: uuid(s.member) ?? '',
+    ...clean({ record: uuid(s.record), episode: uuid(s.episode) }),
   }),
   component: function SharePage() {
     const s = Route.useSearch()

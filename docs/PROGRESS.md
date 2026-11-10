@@ -60,7 +60,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 ## Current phase plan
 Phase 9 — Polish, hardening, deployment — in progress. Slices:
 - [x] security: headers/CSP/HSTS on app, API and public pages; rate limits review; dependency audit; log-redaction test; test routes off in production (test); E2E-904
-- [ ] performance: bundle analysis, landing ≤ 90 KB gz JS, app route ≤ 200 KB gz, admin strings out of the main catalog; LHCI final budgets incl. /app and /app/records
+- [x] performance: bundle analysis, landing ≤ 90 KB gz JS, app route ≤ 200 KB gz, admin strings out of the main catalog; LHCI final budgets incl. /app and /app/records
 - [ ] production: Dockerfiles, docker-compose.prod.yml, nginx config, backup script; 08-deployment verified on a local prod-like compose run
 - [ ] copy: Bangla and English pass, `docs/glossary-bn.md`; privacy policy and terms drafts (bn/en); landing page with real screenshots
 - [ ] accessibility: labels, focus order, live regions; large text + 200% zoom (E2E-903); landing without JS (E2E-902)
@@ -164,6 +164,7 @@ _(item · what was tried · next idea)_
 - Public pages' JS: keep the admin strings out of the main catalog and trim hydration so /s and /e keep a margin above 0.95 · public · phase 8
 
 ## Known limitations
+- Signed-in app routes score ~0.55–0.63 on Lighthouse mobile (simulated slow 4G, 4× CPU) against the 0.85 target: `/app` is client-rendered so the app lock and offline start work (01 §3.11, §11); LCP ≈ 6 s on a cold first visit, repeat visits come from the service worker. LHCI keeps a 0.45 floor and warns on LCP (see DECISIONS 2026-11-10).
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.
 
 ## Before launch (owner)

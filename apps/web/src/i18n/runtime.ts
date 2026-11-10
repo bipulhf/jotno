@@ -23,9 +23,8 @@ export async function loadCatalog(locale: Locale): Promise<void> {
   if (catalogs[locale]) return
   const mod = await loaders[locale]()
   catalogs[locale] = flatten(mod.default)
-  if (!STRICT && locale !== 'en' && !catalogs.en) {
-    catalogs.en = flatten((await loaders.en()).default)
-  }
+  // No English fallback download: both catalogs carry the same keys (checked by catalogs.test.ts),
+  // so a Bangla page never needs the English one.
 }
 
 export function hasCatalog(locale: Locale): boolean {

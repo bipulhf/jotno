@@ -22,6 +22,7 @@ import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { useFamily } from '~/lib/queries'
 import { useEpisodes, useRecordList } from '~/lib/record-queries'
+import { clean } from '~/lib/search-params'
 import { EpisodeFormSheet } from './EpisodeFormSheet'
 import { RecordDetailPage } from './RecordDetailPage'
 import { groupByMonth, recordCardProps } from './record-display'
@@ -43,7 +44,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
   const family = useFamily()
   const view = search.view ?? 'timeline'
   const setSearch = (patch: Partial<RecordsSearch>) =>
-    void navigate({ to: '/app/records', search: { ...search, ...patch }, replace: true })
+    void navigate({ to: '/app/records', search: clean({ ...search, ...patch }), replace: true })
   const list = useRecordList({ member: search.member, types: search.type ? [search.type] : [] })
   const episodes = useEpisodes(search.member)
   const [newEpisode, setNewEpisode] = useState(false)
@@ -152,7 +153,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                             <Link
                               key={r.id}
                               to="/app/records"
-                              search={{ ...search, selected: r.id }}
+                              search={clean({ ...search, selected: r.id })}
                               replace
                               aria-current={search.selected === r.id ? 'true' : undefined}
                               className="block rounded-card aria-[current]:ring-2 aria-[current]:ring-primary"
