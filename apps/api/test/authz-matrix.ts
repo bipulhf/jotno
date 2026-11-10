@@ -2,6 +2,8 @@
  * Authorization matrix (06 §4): every route × actor → expected status.
  * Add every new route here; `authz.matrix.test.ts` fails when a route is missing.
  */
+import { ADMIN_CASES } from './authz-matrix-admin'
+
 export type ActorKey = 'anon' | 'owner' | 'admin' | 'member' | 'mustChange' | 'other' | 'platform'
 
 export type Fx = {
@@ -22,6 +24,8 @@ export type Fx = {
   /** Chat thread created by the owner. */
   ownerThread: string
   fileId: string
+  /** The owner's login account (admin users routes take user ids, not member ids). */
+  ownerUserId: string
 }
 
 export type Case = {
@@ -514,191 +518,7 @@ export const CASES: Case[] = [
     path: () => '/api/v1/exports/00000000-0000-4000-8000-000000000000/download',
     expect: same(404),
   },
-  {
-    route: 'GET /api/v1/admin/dashboard',
-    path: () => '/api/v1/admin/dashboard',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'GET /api/v1/admin/families',
-    path: () => '/api/v1/admin/families',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'GET /api/v1/admin/families/:id',
-    path: (f) => `/api/v1/admin/families/${f.familyId}`,
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'PUT /api/v1/admin/families/:id/plan',
-    path: (f) => `/api/v1/admin/families/${f.familyId}/plan`,
-    body: () => ({ planCode: 'plus', expiresAt: '2027-01-01T00:00:00+06:00' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-    mutates: true,
-  },
-  {
-    route: 'PUT /api/v1/admin/families/:id/disabled',
-    path: (f) => `/api/v1/admin/families/${f.familyId}/disabled`,
-    body: () => ({ disabled: false }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-    mutates: true,
-  },
-  {
-    route: 'POST /api/v1/admin/families/:id/users/:userId/reset-password',
-    path: (f) => `/api/v1/admin/families/${f.familyId}/users/00000000-0000-4000-8000-000000000000/reset-password`,
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'GET /api/v1/admin/payments',
-    path: () => '/api/v1/admin/payments',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'POST /api/v1/admin/payments/:id/approve',
-    path: () => '/api/v1/admin/payments/00000000-0000-4000-8000-000000000000/approve',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'POST /api/v1/admin/payments/:id/reject',
-    path: () => '/api/v1/admin/payments/00000000-0000-4000-8000-000000000000/reject',
-    body: () => ({ reason: 'TrxID not found' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'GET /api/v1/admin/plans',
-    path: () => '/api/v1/admin/plans',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'PUT /api/v1/admin/plans/:code',
-    path: () => '/api/v1/admin/plans/plus',
-    body: () => ({
-      nameEn: 'Jotno Plus',
-      nameBn: 'যত্ন প্লাস',
-      limits: { members: 15, ai_uploads_month: 200, ai_questions_month: 300, storage_mb: 10240 },
-      priceMonth: 149,
-      priceYear: 1490,
-      active: true,
-    }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-    mutates: true,
-  },
-  {
-    route: 'PUT /api/v1/admin/settings',
-    path: () => '/api/v1/admin/settings',
-    body: () => ({ bkashNumber: '01700000000', graceDays: 3, supportContact: 'support@jotno.example' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-    mutates: true,
-  },
-  {
-    route: 'GET /api/v1/admin/drugs',
-    path: () => '/api/v1/admin/drugs',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'POST /api/v1/admin/drugs',
-    path: () => '/api/v1/admin/drugs',
-    body: () => ({
-      brandName: 'Testol',
-      genericName: 'Testolamine',
-      strength: '10 mg',
-      form: 'tablet',
-      manufacturer: null,
-      aliases: [],
-      verified: false,
-    }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 201 },
-    mutates: true,
-  },
-  {
-    route: 'PUT /api/v1/admin/drugs/:id',
-    path: () => '/api/v1/admin/drugs/00000000-0000-4000-8000-000000000000',
-    body: () => ({
-      brandName: 'Testol',
-      genericName: 'Testolamine',
-      strength: null,
-      form: null,
-      manufacturer: null,
-      aliases: [],
-      verified: true,
-    }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'POST /api/v1/admin/drugs/merge',
-    path: () => '/api/v1/admin/drugs/merge',
-    body: () => ({ keepId: '00000000-0000-4000-8000-000000000000', dropId: '00000000-0000-4000-8000-000000000001' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'POST /api/v1/admin/drugs/import/preview',
-    path: () => '/api/v1/admin/drugs/import/preview',
-    body: () => ({ csv: 'brand_name,generic_name\nTestol,Testolamine' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'POST /api/v1/admin/drugs/import/commit',
-    path: () => '/api/v1/admin/drugs/import/commit',
-    body: () => ({ csv: 'brand_name,generic_name\nTestol,Testolamine' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-    mutates: true,
-  },
-  {
-    route: 'GET /api/v1/admin/lab-tests',
-    path: () => '/api/v1/admin/lab-tests',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'PUT /api/v1/admin/lab-tests/:id',
-    path: () => '/api/v1/admin/lab-tests/00000000-0000-4000-8000-000000000000',
-    body: () => ({ nameEn: 'X', nameBn: 'X', aliases: [] }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'POST /api/v1/admin/lab-tests/map',
-    path: () => '/api/v1/admin/lab-tests/map',
-    body: () => ({ rawName: 'S. Ferritin', testId: '00000000-0000-4000-8000-000000000000' }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'POST /api/v1/admin/lab-tests/refresh-unmapped',
-    path: () => '/api/v1/admin/lab-tests/refresh-unmapped',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 202 },
-    mutates: true,
-  },
-  {
-    route: 'GET /api/v1/admin/vaccines',
-    path: () => '/api/v1/admin/vaccines',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'PUT /api/v1/admin/vaccines/:id',
-    path: () => '/api/v1/admin/vaccines/00000000-0000-4000-8000-000000000000',
-    body: () => ({ labelEn: 'X', labelBn: 'X', dueAgeDays: 1, notes: null }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
-    route: 'GET /api/v1/admin/ai-usage',
-    path: () => '/api/v1/admin/ai-usage',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'PUT /api/v1/admin/ai-prices',
-    path: () => '/api/v1/admin/ai-prices',
-    body: () => ({ model: 'claude-sonnet-5-5', inputPerMtokUsd: 3, outputPerMtokUsd: 15 }),
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-    mutates: true,
-  },
-  {
-    route: 'GET /api/v1/admin/jobs',
-    path: () => '/api/v1/admin/jobs',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
-  },
-  {
-    route: 'POST /api/v1/admin/jobs/:id/retry',
-    path: () => '/api/v1/admin/jobs/00000000-0000-4000-8000-000000000000/retry',
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
+  ...ADMIN_CASES,
   // sharing & emergency (01 §9–10)
   {
     route: 'GET /api/v1/members/:id/shares',
