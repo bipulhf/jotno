@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Bell, Camera, Lock, MessageCircleQuestion } from 'lucide-react'
 import { PublicShell } from '~/components/public/PublicShell'
-import { MemberTab } from '~/components/ui/MemberTab'
 import { useI18n } from '~/i18n/context'
 
 const BENEFITS = [
@@ -10,45 +9,23 @@ const BENEFITS = [
   { key: 'remind', icon: Bell },
 ] as const
 
-/** Static, hand-built preview of the Home screen (no images → fast LCP). */
-function PhoneMock() {
-  const { t } = useI18n()
-  const rows = [
-    { c: 3, title: t('landing.mock.r1'), meta: t('landing.mock.m1') },
-    { c: 0, title: t('landing.mock.r2'), meta: t('landing.mock.m2') },
-    { c: 2, title: t('landing.mock.r3'), meta: t('landing.mock.m3') },
-  ]
+/** Real screens from the app (scripts/landing-shots.ts), in a phone frame; small WebP, loaded lazily. */
+function PhoneShot({ name, className }: { name: 'home' | 'ask'; className?: string }) {
+  const { t, locale } = useI18n()
   return (
-    <div
-      aria-hidden
-      className="mx-auto w-full max-w-[300px] rounded-[36px] border-[10px] border-ink bg-bg p-3 shadow-float"
+    <figure
+      className={`mx-auto w-full max-w-[280px] overflow-hidden rounded-[32px] border-[8px] border-ink bg-bg shadow-float ${className ?? ''}`}
     >
-      <div className="mb-3 flex items-center justify-between px-1">
-        <span className="font-heading text-md font-semibold">{t('landing.mock.greeting')}</span>
-        <span className="size-7 rounded-full bg-[var(--jt-m1-bg)]" />
-      </div>
-      <div className="mb-3 flex gap-2 px-1">
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className="size-9 rounded-full ring-2 ring-surface"
-            style={{ background: `var(--jt-m${i + 1}-bg)` }}
-          />
-        ))}
-      </div>
-      <div className="mb-3 rounded-card border border-amber/40 bg-amber-bg p-3 text-sm font-semibold text-amber">
-        {t('landing.mock.review')}
-      </div>
-      <div className="space-y-2">
-        {rows.map((r) => (
-          <div key={r.title} className="relative overflow-hidden rounded-card border border-line bg-surface p-3 pl-4">
-            <MemberTab colorIndex={r.c} />
-            <p className="text-sm font-semibold">{r.title}</p>
-            <p className="text-sm text-ink-2">{r.meta}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+      <img
+        src={`/shots/${name}-${locale}.webp`}
+        alt={t(`landing.shot.${name}`)}
+        width={600}
+        height={1267}
+        loading="lazy"
+        decoding="async"
+        className="block h-auto w-full"
+      />
+    </figure>
   )
 }
 
@@ -77,7 +54,10 @@ export function LandingPage() {
             </Link>
           </div>
         </div>
-        <PhoneMock />
+        <div className="flex items-start justify-center gap-4">
+          <PhoneShot name="home" />
+          <PhoneShot name="ask" className="hidden lg:block lg:mt-12" />
+        </div>
       </section>
       <section aria-labelledby="benefits" className="space-y-3 py-6">
         <h2 id="benefits" className="sr-only">

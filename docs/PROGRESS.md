@@ -61,8 +61,8 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 Phase 9 — Polish, hardening, deployment — in progress. Slices:
 - [x] security: headers/CSP/HSTS on app, API and public pages; rate limits review; dependency audit; log-redaction test; test routes off in production (test); E2E-904
 - [x] performance: bundle analysis, landing ≤ 90 KB gz JS, app route ≤ 200 KB gz, admin strings out of the main catalog; LHCI final budgets incl. /app and /app/records
-- [ ] production: Dockerfiles, docker-compose.prod.yml, nginx config, backup script; 08-deployment verified on a local prod-like compose run
-- [ ] copy: Bangla and English pass, `docs/glossary-bn.md`; privacy policy and terms drafts (bn/en); landing page with real screenshots
+- [x] production: Dockerfiles, docker-compose.prod.yml, nginx config, backup script; 08-deployment verified on a local prod-like compose run
+- [x] copy: Bangla and English pass, `docs/glossary-bn.md`; privacy policy and terms drafts (bn/en); landing page with real screenshots
 - [ ] accessibility: labels, focus order, live regions; large text + 200% zoom (E2E-903); landing without JS (E2E-902)
 - [ ] deferred minor UX items from phases 0–8
 - [ ] final: full regression on all projects (E2E-901), final UX review of every screen, final summary, v1.0.0

@@ -340,15 +340,9 @@
       }
     },
     "privacy": "Only your family can see your records. You can export or delete everything at any time.",
-    "mock": {
-      "greeting": "Good evening, Bipul",
-      "review": "2 documents ready to check",
-      "r1": "Prescription · Dr. Rahman",
-      "m1": "Ammu · 9 Nov",
-      "r2": "HbA1c, FBS · Popular Diagnostic",
-      "m2": "Bipul · 3 Nov",
-      "r3": "ECG report",
-      "m3": "Abbu · 14 Sep"
+    "shot": {
+      "home": "Jotno's Home screen: the family's latest records",
+      "ask": "Asking Jotno a question and getting an answer from the records"
     }
   },
   "legal": {
@@ -366,6 +360,80 @@
       "t2": "Always ask a doctor or pharmacist before starting, stopping or changing a medicine.",
       "t3": "You are responsible for the documents you upload and for who you add to your family.",
       "t4": "This is a draft and will be reviewed before public launch."
+    },
+    "draft": "Draft — to be reviewed by a lawyer before public launch.",
+    "updated": "Last updated {date}",
+    "privacyDoc": {
+      "s1": {
+        "title": "What Jotno keeps",
+        "body": "Your account (name, mobile number, optional email, password stored only as a secure hash), your family and members, and the records you add: photos and PDFs of prescriptions, test reports and bills, the details read from them, medicines, test results, vaccinations, reminders and your questions in Ask."
+      },
+      "s2": {
+        "title": "Where it is stored",
+        "body": "On Jotno's servers and in encrypted cloud file storage (Cloudflare R2). Files are only ever opened through short-lived signed links. Database backups are encrypted and kept for 30 days."
+      },
+      "s3": {
+        "title": "AI processing",
+        "body": "When AI reading is on, the pages you upload are sent to OpenAI to read the details, and your questions in Ask and doctor summaries go to Anthropic (Claude). We send only what each step needs and ask both not to keep or train on it. You can save any document without AI reading."
+      },
+      "s4": {
+        "title": "Who can see what",
+        "body": "Your family sees records shared with the family. A private record is seen only by the person it belongs to — not by admins or the owner. The Jotno team cannot open your records, files or chats; the admin panel only shows accounts, plans and payments."
+      },
+      "s5": {
+        "title": "Sharing outside the family",
+        "body": "A doctor link shows only the records you pick, until it expires or you turn it off. The emergency QR shows only the emergency card, only while it is on; changing the QR makes old ones stop working."
+      },
+      "s6": {
+        "title": "Your choices",
+        "body": "Download all your data (Settings → Data), delete your account, leave a family with your records, and turn each kind of notification on or off. Deleting removes your records and files; backups age out within 30 days."
+      },
+      "s7": {
+        "title": "What we never do",
+        "body": "We never sell your data, never show ads, and never use your records for anything other than running Jotno for you."
+      },
+      "s8": {
+        "title": "Cookies and this device",
+        "body": "One cookie keeps you signed in, one remembers your language. If you turn on offline use or app lock, some records and a PIN check are saved on this phone; logging out wipes them."
+      },
+      "s9": {
+        "title": "Children",
+        "body": "Children's records are added and managed by a parent or guardian in the family."
+      },
+      "s10": {
+        "title": "Contact",
+        "body": "Questions or requests about your data: use the support contact shown in the app."
+      }
+    },
+    "termsDoc": {
+      "s1": {
+        "title": "What Jotno is",
+        "body": "Jotno helps your family keep, find and understand medical records. It is not a doctor and does not give medical advice, diagnosis or treatment."
+      },
+      "s2": {
+        "title": "Check what AI reads",
+        "body": "AI can misread handwriting or numbers. Always check the details before relying on them, and look at the original document."
+      },
+      "s3": {
+        "title": "Medicines and emergencies",
+        "body": "Ask a doctor or pharmacist before starting, stopping or changing a medicine. In an emergency call 999 — do not wait for Jotno."
+      },
+      "s4": {
+        "title": "Your account and family",
+        "body": "Keep your password and PIN to yourself. You are responsible for the documents you upload and for the people you add to your family; add records for others only with their or their guardian's consent."
+      },
+      "s5": {
+        "title": "Plans and payments",
+        "body": "The Free plan has the limits shown in the app. Jotno Plus is paid by bKash and starts once the payment is checked. When a plan ends, nothing is deleted; adding more may be blocked until you upgrade again."
+      },
+      "s6": {
+        "title": "Fair use",
+        "body": "Do not upload other people's records without permission, try to break or overload the service, or use it for anything unlawful. We may suspend accounts that do."
+      },
+      "s7": {
+        "title": "Changes",
+        "body": "We may update these terms; we will tell you in the app before important changes take effect."
+      }
     }
   },
   "onboarding": {

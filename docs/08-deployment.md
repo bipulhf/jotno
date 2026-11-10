@@ -81,8 +81,8 @@ Placeholders: `jotno.example.com` = your domain, `SERVER_IP` = your VPS IP.
 1. Build and start: `docker compose -f infra/docker-compose.prod.yml --env-file .env.production up -d --build`
 2. Wait 2–3 minutes for the first build.
 3. Check containers are running: `docker compose -f infra/docker-compose.prod.yml ps` (all should be "running"/"healthy").
-4. Run database migrations: `docker compose -f infra/docker-compose.prod.yml exec api bun run db:migrate`
-5. Load reference data (plans, drugs sample, lab tests, EPI schedule): `docker compose -f infra/docker-compose.prod.yml exec api bun run db:seed:reference`
+4. Database migrations, reference data (plans, the DGDA medicine register, lab tests, EPI schedule) and the file bucket check run by themselves on every start (the `migrate` service). Check it finished: `docker compose -f infra/docker-compose.prod.yml ps -a migrate` → "Exited (0)". If not, read why: `docker compose -f infra/docker-compose.prod.yml logs migrate`.
+5. (Only if you ever need to run them by hand) `docker compose -f infra/docker-compose.prod.yml run --rm migrate`
 6. Create the platform admin: `docker compose -f infra/docker-compose.prod.yml exec api bun run admin:ensure`
 7. Test the API locally: `curl http://127.0.0.1:3001/api/health` → should return `{"ok":true,...}`.
 8. Test the web app locally: `curl -I http://127.0.0.1:3000/` → should return `200`.
@@ -119,7 +119,7 @@ Restore (practice this once): download a backup from R2, `age -d -i jotno-backup
 1. `cd /opt/jotno`
 2. `git pull`
 3. `docker compose -f infra/docker-compose.prod.yml --env-file .env.production up -d --build`
-4. `docker compose -f infra/docker-compose.prod.yml exec api bun run db:migrate`
+4. Migrations run by themselves when the containers start (the `migrate` service).
 5. Open the app; you should see the "Update available" toast on phones that had it open.
 
 ## Part J — Monitoring basics
@@ -128,3 +128,13 @@ Restore (practice this once): download a backup from R2, `age -d -i jotno-backup
 2. Disk space: `df -h` (keep at least 20% free).
 3. Memory: `docker stats --no-stream`
 4. Admin dashboard → **Jobs** for failed background jobs; **AI usage** for spending.
+
+## Part K — Trying the production setup on your computer (optional)
+
+Before touching a server you can run the same containers locally, with a local file store and mail catcher in place of R2 and SMTP:
+
+1. `cp infra/prodlike.env .env.production`
+2. `docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.prodlike.yml --env-file .env.production up -d --build`
+3. `docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.prodlike.yml --env-file .env.production exec api bun run admin:ensure`
+4. Open `http://localhost:3000`, sign up, add a photo — it should appear for checking within a few seconds.
+5. Stop and remove it: `docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.prodlike.yml --env-file .env.production down -v`, then delete `.env.production`.

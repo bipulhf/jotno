@@ -1,0 +1,83 @@
+# Production stack (docs/08-deployment.md). Files live in Cloudflare R2 (S3_* in .env.production);
+# Postgres runs here. Only 127.0.0.1 ports are published — nginx in front terminates HTTPS.
+name: jotno
+x-app: &app
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+  image: jotno:latest
+  env_file: ../.env.production
+  environment:
+    NODE_ENV: production
+    TEST_ROUTES: '0'
+    DATABASE_URL: postgres://jotno:${POSTGRES_PASSWORD}@postgres:5432/jotno
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options: { max-size: '20m', max-file: '5' }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: jotno
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: jotno
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jotno']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # One-shot on every start: database migrations, reference data (only what's missing), file bucket.
+  migrate:
+    <<: *app
+    restart: 'no'
+    command: ['sh', '-c', 'bun run db:migrate && bun run db:seed:reference && bun run apps/api/src/scripts/ensure-bucket.ts']
+
+  api:
+    <<: *app
+    command: ['bun', 'run', 'apps/api/src/index.ts']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      TEST_ROUTES: '0'
+      DATABASE_URL: postgres://jotno:${POSTGRES_PASSWORD}@postgres:5432/jotno
+      API_PORT: '3001'
+    ports: ['127.0.0.1:3001:3001']
+    healthcheck:
+      test: ['CMD', 'bun', '-e', "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: ['bun', 'run', 'apps/api/src/worker.ts']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    <<: *app
+    command: ['bun', 'run', 'apps/web/server.ts']
+    environment:
+      NODE_ENV: production
+      WEB_PORT: '3000'
+      # nginx sends /api to the api container; this lets the web server proxy it too (local runs, health)
+      API_PROXY_URL: http://api:3001
+      API_INTERNAL_URL: http://api:3001
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

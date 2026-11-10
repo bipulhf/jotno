@@ -1,0 +1,21 @@
+# Local "prod-like" run (docs/08-deployment.md, verified in phase 9): the production stack plus a local
+# S3 (SeaweedFS) and mail catcher standing in for R2 and SMTP. Not for servers.
+#   cp infra/prodlike.env .env.production
+#   docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.prodlike.yml --env-file .env.production up -d --build
+services:
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: ['server', '-s3', '-s3.config=/etc/s3.json', '-dir=/data', '-volume.max=20', '-master.volumeSizeLimitMB=64']
+    volumes: [prodlike-s3:/data, './s3-dev.json:/etc/s3.json:ro']
+    ports: ['127.0.0.1:59300:8333']
+  mail:
+    image: axllent/mailpit:latest
+    ports: ['127.0.0.1:58300:8025']
+  migrate:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_started
+volumes:
+  prodlike-s3:
