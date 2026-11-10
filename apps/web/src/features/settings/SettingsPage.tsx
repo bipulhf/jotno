@@ -209,7 +209,7 @@ export function SettingsPage() {
               <SegmentedControl<ThemePref>
                 label={t('theme.label')}
                 size="sm"
-                value={user?.theme ?? 'system'}
+                value={user?.theme ?? 'light'}
                 onChange={(v) => {
                   applyTheme(v)
                   void savePref({ theme: v })

@@ -71,6 +71,8 @@ for (const shot of SHOTS.filter((s) => !only || only.split(',').includes(s.name)
       timezoneId: 'Asia/Dhaka',
     })
     if (!shot.noLangCookie) await ctx.addCookies([{ name: 'jt_lang', value: v.locale, url: base }])
+    // light is the default; the dark variants are a saved choice on the device (and the account below)
+    if (v.theme === 'dark') await ctx.addInitScript(() => localStorage.setItem('jt_theme', 'dark'))
     if (shot.loginAs) {
       const r = await ctx.request.post(`${base}/api/v1/auth/login`, {
         data: {
@@ -81,9 +83,9 @@ for (const shot of SHOTS.filter((s) => !only || only.split(',').includes(s.name)
         headers: { 'x-jotno': '1', origin: base },
       })
       if (!r.ok()) throw new Error(`login failed for ${shot.loginAs}: ${r.status()}`)
-      // account language follows the variant (the app applies the account's language after login)
+      // account language and theme follow the variant (the app applies the account's choices after login)
       await ctx.request.patch(`${base}/api/v1/me`, {
-        data: { locale: v.locale },
+        data: { locale: v.locale, theme: v.theme },
         headers: { 'x-jotno': '1', origin: base },
       })
     }

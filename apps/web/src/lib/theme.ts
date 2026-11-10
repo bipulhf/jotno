@@ -4,8 +4,8 @@ export type TextSize = 'default' | 'large'
 const THEME_KEY = 'jt_theme'
 const TEXT_KEY = 'jt_text_size'
 
-/** Runs in <head> before paint: applies stored theme + text size (no flash). */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_KEY}')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.theme=d?'dark':'light';r.dataset.themePref=t;var s=localStorage.getItem('${TEXT_KEY}');if(s==='large')r.dataset.textSize='large'}catch(e){}})()`
+/** Runs in <head> before paint: applies stored theme (light when none) + text size (no flash). */
+export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_KEY}')||'light';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.theme=d?'dark':'light';r.dataset.themePref=t;var s=localStorage.getItem('${TEXT_KEY}');if(s==='large')r.dataset.textSize='large'}catch(e){}})()`
 
 function safeGet(key: string): string | null {
   try {
@@ -24,7 +24,7 @@ function safeSet(key: string, value: string): void {
 
 export function getThemePref(): ThemePref {
   const v = safeGet(THEME_KEY)
-  return v === 'light' || v === 'dark' ? v : 'system'
+  return v === 'light' || v === 'dark' || v === 'system' ? v : 'light'
 }
 
 export function resolvedTheme(pref: ThemePref): 'light' | 'dark' {

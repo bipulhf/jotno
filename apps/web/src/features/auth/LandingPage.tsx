@@ -93,38 +93,3 @@ export function LandingPage() {
     </PublicShell>
   )
 }
-
-/** First launch: two huge buttons. Works without JavaScript (plain links set the cookie). */
-export function LanguagePick() {
-  return (
-    <main
-      id="main"
-      className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-4 text-center"
-    >
-      <img src="/icons/logo-192.webp" alt="" width={100} height={120} className="h-28 w-auto" />
-      <h1 className="text-xl font-semibold">
-        <span lang="bn">ভাষা বেছে নিন</span>
-        <span className="mx-2 text-ink-3" aria-hidden>
-          ·
-        </span>
-        <span lang="en">Choose your language</span>
-      </h1>
-      <div className="grid w-full gap-3">
-        <a
-          href="/lang/bn?next=/"
-          lang="bn"
-          className="press flex min-h-20 items-center justify-center rounded-card bg-primary font-heading text-2xl font-semibold text-on-primary"
-        >
-          বাংলা
-        </a>
-        <a
-          href="/lang/en?next=/"
-          lang="en"
-          className="press flex min-h-20 items-center justify-center rounded-card border-2 border-primary bg-surface font-heading text-2xl font-semibold text-primary"
-        >
-          English
-        </a>
-      </div>
-    </main>
-  )
-}

@@ -40,7 +40,8 @@ test.describe('@phase0 foundation', () => {
   })
 
   test('dark theme renders and passes axe', async ({ page, visit }) => {
-    await page.emulateMedia({ colorScheme: 'dark' })
+    // light is the default; dark is a saved choice on this device
+    await page.addInitScript(() => localStorage.setItem('jt_theme', 'dark'))
     await visit('/dev/ui')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   })

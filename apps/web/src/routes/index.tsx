@@ -1,9 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { LandingPage, LanguagePick } from '~/features/auth/LandingPage'
+import { LandingPage } from '~/features/auth/LandingPage'
 
-export const Route = createFileRoute('/')({ component: Index })
-
-function Index() {
-  const { localeChosen } = Route.useRouteContext()
-  return localeChosen ? <LandingPage /> : <LanguagePick />
-}
+/** Bangla by default on a first visit; the landing's language toggle switches to English. */
+export const Route = createFileRoute('/')({ component: LandingPage })

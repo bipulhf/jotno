@@ -64,7 +64,7 @@ export const SHOTS: Shot[] = [
   { name: 'not-found', path: '/nope' },
 
   // ── phase 1 ──
-  { name: 'language-pick', path: '/', noLangCookie: true, widths: [320, 360, 768] },
+  { name: 'landing-first-visit', path: '/', noLangCookie: true, widths: [320, 360, 768] },
   { name: 'signup', path: '/signup' },
   { name: 'signup', state: 'keyboard', path: '/signup', widths: [360], keyboard: true, prepare: async (p) => p.getByRole('textbox').first().focus() },
   {

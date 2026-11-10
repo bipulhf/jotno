@@ -12,9 +12,9 @@ import appCss from '~/styles/globals.css?url'
 
 export const Route = createRootRoute({
   beforeLoad: async () => {
-    const { locale, chosen } = getInitialLocale()
+    const locale = getInitialLocale()
     await loadCatalog(locale)
-    return { locale, localeChosen: chosen }
+    return { locale }
   },
   head: () => ({
     meta: [

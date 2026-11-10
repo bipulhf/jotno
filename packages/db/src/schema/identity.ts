@@ -79,7 +79,7 @@ export const users = pgTable('users', {
   passwordHash: text('password_hash').notNull(),
   mustChangePassword: boolean('must_change_password').notNull().default(false),
   locale: localeEnum('locale').notNull().default('bn'),
-  theme: themeEnum('theme').notNull().default('system'),
+  theme: themeEnum('theme').notNull().default('light'),
   textSize: textSizeEnum('text_size').notNull().default('default'),
   /** Push kinds the user wants (02 §6.15 notification settings); missing key = on. */
   notificationPrefs: jsonb('notification_prefs').$type<Record<string, boolean>>().notNull().default(sql`'{}'::jsonb`),

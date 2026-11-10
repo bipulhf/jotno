@@ -265,8 +265,14 @@ test.describe('@phase1 accounts & family', () => {
 
   test('E2E-110 dark theme renders and passes axe', async ({ page, visit, testApi }) => {
     await testApi.seed('family_basic')
-    await page.emulateMedia({ colorScheme: 'dark' })
     await loginViaApi(page, PHONES.bipul)
+    // light is the default; dark is the account's choice
+    const base = process.env.E2E_BASE_URL ?? 'http://localhost:3100'
+    const r = await page.request.patch(`${base}/api/v1/me`, {
+      data: { theme: 'dark' },
+      headers: { 'x-jotno': '1', origin: base },
+    })
+    expect(r.ok()).toBe(true)
     await visit('/app')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await visit('/app/family')
@@ -277,14 +283,19 @@ test.describe('@phase1 accounts & family', () => {
     for (const path of ['/signup', '/login', '/forgot', '/']) await visit(path)
   })
 
-  test('landing shows language pick first, then landing (no JS needed)', async ({ browser, baseURL }) => {
+  test('first visit opens the landing in Bangla, no language pick (no JS needed)', async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ baseURL: baseURL!, javaScriptEnabled: false })
     const p = await ctx.newPage()
     await p.goto('/')
-    await expect(p.getByRole('link', { name: 'বাংলা' })).toBeVisible()
-    await p.getByRole('link', { name: 'English' }).click()
-    await expect(p.getByRole('heading', { level: 1 })).toContainText("Your family's medical file")
-    await expect(p.getByRole('link', { name: 'Create your family file' })).toBeVisible()
+    await expect(p.locator('html')).toHaveAttribute('lang', 'bn')
+    await expect(p.getByRole('heading', { level: 1 })).toContainText('আপনার পরিবারের মেডিকেল ফাইল')
+    await expect(p.getByRole('link', { name: 'পরিবারের ফাইল খুলুন' })).toBeVisible()
     await ctx.close()
+  })
+
+  test('first visit is light even when the phone is set to dark', async ({ page, visit }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await visit('/')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   })
 })

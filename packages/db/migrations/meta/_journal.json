@@ -99,6 +99,13 @@
       "when": 1794286652282,
       "tag": "0013_lab_name_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794305220215,
+      "tag": "0014_theme_light",
+      "breakpoints": true
     }
   ]
 }
