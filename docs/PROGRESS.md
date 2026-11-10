@@ -48,7 +48,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 5 Health tracking | done | phase-5 | pass | 88 | 99.7% / 94.1% | done (23 issues; 2 blocking + 11 major fixed or scheduled, 6 minor fixed, 4 minor deferred) | / perf 98, /login perf 89 (median of 3); a11y 100; bp 100 |
 | 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
 | 7 Share, emergency, offline, lock | done | phase-7 | pass | 114 | 99.6% / 93.8% | done (25 issues; 12 major fixed, 1 major deferred, 10 minor fixed, 2 no change) | / perf 99, /login 98, /s 97, /e 98 (median of 3); a11y 100; bp 100 |
-| 8 Plans, admin, lifecycle | in progress | | | | | | |
+| 8 Plans, admin, lifecycle | done | phase-8 | pass | 130 | 99.6% / 94.0% | done (25 issues; 3 blocking + 13 major fixed, 1 major deferred, 3 minor fixed, 5 minor deferred) | / perf 98, /login 95, /s 95, /e 95 (median of 3, re-run under load avg ~3.6); a11y 100; bp 100 |
 | 9 Polish & deploy | not started | | | | | | |
 
 ## Owner instructions received during the build
@@ -58,7 +58,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 8 — Plans, payments, admin panel, data lifecycle — in progress. Slices:
+Phase 8 — Plans, payments, admin panel, data lifecycle — done. Slices:
 - [x] schema: payment_requests, exports (+ migration); app settings (bKash number, grace days)
 - [x] API: plan & usage, payment requests (TrxID rules), expiry warnings 7d/1d + downgrade after grace (job), push on approve/reject/expiry
 - [x] API: leave family, remove member (login → own family; profile-only → delete), delete family, delete account, export ZIP (self/family, index.html, 24 h link)
@@ -68,6 +68,11 @@ Phase 8 — Plans, payments, admin panel, data lifecycle — in progress. Slices
 - [x] tests: API + matrix, e2e 801–808, ux-shots, gates
 
 ## Phase log
+### Phase 8 — Plans, payments, admin panel, data lifecycle (done)
+- Settings → Plan: meters, offers, bKash Send Money steps with copyable number, TrxID form (10 characters, unique, one pending at a time), pending and history. Approval extends Plus; notices 7 days and 1 day before expiry; Free after the grace days with nothing deleted (over-limit families can't add members).
+- Family lifecycle: leave (move to an own family with all records), remove member (login → moved; profile-only → deleted after typing the name), transfer ownership, delete family (typed name), delete account (typed word; owner transfers first). Data export (self / family) as a ZIP with originals, records.json and an offline index.html, valid 24 h.
+- `/admin`: dashboard, families (search, plan/expiry, password reset, disable), payments queue, plans & settings, drugs (CRUD, verify, merge, CSV preview/commit), lab tests (aliases, unrecognised names → map), EPI schedule, AI usage and model prices, failed jobs. A static test proves nothing reachable from the admin routes imports a medical-content table.
+- Gate: verify pass (unit 305, web 40, api 115, e2e 130 across 4 projects); coverage 99.6% / 94.0%; UX review `docs/ux-review/phase-8.md`; LHCI (median of 3) / 98, /login 95, /s 95, /e 95.
 ### Phase 7 — Sharing, emergency, offline, app lock (done)
 - Share with a doctor: records → optional English doctor summary (Claude/fake, 1 AI question, refunded on failure) → 1 h / 24 h / 7 d → link + QR, copy and share; list with views and revoke; public `/s/:token` (SSR, noindex, printable, files through 5-minute signed URLs, expired page).
 - Emergency card: editor (3 contacts, note, photo, own medicine list), public QR on/off and rotate, wallpaper and wallet-card PNGs drawn in the browser, public bilingual `/e/:token` that prints on one A4 page.
@@ -156,6 +161,7 @@ _(item · what was tried · next idea)_
 - Dark-mode sheet backdrop and disabled destructive button contrast · shared · phase 8
 - Long button labels on delete/pay sheets; yearly segment wrap at 320; plan meter rows · plan/data · phase 8
 - Admin: stat cards as links, lab test pagination, compact mobile cards · admin · phase 8
+- Public pages' JS: keep the admin strings out of the main catalog and trim hydration so /s and /e keep a margin above 0.95 · public · phase 8
 
 ## Known limitations
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.
