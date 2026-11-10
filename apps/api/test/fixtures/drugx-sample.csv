@@ -1,0 +1,13 @@
+﻿brand_id,brand_name,dosage_form,strength,generic_id,generic_name,manufacturer,unit_price_bdt,package_info,package_info2,medicine_for,current_production,generic_innovators_monograph_url,manufacturer_description,Indications,Dosage & Administration,Side Effects,Contraindications,Precautions & Warnings,Therapeutic Class
+90001, Napa,Tablet,500 mg,901,Paracetamol,Beximco Pharmaceuticals Ltd,1.20,Unit Price: ৳ 1.20 (500s pack: ৳ 600.00),,1,1,https://example.com/paracetamol.pdf,,Fever and mild to moderate pain.,"Adults: 1-2 tablets every 4-6 hours.
+Maximum 8 tablets a day.","Rarely, skin rash.",Liver disease.,Do not take with other paracetamol products.,Non opioid analgesics
+90002,Napa,Syrup,120 mg/5 ml,901,Paracetamol,Beximco Pharmaceuticals Ltd,35.00,Unit Price: ৳ 35.00,,1,1,https://example.com/paracetamol.pdf,,Fever and mild to moderate pain.,"Adults: 1-2 tablets every 4-6 hours.
+Maximum 8 tablets a day.","Rarely, skin rash.",Liver disease.,Do not take with other paracetamol products.,Non opioid analgesics
+90003,Napa Extra,Tablet,500 mg+65 mg,902,Paracetamol + Caffeine,Beximco Pharmaceuticals Ltd,2.50,,,1,1,,,Headache and fever.,1-2 tablets up to 4 times a day.,Sleeplessness.,,,Non opioid analgesics
+90004,Seclo,Capsule,20 mg,903,Omeprazole,Square Pharmaceuticals PLC,6.00,Unit Price: ৳ 6.00 (100s pack: ৳ 600.00),,1,1,,,Acid reflux and ulcers.,20 mg once daily before food.,"Headache, diarrhoea.",,,Proton pump inhibitors
+90005,Seclo,Capsule,40 mg,903,Omeprazole,Square Pharmaceuticals PLC,9.00,,,1,1,,,Acid reflux and ulcers.,20 mg once daily before food.,"Headache, diarrhoea.",,,Proton pump inhibitors
+90006,Fexo,Tablet,120 mg,904,Fexofenadine Hydrochloride,Square Pharmaceuticals PLC,8.00,,,1,1,,,Allergic rhinitis.,120 mg once daily.,Drowsiness (rare).,,,Non-sedating antihistamines
+90007,Monas,Tablet,10 mg,905,Montelukast,ACME Laboratories Ltd,16.00,,,1,1,,,Asthma.,10 mg once daily at night.,Headache.,,,Leukotriene receptor antagonists
+90008,Osartil,Tablet,50 mg,906,Losartan Potassium,Incepta Pharmaceuticals Ltd,8.00,,,1,0,,,High blood pressure.,50 mg once daily.,Dizziness.,Pregnancy.,,Angiotensin II receptor blockers
+90009,Ecosprin,Tablet,75 mg,907,Aspirin,ACI Limited,0.60,,,1,1,,,Prevention of heart attack and stroke.,75 mg once daily after food.,Stomach upset.,Bleeding disorders.,,Antiplatelet drugs
+90010,Wormvet,Bolus,600 mg,908,Albendazole,Vet Pharma Ltd,5.00,,,2,1,,,,,,,,

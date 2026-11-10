@@ -1,8 +1,10 @@
 import { createReadStream, readFileSync } from 'node:fs'
-import { inArray, sql } from 'drizzle-orm'
+import { eq, inArray, notInArray, sql } from 'drizzle-orm'
 import type { Db } from './client'
 import { DRUGX_SOURCE, type DrugxBrand, type DrugxGeneric, readDrugx } from './drugx'
 import { aliasesByBrand } from './import-drugs'
+import { members } from './schema/identity'
+import { prescriptionItems } from './schema/records'
 import { drugGenerics, drugs } from './schema/reference'
 
 /** A database handle or an open transaction. */
@@ -15,6 +17,26 @@ export type DrugxImportResult = {
   skipped: number
   upsertedBrands: number
   upsertedGenerics: number
+  /** Prescription items and allergies moved from an old row to its DrugX row. */
+  relinkedItems: number
+  relinkedAllergies: number
+  /** References to old rows with no DrugX match: the link is cleared, the text as written stays. */
+  unlinkedItems: number
+  unlinkedAllergies: number
+  deleted: number
+}
+
+/** Rows kept besides DrugX: medicines an admin added by hand or by CSV upload. */
+export const KEPT_SOURCES = [DRUGX_SOURCE, 'admin', 'csv-import']
+
+/** Too many records would lose their medicine link: nothing was changed. */
+export class RelinkTooLow extends Error {
+  constructor(
+    readonly unmatched: string[],
+    readonly share: number,
+  ) {
+    super(`${Math.round(share * 100)}% of linked prescription items have no DrugX match; nothing was deleted`)
+  }
 }
 
 const BATCH = 1000
@@ -101,8 +123,101 @@ async function upsertBrands(
 }
 
 /**
+ * Old row → its DrugX row, for every old row a record points at: same brand (case and spaces ignored), same
+ * strength (spaces ignored) and same form; else same brand and strength. Still-produced brands win ties.
+ */
+async function relinkMap(tx: Tx): Promise<Map<string, { to: string | null; name: string }>> {
+  const rows = (await tx.execute(sql`
+    with referenced as (
+      select drug_id as id from ${prescriptionItems} where drug_id is not null
+      union
+      select (a->>'drugId')::uuid from ${members} m, jsonb_array_elements(m.allergies) a
+       where a->>'drugId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    ), retired as (
+      select d.id, d.brand_name, d.strength, d.form from ${drugs} d join referenced r using (id)
+       where d.source not in (${sql.join(
+         KEPT_SOURCES.map((x) => sql`${x}`),
+         sql`, `,
+       )})
+    )
+    select r.id as old_id, r.brand_name as name, coalesce(
+      (select n.id from ${drugs} n
+        where n.source = ${DRUGX_SOURCE}
+          and regexp_replace(lower(n.brand_name), '\s+', '', 'g') = regexp_replace(lower(r.brand_name), '\s+', '', 'g')
+          and regexp_replace(lower(coalesce(n.strength, '')), '\s+', '', 'g') = regexp_replace(lower(coalesce(r.strength, '')), '\s+', '', 'g')
+          and coalesce(n.form, '') = coalesce(r.form, '')
+        order by n.in_production desc nulls last, n.external_id limit 1),
+      (select n.id from ${drugs} n
+        where n.source = ${DRUGX_SOURCE}
+          and regexp_replace(lower(n.brand_name), '\s+', '', 'g') = regexp_replace(lower(r.brand_name), '\s+', '', 'g')
+          and regexp_replace(lower(coalesce(n.strength, '')), '\s+', '', 'g') = regexp_replace(lower(coalesce(r.strength, '')), '\s+', '', 'g')
+        order by n.in_production desc nulls last, n.external_id limit 1)
+    ) as new_id
+    from retired r`)) as unknown as { old_id: string; name: string; new_id: string | null }[]
+  return new Map(rows.map((r) => [r.old_id, { to: r.new_id, name: r.name }]))
+}
+
+/**
+ * Point records at the DrugX rows, then delete every row that is neither DrugX nor added by an admin.
+ * Refuses (and changes nothing) when more than 5% of linked prescription items would be left unlinked.
+ */
+async function relinkAndClear(
+  tx: Tx,
+): Promise<
+  Pick<DrugxImportResult, 'relinkedItems' | 'relinkedAllergies' | 'unlinkedItems' | 'unlinkedAllergies' | 'deleted'>
+> {
+  const map = await relinkMap(tx)
+  const old = [...map.keys()]
+  let relinkedItems = 0
+  let unlinkedItems = 0
+  const unmatched = new Set<string>()
+  if (old.length) {
+    const items = await tx
+      .select({ id: prescriptionItems.id, drugId: prescriptionItems.drugId })
+      .from(prescriptionItems)
+      .where(inArray(prescriptionItems.drugId, old))
+    for (const it of items) {
+      const m = it.drugId ? map.get(it.drugId) : undefined
+      if (m?.to) relinkedItems++
+      else {
+        unlinkedItems++
+        if (m) unmatched.add(m.name)
+      }
+    }
+    const share = items.length ? unlinkedItems / items.length : 0
+    if (share > 0.05) throw new RelinkTooLow([...unmatched].sort(), share)
+    for (const [from, m] of map) {
+      if (!m.to) continue
+      await tx.update(prescriptionItems).set({ drugId: m.to }).where(eq(prescriptionItems.drugId, from))
+    }
+  }
+  // allergies keep the drug id inside jsonb: rewrite the few members that point at an old row
+  let relinkedAllergies = 0
+  let unlinkedAllergies = 0
+  if (old.length) {
+    const linked = await tx
+      .select({ id: members.id, allergies: members.allergies })
+      .from(members)
+      .where(sql`exists (select 1 from jsonb_array_elements(${members.allergies}) a where a->>'drugId' in ${old})`)
+    for (const mem of linked) {
+      const allergies = mem.allergies.map((a) => {
+        const m = a.drugId ? map.get(a.drugId) : undefined
+        if (!m) return a
+        if (m.to) relinkedAllergies++
+        else unlinkedAllergies++
+        return { ...a, drugId: m.to }
+      })
+      await tx.update(members).set({ allergies }).where(eq(members.id, mem.id))
+    }
+  }
+  const deleted = await tx.delete(drugs).where(notInArray(drugs.source, KEPT_SOURCES)).returning({ id: drugs.id })
+  return { relinkedItems, relinkedAllergies, unlinkedItems, unlinkedAllergies, deleted: deleted.length }
+}
+
+/**
  * Import the DrugX dataset in one transaction: generics first, then brands keyed by the DrugX brand id
- * (existing ids stay, so links from records survive a refresh).
+ * (existing ids stay, so links from records survive a refresh), then records re-pointed from the old
+ * register to DrugX and the old rows deleted.
  */
 export async function importDrugx(
   db: DbLike,
@@ -123,7 +238,8 @@ export async function importDrugx(
       for (const r of rows) ids.set(r.externalId, r.id)
     }
     const upsertedBrands = await upsertBrands(tx, brands, ids, aliases)
-    return { brands: brands.length, generics: generics.length, skipped, upsertedBrands, upsertedGenerics }
+    const cleared = await relinkAndClear(tx)
+    return { brands: brands.length, generics: generics.length, skipped, upsertedBrands, upsertedGenerics, ...cleared }
   })
 }
 
@@ -143,11 +259,22 @@ if (import.meta.main) {
   const url = process.env.DATABASE_URL ?? 'postgres://jotno:jotno@localhost:55432/jotno'
   const client = createSql(url, { max: 1 })
   const started = performance.now()
-  const r = await importDrugx(createDb(client), drugxFile(path), sampleCsv())
-  await client.end()
-  const secs = ((performance.now() - started) / 1000).toFixed(1)
-  console.log(
-    `drugx: ${r.brands} brands and ${r.generics} generics read (${r.skipped} rows skipped); ` +
-      `${r.upsertedBrands} brands and ${r.upsertedGenerics} generics written; ${secs}s`,
-  )
+  try {
+    const r = await importDrugx(createDb(client), drugxFile(path), sampleCsv())
+    const secs = ((performance.now() - started) / 1000).toFixed(1)
+    console.log(
+      `drugx: ${r.brands} brands and ${r.generics} generics read (${r.skipped} rows skipped); ` +
+        `${r.upsertedBrands} brands and ${r.upsertedGenerics} generics written; ` +
+        `re-linked ${r.relinkedItems} prescription items and ${r.relinkedAllergies} allergies; ` +
+        `left unlinked ${r.unlinkedItems} items and ${r.unlinkedAllergies} allergies (text kept); ` +
+        `deleted ${r.deleted} old rows; ${secs}s`,
+    )
+  } catch (e) {
+    if (!(e instanceof RelinkTooLow)) throw e
+    // brand names from the old register only, never anything a family wrote
+    console.error(`${e.message}. Brands without a DrugX match:\n${e.unmatched.join('\n')}`)
+    process.exitCode = 1
+  } finally {
+    await client.end()
+  }
 }

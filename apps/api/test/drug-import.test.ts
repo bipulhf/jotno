@@ -1,9 +1,14 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { importDgdaDrugs } from '@jotno/db/import-drugs'
-import { drugs } from '@jotno/db/schema/reference'
-import { eq } from 'drizzle-orm'
+import { importDrugx, RelinkTooLow, sampleCsv } from '@jotno/db/import-drugx'
+import { members } from '@jotno/db/schema/identity'
+import { prescriptionItems } from '@jotno/db/schema/records'
+import { drugGenerics, drugs } from '@jotno/db/schema/reference'
+import { and, eq, sql } from 'drizzle-orm'
 import { db } from '../src/db'
 import { searchDrugs } from '../src/services/drugs'
+import { type FamilyBasic, resetAll, seed } from './helpers'
 
 const HEAD = 'SL,Company,"Trade Name","Generic Name With Strength","Dosage Form","DAR No"'
 const SAMPLE =
@@ -40,5 +45,94 @@ describe('DGDA drug import', () => {
     const keys = res.map((d) => `${d.brandName}|${d.strength}|${d.form}`)
     expect(new Set(keys).size).toBe(keys.length)
     expect(res[0]).toHaveProperty('manufacturer')
+  })
+})
+
+const DRUGX = readFileSync(new URL('./fixtures/drugx-sample.csv', import.meta.url), 'utf8')
+const brand = (name: string, strength: string) =>
+  and(sql`lower(${drugs.brandName}) = ${name.toLowerCase()}`, eq(drugs.strength, strength))
+
+describe('DrugX import', () => {
+  test('re-points prescription items and allergies to DrugX rows, deletes the old rows, and a re-run changes nothing', async () => {
+    await resetAll()
+    const fam = await seed<FamilyBasic>('family_with_records')
+    await db()
+      .transaction(async (tx) => {
+        const [napa] = await tx.select().from(drugs).where(brand('Napa', '500 mg'))
+        const [seclo] = await tx.select().from(drugs).where(brand('Seclo', '20 mg'))
+        if (!napa || !seclo) throw new Error('sample rows missing')
+        await tx.update(prescriptionItems).set({ drugId: null })
+        const [item] = await tx.select({ id: prescriptionItems.id }).from(prescriptionItems).limit(1)
+        if (!item) throw new Error('no prescription items in the seed')
+        await tx.update(prescriptionItems).set({ drugId: napa.id }).where(eq(prescriptionItems.id, item.id))
+        const memberId = fam.members.ammu.memberId
+        await tx
+          .update(members)
+          .set({ allergies: [{ name: 'Seclo', drugId: seclo.id, severity: 'moderate' }] })
+          .where(eq(members.id, memberId))
+
+        const first = await importDrugx(tx, [DRUGX], sampleCsv())
+        expect(first).toMatchObject({
+          brands: 9,
+          generics: 7,
+          skipped: 1,
+          upsertedBrands: 9,
+          upsertedGenerics: 7,
+          relinkedItems: 1,
+          relinkedAllergies: 1,
+          unlinkedItems: 0,
+          unlinkedAllergies: 0,
+        })
+        expect(first.deleted).toBeGreaterThan(20)
+
+        const sources = await tx.selectDistinct({ s: drugs.source }).from(drugs)
+        expect(sources.map((x) => x.s)).toEqual(['drugx'])
+        const [linked] = await tx
+          .select({ externalId: drugs.externalId, price: drugs.unitPrice, generic: drugGenerics.therapeuticClass })
+          .from(prescriptionItems)
+          .innerJoin(drugs, eq(drugs.id, prescriptionItems.drugId))
+          .leftJoin(drugGenerics, eq(drugGenerics.id, drugs.genericRef))
+          .where(eq(prescriptionItems.id, item.id))
+        expect(linked).toEqual({ externalId: '90001', price: 1.2, generic: 'Non opioid analgesics' })
+        const [m] = await tx.select({ allergies: members.allergies }).from(members).where(eq(members.id, memberId))
+        const [newSeclo] = await tx.select().from(drugs).where(brand('Seclo', '20 mg'))
+        expect(m?.allergies[0]?.drugId).toBe(newSeclo?.id)
+        expect(newSeclo?.aliases).toContain('সেকলো')
+
+        const again = await importDrugx(tx, [DRUGX], sampleCsv())
+        expect(again).toMatchObject({
+          upsertedBrands: 0,
+          upsertedGenerics: 0,
+          relinkedItems: 0,
+          relinkedAllergies: 0,
+          unlinkedItems: 0,
+          deleted: 0,
+        })
+        throw new Rollback()
+      })
+      .catch((e) => {
+        if (!(e instanceof Rollback)) throw e
+      })
+  })
+
+  test('refuses and changes nothing when more than 5% of linked items would lose their medicine', async () => {
+    await db()
+      .transaction(async (tx) => {
+        // Sergel is in the old sample but not in DrugX: every linked item would be left unlinked
+        const [old] = await tx.select().from(drugs).where(sql`lower(${drugs.brandName}) = 'sergel'`)
+        if (!old) throw new Error('sample row missing')
+        await tx.update(prescriptionItems).set({ drugId: old.id })
+        const before = await tx.select({ n: sql<number>`count(*)::int` }).from(drugs)
+        const err = await importDrugx(tx, [DRUGX], sampleCsv()).catch((e: unknown) => e)
+        expect(err).toBeInstanceOf(RelinkTooLow)
+        expect((err as RelinkTooLow).unmatched).toEqual(['Sergel'])
+        const after = await tx.select({ n: sql<number>`count(*)::int` }).from(drugs)
+        expect(after[0]?.n).toBe(before[0]?.n)
+        expect(await tx.select().from(drugs).where(eq(drugs.source, 'drugx'))).toHaveLength(0)
+        throw new Rollback()
+      })
+      .catch((e) => {
+        if (!(e instanceof Rollback)) throw e
+      })
   })
 })
