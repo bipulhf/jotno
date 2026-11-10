@@ -53,7 +53,7 @@ export function PinPad({ length, onComplete, errorKey = 0, onBiometric, biometri
 
   const digitLabel = (d: string) => (locale === 'bn' ? toBanglaDigits(d) : d)
   const keyClass =
-    'press flex size-16 items-center justify-center rounded-full bg-sunken font-body text-2xl font-semibold text-ink hover:bg-tint active:bg-tint disabled:bg-transparent disabled:text-ink-3'
+    'press flex size-16 items-center justify-center rounded-full border border-line bg-sunken font-body text-2xl font-semibold text-ink hover:bg-tint active:bg-tint disabled:bg-transparent disabled:text-ink-3'
 
   return (
     <div className="flex flex-col items-center gap-8">

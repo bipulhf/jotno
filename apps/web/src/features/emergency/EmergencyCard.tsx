@@ -1,26 +1,84 @@
+import { toBanglaDigits } from '@jotno/shared/digits'
 import { formatDate } from '@jotno/shared/format'
 import type { PublicEmergencyDto } from '@jotno/shared/types/sharing'
 import { AlertTriangle, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useI18n } from '~/i18n/context'
 
+type BiKey =
+  | 'title'
+  | 'blood'
+  | 'contacts'
+  | 'allergies'
+  | 'conditions'
+  | 'medicines'
+  | 'note'
+  | 'none'
+  | 'noneKnown'
+  | 'disclaimer'
+  | 'updated'
+  | 'age'
+  | 'male'
+  | 'female'
+  | 'other'
+  | 'mild'
+  | 'moderate'
+  | 'severe'
+  | 'goneTitle'
+  | 'goneBody'
+  | 'call999'
+
 /**
- * The emergency card (01 §10, 02 §6.14): large type, red-accent header, every label in Bangla and English
- * (a stranger may read either), emergency contacts first with call buttons.
+ * Bangla and English at once, whatever the reader's app language (01 §10: a stranger may read either).
+ * Both catalogs carry the same `emergency.card.bn.*` and `emergency.card.en.*` strings; numbers are
+ * passed pre-formatted so each language keeps its own digits.
+ */
+export function useBilingual() {
+  const { t } = useI18n()
+  return {
+    bn: (k: BiKey, v?: Record<string, string>) => t(`emergency.card.bn.${k}`, v),
+    en: (k: BiKey, v?: Record<string, string>) => t(`emergency.card.en.${k}`, v),
+  }
+}
+
+/** A label in both languages: Bangla first, English underneath (or beside, when there is room). */
+export function Bi({
+  k,
+  v,
+  className,
+}: {
+  k: BiKey
+  v?: { bn: Record<string, string>; en: Record<string, string> }
+  className?: string
+}) {
+  const b = useBilingual()
+  return (
+    <span className={className}>
+      <span lang="bn" className="block">
+        {b.bn(k, v?.bn)}
+      </span>
+      <span lang="en" className="block text-[0.9em]">
+        {b.en(k, v?.en)}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * The emergency card (01 §10, 02 §6.14): large type, red-accent header, every label in Bangla and English,
+ * emergency contacts first with call buttons.
  */
 export function EmergencyCard({ card, children }: { card: PublicEmergencyDto; children?: ReactNode }) {
-  const { t, locale } = useI18n()
-  const sexAge = [
-    card.age !== null ? t('emergency.bi.age', { n: card.age }) : null,
-    card.sex ? t(`emergency.bi.sex.${card.sex}`) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const { t } = useI18n()
+  const b = useBilingual()
+  const ageBn = card.age !== null ? b.bn('age', { n: toBanglaDigits(card.age) }) : null
+  const ageEn = card.age !== null ? b.en('age', { n: String(card.age) }) : null
+  const updated = { bn: { date: formatDate(card.updatedAt, 'bn') }, en: { date: formatDate(card.updatedAt, 'en') } }
   return (
     <article className="overflow-hidden rounded-card border-2 border-high bg-surface" aria-labelledby="em-name">
-      <header className="flex items-center gap-2 bg-high px-4 py-2.5 text-surface">
-        <AlertTriangle size={22} aria-hidden className="shrink-0" />
-        <p className="font-heading text-md font-semibold">{t('emergency.bi.title')}</p>
+      <header className="flex items-center gap-3 bg-high px-4 py-2.5 text-surface">
+        <AlertTriangle size={24} aria-hidden className="shrink-0" />
+        <Bi k="title" className="font-heading text-md leading-snug font-semibold" />
       </header>
       <div className="space-y-5 p-4">
         <div className="flex items-start gap-4">
@@ -37,17 +95,26 @@ export function EmergencyCard({ card, children }: { card: PublicEmergencyDto; ch
             <h2 id="em-name" className="font-heading text-2xl leading-tight font-semibold break-words">
               {card.name}
             </h2>
-            {sexAge ? <p className="mt-0.5 text-lg text-ink-2">{sexAge}</p> : null}
+            {ageBn || card.sex ? (
+              <p className="mt-1 text-md text-ink-2">
+                <span lang="bn" className="block">
+                  {[ageBn, card.sex ? b.bn(card.sex) : null].filter(Boolean).join(' · ')}
+                </span>
+                <span lang="en" className="block">
+                  {[ageEn, card.sex ? b.en(card.sex) : null].filter(Boolean).join(' · ')}
+                </span>
+              </p>
+            ) : null}
           </div>
           <div className="shrink-0 rounded-card border-2 border-high px-3 py-1.5 text-center">
-            <p className="text-xs font-medium text-ink-2">{t('emergency.bi.blood')}</p>
+            <Bi k="blood" className="text-sm font-medium text-ink-2" />
             <p className="font-heading text-2xl leading-none font-bold text-high tabular">
               {card.bloodGroup === 'unknown' ? '?' : card.bloodGroup}
             </p>
           </div>
         </div>
 
-        <Section title={t('emergency.bi.contacts')}>
+        <Section k="contacts">
           {card.contacts.length ? (
             <ul className="space-y-2">
               {card.contacts.map((c) => (
@@ -70,26 +137,33 @@ export function EmergencyCard({ card, children }: { card: PublicEmergencyDto; ch
               ))}
             </ul>
           ) : (
-            <p className="text-ink-2">{t('emergency.bi.none')}</p>
+            <Bi k="none" className="text-ink-2" />
           )}
         </Section>
 
-        <Section title={t('emergency.bi.allergies')}>
+        <Section k="allergies">
           {card.allergies.length ? (
-            <ul className="flex flex-wrap gap-2">
+            <ul className="space-y-2">
               {card.allergies.map((a) => (
-                <li key={a.name} className="rounded-full bg-high-bg px-3 py-1 text-lg font-semibold text-high">
-                  {a.name}
-                  {a.reaction ? <span className="font-normal"> — {a.reaction}</span> : null}
+                <li key={a.name} className="rounded-card bg-high-bg px-3 py-2 text-high">
+                  <span className="block text-lg font-semibold break-words">
+                    {a.name}
+                    {a.severity !== 'mild' ? (
+                      <span className="ml-2 inline-block rounded-full border border-high px-2 text-sm font-semibold align-middle">
+                        {b.bn(a.severity)} · {b.en(a.severity)}
+                      </span>
+                    ) : null}
+                  </span>
+                  {a.reaction ? <span className="block break-words">{a.reaction}</span> : null}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-ink-2">{t('emergency.bi.noneKnown')}</p>
+            <Bi k="noneKnown" className="text-ink-2" />
           )}
         </Section>
 
-        <Section title={t('emergency.bi.conditions')}>
+        <Section k="conditions">
           {card.conditions.length ? (
             <ul className="space-y-1 text-lg">
               {card.conditions.map((c) => (
@@ -97,11 +171,11 @@ export function EmergencyCard({ card, children }: { card: PublicEmergencyDto; ch
               ))}
             </ul>
           ) : (
-            <p className="text-ink-2">{t('emergency.bi.none')}</p>
+            <Bi k="none" className="text-ink-2" />
           )}
         </Section>
 
-        <Section title={t('emergency.bi.medicines')}>
+        <Section k="medicines">
           {card.medicines.length ? (
             <ul className="space-y-1 text-lg">
               {card.medicines.map((m) => (
@@ -111,28 +185,36 @@ export function EmergencyCard({ card, children }: { card: PublicEmergencyDto; ch
               ))}
             </ul>
           ) : (
-            <p className="text-ink-2">{t('emergency.bi.none')}</p>
+            <Bi k="none" className="text-ink-2" />
           )}
         </Section>
 
         {card.note ? (
-          <Section title={t('emergency.bi.note')}>
+          <Section k="note">
             <p className="text-lg font-medium break-words">{card.note}</p>
           </Section>
         ) : null}
         {children}
-        <p className="border-t border-line pt-3 text-sm text-ink-2">
-          {t('emergency.bi.disclaimer', { date: formatDate(card.updatedAt, locale) })}
-        </p>
+        <div className="space-y-1 border-t border-line pt-3 text-sm text-ink-2">
+          <p lang="bn">
+            {b.bn('disclaimer')} {b.bn('updated', updated.bn)}
+          </p>
+          <p lang="en">
+            {b.en('disclaimer')} {b.en('updated', updated.en)}
+          </p>
+        </div>
       </div>
     </article>
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ k, children }: { k: BiKey; children: ReactNode }) {
+  const b = useBilingual()
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-semibold text-ink-2">{title}</h3>
+      <h3 className="text-sm font-semibold text-ink-2">
+        <span lang="bn">{b.bn(k)}</span> · <span lang="en">{b.en(k)}</span>
+      </h3>
       {children}
     </section>
   )

@@ -13,6 +13,8 @@ export type MedicationDto = {
   recordId: string
   recordType: string
   name: string
+  /** As printed, e.g. "Tab. Osartil 50 mg". */
+  rawText: string
   generic: string | null
   strength: string | null
   dosePattern: string | null

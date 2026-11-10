@@ -149,6 +149,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
                 >
                   {t('emergency.qr.rotate')}
                 </OnlineButton>
+                <p className="-mt-1 text-center text-sm text-ink-2">{t('emergency.qr.rotateHint')}</p>
                 <OnlineButton variant="destructiveOutline" block onClick={() => setConfirm('off')}>
                   {t('emergency.qr.turnOff')}
                 </OnlineButton>

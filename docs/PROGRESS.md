@@ -66,7 +66,7 @@ Phase 7 — Sharing, emergency, offline, app lock — in progress. Slices:
 - [x] web: emergency card view/editor, QR screen, wallpaper + wallet card PNG, public `/e/:token` (SSR, bilingual)
 - [x] web: offline store (IndexedDB: me/family, recently viewed records LRU 30, emergency cards), offline banner + action guards, offline upload queue, wipe on logout
 - [x] web: app lock (PIN PBKDF2, timeout, WebAuthn biometric, lock screen, 5 wrong → sign out)
-- [ ] tests: API + matrix, e2e 701–708, ux-shots, gates
+- [x] tests: API + matrix, e2e 701–708, ux-shots, gates
 
 ## Phase log
 ### Phase 6 — Reminders & push (done)
@@ -146,6 +146,8 @@ _(item · what was tried · next idea)_
 - Notification settings: header status repeats the blocked notice · settings · phase 6
 - Avatar initials small/faint in dark mode · shared · phase 6
 - Home Today rows not tappable · home · phase 6
+- Emergency contact relation as a bilingual picker · emergency · phase 7
+- Share flow header alignment at 1366 · share · phase 7
 
 ## Known limitations
 - "Add/replace pages" on an existing record is not built yet (phase 2) — new pages create a new record.

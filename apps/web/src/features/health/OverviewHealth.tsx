@@ -59,20 +59,19 @@ export function OverviewHealth({ memberId }: { memberId: string }) {
                 <Link
                   to="/app/family/$memberId/tests/$testKey"
                   params={{ memberId, testKey: x.key }}
-                  className="press flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-sunken"
+                  className="press block min-h-14 px-4 py-2.5 hover:bg-sunken"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">
-                      {labTestLabel(x.nameBn ? { en: x.name, bn: x.nameBn } : null, x.name, locale)}
-                    </span>
-                    <span className="block text-sm text-ink-2">
-                      {x.latest ? formatDate(x.latest.date, locale) : ''}
-                    </span>
+                  {/* name on its own line: long test names never break mid-word beside the value (320 px) */}
+                  <span className="block font-semibold break-words">
+                    {labTestLabel(x.nameBn ? { en: x.name, bn: x.nameBn } : null, x.name, locale)}
                   </span>
-                  <span className="tabular font-semibold">
-                    {x.latest ? localizeDigits(x.latest.valueText, locale) : ''} {x.latest?.unit ?? ''}
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="text-sm text-ink-2">{x.latest ? formatDate(x.latest.date, locale) : ''}</span>
+                    <span className="tabular font-semibold">
+                      {x.latest ? localizeDigits(x.latest.valueText, locale) : ''} {x.latest?.unit ?? ''}
+                    </span>
+                    {x.latest ? <FlagPill flag={x.latest.flag as Flag} /> : null}
                   </span>
-                  {x.latest ? <FlagPill flag={x.latest.flag as Flag} /> : null}
                 </Link>
               </li>
             ))}

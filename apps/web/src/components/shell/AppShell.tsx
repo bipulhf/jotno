@@ -40,7 +40,7 @@ function ShellInner() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hideNav =
-    /\/(review\/[^/]+|capture|lock|onboarding|share|add\/)/.test(pathname) ||
+    /\/(review\/[^/]+|capture|lock|onboarding|share|emergency\/qr|add\/)/.test(pathname) ||
     /\/app\/(family\/(add|[^/]+\/edit)|settings\/password|records\/[^/]+\/edit)$/.test(pathname)
   usePrefsSync()
   // offline: every emergency card on each start, and send whatever waited for internet (01 §11)

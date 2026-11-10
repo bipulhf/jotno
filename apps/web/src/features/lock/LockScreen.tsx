@@ -8,7 +8,6 @@ import {
   lockState,
   MAX_FAILURES,
   readLock,
-  removeLock,
   verifyBiometric,
 } from '~/lib/app-lock'
 import { logout } from '~/lib/logout'
@@ -35,10 +34,8 @@ export function LockScreen() {
     void readMe().then(setMe)
   }, [])
 
-  const signOut = async () => {
-    await removeLock()
-    await logout()
-  }
+  // logout wipes the lock, the offline data and the session, then leaves for /login — still locked meanwhile
+  const signOut = () => logout()
   const bio = async () => {
     if (!config?.credentialId) return
     if (await verifyBiometric(config.credentialId)) lockState.set(false)

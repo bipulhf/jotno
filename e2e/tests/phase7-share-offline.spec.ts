@@ -112,6 +112,7 @@ test.describe('@phase7 sharing & emergency', () => {
     visit,
     checkPage,
     browser,
+    browserName,
   }) => {
     await page.goto('/app')
     // let the service worker finish registering before navigating away (WebKit reports the aborted fetch)
@@ -141,6 +142,11 @@ test.describe('@phase7 sharing & emergency', () => {
     await expect(stranger.getByText('Penicillin')).toBeVisible()
     await expect(stranger.getByText('পেসমেকার আছে')).toBeVisible()
     await expect(stranger.getByText('Osartil · 1+0+0')).toBeVisible()
+    if (browserName === 'chromium') {
+      // prints on one A4 page (07 phase 7)
+      const pdf = (await stranger.pdf({ format: 'A4', printBackground: true })).toString('latin1')
+      expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(1)
+    }
 
     await page.getByRole('button', { name: 'নতুন QR তৈরি করুন' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'নতুন QR তৈরি করুন' }).click()
@@ -160,8 +166,8 @@ test.describe('@phase7 sharing & emergency', () => {
     })
     await page.goto(`/app/family/${fam.members.abbu.memberId}/emergency/qr`)
     for (const [name, size] of [
-      ['ফোনের ওয়ালপেপার নামান', { w: 1080, h: 2340 }],
-      ['মানিব্যাগের কার্ড নামান', { w: 1011, h: 638 }],
+      ['ওয়ালপেপার ডাউনলোড করুন', { w: 1080, h: 2340 }],
+      ['ওয়ালেট কার্ড ডাউনলোড করুন', { w: 1011, h: 638 }],
     ] as const) {
       const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()])
       expect(dl.suggestedFilename()).toMatch(/^jotno-emergency-abbu-.*\.png$/)
@@ -193,7 +199,7 @@ test.describe('@phase7 offline & app lock', () => {
     await page.reload()
     await expect(page.getByText('আপনি অফলাইনে আছেন — সেভ করা তথ্য দেখানো হচ্ছে')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Abbu' })).toBeVisible()
-    await expect(page.getByText('জরুরি তথ্য · Emergency information')).toBeVisible()
+    await expect(page.getByText('জরুরি তথ্য', { exact: true })).toBeVisible()
     await page.goto(`/app/records/${fam.records.abbuRx}`)
     await expect(page.getByText(/Prof\. Dr\. Farhana Ahmed/).first()).toBeVisible()
     await expect(page.getByText('Osartil').first()).toBeVisible()
@@ -293,7 +299,10 @@ test.describe('@phase7 offline & app lock', () => {
     await page.waitForLoadState('networkidle')
     const me = await page.request.get('/api/v1/me')
     expect(me.status()).toBe(401)
-    await page.goto('/app')
+    // opening the app again sends them to log in (the app redirects; don't race it with goto)
+    await page.evaluate(() => {
+      setTimeout(() => window.location.assign('/app'), 0)
+    })
     await expect(page).toHaveURL(/\/login/)
   })
 

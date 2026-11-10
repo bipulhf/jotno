@@ -1219,7 +1219,7 @@
     "qrLabel": "ডাক্তারের জন্য লিংকের QR কোড",
     "expiresAt": "{time} পর্যন্ত খোলা থাকবে",
     "link": "লিংক",
-    "copy": "কপি করুন",
+    "copy": "কপি",
     "copied": "লিংক কপি হয়েছে",
     "copyFailed": "কপি করা গেল না — লিংকটি চেপে ধরে কপি করুন",
     "send": "পাঠান",
@@ -1227,12 +1227,12 @@
     "summaryPending": "সারাংশ তৈরি হচ্ছে — ডাক্তার পাতাটি খুললেই দেখতে পাবেন।",
     "done": "হয়ে গেছে",
     "listTitle": "ডাক্তারকে পাঠানো লিংক",
-    "listHint": "{name}-এর রেকর্ড যেসব লিংকে দেখানো হয়েছে।",
-    "listLink": "ডাক্তারকে পাঠানো লিংক · চালু {n}টি",
+    "listHint": "যেসব লিংকে {name}-এর রেকর্ড পাঠানো হয়েছে।",
+    "listLink": "ডাক্তারকে পাঠানো লিংক",
     "listEmpty": "এখনো কোনো লিংক পাঠানো হয়নি",
     "listEmptyBody": "ডাক্তারের কাছে যাওয়ার আগে রেকর্ডগুলো একটা লিংকে পাঠান — কাগজ বয়ে নিতে হবে না।",
     "records": "{n}টি রেকর্ড",
-    "madeBy": "{name} · {date}",
+    "madeBy": "বানিয়েছেন {name} · {date}",
     "someone": "পরিবারের একজন",
     "status": {
       "active": "চালু",
@@ -1242,7 +1242,7 @@
     "until": "{time} পর্যন্ত",
     "expiredOn": "{time}-এ মেয়াদ শেষ",
     "revokedOn": "{time}-এ বন্ধ করা হয়েছে",
-    "views": "{n} বার খোলা হয়েছে",
+    "views": "{n, plural, =0 {এখনো খোলা হয়নি} other {# বার খোলা হয়েছে}}",
     "lastViewed": "শেষ খোলা {time}",
     "revoke": "লিংক বন্ধ করুন",
     "revokeTitle": "লিংকটি বন্ধ করবেন?",
@@ -1258,10 +1258,11 @@
       "summaryPending": "সারাংশ তৈরি হচ্ছে — এক মিনিট পর পাতাটি আবার খুলুন।",
       "records": "রেকর্ড ({n}টি)",
       "page": "{title}, পাতা {n}",
-      "disclaimer": "এই তথ্য পরিবার যত্ন অ্যাপে রেখেছে। যত্ন কোনো চিকিৎসা পরামর্শ দেয় না।",
+      "disclaimer": "রোগীর পরিবার এই তথ্য যত্ন অ্যাপে রেখেছে। যত্ন কোনো চিকিৎসা পরামর্শ দেয় না।",
       "expiredTitle": "এই লিংকের মেয়াদ শেষ",
       "expiredBody": "লিংকটি আর খোলা নেই। যিনি পাঠিয়েছেন, তাঁকে নতুন লিংক পাঠাতে বলুন।"
-    }
+    },
+    "activeCount": "{n}টি লিংক চালু"
   },
   "emergency": {
     "title": "জরুরি কার্ড",
@@ -1273,31 +1274,13 @@
     "showQr": "জরুরি QR দেখান",
     "call": "{name}-কে ফোন করুন",
     "bi": {
-      "app": "যত্ন · Jotno",
-      "title": "জরুরি তথ্য · Emergency information",
-      "age": "বয়স {n} · Age {n}",
-      "sex": {
-        "male": "পুরুষ · Male",
-        "female": "নারী · Female",
-        "other": "অন্যান্য · Other"
-      },
-      "blood": "রক্ত · Blood",
-      "contacts": "জরুরি যোগাযোগ · Emergency contacts",
-      "allergies": "অ্যালার্জি · Allergies",
-      "conditions": "দীর্ঘমেয়াদি অসুখ · Conditions",
-      "medicines": "এখন যে ওষুধ খান · Current medicines",
-      "note": "বিশেষ তথ্য · Note",
-      "none": "দেওয়া নেই · Not recorded",
-      "noneKnown": "জানা নেই · None known",
-      "disclaimer": "তথ্যগুলো পরিবারের দেওয়া, হালনাগাদ নাও হতে পারে · Information provided by the family; may not be current. সর্বশেষ বদল · Updated {date}",
-      "goneTitle": "এই কার্ড আর খোলা নেই · This card is no longer available",
-      "goneBody": "পরিবার QR বন্ধ করেছে বা বদলে দিয়েছে। · The family turned this QR off or changed it."
+      "app": "যত্ন · Jotno"
     },
     "edit": {
       "open": "কার্ড বদলান",
       "title": "জরুরি কার্ড বদলান",
       "contacts": "জরুরি যোগাযোগ",
-      "contactsHint": "দুর্ঘটনায় অন্য কেউ যাঁদের ফোন করবেন — সর্বোচ্চ ৩ জন।",
+      "contactsHint": "বিপদে পড়লে অন্যরা যাঁদের ফোন করবেন — সর্বোচ্চ ৩ জন।",
       "contactN": "যোগাযোগ {n}",
       "removeContact": "যোগাযোগ {n} সরান",
       "name": "নাম",
@@ -1321,9 +1304,9 @@
     "qr": {
       "title": "জরুরি QR",
       "label": "{name}-এর জরুরি তথ্যের QR কোড",
-      "brightness": "স্ক্যান করার সময় ফোনের আলো বাড়িয়ে দিন",
-      "wallpaper": "ফোনের ওয়ালপেপার নামান",
-      "wallet": "মানিব্যাগের কার্ড নামান",
+      "brightness": "স্ক্যান করার সময় স্ক্রিনের উজ্জ্বলতা বাড়িয়ে দিন",
+      "wallpaper": "ওয়ালপেপার ডাউনলোড করুন",
+      "wallet": "ওয়ালেট কার্ড ডাউনলোড করুন",
       "rotate": "নতুন QR তৈরি করুন",
       "rotateTitle": "নতুন QR তৈরি করবেন?",
       "rotateBody": "আগের QR আর কাজ করবে না — প্রিন্ট করা কার্ড বা ওয়ালপেপার থাকলে আবার নামাতে হবে।",
@@ -1338,7 +1321,8 @@
         "on": "জরুরি QR চালু হয়েছে",
         "off": "জরুরি QR বন্ধ হয়েছে",
         "rotate": "নতুন QR তৈরি হয়েছে"
-      }
+      },
+      "rotateHint": "আগের প্রিন্ট করা QR আর কাজ করবে না।"
     },
     "img": {
       "title": "জরুরি · Emergency",
@@ -1347,6 +1331,54 @@
       "none": "নেই · none",
       "scan": "জরুরি তথ্যের জন্য স্ক্যান করুন · Scan for emergency info",
       "call": "ফোন · Call"
+    },
+    "card": {
+      "bn": {
+        "title": "জরুরি তথ্য",
+        "blood": "রক্ত",
+        "contacts": "জরুরি যোগাযোগ",
+        "allergies": "অ্যালার্জি",
+        "conditions": "দীর্ঘমেয়াদি অসুখ",
+        "medicines": "এখন যে ওষুধ খান",
+        "note": "বিশেষ তথ্য",
+        "none": "দেওয়া নেই",
+        "noneKnown": "জানা নেই",
+        "disclaimer": "তথ্য পরিবারের দেওয়া; এখনকার অবস্থা না-ও হতে পারে।",
+        "updated": "শেষ হালনাগাদ: {date}",
+        "age": "{n} বছর",
+        "male": "পুরুষ",
+        "female": "নারী",
+        "other": "অন্যান্য",
+        "mild": "হালকা",
+        "moderate": "মাঝারি",
+        "severe": "গুরুতর",
+        "goneTitle": "এই কার্ড আর খোলা নেই",
+        "goneBody": "পরিবার QR বন্ধ করেছে বা বদলে দিয়েছে।",
+        "call999": "জরুরি প্রয়োজনে ৯৯৯-এ কল করুন"
+      },
+      "en": {
+        "title": "Emergency information",
+        "blood": "Blood",
+        "contacts": "Emergency contacts",
+        "allergies": "Allergies",
+        "conditions": "Conditions",
+        "medicines": "Current medicines",
+        "note": "Note",
+        "none": "Not recorded",
+        "noneKnown": "None known",
+        "disclaimer": "Information provided by the family; may not be current.",
+        "updated": "Updated {date}",
+        "age": "{n} y",
+        "male": "Male",
+        "female": "Female",
+        "other": "Other",
+        "mild": "Mild",
+        "moderate": "Moderate",
+        "severe": "Severe",
+        "goneTitle": "This card is no longer available",
+        "goneBody": "The family turned this QR off or changed it.",
+        "call999": "Call 999 in an emergency"
+      }
     }
   },
   "lock": {

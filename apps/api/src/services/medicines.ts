@@ -42,6 +42,7 @@ export async function memberMedicines(actor: Actor, memberId: string): Promise<M
     recordId: p.recordId,
     recordType,
     name: p.brand ? `${p.brand}${p.strength ? ` ${p.strength}` : ''}` : p.rawText,
+    rawText: p.rawText,
     generic: p.generic,
     strength: p.strength,
     dosePattern: p.dosePattern,

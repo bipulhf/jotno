@@ -1,5 +1,6 @@
 /**
  * `bun run lhci`: start the test stack and run Lighthouse CI (mobile) with Playwright's Chromium.
+ * Seeds `with_sharing` so the public share and emergency pages (fixed demo tokens) are measured too.
  * Authenticated URLs get a session cookie via `scripts/lhci-auth.cjs` (puppeteer script).
  */
 import { chromium } from '@playwright/test'
@@ -14,7 +15,7 @@ try {
   await fetch('http://localhost:3100/api/__test/seed', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ scenario: process.env.LHCI_SCENARIO ?? 'empty' }),
+    body: JSON.stringify({ scenario: process.env.LHCI_SCENARIO ?? 'with_sharing' }),
   })
   const code = await run(
     ['node', 'node_modules/@lhci/cli/src/cli.js', 'autorun', ...args.filter((a) => a !== '--no-build')],

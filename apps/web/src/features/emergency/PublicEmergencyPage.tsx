@@ -1,8 +1,8 @@
 import type { PublicEmergencyDto } from '@jotno/shared/types/sharing'
-import { ShieldOff } from 'lucide-react'
+import { Phone, ShieldOff } from 'lucide-react'
 import { ThemeToggle } from '~/components/ui/ThemeToggle'
 import { useI18n } from '~/i18n/context'
-import { EmergencyCard } from './EmergencyCard'
+import { Bi, EmergencyCard } from './EmergencyCard'
 
 /** Public `/e/:token` (01 §10): bilingual, big type, contacts first, nothing else; prints on one A4 page. */
 export function PublicEmergencyPage({ card }: { card: PublicEmergencyDto | null }) {
@@ -19,7 +19,7 @@ export function PublicEmergencyPage({ card }: { card: PublicEmergencyDto | null 
       <main id="main" className="mx-auto max-w-xl px-4 pb-10 print:max-w-none print:p-0">
         {card ? (
           <>
-            <h1 className="sr-only">{t('emergency.bi.title')}</h1>
+            <h1 className="sr-only">{t('emergency.card.en.title')}</h1>
             <EmergencyCard card={card} />
           </>
         ) : (
@@ -27,8 +27,17 @@ export function PublicEmergencyPage({ card }: { card: PublicEmergencyDto | null 
             <span className="inline-flex size-16 items-center justify-center rounded-full bg-sunken text-ink-2">
               <ShieldOff size={30} aria-hidden />
             </span>
-            <h1 className="font-heading text-xl font-semibold">{t('emergency.bi.goneTitle')}</h1>
-            <p className="text-ink-2">{t('emergency.bi.goneBody')}</p>
+            <h1 className="font-heading text-xl font-semibold">
+              <Bi k="goneTitle" />
+            </h1>
+            <Bi k="goneBody" className="text-ink-2" />
+            <a
+              href="tel:999"
+              className="press mt-2 inline-flex min-h-12 items-center gap-2 rounded-input bg-high px-5 font-semibold text-surface"
+            >
+              <Phone size={20} aria-hidden />
+              <Bi k="call999" className="text-left" />
+            </a>
           </div>
         )}
       </main>

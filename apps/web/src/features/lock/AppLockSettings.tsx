@@ -143,7 +143,7 @@ export function AppLockSettings() {
                   <ChoiceChip
                     key={m}
                     selected={config.timeoutMin === m}
-                    className="justify-center"
+                    className="justify-center whitespace-nowrap"
                     onClick={async () => {
                       await updateLock({ timeoutMin: m })
                       void reload()

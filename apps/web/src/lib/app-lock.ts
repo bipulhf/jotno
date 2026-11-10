@@ -98,7 +98,7 @@ export async function removeLock(): Promise<void> {
   } catch {
     /* private mode */
   }
-  lockState.set(false)
+  // never unlocks here: on lock-out the screen stays locked until the page leaves for /login
 }
 
 /** Check a PIN; counts failures. Returns 'ok', 'wrong' or 'wipe' (the 5th wrong PIN). */

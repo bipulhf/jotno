@@ -4,6 +4,7 @@ import { recordFiles, records } from '@jotno/db/schema/records'
 import { shares } from '@jotno/db/schema/sharing'
 import { clock } from '@jotno/shared/clock'
 import { addMonths, ageInYears, toLocalDate } from '@jotno/shared/dates'
+import { formatDate } from '@jotno/shared/format'
 import { type CreateShareInput, SHARE_EXPIRY } from '@jotno/shared/schemas/sharing'
 import type { RecordDetailDto } from '@jotno/shared/types/records'
 import type { CreatedShareDto, PublicShareDto, PublicShareRecord, ShareDto } from '@jotno/shared/types/sharing'
@@ -123,6 +124,23 @@ async function liveShare(token: string): Promise<{ s: ShareRow; actor: Actor } |
 
 const flagMark: Record<string, string> = { high: 'H', low: 'L', abnormal: 'abnormal' }
 
+type LabRow = RecordDetailDto['tests'][number]
+/** "4–5.6", "< 200", "> 40", or the range as printed. */
+export function rangeText(t: Pick<LabRow, 'refText' | 'refLow' | 'refHigh'>): string | null {
+  if (t.refText) return t.refText
+  if (t.refLow !== null && t.refHigh !== null) return `${t.refLow}–${t.refHigh}`
+  if (t.refHigh !== null) return `< ${t.refHigh}`
+  if (t.refLow !== null) return `> ${t.refLow}`
+  return null
+}
+const valueText = (t: LabRow) =>
+  t.valueNum !== null ? `${t.valueNum}${t.unitRaw ? ` ${t.unitRaw}` : ''}` : (t.valueText ?? '')
+/** "20 Oct 2026" — what a doctor reads, not ISO. */
+const docDate = (d: string | null) => (d ? formatDate(d, 'en') : '')
+/** Strength from the printed line when it wasn't split out ("Tab. Osartil 50 mg" → "50 mg"). */
+export const strengthFrom = (raw: string) =>
+  /(\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|mL|IU|%)(?:\s?\/\s?\d+(?:\.\d+)?\s?(?:mg|ml|mL))?)/.exec(raw)?.[1] ?? null
+
 /** Short structured lines for the doctor — copied facts, no AI text. */
 export function recordLines(d: RecordDetailDto): string[] {
   const out: string[] = []
@@ -133,11 +151,12 @@ export function recordLines(d: RecordDetailDto): string[] {
     out.push([name, m.dosePattern, course].filter(Boolean).join(' — '))
   }
   for (const t of d.tests) {
-    const value = t.valueNum !== null ? `${t.valueNum}${t.unitRaw ? ` ${t.unitRaw}` : ''}` : (t.valueText ?? '')
-    const range = t.refText ?? (t.refLow !== null || t.refHigh !== null ? `${t.refLow ?? ''}–${t.refHigh ?? ''}` : null)
+    // the name as printed on the report: doctors read the lab's own words (and two rows never collapse into one)
+    const value = valueText(t)
+    const range = rangeText(t)
     const flag = flagMark[t.flag]
     out.push(
-      `${t.testName?.en ?? t.rawName}: ${value}${flag ? ` (${flag})` : ''}${range ? ` · ref ${range}` : ''}${t.imagingFindings ? ` · ${t.imagingFindings}` : ''}`,
+      `${t.rawName}: ${value}${flag ? ` (${flag})` : ''}${range ? ` · ref ${range}` : ''}${t.imagingFindings ? ` · ${t.imagingFindings}` : ''}`,
     )
   }
   if (d.vaccination)
@@ -179,7 +198,7 @@ export async function publicShare(token: string): Promise<PublicShareDto> {
     facility: d.facility?.name ?? null,
     doctor: d.doctor ? [d.doctor.name, d.doctor.specialty].filter(Boolean).join(', ') : null,
     lines: recordLines(d),
-    files: d.files.filter((f) => f.ready).map((f) => ({ id: f.id, mime: f.mime, pageCount: null })),
+    files: d.files.filter((f) => f.ready).map((f) => ({ id: f.id, mime: f.mime, width: f.width, height: f.height })),
   }))
   return {
     status: 'active',
@@ -238,25 +257,25 @@ export async function summaryInput(actor: Actor, s: ShareRow): Promise<SummaryIn
     conditions: m.conditions.map((c) => (c.sinceYear ? `${c.name} (since ${c.sinceYear})` : c.name)),
     medicines: meds.current.map((x) => ({
       name: x.name,
-      strength: x.strength,
+      strength: x.strength ?? strengthFrom(x.rawText),
       pattern: x.dosePattern,
-      since: x.startDate,
+      since: docDate(x.startDate),
     })),
     abnormalLabs: details.flatMap((d) =>
       d.tests
         .filter((t) => t.flag === 'high' || t.flag === 'low' || t.flag === 'abnormal')
         .map((t) => ({
-          date: d.recordDate ?? '',
-          test: t.testName?.en ?? t.rawName,
+          date: docDate(d.recordDate),
+          test: t.rawName,
           value: t.valueNum !== null ? `${t.valueNum}${t.unitRaw ? ` ${t.unitRaw}` : ''}` : (t.valueText ?? ''),
-          range: t.refText ?? (t.refLow !== null || t.refHigh !== null ? `${t.refLow ?? ''}–${t.refHigh ?? ''}` : null),
+          range: rangeText(t),
           flag: t.flag,
         })),
     ),
     visits: details
       .filter((d) => d.type === 'prescription')
       .map((d) => ({
-        date: d.recordDate ?? '',
+        date: docDate(d.recordDate),
         doctor: d.doctor?.name ?? null,
         specialty: d.doctor?.specialty ?? null,
         diagnosis: d.details.diagnoses.join(', ') || null,

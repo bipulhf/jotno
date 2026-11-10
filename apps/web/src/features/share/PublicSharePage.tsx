@@ -2,6 +2,7 @@ import { formatDate, formatTime } from '@jotno/shared/format'
 import type { PublicShareDto, PublicShareRecord } from '@jotno/shared/types/sharing'
 import { Link } from '@tanstack/react-router'
 import { Clock, Link2Off, Printer } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Button } from '~/components/ui/Button'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
 import { Markdown } from '~/components/ui/Markdown'
@@ -42,8 +43,24 @@ export function ShareExpired() {
   )
 }
 
+/**
+ * Pages load after the text (window load): a doctor on mobile data reads the summary first, and the
+ * scans never hold up the first screen.
+ */
+function useAfterLoad(): boolean {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (document.readyState === 'complete') return setReady(true)
+    const on = () => setReady(true)
+    window.addEventListener('load', on, { once: true })
+    return () => window.removeEventListener('load', on)
+  }, [])
+  return ready
+}
+
 function RecordBlock({ r, token }: { r: PublicShareRecord; token: string }) {
   const { t, locale } = useI18n()
+  const ready = useAfterLoad()
   const Icon = RECORD_ICON[(r.type in RECORD_ICON ? r.type : 'other') as RecordKind]
   return (
     <article className="space-y-3 rounded-card border border-line bg-surface p-4 break-inside-avoid-page print:border-ink-3">
@@ -55,7 +72,12 @@ function RecordBlock({ r, token }: { r: PublicShareRecord; token: string }) {
             {r.title ? ` · ${r.title}` : ''}
           </h3>
           <p className="text-sm text-ink-2">
-            {[r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate'), r.doctor, r.facility]
+            {[
+              r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate'),
+              // the title already names the doctor on most prescriptions
+              r.doctor && !r.title.includes(r.doctor.split(',')[0] ?? '') ? r.doctor : null,
+              r.facility && !r.title.includes(r.facility) ? r.facility : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -78,12 +100,22 @@ function RecordBlock({ r, token }: { r: PublicShareRecord; token: string }) {
           rel="noreferrer"
           className="block overflow-hidden rounded-input border border-line bg-sunken"
         >
-          <img
-            src={`/api/v1/public/shares/${token}/files/${f.id}`}
-            alt={t('share.public.page', { n: i + 1, title: t(`recordType.${r.type}`) })}
-            loading="lazy"
-            className="mx-auto max-h-[80vh] w-auto max-w-full print:max-h-none"
-          />
+          {ready ? (
+            <img
+              src={`/api/v1/public/shares/${token}/files/${f.id}`}
+              alt={t('share.public.page', { n: i + 1, title: t(`recordType.${r.type}`) })}
+              loading="lazy"
+              width={f.width ?? undefined}
+              height={f.height ?? undefined}
+              className="mx-auto h-auto max-h-[80vh] w-auto max-w-full print:max-h-none"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="block w-full"
+              style={{ aspectRatio: f.width && f.height ? `${f.width} / ${f.height}` : '3 / 4' }}
+            />
+          )}
         </a>
       ))}
     </article>

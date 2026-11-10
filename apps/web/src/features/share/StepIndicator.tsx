@@ -25,7 +25,11 @@ export function StepIndicator({ step, labels }: { step: number; labels: string[]
             >
               {done ? <Check size={16} strokeWidth={3} aria-hidden /> : t('share.stepNo', { n })}
             </span>
-            <span className={cn('truncate text-sm', current ? 'font-semibold text-ink' : 'text-ink-2')}>{label}</span>
+            <span
+              className={cn('truncate text-sm', current ? 'font-semibold text-ink' : 'text-ink-2 max-[399px]:sr-only')}
+            >
+              {label}
+            </span>
           </li>
         )
       })}

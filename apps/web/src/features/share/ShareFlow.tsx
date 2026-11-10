@@ -218,7 +218,12 @@ export function ShareFlow({
               <legend className="font-medium">{t('share.expiry')}</legend>
               <div className="grid grid-cols-3 gap-2">
                 {EXPIRIES.map((x) => (
-                  <ChoiceChip key={x} selected={expiry === x} className="justify-center" onClick={() => setExpiry(x)}>
+                  <ChoiceChip
+                    key={x}
+                    selected={expiry === x}
+                    className="justify-center px-2 whitespace-nowrap"
+                    onClick={() => setExpiry(x)}
+                  >
                     {t(`share.expiries.${x}`)}
                   </ChoiceChip>
                 ))}

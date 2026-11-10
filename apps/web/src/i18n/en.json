@@ -1228,11 +1228,11 @@
     "done": "Done",
     "listTitle": "Links shared with doctors",
     "listHint": "Links where {name}'s records were shared.",
-    "listLink": "Links shared with doctors · {n} active",
+    "listLink": "Links shared with doctors",
     "listEmpty": "No links shared yet",
     "listEmptyBody": "Before a doctor visit, send the records in one link — no papers to carry.",
     "records": "{n, plural, one {# record} other {# records}}",
-    "madeBy": "{name} · {date}",
+    "madeBy": "Created by {name} · {date}",
     "someone": "A family member",
     "status": {
       "active": "Active",
@@ -1242,7 +1242,7 @@
     "until": "Until {time}",
     "expiredOn": "Expired {time}",
     "revokedOn": "Turned off {time}",
-    "views": "{n, plural, one {Opened once} other {Opened # times}}",
+    "views": "{n, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}",
     "lastViewed": "last opened {time}",
     "revoke": "Turn off link",
     "revokeTitle": "Turn off this link?",
@@ -1251,7 +1251,7 @@
     "public": {
       "title": "{name}'s health records",
       "sharedBy": "Shared by {name}",
-      "expires": "open until {time}",
+      "expires": "Open until {time}",
       "print": "Print",
       "summary": "Summary",
       "summaryNote": "AI summary of the records — check it against the original records below.",
@@ -1261,7 +1261,8 @@
       "disclaimer": "The family keeps these records in the Jotno app. Jotno does not give medical advice.",
       "expiredTitle": "This link has expired",
       "expiredBody": "The link no longer works. Ask the person who sent it for a new one."
-    }
+    },
+    "activeCount": "{n, plural, one {# link active} other {# links active}}"
   },
   "emergency": {
     "title": "Emergency card",
@@ -1273,25 +1274,7 @@
     "showQr": "Show emergency QR",
     "call": "Call {name}",
     "bi": {
-      "app": "Jotno · যত্ন",
-      "title": "Emergency information · জরুরি তথ্য",
-      "age": "Age {n} · বয়স {n}",
-      "sex": {
-        "male": "Male · পুরুষ",
-        "female": "Female · নারী",
-        "other": "Other · অন্যান্য"
-      },
-      "blood": "Blood · রক্ত",
-      "contacts": "Emergency contacts · জরুরি যোগাযোগ",
-      "allergies": "Allergies · অ্যালার্জি",
-      "conditions": "Conditions · দীর্ঘমেয়াদি অসুখ",
-      "medicines": "Current medicines · এখন যে ওষুধ খান",
-      "note": "Note · বিশেষ তথ্য",
-      "none": "Not recorded · দেওয়া নেই",
-      "noneKnown": "None known · জানা নেই",
-      "disclaimer": "Information provided by the family; may not be current · তথ্যগুলো পরিবারের দেওয়া, হালনাগাদ নাও হতে পারে. Updated · সর্বশেষ বদল {date}",
-      "goneTitle": "This card is no longer available · এই কার্ড আর খোলা নেই",
-      "goneBody": "The family turned this QR off or changed it. · পরিবার QR বন্ধ করেছে বা বদলে দিয়েছে।"
+      "app": "Jotno · যত্ন"
     },
     "edit": {
       "open": "Edit card",
@@ -1322,13 +1305,13 @@
       "title": "Emergency QR",
       "label": "QR code for {name}'s emergency information",
       "brightness": "Turn up your screen brightness when someone scans it",
-      "wallpaper": "Download phone wallpaper",
+      "wallpaper": "Download wallpaper",
       "wallet": "Download wallet card",
       "rotate": "Change QR",
       "rotateTitle": "Make a new QR?",
       "rotateBody": "The old QR will stop working — download any printed card or wallpaper again.",
       "turnOn": "Turn on emergency QR",
-      "turnOff": "Turn off public QR",
+      "turnOff": "Turn off emergency QR",
       "offConfirmTitle": "Turn off the emergency QR?",
       "offConfirmBody": "Scanning the QR will show nothing. Turning it on later brings the same QR back.",
       "offTitle": "Emergency QR is off",
@@ -1338,7 +1321,8 @@
         "on": "Emergency QR turned on",
         "off": "Emergency QR turned off",
         "rotate": "New QR made"
-      }
+      },
+      "rotateHint": "QR codes printed before stop working."
     },
     "img": {
       "title": "Emergency · জরুরি",
@@ -1347,6 +1331,54 @@
       "none": "none · নেই",
       "scan": "Scan for emergency info · জরুরি তথ্যের জন্য স্ক্যান করুন",
       "call": "Call · ফোন"
+    },
+    "card": {
+      "bn": {
+        "title": "জরুরি তথ্য",
+        "blood": "রক্ত",
+        "contacts": "জরুরি যোগাযোগ",
+        "allergies": "অ্যালার্জি",
+        "conditions": "দীর্ঘমেয়াদি অসুখ",
+        "medicines": "এখন যে ওষুধ খান",
+        "note": "বিশেষ তথ্য",
+        "none": "দেওয়া নেই",
+        "noneKnown": "জানা নেই",
+        "disclaimer": "তথ্য পরিবারের দেওয়া; এখনকার অবস্থা না-ও হতে পারে।",
+        "updated": "শেষ হালনাগাদ: {date}",
+        "age": "{n} বছর",
+        "male": "পুরুষ",
+        "female": "নারী",
+        "other": "অন্যান্য",
+        "mild": "হালকা",
+        "moderate": "মাঝারি",
+        "severe": "গুরুতর",
+        "goneTitle": "এই কার্ড আর খোলা নেই",
+        "goneBody": "পরিবার QR বন্ধ করেছে বা বদলে দিয়েছে।",
+        "call999": "জরুরি প্রয়োজনে ৯৯৯-এ কল করুন"
+      },
+      "en": {
+        "title": "Emergency information",
+        "blood": "Blood",
+        "contacts": "Emergency contacts",
+        "allergies": "Allergies",
+        "conditions": "Conditions",
+        "medicines": "Current medicines",
+        "note": "Note",
+        "none": "Not recorded",
+        "noneKnown": "None known",
+        "disclaimer": "Information provided by the family; may not be current.",
+        "updated": "Updated {date}",
+        "age": "{n} y",
+        "male": "Male",
+        "female": "Female",
+        "other": "Other",
+        "mild": "Mild",
+        "moderate": "Moderate",
+        "severe": "Severe",
+        "goneTitle": "This card is no longer available",
+        "goneBody": "The family turned this QR off or changed it.",
+        "call999": "Call 999 in an emergency"
+      }
     }
   },
   "lock": {

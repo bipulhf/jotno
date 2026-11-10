@@ -34,7 +34,7 @@ export type PublicShareRecord = {
   doctor: string | null
   /** Short structured lines (medicines, lab results, diagnosis) — no AI text. */
   lines: string[]
-  files: { id: string; mime: string; pageCount: number | null }[]
+  files: { id: string; mime: string; width: number | null; height: number | null }[]
 }
 
 export type PublicShareDto =

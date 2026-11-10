@@ -63,6 +63,8 @@ function RootDocument() {
   useEffect(() => watchSystemTheme(), [])
   // biome-ignore lint/correctness/useExhaustiveDependencies: register once with the first locale's labels
   useEffect(() => {
+    // the shared doctor page and the emergency card are for strangers: no service worker, no app download
+    if (/^\/(s|e)\//.test(window.location.pathname)) return
     registerServiceWorker({ update: t('state.updateAvailable'), refresh: t('action.refresh') })
   }, [])
   return (

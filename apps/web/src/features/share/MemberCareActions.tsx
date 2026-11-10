@@ -64,7 +64,10 @@ export function MemberCareActions({ memberId, canShare }: { memberId: string; ca
           className="press flex min-h-12 items-center gap-3 rounded-card border border-line bg-surface px-4 hover:bg-sunken"
         >
           <Link2 size={20} aria-hidden className="text-ink-2" />
-          <span className="flex-1">{t('share.listLink', { n: active })}</span>
+          <span className="min-w-0 flex-1 py-2">
+            <span className="block">{t('share.listLink')}</span>
+            <span className="block text-sm text-ink-2">{t('share.activeCount', { n: active })}</span>
+          </span>
           <ChevronRight size={20} aria-hidden className="text-ink-3" />
         </Link>
       ) : null}

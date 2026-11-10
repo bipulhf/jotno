@@ -256,6 +256,120 @@ export const SHOTS: Shot[] = [
   { name: 'add-vaccine', path: (s) => `/app/add/vaccine?member=${s.members.ayaan.memberId}`, scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   { name: 'record-edit', path: (s) => `/app/records/${s.records.nusratRx}/edit`, scenario: 'family_with_records', loginAs: '01711000001', widths: [360], fullPage: true },
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
+  // ── phase 7 ──
+  { name: 'member', state: 'care', path: (s) => `/app/family/${s.members.abbu.memberId}`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
+  { name: 'share', state: 'records', path: (s) => `/app/share?member=${s.members.abbu.memberId}`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768, 1366] },
+  {
+    name: 'share',
+    state: 'summary',
+    path: (s) => `/app/share?member=${s.members.abbu.memberId}`,
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /পরের ধাপ|Next/ }).click()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'share',
+    state: 'link',
+    path: (s) => `/app/share?member=${s.members.abbu.memberId}`,
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    reseed: true,
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /পরের ধাপ|Next/ }).click()
+      await p.getByRole('button', { name: /লিংক তৈরি করুন|Create link/ }).click()
+      await p.getByTestId('qr').locator('svg').waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
+  { name: 'shares', path: (s) => `/app/family/${s.members.abbu.memberId}/shares`, scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360, 768] },
+  { name: 'share-public', path: (s) => `/s/${s.shareToken}`, scenario: 'with_sharing', fullPage: true, widths: [320, 360, 768, 1366] },
+  { name: 'share-public', state: 'expired', path: '/s/thisLinkDoesNotExist00', scenario: 'with_sharing', widths: [360] },
+  { name: 'emergency', path: (s) => `/app/family/${s.members.abbu.memberId}/emergency`, scenario: 'with_sharing', loginAs: '01711000001', fullPage: true, widths: [320, 360, 768] },
+  {
+    name: 'emergency',
+    state: 'edit',
+    path: (s) => `/app/family/${s.members.abbu.memberId}/emergency`,
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /কার্ড বদলান|Edit card/ }).click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(400)
+    },
+  },
+  {
+    name: 'emergency',
+    state: 'qr',
+    path: (s) => `/app/family/${s.members.abbu.memberId}/emergency/qr`,
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360, 768],
+    prepare: async (p) => {
+      await p.getByTestId('qr').locator('svg').waitFor()
+    },
+  },
+  { name: 'emergency', state: 'qr-off', path: (s) => `/app/family/${s.members.ammu.memberId}/emergency/qr`, scenario: 'with_sharing', loginAs: '01711000001', widths: [360] },
+  { name: 'emergency-public', path: (s) => `/e/${s.emergencyToken}`, scenario: 'with_sharing', fullPage: true, widths: [320, 360, 768] },
+  { name: 'emergency-public', state: 'gone', path: '/e/thisCardDoesNotExist0', scenario: 'with_sharing', widths: [360] },
+  { name: 'settings', state: 'lock', path: '/app/settings/lock', scenario: 'with_sharing', loginAs: '01711000001', widths: [320, 360] },
+  {
+    name: 'settings',
+    state: 'lock-on',
+    path: '/app/settings/lock',
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /অ্যাপ লক চালু করুন|Turn on app lock/ }).click()
+      await p.getByRole('status').first().waitFor()
+      await p.keyboard.type('2580')
+      await p.waitForTimeout(300)
+      await p.keyboard.type('2580')
+      await p.getByRole('button', { name: /PIN বদলান|Change PIN/ }).waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'settings',
+    state: 'lock-pin',
+    path: '/app/settings/lock',
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /অ্যাপ লক চালু করুন|Turn on app lock/ }).click()
+      await p.waitForTimeout(300)
+    },
+  },
+  {
+    name: 'lock',
+    path: '/app/settings/lock',
+    scenario: 'with_sharing',
+    loginAs: '01711000001',
+    widths: [320, 360, 768],
+    prepare: async (p) => {
+      await p.evaluate(() => {
+        try {
+          localStorage.removeItem('jt_lock')
+        } catch {}
+      })
+      await p.getByRole('button', { name: /অ্যাপ লক চালু করুন|Turn on app lock/ }).click()
+      await p.getByRole('status').first().waitFor()
+      await p.keyboard.type('2580')
+      await p.waitForTimeout(300)
+      await p.keyboard.type('2580')
+      await p.waitForTimeout(800)
+      await p.reload()
+      await p.getByTestId('lock-screen').waitFor()
+      await p.waitForTimeout(300)
+    },
+  },
   // ── phase 6 ──
   { name: 'reminders', path: '/app/reminders', scenario: 'with_reminders', loginAs: '01711000001' },
   {
