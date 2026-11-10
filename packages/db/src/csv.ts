@@ -32,6 +32,78 @@ export function parseCsv(text: string): string[][] {
   return rows
 }
 
+/**
+ * The same parser for text that arrives in pieces (a file stream): quoted fields may span pieces and lines,
+ * and a leading BOM is dropped. Feed pieces with `push`, then call `end` for the last row.
+ */
+export class CsvStream {
+  private row: string[] = []
+  private field = ''
+  private quoted = false
+  private pendingQuote = false
+  private pendingCr = false
+  private started = false
+
+  push(piece: string): string[][] {
+    let text = piece
+    if (!this.started) {
+      text = text.replace(/^\uFEFF/, '')
+      this.started = true
+    }
+    const out: string[][] = []
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i]
+      if (this.pendingCr) {
+        this.pendingCr = false
+        if (ch === '\n') continue
+      }
+      if (this.pendingQuote) {
+        // the previous piece ended on a quote inside a quoted field: escaped quote or end of quoting
+        this.pendingQuote = false
+        if (ch === '"') {
+          this.field += '"'
+          continue
+        }
+        this.quoted = false
+      }
+      if (this.quoted) {
+        if (ch === '"') {
+          if (i + 1 === text.length) this.pendingQuote = true
+          else if (text[i + 1] === '"') {
+            this.field += '"'
+            i++
+          } else this.quoted = false
+        } else this.field += ch
+        continue
+      }
+      if (ch === '"') this.quoted = true
+      else if (ch === ',') {
+        this.row.push(this.field)
+        this.field = ''
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r') {
+          if (i + 1 === text.length) this.pendingCr = true
+          else if (text[i + 1] === '\n') i++
+        }
+        this.row.push(this.field)
+        if (this.row.some((f) => f !== '')) out.push(this.row)
+        this.row = []
+        this.field = ''
+      } else this.field += ch
+    }
+    return out
+  }
+
+  end(): string[][] {
+    if (this.pendingQuote) this.quoted = false
+    this.row.push(this.field)
+    const last = this.row.some((f) => f !== '') ? [this.row] : []
+    this.row = []
+    this.field = ''
+    return last
+  }
+}
+
 export type DrugCsvRow = {
   brandName: string
   genericName: string

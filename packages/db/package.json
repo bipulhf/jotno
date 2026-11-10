@@ -8,7 +8,8 @@
     "generate": "drizzle-kit generate",
     "migrate": "bun run src/migrate.ts",
     "seed:reference": "bun run src/seed-reference.ts",
-    "import:drugs": "bun run src/import-drugs.ts"
+    "import:drugs": "bun run src/import-drugs.ts",
+    "import:drugs:drugx": "bun run src/import-drugx.ts"
   },
   "dependencies": {
     "@jotno/shared": "workspace:*",
