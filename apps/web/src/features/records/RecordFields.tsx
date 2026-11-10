@@ -58,7 +58,7 @@ export function RecordFields({
             value={s.diagnoses}
             onChange={(v) => set('diagnoses', v)}
           />
-          <section className="space-y-3">
+          <section className="space-y-3 @3xl:col-span-2">
             <h2 className="text-md font-semibold">{t('records.medicines')}</h2>
             {s.medicines.map((m, i) => (
               <MedicineEditor
@@ -120,8 +120,11 @@ export function RecordFields({
             value={s.doctorName}
             onChange={(e) => set('doctorName', e.target.value)}
           />
-          <LabRowsEditor value={s.tests} onChange={(v) => set('tests', v)} />
+          <div className="@3xl:col-span-2">
+            <LabRowsEditor value={s.tests} onChange={(v) => set('tests', v)} />
+          </div>
           <TextArea
+            className="@3xl:col-span-2"
             label={t('records.findings')}
             optionalLabel={t('common.optional')}
             value={s.summary}
@@ -136,7 +139,9 @@ export function RecordFields({
             value={s.facilityName}
             onChange={(e) => set('facilityName', e.target.value)}
           />
-          <BillItemsEditor value={s.billItems} onChange={(v) => set('billItems', v)} />
+          <div className="@3xl:col-span-2">
+            <BillItemsEditor value={s.billItems} onChange={(v) => set('billItems', v)} />
+          </div>
           <ChipGroup
             label={t('records.claim')}
             value={s.claimStatus}
@@ -148,6 +153,7 @@ export function RecordFields({
       ) : null}
       {type === 'other' ? (
         <TextArea
+          className="@3xl:col-span-2"
           label={t('records.summary')}
           value={s.summary}
           rows={5}

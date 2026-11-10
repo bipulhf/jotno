@@ -49,7 +49,7 @@ export function DataPage() {
         title={t('data.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <div className="mx-auto max-w-[720px] space-y-6 px-4 py-4">
+      <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
         <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-labelledby="exp-h">
           <h2 id="exp-h" className="font-heading text-md font-semibold">
             {t('data.exportTitle')}

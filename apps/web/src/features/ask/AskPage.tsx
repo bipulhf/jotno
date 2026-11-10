@@ -74,9 +74,7 @@ export function AskPage({ search }: { search: AskSearch }) {
       />
       <div
         className={cn(
-          chat &&
-            isDesktop &&
-            'mx-auto grid max-w-[1440px] grid-cols-[280px_minmax(0,1fr)] gap-8 px-8 xl:grid-cols-[300px_minmax(0,1fr)]',
+          chat && isDesktop && 'grid grid-cols-[280px_minmax(0,1fr)] gap-8 px-8 xl:grid-cols-[300px_minmax(0,1fr)]',
         )}
       >
         {chat && isDesktop ? (
@@ -84,12 +82,7 @@ export function AskPage({ search }: { search: AskSearch }) {
             <ThreadList current={search.thread} onPick={pick} onNew={fresh} className="h-full" />
           </aside>
         ) : null}
-        <div
-          className={cn(
-            'mx-auto w-full space-y-4 px-4 pt-3',
-            chat ? 'max-w-[760px] lg:px-0' : 'max-w-[1600px] md:px-6 lg:px-8',
-          )}
-        >
+        <div className={cn('mx-auto w-full space-y-4 px-4 pt-3', chat ? 'max-w-[900px] lg:px-0' : 'md:px-6 lg:px-8')}>
           {isDesktop ? null : modeSwitch}
           {chat ? <ChatMode threadId={search.thread} /> : <ResultsMode selected={search.selected} />}
         </div>

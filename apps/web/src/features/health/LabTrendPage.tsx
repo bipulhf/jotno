@@ -66,7 +66,7 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
             : void navigate({ to: '/app/family/$memberId', params: { memberId }, search: { tab: 'tests' } })
         }
       />
-      <div className="mx-auto max-w-[960px] space-y-4 px-4 py-4">
+      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
         {q.isPending ? (
           <ChartSkeleton />
         ) : q.isError || !s ? (

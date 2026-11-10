@@ -63,7 +63,7 @@ export function PayPage({ planCode }: { planCode: string }) {
   return (
     <>
       <AppBar title={t('plan.pay.title')} onBack={back} />
-      <div className="mx-auto max-w-[1080px] px-4 py-5 md:px-6 lg:px-8">
+      <div className="w-full px-4 py-5 md:px-6 lg:px-8">
         {q.isPending ? (
           <FormSkeleton fields={2} />
         ) : q.isError || !offer ? (

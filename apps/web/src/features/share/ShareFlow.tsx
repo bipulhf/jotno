@@ -107,7 +107,7 @@ export function ShareFlow({
   return (
     <>
       <AppBar title={t('share.title', { name: member.data?.name ?? '' })} onBack={step === 3 ? undefined : back} />
-      <div className="mx-auto max-w-[720px] space-y-5 px-4 py-4">
+      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:px-8">
         <StepIndicator step={step} labels={[t('share.step.records'), t('share.step.summary'), t('share.step.link')]} />
         {step === 1 ? (
           list.isPending ? (

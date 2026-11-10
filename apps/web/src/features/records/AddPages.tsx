@@ -81,9 +81,9 @@ export function PharmacyPage({ member }: { member: string }) {
   return (
     <>
       <AppBar title={t('add.pharmacy.title')} onBack={back} />
-      <div className="mx-auto max-w-md space-y-6 px-4 py-5">
+      <div className="w-full grid items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8">
         {family.data ? (
-          <div>
+          <div className="lg:col-span-2">
             <p className="mb-1 font-medium">{t('add.forWhom')}</p>
             <MemberStrip
               label={t('add.forWhom')}
@@ -145,7 +145,7 @@ export function PharmacyPage({ member }: { member: string }) {
           quickChips
           max={toLocalDate(new Date())}
         />
-        <fieldset>
+        <fieldset className="lg:col-span-2">
           <legend className="mb-2 font-medium">{t('records.pharmacy.reason')}</legend>
           <div className="flex flex-wrap gap-2">
             {PHARMACY_REASONS.map((r) => (
@@ -168,7 +168,7 @@ export function PharmacyPage({ member }: { member: string }) {
           ) : null}
         </fieldset>
         <StickyActionsSpacer />
-        <StickyActions>
+        <StickyActions className="md:max-w-sm lg:col-span-2">
           <Button block loading={busy} loadingLabel={t('action.saving')} onClick={save}>
             {t('records.pharmacy.save')}
           </Button>
@@ -256,9 +256,9 @@ export function VaccinePage({ member }: { member: string }) {
   return (
     <>
       <AppBar title={t('add.vaccine.title')} onBack={back} />
-      <div className="mx-auto max-w-md space-y-6 px-4 py-5">
+      <div className="w-full grid items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8">
         {family.data ? (
-          <div>
+          <div className="lg:col-span-2">
             <p className="mb-1 font-medium">{t('add.forWhom')}</p>
             <MemberStrip
               label={t('add.forWhom')}
@@ -306,7 +306,7 @@ export function VaccinePage({ member }: { member: string }) {
           onChange={setNext}
         />
         <StickyActionsSpacer />
-        <StickyActions>
+        <StickyActions className="md:max-w-sm lg:col-span-2">
           <Button block loading={busy} loadingLabel={t('action.saving')} onClick={save}>
             {t('records.saveRecord')}
           </Button>

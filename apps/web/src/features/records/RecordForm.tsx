@@ -152,52 +152,56 @@ export function RecordForm({
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 py-5">
-      {lockMember ? null : (
-        <div>
-          <p className="mb-1 font-medium">{t('add.forWhom')}</p>
-          <MemberStrip
-            label={t('add.forWhom')}
-            allowEveryone={false}
-            members={family.members.map((m) => ({
-              id: m.id,
-              name: m.name,
-              colorIndex: m.colorIndex,
-              photoUrl: m.photoUrl,
-            }))}
-            value={s.memberId}
-            onChange={(id) => id && set('memberId', id)}
-          />
-        </div>
-      )}
-      <DateField
-        label={t('records.date')}
-        value={s.recordDate}
-        onChange={(v) => v && set('recordDate', v)}
-        quickChips
-        max={toLocalDate(new Date())}
-      />
-      <RecordFields state={s} set={set} />
-      <TextField
-        label={t('records.title')}
-        optionalLabel={t('common.optional')}
-        hint={t('records.titleHint')}
-        value={s.title}
-        onChange={(e) => set('title', e.target.value)}
-      />
-      <TextArea
-        label={t('records.notes')}
-        optionalLabel={t('common.optional')}
-        value={s.notes}
-        onChange={(e) => set('notes', e.target.value)}
-      />
-      {error ? (
-        <p role="alert" className="font-medium text-high">
-          {error}
-        </p>
-      ) : null}
+    // two columns once the form has room (container query, so it also works inside narrower panes)
+    <div className="@container w-full px-4 py-5 md:px-6 lg:px-8">
+      <div className="grid gap-6 @3xl:grid-cols-2 @3xl:gap-x-8">
+        {lockMember ? null : (
+          <div className="@3xl:col-span-2">
+            <p className="mb-1 font-medium">{t('add.forWhom')}</p>
+            <MemberStrip
+              label={t('add.forWhom')}
+              allowEveryone={false}
+              members={family.members.map((m) => ({
+                id: m.id,
+                name: m.name,
+                colorIndex: m.colorIndex,
+                photoUrl: m.photoUrl,
+              }))}
+              value={s.memberId}
+              onChange={(id) => id && set('memberId', id)}
+            />
+          </div>
+        )}
+        <DateField
+          label={t('records.date')}
+          value={s.recordDate}
+          onChange={(v) => v && set('recordDate', v)}
+          quickChips
+          max={toLocalDate(new Date())}
+        />
+        <RecordFields state={s} set={set} />
+        <TextField
+          label={t('records.title')}
+          optionalLabel={t('common.optional')}
+          hint={t('records.titleHint')}
+          value={s.title}
+          onChange={(e) => set('title', e.target.value)}
+        />
+        <TextArea
+          className="@3xl:col-span-2"
+          label={t('records.notes')}
+          optionalLabel={t('common.optional')}
+          value={s.notes}
+          onChange={(e) => set('notes', e.target.value)}
+        />
+        {error ? (
+          <p role="alert" className="font-medium text-high @3xl:col-span-2">
+            {error}
+          </p>
+        ) : null}
+      </div>
       <StickyActionsSpacer />
-      <StickyActions>
+      <StickyActions className="md:max-w-sm">
         <Button block loading={busy} loadingLabel={t('action.saving')} onClick={submit}>
           {submitLabel}
         </Button>

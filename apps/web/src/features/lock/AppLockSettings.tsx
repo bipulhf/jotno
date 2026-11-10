@@ -128,7 +128,7 @@ export function AppLockSettings() {
   return (
     <>
       <AppBar title={t('lock.setup.title')} onBack={back} />
-      <div className="mx-auto max-w-[720px] space-y-6 px-4 py-4">
+      <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
         <p className="text-ink-2">{t('lock.setup.about')}</p>
         {config === undefined ? null : !config ? (
           <Button block onClick={() => setStep('new')}>

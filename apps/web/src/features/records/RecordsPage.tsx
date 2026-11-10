@@ -87,8 +87,8 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
           className={cn(
             'mx-auto px-4 py-3',
             twoPane
-              ? 'grid max-w-[1600px] grid-cols-[minmax(0,480px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]'
-              : 'max-w-[1400px] md:px-6',
+              ? 'grid grid-cols-[minmax(0,480px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]'
+              : 'md:px-6 lg:px-8',
           )}
         >
           <div className="min-w-0 space-y-4">

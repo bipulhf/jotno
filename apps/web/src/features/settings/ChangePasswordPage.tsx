@@ -49,7 +49,11 @@ export function ChangePasswordPage() {
   return (
     <>
       <AppBar title={t('settings.password')} onBack={() => void navigate({ to: '/app/settings' })} />
-      <form onSubmit={onSubmit} noValidate className="mx-auto max-w-md space-y-5 px-4 py-5">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="w-full grid items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8"
+      >
         <PasswordField
           label={t('auth.setPassword.current')}
           autoComplete="current-password"
@@ -71,12 +75,12 @@ export function ChangePasswordPage() {
         />
         <Checkbox label={t('settings.signOutOthers')} {...form.register('signOutOthers')} />
         {formError ? (
-          <p role="alert" className="font-medium text-high">
+          <p role="alert" className="font-medium text-high lg:col-span-2">
             {formError}
           </p>
         ) : null}
         <StickyActionsSpacer />
-        <StickyActions>
+        <StickyActions className="md:max-w-sm lg:col-span-2">
           <Button type="submit" block loading={form.formState.isSubmitting} loadingLabel={t('action.saving')}>
             {t('settings.changePassword')}
           </Button>

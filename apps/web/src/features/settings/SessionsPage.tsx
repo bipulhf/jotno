@@ -31,7 +31,7 @@ export function SessionsPage() {
   return (
     <>
       <AppBar title={t('settings.sessions')} onBack={() => void navigate({ to: '/app/settings' })} />
-      <div className="mx-auto max-w-[720px] space-y-4 px-4 py-5">
+      <div className="w-full space-y-4 px-4 py-5 md:px-6 lg:px-8">
         {sessions.isPending ? (
           <RowsSkeleton rows={2} trailing />
         ) : sessions.isError ? (

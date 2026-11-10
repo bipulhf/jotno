@@ -62,8 +62,11 @@ function ShellInner() {
   }, [])
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const hideNav =
-    /\/(review\/[^/]+|capture|lock|onboarding|share|emergency\/qr|add\/)/.test(pathname) ||
+  // immersive screens (camera, lock, onboarding, the QR) have no navigation at all
+  const hideNav = /\/(capture|lock|onboarding|emergency\/qr)/.test(pathname)
+  // form screens keep the rail/sidebar on tablet and desktop; only the phone's bottom bar steps aside
+  const formScreen =
+    /\/(review\/[^/]+|share|add\/)/.test(pathname) ||
     /\/app\/(family\/[^/]+\/edit|settings\/password|settings\/plan\/pay|records\/[^/]+\/edit)$/.test(pathname)
   usePrefsSync()
   // offline: every emergency card on each start, and send whatever waited for internet (01 §11)
@@ -85,13 +88,14 @@ function ShellInner() {
     <AddSheetContext.Provider value={{ open: () => setAddOpen(true) }}>
       <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[80px] lg:pl-64'}>
         <OfflineBanner />
-        <main id="main" className={hideNav ? '' : 'pb-nav md:pb-8'}>
+        <main id="main" className={hideNav ? '' : formScreen ? 'md:pb-8' : 'pb-nav md:pb-8'}>
           <Outlet />
         </main>
       </div>
       <AppNav
         onAdd={() => setAddOpen(true)}
-        hidden={hideNav || keyboard > 0}
+        hidden={hideNav}
+        phoneHidden={formScreen || keyboard > 0}
         reviewCount={(inbox.data?.counts.ready ?? 0) + (inbox.data?.counts.failed ?? 0)}
       />
       {addMounted ? (
@@ -99,7 +103,7 @@ function ShellInner() {
           <AddSheet open={addOpen} onOpenChange={setAddOpen} family={family.data} myMemberId={me.data?.memberId} />
         </Suspense>
       ) : null}
-      {hideNav ? null : <UploadPill />}
+      {hideNav || formScreen ? null : <UploadPill />}
     </AddSheetContext.Provider>
   )
 }

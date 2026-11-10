@@ -49,7 +49,7 @@ export function SharesPage({ memberId }: { memberId: string }) {
             : void navigate({ to: '/app/family/$memberId', params: { memberId } })
         }
       />
-      <div className="mx-auto max-w-[960px] space-y-4 px-4 py-4">
+      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
         {member.data ? <p className="text-ink-2">{t('share.listHint', { name: member.data.name })}</p> : null}
         {q.isPending ? (
           <RowsSkeleton rows={3} trailing />

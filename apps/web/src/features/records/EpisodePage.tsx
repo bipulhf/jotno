@@ -59,7 +59,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
           ) : null
         }
       />
-      <div className="mx-auto max-w-[960px] space-y-5 px-4 py-4">
+      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:px-8">
         {ep.isPending ? (
           <RecordListSkeleton rows={3} />
         ) : ep.isError || !e ? (

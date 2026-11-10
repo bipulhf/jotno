@@ -24,10 +24,18 @@ function Badge({ count, label }: { count: number; label: string }) {
   )
 }
 
-export type AppNavProps = { onAdd: () => void; reviewCount?: number; hidden?: boolean; sidebarExtra?: React.ReactNode }
+export type AppNavProps = {
+  onAdd: () => void
+  reviewCount?: number
+  /** No navigation at all (immersive screens). */
+  hidden?: boolean
+  /** Only the phone's bottom bar steps aside (forms, the on-screen keyboard). */
+  phoneHidden?: boolean
+  sidebarExtra?: React.ReactNode
+}
 
 /** Bottom nav (< 768 px), navigation rail (768–1023 px), sidebar (≥ 1024 px). */
-export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }: AppNavProps) {
+export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = false, sidebarExtra }: AppNavProps) {
   const t = useT()
   const isActive = useIsActive()
   const [home, records, ask, family] = NAV_ITEMS as [NavItem, NavItem, NavItem, NavItem]
@@ -107,7 +115,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
         aria-label={t('nav.main')}
         className={cn(
           'fixed inset-x-0 bottom-0 z-40 rounded-t-[24px] border-t border-line/70 bg-surface/90 pb-[env(safe-area-inset-bottom)] shadow-float backdrop-blur-md md:hidden',
-          hidden && 'hidden',
+          (hidden || phoneHidden) && 'hidden',
         )}
       >
         <div className="mx-auto flex h-16 max-w-xl items-stretch">
