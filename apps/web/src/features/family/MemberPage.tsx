@@ -3,7 +3,7 @@ import { formatBdPhone } from '@jotno/shared/phone'
 import type { AddMemberResult, MemberDto } from '@jotno/shared/types/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { KeyRound, Pencil, ShieldCheck, ShieldMinus, UserPlus } from 'lucide-react'
+import { KeyRound, Pencil, ShieldCheck, ShieldMinus, UserMinus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { AppBar } from '~/components/ui/AppBar'
@@ -77,6 +77,7 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
   const me = useMe()
   const member = useMember(memberId)
   const [confirm, setConfirm] = useState<null | 'reset' | 'promote' | 'demote'>(null)
+  const [remove, setRemove] = useState(false)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [upgradePhone, setUpgradePhone] = useState('')
   const [upgradeError, setUpgradeError] = useState<string | undefined>()
@@ -126,6 +127,16 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
       label: t('family.removeAdmin'),
       icon: <ShieldMinus size={20} aria-hidden />,
       onSelect: () => setConfirm('demote'),
+    })
+
+  // remove (01 §3.8): admins remove members; only the owner removes another admin; never the owner or yourself
+  if (m && isAdmin && !isSelf && m.role !== 'owner' && (m.role !== 'admin' || role === 'owner'))
+    items.push({
+      key: 'remove',
+      label: t('lifecycle.remove'),
+      icon: <UserMinus size={20} aria-hidden />,
+      destructive: true,
+      onSelect: () => setRemove(true),
     })
 
   const age = m ? memberAge(m) : null
@@ -239,6 +250,33 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
           }
         }}
       />
+
+      {m ? (
+        <ConfirmSheet
+          open={remove}
+          onOpenChange={setRemove}
+          title={t('lifecycle.removeTitle', { name: m.name })}
+          body={
+            m.hasLogin
+              ? t('lifecycle.removeLoginBody', { name: m.name })
+              : t('lifecycle.removeProfileBody', { name: m.name })
+          }
+          confirmLabel={t('lifecycle.remove')}
+          destructive
+          {...(m.hasLogin ? {} : { typedWord: m.name })}
+          onConfirm={async () => {
+            try {
+              await api.post(`/members/${memberId}/remove`, m.hasLogin ? {} : { confirm: m.name })
+              toast.success(t('lifecycle.removed', { name: m.name }))
+              setRemove(false)
+              await qc.invalidateQueries()
+              await navigate({ to: '/app/family', replace: true })
+            } catch (e) {
+              toast.error(errorMessage(e, t))
+            }
+          }}
+        />
+      ) : null}
 
       <Sheet
         open={upgradeOpen}

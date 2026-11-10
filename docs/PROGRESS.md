@@ -63,8 +63,8 @@ Phase 8 — Plans, payments, admin panel, data lifecycle — in progress. Slices
 - [x] API: plan & usage, payment requests (TrxID rules), expiry warnings 7d/1d + downgrade after grace (job), push on approve/reject/expiry
 - [x] API: leave family, remove member (login → own family; profile-only → delete), delete family, delete account, export ZIP (self/family, index.html, 24 h link)
 - [x] API: platform admin — dashboard, families (plan, password reset, disable), payments queue, plans & settings, drugs (CRUD, merge, verify, CSV preview/commit), lab tests + unmapped names, vaccine schedule, AI usage & prices, jobs retry; static test: admin never touches record tables
-- [ ] web: Settings → Plan (meters, upgrade with bKash steps, TrxID, pending, history), Settings → Data (export, delete account), family lifecycle (leave, remove, transfer, delete family)
-- [ ] web: `/admin` (desktop-first, cards < 768 px)
+- [x] web: Settings → Plan (meters, upgrade with bKash steps, TrxID, pending, history), Settings → Data (export, delete account), family lifecycle (leave, remove, transfer, delete family)
+- [x] web: `/admin` (desktop-first, cards < 768 px)
 - [ ] tests: API + matrix, e2e 801–808, ux-shots, gates
 
 ## Phase log

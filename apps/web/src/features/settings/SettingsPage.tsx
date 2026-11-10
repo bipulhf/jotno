@@ -3,6 +3,9 @@ import { formatBdPhone } from '@jotno/shared/phone'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
+  Crown,
+  DoorOpen,
+  FileArchive,
   FileText,
   KeyRound,
   LockKeyhole,
@@ -30,6 +33,7 @@ import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { isLockEnabled } from '~/lib/app-lock'
+import { cn } from '~/lib/cn'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useUsage } from '~/lib/record-queries'
@@ -143,6 +147,9 @@ export function SettingsPage() {
             ) : (
               <Skeleton className="h-16" />
             )}
+            <Link to="/app/settings/plan" className={cn(listRowClass, '-mx-4 -mb-4 border-t border-line')}>
+              <ListRowInner icon={<Crown size={22} aria-hidden />} label={t('plan.title')} />
+            </Link>
           </div>
         </section>
 
@@ -176,6 +183,18 @@ export function SettingsPage() {
           )}
           <Link to="/app/family" className={listRowClass}>
             <ListRowInner icon={<Users size={22} aria-hidden />} label={t('settings.membersRoles')} />
+          </Link>
+          <Link to="/app/settings/family" className={listRowClass}>
+            <ListRowInner
+              icon={<DoorOpen size={22} aria-hidden />}
+              label={me.data?.role === 'owner' ? t('lifecycle.ownerRow') : t('lifecycle.leaveTitle')}
+            />
+          </Link>
+        </ListGroup>
+
+        <ListGroup title={t('data.title')}>
+          <Link to="/app/settings/data" className={listRowClass}>
+            <ListRowInner icon={<FileArchive size={22} aria-hidden />} label={t('data.rowLabel')} />
           </Link>
         </ListGroup>
 
@@ -223,6 +242,14 @@ export function SettingsPage() {
             </div>
           </div>
         </section>
+
+        {user?.isPlatformAdmin ? (
+          <ListGroup title={t('admin.title')}>
+            <Link to="/admin" className={listRowClass}>
+              <ListRowInner icon={<Shield size={22} aria-hidden />} label={t('admin.open')} />
+            </Link>
+          </ListGroup>
+        ) : null}
 
         <ListGroup title={t('settings.about')}>
           <Link to="/privacy" className={listRowClass}>

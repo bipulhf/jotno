@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as ForgotRouteImport } from './routes/forgot'
 import { Route as LoginRouteImport } from './routes/login'
@@ -19,6 +20,14 @@ import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAiUsageRouteImport } from './routes/admin/ai-usage'
+import { Route as AdminDrugsRouteImport } from './routes/admin/drugs'
+import { Route as AdminJobsRouteImport } from './routes/admin/jobs'
+import { Route as AdminLabTestsRouteImport } from './routes/admin/lab-tests'
+import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
+import { Route as AdminPlansRouteImport } from './routes/admin/plans'
+import { Route as AdminVaccinesRouteImport } from './routes/admin/vaccines'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppAskRouteImport } from './routes/app/ask'
 import { Route as AppCaptureRouteImport } from './routes/app/capture'
@@ -31,6 +40,8 @@ import { Route as AppSpendingRouteImport } from './routes/app/spending'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as ETokenRouteImport } from './routes/e.$token'
 import { Route as STokenRouteImport } from './routes/s.$token'
+import { Route as AdminFamiliesIndexRouteImport } from './routes/admin/families.index'
+import { Route as AdminFamiliesFamilyIdRouteImport } from './routes/admin/families.$familyId'
 import { Route as AppAddManualRouteImport } from './routes/app/add/manual'
 import { Route as AppAddPharmacyRouteImport } from './routes/app/add/pharmacy'
 import { Route as AppAddVaccineRouteImport } from './routes/app/add/vaccine'
@@ -40,6 +51,8 @@ import { Route as AppRecordsIndexRouteImport } from './routes/app/records/index'
 import { Route as AppReviewIndexRouteImport } from './routes/app/review.index'
 import { Route as AppReviewRecordIdRouteImport } from './routes/app/review.$recordId'
 import { Route as AppSettingsIndexRouteImport } from './routes/app/settings/index'
+import { Route as AppSettingsDataRouteImport } from './routes/app/settings/data'
+import { Route as AppSettingsFamilyRouteImport } from './routes/app/settings/family'
 import { Route as AppSettingsLockRouteImport } from './routes/app/settings/lock'
 import { Route as AppSettingsPasswordRouteImport } from './routes/app/settings/password'
 import { Route as AppSettingsSessionsRouteImport } from './routes/app/settings/sessions'
@@ -49,6 +62,8 @@ import { Route as AppFamilyMemberIdSharesRouteImport } from './routes/app/family
 import { Route as AppRecordsRecordIdIndexRouteImport } from './routes/app/records/$recordId.index'
 import { Route as AppRecordsRecordIdEditRouteImport } from './routes/app/records/$recordId.edit'
 import { Route as AppRecordsEpisodesEpisodeIdRouteImport } from './routes/app/records/episodes/$episodeId'
+import { Route as AppSettingsPlanIndexRouteImport } from './routes/app/settings/plan.index'
+import { Route as AppSettingsPlanPayRouteImport } from './routes/app/settings/plan.pay'
 import { Route as AppFamilyMemberIdEmergencyIndexRouteImport } from './routes/app/family/$memberId.emergency.index'
 import { Route as AppFamilyMemberIdEmergencyQrRouteImport } from './routes/app/family/$memberId.emergency.qr'
 import { Route as AppFamilyMemberIdTestsTestKeyRouteImport } from './routes/app/family/$memberId.tests.$testKey'
@@ -56,6 +71,11 @@ import { Route as AppFamilyMemberIdTestsTestKeyRouteImport } from './routes/app/
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRouteRoute = AppRouteRouteImport.update({
@@ -102,6 +122,46 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAiUsageRoute = AdminAiUsageRouteImport.update({
+  id: '/ai-usage',
+  path: '/ai-usage',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminDrugsRoute = AdminDrugsRouteImport.update({
+  id: '/drugs',
+  path: '/drugs',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminJobsRoute = AdminJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLabTestsRoute = AdminLabTestsRouteImport.update({
+  id: '/lab-tests',
+  path: '/lab-tests',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminPlansRoute = AdminPlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminVaccinesRoute = AdminVaccinesRouteImport.update({
+  id: '/vaccines',
+  path: '/vaccines',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
@@ -163,6 +223,16 @@ const STokenRoute = STokenRouteImport.update({
   path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminFamiliesIndexRoute = AdminFamiliesIndexRouteImport.update({
+  id: '/families/',
+  path: '/families/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminFamiliesFamilyIdRoute = AdminFamiliesFamilyIdRouteImport.update({
+  id: '/families/$familyId',
+  path: '/families/$familyId',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AppAddManualRoute = AppAddManualRouteImport.update({
   id: '/add/manual',
   path: '/add/manual',
@@ -206,6 +276,16 @@ const AppReviewRecordIdRoute = AppReviewRecordIdRouteImport.update({
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsDataRoute = AppSettingsDataRouteImport.update({
+  id: '/settings/data',
+  path: '/settings/data',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsFamilyRoute = AppSettingsFamilyRouteImport.update({
+  id: '/settings/family',
+  path: '/settings/family',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSettingsLockRoute = AppSettingsLockRouteImport.update({
@@ -254,6 +334,16 @@ const AppRecordsEpisodesEpisodeIdRoute =
     path: '/records/episodes/$episodeId',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppSettingsPlanIndexRoute = AppSettingsPlanIndexRouteImport.update({
+  id: '/settings/plan/',
+  path: '/settings/plan/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSettingsPlanPayRoute = AppSettingsPlanPayRouteImport.update({
+  id: '/settings/plan/pay',
+  path: '/settings/plan/pay',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppFamilyMemberIdEmergencyIndexRoute =
   AppFamilyMemberIdEmergencyIndexRouteImport.update({
     id: '/$memberId/emergency/',
@@ -275,6 +365,7 @@ const AppFamilyMemberIdTestsTestKeyRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/app': typeof AppRouteRouteWithChildren
   '/forgot': typeof ForgotRoute
   '/login': typeof LoginRoute
@@ -284,6 +375,13 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/admin/ai-usage': typeof AdminAiUsageRoute
+  '/admin/drugs': typeof AdminDrugsRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/lab-tests': typeof AdminLabTestsRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/plans': typeof AdminPlansRoute
+  '/admin/vaccines': typeof AdminVaccinesRoute
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
   '/app/directory': typeof AppDirectoryRoute
@@ -295,15 +393,20 @@ export interface FileRoutesByFullPath {
   '/dev/ui': typeof DevUiRoute
   '/e/$token': typeof ETokenRoute
   '/s/$token': typeof STokenRoute
+  '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
+  '/admin/families/$familyId': typeof AdminFamiliesFamilyIdRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
   '/app/review/$recordId': typeof AppReviewRecordIdRoute
+  '/app/settings/data': typeof AppSettingsDataRoute
+  '/app/settings/family': typeof AppSettingsFamilyRoute
   '/app/settings/lock': typeof AppSettingsLockRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
+  '/admin/families/': typeof AdminFamiliesIndexRoute
   '/app/family/': typeof AppFamilyIndexRoute
   '/app/records/': typeof AppRecordsIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
@@ -312,8 +415,10 @@ export interface FileRoutesByFullPath {
   '/app/family/$memberId/shares': typeof AppFamilyMemberIdSharesRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
+  '/app/settings/plan/pay': typeof AppSettingsPlanPayRoute
   '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId/': typeof AppRecordsRecordIdIndexRoute
+  '/app/settings/plan/': typeof AppSettingsPlanIndexRoute
   '/app/family/$memberId/emergency/qr': typeof AppFamilyMemberIdEmergencyQrRoute
   '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
   '/app/family/$memberId/emergency/': typeof AppFamilyMemberIdEmergencyIndexRoute
@@ -328,6 +433,13 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/admin/ai-usage': typeof AdminAiUsageRoute
+  '/admin/drugs': typeof AdminDrugsRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/lab-tests': typeof AdminLabTestsRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/plans': typeof AdminPlansRoute
+  '/admin/vaccines': typeof AdminVaccinesRoute
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
   '/app/directory': typeof AppDirectoryRoute
@@ -338,15 +450,20 @@ export interface FileRoutesByTo {
   '/dev/ui': typeof DevUiRoute
   '/e/$token': typeof ETokenRoute
   '/s/$token': typeof STokenRoute
+  '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
+  '/admin/families/$familyId': typeof AdminFamiliesFamilyIdRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
   '/app/review/$recordId': typeof AppReviewRecordIdRoute
+  '/app/settings/data': typeof AppSettingsDataRoute
+  '/app/settings/family': typeof AppSettingsFamilyRoute
   '/app/settings/lock': typeof AppSettingsLockRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
+  '/admin/families': typeof AdminFamiliesIndexRoute
   '/app/family': typeof AppFamilyIndexRoute
   '/app/records': typeof AppRecordsIndexRoute
   '/app/review': typeof AppReviewIndexRoute
@@ -355,8 +472,10 @@ export interface FileRoutesByTo {
   '/app/family/$memberId/shares': typeof AppFamilyMemberIdSharesRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
+  '/app/settings/plan/pay': typeof AppSettingsPlanPayRoute
   '/app/family/$memberId': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId': typeof AppRecordsRecordIdIndexRoute
+  '/app/settings/plan': typeof AppSettingsPlanIndexRoute
   '/app/family/$memberId/emergency/qr': typeof AppFamilyMemberIdEmergencyQrRoute
   '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
   '/app/family/$memberId/emergency': typeof AppFamilyMemberIdEmergencyIndexRoute
@@ -364,6 +483,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/app': typeof AppRouteRouteWithChildren
   '/forgot': typeof ForgotRoute
   '/login': typeof LoginRoute
@@ -373,6 +493,13 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/admin/ai-usage': typeof AdminAiUsageRoute
+  '/admin/drugs': typeof AdminDrugsRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/lab-tests': typeof AdminLabTestsRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/plans': typeof AdminPlansRoute
+  '/admin/vaccines': typeof AdminVaccinesRoute
   '/app/ask': typeof AppAskRoute
   '/app/capture': typeof AppCaptureRoute
   '/app/directory': typeof AppDirectoryRoute
@@ -384,15 +511,20 @@ export interface FileRoutesById {
   '/dev/ui': typeof DevUiRoute
   '/e/$token': typeof ETokenRoute
   '/s/$token': typeof STokenRoute
+  '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
+  '/admin/families/$familyId': typeof AdminFamiliesFamilyIdRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
   '/app/review/$recordId': typeof AppReviewRecordIdRoute
+  '/app/settings/data': typeof AppSettingsDataRoute
+  '/app/settings/family': typeof AppSettingsFamilyRoute
   '/app/settings/lock': typeof AppSettingsLockRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
+  '/admin/families/': typeof AdminFamiliesIndexRoute
   '/app/family/': typeof AppFamilyIndexRoute
   '/app/records/': typeof AppRecordsIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
@@ -401,8 +533,10 @@ export interface FileRoutesById {
   '/app/family/$memberId/shares': typeof AppFamilyMemberIdSharesRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
+  '/app/settings/plan/pay': typeof AppSettingsPlanPayRoute
   '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId/': typeof AppRecordsRecordIdIndexRoute
+  '/app/settings/plan/': typeof AppSettingsPlanIndexRoute
   '/app/family/$memberId/emergency/qr': typeof AppFamilyMemberIdEmergencyQrRoute
   '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
   '/app/family/$memberId/emergency/': typeof AppFamilyMemberIdEmergencyIndexRoute
@@ -411,6 +545,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/app'
     | '/forgot'
     | '/login'
@@ -420,6 +555,13 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/verify-email'
+    | '/admin/ai-usage'
+    | '/admin/drugs'
+    | '/admin/jobs'
+    | '/admin/lab-tests'
+    | '/admin/payments'
+    | '/admin/plans'
+    | '/admin/vaccines'
     | '/app/ask'
     | '/app/capture'
     | '/app/directory'
@@ -431,15 +573,20 @@ export interface FileRouteTypes {
     | '/dev/ui'
     | '/e/$token'
     | '/s/$token'
+    | '/admin/'
     | '/app/'
+    | '/admin/families/$familyId'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
     | '/app/review/$recordId'
+    | '/app/settings/data'
+    | '/app/settings/family'
     | '/app/settings/lock'
     | '/app/settings/password'
     | '/app/settings/sessions'
+    | '/admin/families/'
     | '/app/family/'
     | '/app/records/'
     | '/app/review/'
@@ -448,8 +595,10 @@ export interface FileRouteTypes {
     | '/app/family/$memberId/shares'
     | '/app/records/$recordId/edit'
     | '/app/records/episodes/$episodeId'
+    | '/app/settings/plan/pay'
     | '/app/family/$memberId/'
     | '/app/records/$recordId/'
+    | '/app/settings/plan/'
     | '/app/family/$memberId/emergency/qr'
     | '/app/family/$memberId/tests/$testKey'
     | '/app/family/$memberId/emergency/'
@@ -464,6 +613,13 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/verify-email'
+    | '/admin/ai-usage'
+    | '/admin/drugs'
+    | '/admin/jobs'
+    | '/admin/lab-tests'
+    | '/admin/payments'
+    | '/admin/plans'
+    | '/admin/vaccines'
     | '/app/ask'
     | '/app/capture'
     | '/app/directory'
@@ -474,15 +630,20 @@ export interface FileRouteTypes {
     | '/dev/ui'
     | '/e/$token'
     | '/s/$token'
+    | '/admin'
     | '/app'
+    | '/admin/families/$familyId'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
     | '/app/review/$recordId'
+    | '/app/settings/data'
+    | '/app/settings/family'
     | '/app/settings/lock'
     | '/app/settings/password'
     | '/app/settings/sessions'
+    | '/admin/families'
     | '/app/family'
     | '/app/records'
     | '/app/review'
@@ -491,14 +652,17 @@ export interface FileRouteTypes {
     | '/app/family/$memberId/shares'
     | '/app/records/$recordId/edit'
     | '/app/records/episodes/$episodeId'
+    | '/app/settings/plan/pay'
     | '/app/family/$memberId'
     | '/app/records/$recordId'
+    | '/app/settings/plan'
     | '/app/family/$memberId/emergency/qr'
     | '/app/family/$memberId/tests/$testKey'
     | '/app/family/$memberId/emergency'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/app'
     | '/forgot'
     | '/login'
@@ -508,6 +672,13 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/verify-email'
+    | '/admin/ai-usage'
+    | '/admin/drugs'
+    | '/admin/jobs'
+    | '/admin/lab-tests'
+    | '/admin/payments'
+    | '/admin/plans'
+    | '/admin/vaccines'
     | '/app/ask'
     | '/app/capture'
     | '/app/directory'
@@ -519,15 +690,20 @@ export interface FileRouteTypes {
     | '/dev/ui'
     | '/e/$token'
     | '/s/$token'
+    | '/admin/'
     | '/app/'
+    | '/admin/families/$familyId'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
     | '/app/review/$recordId'
+    | '/app/settings/data'
+    | '/app/settings/family'
     | '/app/settings/lock'
     | '/app/settings/password'
     | '/app/settings/sessions'
+    | '/admin/families/'
     | '/app/family/'
     | '/app/records/'
     | '/app/review/'
@@ -536,8 +712,10 @@ export interface FileRouteTypes {
     | '/app/family/$memberId/shares'
     | '/app/records/$recordId/edit'
     | '/app/records/episodes/$episodeId'
+    | '/app/settings/plan/pay'
     | '/app/family/$memberId/'
     | '/app/records/$recordId/'
+    | '/app/settings/plan/'
     | '/app/family/$memberId/emergency/qr'
     | '/app/family/$memberId/tests/$testKey'
     | '/app/family/$memberId/emergency/'
@@ -545,6 +723,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AppRouteRoute: typeof AppRouteRouteWithChildren
   ForgotRoute: typeof ForgotRoute
   LoginRoute: typeof LoginRoute
@@ -566,6 +745,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -630,6 +816,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/verify-email'
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/ai-usage': {
+      id: '/admin/ai-usage'
+      path: '/ai-usage'
+      fullPath: '/admin/ai-usage'
+      preLoaderRoute: typeof AdminAiUsageRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/drugs': {
+      id: '/admin/drugs'
+      path: '/drugs'
+      fullPath: '/admin/drugs'
+      preLoaderRoute: typeof AdminDrugsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/jobs': {
+      id: '/admin/jobs'
+      path: '/jobs'
+      fullPath: '/admin/jobs'
+      preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/lab-tests': {
+      id: '/admin/lab-tests'
+      path: '/lab-tests'
+      fullPath: '/admin/lab-tests'
+      preLoaderRoute: typeof AdminLabTestsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/plans': {
+      id: '/admin/plans'
+      path: '/plans'
+      fullPath: '/admin/plans'
+      preLoaderRoute: typeof AdminPlansRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/vaccines': {
+      id: '/admin/vaccines'
+      path: '/vaccines'
+      fullPath: '/admin/vaccines'
+      preLoaderRoute: typeof AdminVaccinesRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/app/': {
       id: '/app/'
@@ -715,6 +957,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof STokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/families/': {
+      id: '/admin/families/'
+      path: '/families'
+      fullPath: '/admin/families/'
+      preLoaderRoute: typeof AdminFamiliesIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/families/$familyId': {
+      id: '/admin/families/$familyId'
+      path: '/families/$familyId'
+      fullPath: '/admin/families/$familyId'
+      preLoaderRoute: typeof AdminFamiliesFamilyIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/app/add/manual': {
       id: '/app/add/manual'
       path: '/add/manual'
@@ -776,6 +1032,20 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/app/settings/'
       preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/settings/data': {
+      id: '/app/settings/data'
+      path: '/settings/data'
+      fullPath: '/app/settings/data'
+      preLoaderRoute: typeof AppSettingsDataRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/settings/family': {
+      id: '/app/settings/family'
+      path: '/settings/family'
+      fullPath: '/app/settings/family'
+      preLoaderRoute: typeof AppSettingsFamilyRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/app/settings/lock': {
@@ -841,6 +1111,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecordsEpisodesEpisodeIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/settings/plan/': {
+      id: '/app/settings/plan/'
+      path: '/settings/plan'
+      fullPath: '/app/settings/plan/'
+      preLoaderRoute: typeof AppSettingsPlanIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/settings/plan/pay': {
+      id: '/app/settings/plan/pay'
+      path: '/settings/plan/pay'
+      fullPath: '/app/settings/plan/pay'
+      preLoaderRoute: typeof AppSettingsPlanPayRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/family/$memberId/emergency/': {
       id: '/app/family/$memberId/emergency/'
       path: '/$memberId/emergency'
@@ -864,6 +1148,36 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AdminRouteRouteChildren {
+  AdminAiUsageRoute: typeof AdminAiUsageRoute
+  AdminDrugsRoute: typeof AdminDrugsRoute
+  AdminJobsRoute: typeof AdminJobsRoute
+  AdminLabTestsRoute: typeof AdminLabTestsRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
+  AdminPlansRoute: typeof AdminPlansRoute
+  AdminVaccinesRoute: typeof AdminVaccinesRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminFamiliesFamilyIdRoute: typeof AdminFamiliesFamilyIdRoute
+  AdminFamiliesIndexRoute: typeof AdminFamiliesIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminAiUsageRoute: AdminAiUsageRoute,
+  AdminDrugsRoute: AdminDrugsRoute,
+  AdminJobsRoute: AdminJobsRoute,
+  AdminLabTestsRoute: AdminLabTestsRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
+  AdminPlansRoute: AdminPlansRoute,
+  AdminVaccinesRoute: AdminVaccinesRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminFamiliesFamilyIdRoute: AdminFamiliesFamilyIdRoute,
+  AdminFamiliesIndexRoute: AdminFamiliesIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
 
 interface AppFamilyRouteChildren {
   AppFamilyAddRoute: typeof AppFamilyAddRoute
@@ -905,6 +1219,8 @@ interface AppRouteRouteChildren {
   AppAddPharmacyRoute: typeof AppAddPharmacyRoute
   AppAddVaccineRoute: typeof AppAddVaccineRoute
   AppReviewRecordIdRoute: typeof AppReviewRecordIdRoute
+  AppSettingsDataRoute: typeof AppSettingsDataRoute
+  AppSettingsFamilyRoute: typeof AppSettingsFamilyRoute
   AppSettingsLockRoute: typeof AppSettingsLockRoute
   AppSettingsPasswordRoute: typeof AppSettingsPasswordRoute
   AppSettingsSessionsRoute: typeof AppSettingsSessionsRoute
@@ -913,7 +1229,9 @@ interface AppRouteRouteChildren {
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppRecordsRecordIdEditRoute: typeof AppRecordsRecordIdEditRoute
   AppRecordsEpisodesEpisodeIdRoute: typeof AppRecordsEpisodesEpisodeIdRoute
+  AppSettingsPlanPayRoute: typeof AppSettingsPlanPayRoute
   AppRecordsRecordIdIndexRoute: typeof AppRecordsRecordIdIndexRoute
+  AppSettingsPlanIndexRoute: typeof AppSettingsPlanIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -930,6 +1248,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAddPharmacyRoute: AppAddPharmacyRoute,
   AppAddVaccineRoute: AppAddVaccineRoute,
   AppReviewRecordIdRoute: AppReviewRecordIdRoute,
+  AppSettingsDataRoute: AppSettingsDataRoute,
+  AppSettingsFamilyRoute: AppSettingsFamilyRoute,
   AppSettingsLockRoute: AppSettingsLockRoute,
   AppSettingsPasswordRoute: AppSettingsPasswordRoute,
   AppSettingsSessionsRoute: AppSettingsSessionsRoute,
@@ -938,7 +1258,9 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppRecordsRecordIdEditRoute: AppRecordsRecordIdEditRoute,
   AppRecordsEpisodesEpisodeIdRoute: AppRecordsEpisodesEpisodeIdRoute,
+  AppSettingsPlanPayRoute: AppSettingsPlanPayRoute,
   AppRecordsRecordIdIndexRoute: AppRecordsRecordIdIndexRoute,
+  AppSettingsPlanIndexRoute: AppSettingsPlanIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
@@ -947,6 +1269,7 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   AppRouteRoute: AppRouteRouteWithChildren,
   ForgotRoute: ForgotRoute,
   LoginRoute: LoginRoute,
