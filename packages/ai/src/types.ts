@@ -44,6 +44,8 @@ export type ChatRunInput = {
   maxRounds?: number
   maxTokens?: number
   locale: 'bn' | 'en'
+  /** Records the user attached to this question, as JSON (already checked against what the user may see). */
+  attachments?: string | undefined
 }
 
 export interface ChatModel {

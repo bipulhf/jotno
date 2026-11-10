@@ -76,7 +76,15 @@ async function memberIn(actor: Actor, memberId: string) {
 }
 
 /** Remember records the model saw so it may cite them. */
-async function remember(ctx: ToolContext, ids: string[]): Promise<void> {
+/** One record as the model sees it (no files, long text trimmed), remembered so it can be cited. */
+export async function recordForModel(ctx: ToolContext, recordId: string) {
+  const d = await getRecordDetail(ctx.actor, recordId)
+  await remember(ctx, [d.id])
+  const { files: _files, canEdit: _e, canSetPrivate: _p, thumbFileId: _t, ...rest } = d
+  return { ...rest, notes: cut(rest.notes), details: { ...rest.details, summary: cut(rest.details.summary) } }
+}
+
+export async function remember(ctx: ToolContext, ids: string[]): Promise<void> {
   const fresh = [...new Set(ids)].filter((id) => !ctx.returned.has(id))
   if (!fresh.length) return
   const rows = await db()
@@ -184,12 +192,7 @@ const TOOLS = {
   get_record: tool({
     description: 'Full structured record (no image): medicines, tests, bill, doctor, facility, episode.',
     args: z.object({ record_id: uuid }),
-    run: async (ctx, a) => {
-      const d = await getRecordDetail(ctx.actor, a.record_id)
-      await remember(ctx, [d.id])
-      const { files: _files, canEdit: _e, canSetPrivate: _p, thumbFileId: _t, ...rest } = d
-      return { ...rest, notes: cut(rest.notes), details: { ...rest.details, summary: cut(rest.details.summary) } }
-    },
+    run: async (ctx, a) => recordForModel(ctx, a.record_id),
   }),
   list_medications: tool({
     description: 'Medicines from prescriptions and pharmacy entries, newest first; active_only = still being taken.',

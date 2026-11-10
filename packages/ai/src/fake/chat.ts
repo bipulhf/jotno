@@ -110,6 +110,21 @@ export class FakeChatModel implements ChatModel {
         'এখনই ৯৯৯ নম্বরে ফোন করুন অথবা কাছের হাসপাতালে যান। এটা জরুরি অবস্থা হতে পারে।',
         'Call 999 or go to the nearest hospital now. This may be an emergency.',
       )
+    } else if (input.attachments) {
+      // a question about records the user attached: answer from those records only
+      const recs = JSON.parse(input.attachments) as {
+        id: string
+        title: string
+        recordDate: string | null
+        memberName: string
+        medicines?: { brand?: string | null; strength?: string | null; rawText: string }[]
+      }[]
+      const lines = recs.map((r) => {
+        const meds = (r.medicines ?? []).map((m) => (m.brand ? `${m.brand} ${m.strength ?? ''}`.trim() : m.rawText))
+        const when = r.recordDate ? (lang === 'bn' ? n(r.recordDate) : r.recordDate) : ''
+        return `${r.memberName}: ${r.title}${when ? `, ${when}` : ''}${meds.length ? L(`। ওষুধ: ${meds.join(', ')}`, `. Medicines: ${meds.join(', ')}`) : ''}${cite(r.id)}`
+      })
+      text = `${L('আপনার যুক্ত করা রেকর্ডে যা আছে:', 'What your attached records say:')}\n${lines.join('\n')}\n\n${DOCTOR_LINE[lang]}`
     } else {
       const fam = await call<{ members: Member[] }>('list_family_members')
       const mentioned = membersMentioned(question, fam.members)

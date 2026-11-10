@@ -6,6 +6,8 @@ export type ChatCitationDto = {
   title: string
   memberName: string
 }
+/** A record the user attached to a question. */
+export type ChatRefDto = Omit<ChatCitationDto, 'n'>
 export type ChatChartDto = { chartId: string; memberId: string; test: string }
 
 /** One thing the assistant did while answering: a tool it used, shown as a step above the answer. */
@@ -66,6 +68,8 @@ export type ChatMessageDto = {
   charts: ChatChartDto[]
   steps: ChatStepDto[]
   actions: ChatActionDto[]
+  /** Records the user attached (user messages). */
+  refs: ChatRefDto[]
   createdAt: string
 }
 

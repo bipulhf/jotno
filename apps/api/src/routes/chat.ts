@@ -10,7 +10,11 @@ import { answerQuestion, createThread, deleteThread, getThread, listThreads, pre
 import { cancelAction, confirmAction } from '../services/chat-actions'
 import { chartSeries } from '../services/chat-tools'
 
-const Ask = z.object({ text: z.string().trim().min(1).max(2000) })
+const Ask = z.object({
+  text: z.string().trim().min(1).max(2000),
+  /** Records the user attached to the question. */
+  recordIds: z.array(z.string().uuid()).max(5).optional(),
+})
 
 /** Chat mode (01 §6.2, 05 §6). Answers stream as server-sent events. */
 export const chatRoutes = new Hono<AppEnv>()
@@ -27,14 +31,14 @@ export const chatRoutes = new Hono<AppEnv>()
     const id = c.req.param('id')
     // quota, rate limit and ownership fail as normal JSON errors before the stream opens
     await prepareQuestion(actor, id)
-    const { text } = c.req.valid('json')
+    const { text, recordIds } = c.req.valid('json')
     return streamSSE(c, async (stream) => {
       const ctrl = new AbortController()
       stream.onAbort(() => ctrl.abort())
       const emit = async (e: ChatStreamEvent) => {
         if (!stream.aborted) await stream.writeSSE({ event: e.type, data: JSON.stringify(e) })
       }
-      await answerQuestion(actor, id, text, emit, ctrl.signal)
+      await answerQuestion(actor, id, text, emit, ctrl.signal, recordIds ?? [])
     })
   })
   // things the assistant prepared happen only when the user who asked confirms them

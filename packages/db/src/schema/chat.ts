@@ -11,6 +11,8 @@ export type ChatCitation = {
   title: string
   memberName: string
 }
+/** A record the user attached to a question. */
+export type ChatRef = Omit<ChatCitation, 'n'>
 export type ChatChart = { chartId: string; memberId: string; test: string }
 export type ChatUsage = { inputTokens: number; outputTokens: number; model: string; provider: string }
 /** One thing the assistant did while answering (a tool call), shown as a step in the answer. */
@@ -47,6 +49,8 @@ export const chatMessages = pgTable(
     charts: jsonb('charts').$type<ChatChart[]>().notNull().default([]),
     usage: jsonb('usage').$type<ChatUsage | null>(),
     steps: jsonb('steps').$type<ChatStep[]>().notNull().default([]),
+    /** Records the user attached to this question. */
+    refs: jsonb('refs').$type<ChatRef[]>().notNull().default([]),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('chat_messages_thread').on(t.threadId, t.createdAt)],

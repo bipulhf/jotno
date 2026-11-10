@@ -1,5 +1,5 @@
 import { CHAT_PROMPT as PROMPT } from '@jotno/ai/prompts/chat'
-import { chatMessages, chatThreads } from '@jotno/db/schema/chat'
+import { type ChatRef, chatMessages, chatThreads } from '@jotno/db/schema/chat'
 import { members, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
 import { toLocalDate } from '@jotno/shared/dates'
@@ -22,10 +22,12 @@ import { AppError, notFound } from '../http/errors'
 import { logger } from '../logger'
 import { getChatModel, getTitler, isAiReady, logAiUsage } from './ai'
 import { actionsByMessage, attachActions } from './chat-actions'
-import { runTool, stepDetail, type ToolContext, toolDefs } from './chat-tools'
+import { recordForModel, runTool, stepDetail, type ToolContext, toolDefs } from './chat-tools'
 import { refundQuota, takeQuota } from './quota'
 
 const HISTORY_TURNS = 10
+/** At most this many records attached to one question. */
+export const MAX_REFS = 5
 
 /** Message times strictly increase within a thread, so order is stable even when the clock stands still. */
 function nextTime(after: Date | undefined): Date {
@@ -41,6 +43,7 @@ const toDto = (m: typeof chatMessages.$inferSelect, actions: ChatActionDto[] = [
   charts: m.charts,
   steps: m.steps,
   actions,
+  refs: m.refs,
   createdAt: m.createdAt.toISOString(),
 })
 
@@ -139,6 +142,7 @@ export async function answerQuestion(
   text: string,
   emit: (e: ChatStreamEvent) => Promise<void>,
   signal: AbortSignal,
+  recordIds: string[] = [],
 ): Promise<void> {
   const prior = (
     await db()
@@ -148,18 +152,38 @@ export async function answerQuestion(
       .orderBy(desc(chatMessages.createdAt))
       .limit(HISTORY_TURNS * 2)
   ).reverse()
+  const ctx: ToolContext = { actor, returned: new Map(), charts: [], threadId, actions: [] }
+  // records the user attached: only ones this user may see; the rest are left out quietly
+  const attached: unknown[] = []
+  for (const id of [...new Set(recordIds)].slice(0, MAX_REFS)) {
+    try {
+      const rec = await recordForModel(ctx, id)
+      // the details name the member only by id; the model needs the name
+      attached.push({ ...rec, memberName: ctx.returned.get(rec.id)?.memberName ?? null })
+    } catch {
+      /* not found or not visible to this user */
+    }
+  }
+  const refs: ChatRef[] = [...ctx.returned].map(([recordId, info]) => ({ recordId, ...info }))
   const [userMsg] = await db()
     .insert(chatMessages)
-    .values({ threadId, role: 'user', content: text, createdAt: nextTime(prior.at(-1)?.createdAt) })
+    .values({ threadId, role: 'user', content: text, refs, createdAt: nextTime(prior.at(-1)?.createdAt) })
     .returning()
   if (!userMsg) throw new Error('message insert failed')
   await emit({ type: 'start', userMessageId: userMsg.id })
   const history = [
-    ...prior.map((m) => ({ role: m.role, content: m.content.replace(/\{\{c:\d+\}\}/g, '') })),
+    ...prior.map((m) => ({
+      role: m.role,
+      // earlier attachments stay findable: the model can fetch them again by id
+      content:
+        m.content.replace(/\{\{c:\d+\}\}/g, '') +
+        (m.refs.length
+          ? `\n(attached records: ${m.refs.map((r) => `${r.title || r.recordType}, id ${r.recordId}`).join('; ')})`
+          : ''),
+    })),
     { role: 'user' as const, content: text },
   ]
 
-  const ctx: ToolContext = { actor, returned: new Map(), charts: [], threadId, actions: [] }
   const steps: ChatStepDto[] = []
   const cs = new CitationStream((id) => ctx.returned.has(id))
   const dash = new DashFilter()
@@ -192,6 +216,7 @@ export async function answerQuestion(
       tools: toolDefs(),
       locale: actor.locale,
       signal,
+      ...(attached.length ? { attachments: JSON.stringify(attached) } : {}),
       maxRounds: 8,
       maxTokens: 1500,
       callTool: async (name, args) => {

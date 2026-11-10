@@ -16,8 +16,11 @@ beforeEach(async () => {
   abbu = await loginAs('01711000003')
 })
 
-async function ask(c: Client, threadId: string, question: string) {
-  const res = await c.raw('POST', `/api/v1/chat/threads/${threadId}/messages`, { text: question })
+async function ask(c: Client, threadId: string, question: string, recordIds?: string[]) {
+  const res = await c.raw('POST', `/api/v1/chat/threads/${threadId}/messages`, {
+    text: question,
+    ...(recordIds ? { recordIds } : {}),
+  })
   expect(res.status).toBe(200)
   const events = (await res.text())
     .split('\n')
@@ -109,5 +112,26 @@ describe('agentic chat', () => {
     const [action] = actionsOf((await ask(owner, t, 'Remind Ammu about her night medicine')).events)
     const other = await abbu.post(`/api/v1/chat/actions/${action?.id}/confirm`)
     expect(other.status).toBe(404)
+  })
+
+  test('attached records are read and cited; one the user cannot see is left out', async () => {
+    const t = await newThread(owner)
+    const { events, text } = await ask(owner, t, 'What is in these?', [fam.records.bipulNapa, fam.records.abbuPrivate])
+    const cited = events.flatMap((e) => (e.type === 'citation' ? [e.recordId] : []))
+    expect(text).not.toContain('undefined')
+    expect(cited).toEqual([fam.records.bipulNapa])
+    const saved = await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)
+    const question = saved.body.messages.find((m) => m.role === 'user')
+    expect(question?.refs.map((r) => r.recordId)).toEqual([fam.records.bipulNapa])
+    expect(question?.refs[0]?.memberName).toBeTruthy()
+  })
+
+  test('more than five attached records is refused', async () => {
+    const t = await newThread(owner)
+    const res = await owner.raw('POST', `/api/v1/chat/threads/${t}/messages`, {
+      text: 'Hi',
+      recordIds: Array.from({ length: 6 }, () => fam.records.bipulNapa),
+    })
+    expect(res.status).toBe(400)
   })
 })
