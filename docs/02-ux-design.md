@@ -56,9 +56,9 @@ Bangla-first, bilingual.
 
 | Role | Bangla | Latin | Notes |
 |---|---|---|---|
-| Display / headings | **Anek Bangla** (variable, semi-condensed width ~87.5, weight 600) | Anek Bangla (it includes Latin) | One family across both scripts keeps headings coherent |
-| Body / UI | **Noto Sans Bengali** (variable) | **Atkinson Hyperlegible Next** | Atkinson is designed for low-vision legibility — ideal for medicine names, lab values, older users |
-| Numbers in data | Bangla digits from Noto Sans Bengali | Atkinson with `font-variant-numeric: tabular-nums` | Tables and charts use tabular figures |
+| Display / headings | **SolaimanLipi** (Regular 400, Bold 700) | **Hanken Grotesk** (variable, weight 600) | Owner's choice (2026-11-10); headings and body share each script's family |
+| Body / UI | **SolaimanLipi** | **Hanken Grotesk** | SolaimanLipi is the Bangla face families already know from newspapers and forms |
+| Numbers in data | Bangla digits from SolaimanLipi | Hanken Grotesk with `font-variant-numeric: tabular-nums` | Tables and charts use tabular figures |
 
 - Self-host all fonts (Fontsource packages or files in `public/fonts`), subset where possible, `font-display: swap`, preload the two body fonts. Fonts are part of the offline cache. If a family is unavailable as a package, fall back in this order: Latin → Public Sans; Bangla → Hind Siliguri. Record the choice in `DECISIONS.md`.
 - Type scale (mobile, rem at 16px root): `xs 0.8125`, `sm 0.875`, `base 1`, `md 1.125`, `lg 1.3125`, `xl 1.625`, `2xl 2`. Desktop bumps headings one step.
@@ -178,7 +178,7 @@ For every screen: mobile layout first, then desktop differences. All copy below 
 
 **Landing `/`** (SSR, fast): logo, one-line value statement ("Your family's medical file — organized, searchable, and always with you."), a phone-frame showing the real Home screen (static image generated from the app at build time or a hand-built HTML mock), three plain benefit rows (Scan any prescription · Ask in Bangla or English · Reminders for the whole family), privacy statement ("Only your family can see your records."), primary "Create your family file", secondary "Log in", language toggle top-right. Must score ≥ 95 Lighthouse performance on mobile.
 
-**Language pick** (first launch only, before landing CTA if no preference): two huge buttons "বাংলা" / "English".
+**Language** (changed 2026-11-10): no language pick screen. A first visit opens in Bangla; the language toggle on every public page and in Settings switches to English.
 
 **Sign up `/signup`**: name, mobile (with +880 prefix shown as static adornment; accepts 11 digits), password (show/hide, strength hint), email (optional, collapsed under "Add email for password recovery (optional)"), two consent checkboxes (full-sentence labels, links open sheets with the policy text), sticky "Create account". Phone already registered → inline error with "Log in instead" link.
 
@@ -277,7 +277,7 @@ Grouped list (iOS-style grouped rows, 56 px):
 - Security: app lock, sessions & devices.
 - Family: family name, members & roles, reminder times, leave family / transfer ownership / delete family (owner).
 - Notifications: permission status, send test, per-kind toggles (medicine, follow-up, vaccine, plan & billing).
-- Appearance & language: language, theme (System/Light/Dark), text size (Default / Large — scales root font 112.5%).
+- Appearance & language: language, theme (System/Light/Dark; Light by default), text size (Default / Large — scales root font 112.5%).
 - Plan & billing: usage meters, upgrade, payment history.
 - Data: export, delete account.
 - About: privacy policy, terms, version, install app.
