@@ -293,6 +293,7 @@
       "title": "Set your new password",
       "body": "For your safety, choose your own password before continuing.",
       "current": "Current password",
+      "askCurrent": "Type the password you just logged in with.",
       "new": "New password",
       "confirm": "Type the new password again",
       "hint": "At least 8 characters, and not your mobile number.",

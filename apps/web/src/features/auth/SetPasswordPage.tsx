@@ -9,7 +9,7 @@ import { Card } from '~/components/ui/Card'
 import { PasswordField } from '~/components/ui/PasswordField'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { useT } from '~/i18n/context'
-import { api, errorMessage } from '~/lib/api'
+import { ApiError, api, errorMessage } from '~/lib/api'
 import { applyServerError, fieldError, useZodForm } from '~/lib/form'
 import { logout } from '~/lib/logout'
 import { qk } from '~/lib/queries'
@@ -27,6 +27,9 @@ export function SetPasswordPage({ phoneLocal }: { phoneLocal: string | null }) {
   const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
   const form = useZodForm(Form, { defaultValues: { currentPassword: phoneLocal ?? '', newPassword: '', confirm: '' } })
+  // Accounts a family admin creates or resets start with the mobile number as password, so it is sent
+  // for them. Others (the platform admin) have a temporary password of their own: ask for it.
+  const [askCurrent, setAskCurrent] = useState(!phoneLocal)
   const { register, handleSubmit, formState, watch } = form
   const e = (n: string) =>
     formState.errors.confirm && n === 'confirm' ? t('auth.setPassword.mismatch') : fieldError(formState.errors, n, t)
@@ -43,6 +46,12 @@ export function SetPasswordPage({ phoneLocal }: { phoneLocal: string | null }) {
       await getQueryClient().invalidateQueries({ queryKey: qk.me })
       await navigate({ to: '/app' })
     } catch (err) {
+      if (!askCurrent && err instanceof ApiError && err.code === 'WRONG_PASSWORD') {
+        form.setValue('currentPassword', '')
+        setAskCurrent(true)
+        setFormError(t('auth.setPassword.askCurrent'))
+        return
+      }
       if (!applyServerError(form, err)) setFormError(errorMessage(err, t))
     }
   })
@@ -53,7 +62,7 @@ export function SetPasswordPage({ phoneLocal }: { phoneLocal: string | null }) {
         <p className="text-ink">{t('auth.setPassword.body')}</p>
       </Card>
       <form onSubmit={onSubmit} noValidate className="space-y-5">
-        {phoneLocal ? (
+        {!askCurrent ? (
           <input type="hidden" {...register('currentPassword')} />
         ) : (
           <PasswordField

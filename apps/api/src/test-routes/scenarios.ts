@@ -14,6 +14,7 @@ export const SCENARIOS = [
   'family_basic',
   'second_family',
   'platform_admin',
+  'platform_admin_first_login',
   'must_change',
   'invite_pending',
   'quota_storage_full',
@@ -195,6 +196,11 @@ export async function runScenario(scenario: Scenario): Promise<Record<string, un
           .set({ planCode: 'free', storageBytes: 499 * 1024 * 1024 })
           .where(eq(families.id, fam.id))
       return { familyId: fam?.id ?? null }
+    }
+    case 'platform_admin_first_login': {
+      // as `bun run admin:ensure` leaves it: a temporary password that is not the mobile number
+      const r = await ensurePlatformAdmin(PHONES.admin, SEED_PASSWORD)
+      return { userId: r.userId, phone: PHONES.admin, password: SEED_PASSWORD }
     }
     case 'platform_admin': {
       const r = await ensurePlatformAdmin(PHONES.admin, SEED_PASSWORD)

@@ -112,6 +112,34 @@ test.describe('@phase1 accounts & family', () => {
     await ctx.close()
   })
 
+  test('platform admin sets a password when the temporary one is not the mobile number', async ({
+    browser,
+    baseURL,
+    testApi,
+  }) => {
+    await testApi.seed('platform_admin_first_login')
+    const ctx = await browser.newContext({ baseURL: baseURL! })
+    await setLang(ctx, 'bn')
+    const p = await ctx.newPage()
+    await p.goto('/login')
+    await p.getByLabel('মোবাইল নম্বর').fill(PHONES.admin)
+    await p.getByLabel('পাসওয়ার্ড', { exact: true }).fill(SEED_PASSWORD)
+    await p.getByRole('button', { name: 'লগইন করুন' }).click()
+    await expect(p).toHaveURL(/\/set-password/)
+    const newPw = p.getByLabel(/^(নতুন পাসওয়ার্ড|New password)$/)
+    const again = p.getByLabel(/^(নতুন পাসওয়ার্ডটি আবার লিখুন|Type the new password again)$/)
+    const save = p.getByRole('button', { name: /নতুন পাসওয়ার্ড সেভ করুন|Save new password/ })
+    await newPw.fill('admin-own-pass')
+    await again.fill('admin-own-pass')
+    await save.click()
+    // the mobile number was not the temporary password: the page asks for it instead of failing silently
+    await expect(p.getByRole('alert').first()).toContainText(/এইমাত্র যে পাসওয়ার্ড|the password you just logged in with/)
+    await p.getByLabel(/^(বর্তমান পাসওয়ার্ড|Current password)$/).fill(SEED_PASSWORD)
+    await save.click()
+    await expect(p).not.toHaveURL(/\/set-password/)
+    await ctx.close()
+  })
+
   test('E2E-104 add profile-only child, upgrade to login later', async ({ page, visit, testApi }) => {
     await testApi.seed('family_basic')
     await loginViaApi(page, PHONES.bipul)
