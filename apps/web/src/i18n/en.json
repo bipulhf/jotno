@@ -326,26 +326,7 @@
     "headline": "Your family's medical file — organized, searchable, and always with you.",
     "sub": "Prescriptions, test reports and bills for everyone in the family, on your phone. Ask questions in Bangla or English.",
     "cta": "Create your family file",
-    "benefitsTitle": "What you can do",
-    "benefit": {
-      "scan": {
-        "title": "Scan any prescription",
-        "body": "Take a photo. Jotno reads it and you check the details."
-      },
-      "ask": {
-        "title": "Ask in Bangla or English",
-        "body": "\"What was Ammu's last sugar test?\" — answered from your records."
-      },
-      "remind": {
-        "title": "Reminders for the whole family",
-        "body": "Medicine and check-up reminders for you and the people you care for."
-      }
-    },
     "privacy": "Only your family can see your records. You can export or delete everything at any time.",
-    "shot": {
-      "home": "Jotno's Home screen: the family's latest records",
-      "ask": "Asking Jotno a question and getting an answer from the records"
-    },
     "eyebrow": "Made for families in Bangladesh",
     "seeHow": "See how it works"
   },
