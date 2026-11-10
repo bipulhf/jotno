@@ -18,8 +18,8 @@ const font = (p: string) => `data:font/woff2;base64,${readFileSync(join(root, p)
 const fontsCss = `
 @font-face{font-family:Hand;src:url(${font('node_modules/@fontsource/kalam/files/kalam-latin-400-normal.woff2')})}
 @font-face{font-family:Hand;src:url(${font('node_modules/@fontsource/galada/files/galada-bengali-400-normal.woff2')});unicode-range:U+0980-09FF}
-@font-face{font-family:Print;src:url(${font('apps/web/public/fonts/atkinson-latin.woff2')})}
-@font-face{font-family:Print;src:url(${font('apps/web/public/fonts/noto-sans-bengali.woff2')});unicode-range:U+0980-09FF}`
+@font-face{font-family:Print;src:url(${font('apps/web/public/fonts/hanken-grotesk-latin.woff2')})}
+@font-face{font-family:Print;src:url(${font('apps/web/public/fonts/solaimanlipi-bengali-400.woff2')});unicode-range:U+0980-09FF}`
 
 const css = (style: string) => `${fontsCss}
 *{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#1d1d1d;font:26px/1.45 Print}

@@ -31,8 +31,9 @@
   --color-amber-bg: var(--jt-amber-bg);
   --color-scrim: var(--jt-scrim);
 
-  --font-heading: "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
-  --font-body: "Atkinson Hyperlegible Next", "Noto Sans Bengali", system-ui, sans-serif;
+  /* Latin glyphs come from Hanken Grotesk, Bangla from SolaimanLipi (each face is a unicode-range subset) */
+  --font-heading: "Hanken Grotesk", "SolaimanLipi", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", "SolaimanLipi", system-ui, sans-serif;
 
   --text-xs: calc(0.8125rem * var(--jt-fs));
   --text-xs--line-height: var(--jt-lh);
@@ -85,14 +86,6 @@
     line-height: var(--jt-lh-heading);
     font-weight: 600;
     text-wrap: balance;
-  }
-  /* Anek Bangla's space is very narrow ("নভেম্বর২০২৬"); widen it for every heading-font run */
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-heading {
-    word-spacing: 0.12em;
   }
   p,
   li,

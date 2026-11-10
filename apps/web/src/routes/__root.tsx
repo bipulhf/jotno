@@ -34,10 +34,16 @@ export const Route = createRootRoute({
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/icons/favicon-32.png' },
       { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/icons/favicon-48.png' },
       { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
-      { rel: 'preload', href: '/fonts/atkinson-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       {
         rel: 'preload',
-        href: '/fonts/noto-sans-bengali.woff2',
+        href: '/fonts/hanken-grotesk-latin.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'preload',
+        href: '/fonts/solaimanlipi-bengali-400.woff2',
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',

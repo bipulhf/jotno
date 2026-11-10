@@ -11,8 +11,8 @@ const MUTED = '#4b5b59'
 const RED = '#b83a26'
 const TEAL = '#0b6672'
 const PAPER = '#ffffff'
-const FONT = '"Atkinson Hyperlegible Next", "Noto Sans Bengali", system-ui, sans-serif'
-const HEAD = '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif'
+const FONT = '"Hanken Grotesk", "SolaimanLipi", system-ui, sans-serif'
+const HEAD = FONT
 
 export type ImageLabels = { title: string; blood: string; allergies: string; none: string; scan: string; call: string }
 
@@ -21,7 +21,9 @@ async function fontsReady(): Promise<void> {
     await Promise.all([
       document.fonts.load(`600 64px ${HEAD}`),
       document.fonts.load(`400 40px ${FONT}`),
-      document.fonts.load('400 40px "Noto Sans Bengali"'),
+      // Bangla faces are unicode-range subsets: they load only for Bangla text
+      document.fonts.load('400 40px "SolaimanLipi"', 'অ'),
+      document.fonts.load('700 40px "SolaimanLipi"', 'অ'),
     ])
   } catch {
     /* fall back to system fonts */
