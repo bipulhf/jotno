@@ -163,7 +163,8 @@
     "AI_NOT_CONFIGURED": "AI reading isn't available right now. Your file was saved.",
     "INTERNAL": "Something broke on our side. Please try again.",
     "NETWORK": "Couldn't connect — check your internet and try again.",
-    "NAME_REQUIRED": "Enter a name."
+    "NAME_REQUIRED": "Enter a name.",
+    "MESSAGE_TOO_SHORT": "Please write a little more (at least 10 characters)."
   },
   "dev": {
     "title": "Design system",
@@ -344,7 +345,9 @@
     "shot": {
       "home": "Jotno's Home screen: the family's latest records",
       "ask": "Asking Jotno a question and getting an answer from the records"
-    }
+    },
+    "eyebrow": "Made for families in Bangladesh",
+    "seeHow": "See how it works"
   },
   "legal": {
     "privacy": "Privacy Policy",
@@ -1771,5 +1774,320 @@
       "title": "Failed jobs"
     },
     "open": "Open the admin panel"
+  },
+  "site": {
+    "nav": {
+      "label": "Main",
+      "features": "Features",
+      "how": "How it works",
+      "pricing": "Pricing",
+      "contact": "Contact",
+      "login": "Log in",
+      "start": "Get started",
+      "menu": "Open menu",
+      "close": "Close menu"
+    },
+    "footer": {
+      "tagline": "Your family's medical file — organized, searchable and always with you.",
+      "product": "Product",
+      "company": "Help & policies",
+      "prefs": "Preferences",
+      "top": "Back to top"
+    },
+    "cta": {
+      "title": "Get your family's file in order today",
+      "body": "Start free — no card needed, just your mobile number.",
+      "primary": "Start now"
+    },
+    "hero": {
+      "remindLabel": "Medicine reminder",
+      "remindValue": "8:00 am",
+      "remindMeta": "Napa Extra · Ammu",
+      "linkPill": "Doctor link",
+      "linkTitle": "Sent to Dr. Rahman",
+      "linkMeta": "Turns itself off when it expires",
+      "langValue": "বাংলা + English",
+      "langMeta": "Ask the way you speak",
+      "familyValue": "Whole family",
+      "familyMeta": "One profile for each person"
+    },
+    "mock": {
+      "greeting": "Good morning, Nusrat",
+      "member": {
+        "all": "Everyone",
+        "ammu": "Ammu",
+        "abbu": "Abbu",
+        "nusrat": "Nusrat",
+        "ayaan": "Ayaan"
+      },
+      "comingUp": "Coming up today",
+      "reminder": "9:00 pm — Abbu's medicine",
+      "record": {
+        "rx": {
+          "title": "Prescription · Dr. Rahman",
+          "meta": "Abbu · 2 days ago"
+        },
+        "lab": {
+          "title": "Test report · Blood sugar",
+          "meta": "Ammu · last week"
+        },
+        "pharmacy": {
+          "title": "Pharmacy medicine · Napa",
+          "meta": "Ayaan · this month"
+        }
+      },
+      "scan": {
+        "file": "prescription-photo.jpg",
+        "title": "Prescription",
+        "doctor": {
+          "label": "Doctor",
+          "value": "Dr. Rahman"
+        },
+        "medicine": {
+          "label": "Medicine",
+          "value": "Napa Extra"
+        },
+        "dose": {
+          "label": "Dose",
+          "value": "1+0+1, after meal"
+        },
+        "followUp": {
+          "label": "Follow-up",
+          "value": "After 1 month"
+        },
+        "read": "Read by AI — check and save",
+        "badgeLabel": "Fields read",
+        "badgeValue": "4 of 4"
+      },
+      "trend": {
+        "member": "Abbu",
+        "count": "5 reports",
+        "title": "Blood sugar over time",
+        "down": "Going down",
+        "check": "1 out of range",
+        "badgeValue": "5",
+        "badgeLabel": "Reports in one chart"
+      },
+      "ask": {
+        "q": "When was Abbu's last sugar test?",
+        "a": "On 12 October. The result was a little above the normal range.",
+        "source": "Test report · 12 Oct",
+        "q2": "Show me his medicines too"
+      },
+      "remind": {
+        "title": "Today's reminders",
+        "morning": {
+          "title": "Ammu — morning medicine",
+          "meta": "8:00 am · after breakfast"
+        },
+        "visit": {
+          "title": "Abbu — doctor visit",
+          "meta": "Thursday · Dr. Rahman"
+        },
+        "night": {
+          "title": "Abbu — night medicine",
+          "meta": "9:00 pm · after dinner"
+        }
+      }
+    },
+    "marquee": {
+      "label": "What Jotno keeps",
+      "rx": "Prescriptions",
+      "lab": "Test reports",
+      "bill": "Bills",
+      "pharmacy": "Pharmacy medicines",
+      "vaccine": "Vaccines",
+      "reminder": "Reminders",
+      "doctorLink": "Doctor links",
+      "emergency": "Emergency QR card",
+      "offline": "Works offline",
+      "lock": "App lock"
+    },
+    "why": {
+      "eyebrow": "Why Jotno",
+      "body": "Medical papers get lost in drawers, phone galleries and WhatsApp chats. Jotno keeps every prescription, report and bill for the whole family in one place — read for you, searchable in Bangla or English, and private from the start."
+    },
+    "features": {
+      "title": "Everything your family's health needs, in one app",
+      "sub": "Built for the way families in Bangladesh actually keep their medical papers."
+    },
+    "panel": {
+      "scan": {
+        "pill": "Snap and save",
+        "title": "One photo — Jotno does the rest",
+        "body": "Take a photo of a prescription, test report or bill. AI reads the doctor, medicines, doses and results — you just check and save.",
+        "cta": "Try it free"
+      },
+      "trend": {
+        "pill": "Test results",
+        "title": "See how results change over time",
+        "body": "Every result is filed under the right family member. See at a glance what is out of range and what is going up or down.",
+        "cta": "Start tracking"
+      },
+      "ask": {
+        "pill": "Ask",
+        "title": "Ask in your own words",
+        "body": "Ask in Bangla or English. Answers come from your own records, with the source next to them.",
+        "cta": "Ask your first question"
+      },
+      "family": {
+        "pill": "The whole family",
+        "title": "Reminders for everyone, from one place",
+        "body": "Parents, children, yourself — everyone has their own profile. Medicine and doctor-visit reminders go to whoever needs them.",
+        "cta": "Add your family"
+      }
+    },
+    "privacy": {
+      "eyebrow": "Privacy",
+      "title": "Your records, your rules",
+      "private": {
+        "value": "Private",
+        "label": "A private record is seen only by the person it belongs to."
+      },
+      "links": {
+        "value": "Links",
+        "label": "Doctor links show only what you pick and turn themselves off."
+      },
+      "qr": {
+        "value": "QR",
+        "label": "The emergency card shows only emergency information."
+      },
+      "lock": {
+        "value": "PIN",
+        "label": "Lock the app with a PIN, and keep using it offline."
+      }
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Get started in three steps",
+      "sub": "You can start today. All you need is your mobile number.",
+      "open": {
+        "title": "Open your family file",
+        "body": "Sign up with your mobile number, then add your family members."
+      },
+      "snap": {
+        "title": "Snap your papers",
+        "body": "Photograph prescriptions, reports and bills — AI sorts out the details."
+      },
+      "ask": {
+        "title": "Ask and share",
+        "body": "Ask questions, get reminders, and send a link to the doctor when you need to."
+      }
+    },
+    "pricingPreview": {
+      "title": "Simple pricing",
+      "sub": "Start free. Move to Jotno Plus when you need more — pay with bKash.",
+      "all": "See all plans"
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "What people ask us",
+      "safe": {
+        "q": "Is my information safe?",
+        "a": "Only your family sees records shared with the family, and a private record is seen only by the person it belongs to. Even the Jotno team cannot open your records, files or chats."
+      },
+      "doctor": {
+        "q": "Does Jotno replace my doctor?",
+        "a": "No. Jotno keeps and finds your papers; it does not give medical advice. Talk to your doctor before starting, stopping or changing a medicine."
+      },
+      "offline": {
+        "q": "What if there's no internet?",
+        "a": "Recently opened records and emergency cards open offline. Photos taken without internet upload by themselves when you're back online."
+      },
+      "pay": {
+        "q": "How do I pay?",
+        "a": "For Jotno Plus, use bKash Send Money, then enter the TrxID in the app. Plus starts as soon as the payment is checked."
+      },
+      "members": {
+        "q": "How many family members can I add?",
+        "a": "It depends on the plan — the limits for each plan are on the pricing page."
+      }
+    },
+    "pricing": {
+      "title": "The right plan for your family",
+      "sub": "Start free and upgrade whenever you like. Every plan keeps your records private.",
+      "billing": "Billing period",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "perMonth": "/month",
+      "perYear": "/year",
+      "freeNote": "Free for as long as you like",
+      "paidNote": "Pay with bKash, no card needed",
+      "saveMonths": "{n, plural, one {Pay yearly and save # month} other {Pay yearly and save # months}}",
+      "featured": "For the whole family",
+      "limit": {
+        "members": "{n, plural, one {# family member} other {# family members}}",
+        "uploads": "{n, plural, one {# AI-read document a month} other {# AI-read documents a month}}",
+        "questions": "{n, plural, one {# question a month} other {# questions a month}}",
+        "storage": "{size} of storage"
+      },
+      "common": {
+        "records": "Every record in one place",
+        "reminders": "Medicine and visit reminders",
+        "share": "Doctor links and emergency QR card",
+        "offline": "Works offline, with app lock"
+      },
+      "startFree": "Start free",
+      "choose": "Get {plan}",
+      "unavailable": "Prices can't be shown right now. Please try again in a little while."
+    },
+    "pay": {
+      "eyebrow": "Paying with bKash",
+      "title": "Upgrade in three steps",
+      "sub": "No card and no subscription. You pay with bKash, and the plan starts once the payment is checked.",
+      "pick": {
+        "title": "Choose a plan in the app",
+        "body": "Open Settings → Plan and pick monthly or yearly."
+      },
+      "send": {
+        "title": "Send Money with bKash",
+        "body": "Send the amount to the bKash number shown in the app."
+      },
+      "trx": {
+        "title": "Enter the TrxID",
+        "body": "Type the TrxID from your bKash message. Your plan starts once it's checked."
+      },
+      "note": "When a plan ends, nothing is deleted — adding new things may wait until you upgrade again."
+    },
+    "contact": {
+      "title": "Talk to us",
+      "sub": "A question, an idea or a problem? Write to us — we read every message.",
+      "formTitle": "Send us a message",
+      "name": "Your name",
+      "reply": "Mobile number or email",
+      "replyHint": "So we can reply to you.",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending…",
+      "sentTitle": "Thank you — your message has reached us",
+      "sentBody": "We'll get back to you soon.",
+      "again": "Write another message",
+      "honeypot": "Leave this empty",
+      "account": {
+        "title": "Account or payment",
+        "body": "For login, password or bKash payment problems, include your mobile number."
+      },
+      "feedback": {
+        "title": "Ideas and feedback",
+        "body": "Tell us what works and what could be better — it helps us improve Jotno."
+      },
+      "emergency": {
+        "title": "In an emergency",
+        "body": "Don't wait for Jotno — call 999."
+      }
+    },
+    "auth": {
+      "panelTitle": "Your whole family's medical file, in one place",
+      "back": "Back to home",
+      "point": {
+        "scan": "Prescriptions read by AI",
+        "ask": "Ask in Bangla or English",
+        "remind": "Reminders for everyone"
+      }
+    }
+  },
+  "shell": {
+    "planFree": "Free plan",
+    "planPlus": "Jotno Plus"
   }
 }
