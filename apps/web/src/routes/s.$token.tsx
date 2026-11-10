@@ -9,7 +9,7 @@ export const Route = createFileRoute('/s/$token')({
   staleTime: Number.POSITIVE_INFINITY,
   head: () => ({
     meta: [
-      { title: 'Jotno — shared health records' },
+      { title: 'Jotno · shared health records' },
       { name: 'robots', content: 'noindex, nofollow' },
       { name: 'referrer', content: 'no-referrer' },
     ],

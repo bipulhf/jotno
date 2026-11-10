@@ -120,7 +120,7 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
                 cell: (r) =>
                   r.planCode
                     ? `${planLabel(r.planCode, t)}${r.planExpiresAt ? ` · ${formatDate(r.planExpiresAt, locale)}` : ''}`
-                    : '—',
+                    : '-',
               },
               {
                 key: 'seen',

@@ -50,7 +50,7 @@ export function reminderContent(c: ContentInput, locale: Locale): { title: strin
       : null
     const timing = TIMING[c.medicine.timing]?.[locale] ?? null
     return {
-      title: `💊 ${c.memberName} — ${c.medicine.name}`,
+      title: `💊 ${c.memberName}: ${c.medicine.name}`,
       body: [amount, timing, time].filter(Boolean).join(' · '),
     }
   }
@@ -59,17 +59,17 @@ export function reminderContent(c: ContentInput, locale: Locale): { title: strin
     const when = locale === 'bn' ? (tomorrow ? 'আগামীকাল' : 'আজ') : tomorrow ? 'Tomorrow' : 'Today'
     const what = locale === 'bn' ? 'ডাক্তারের কাছে আবার যাওয়ার দিন' : 'doctor follow-up'
     return {
-      title: `🩺 ${c.memberName} — ${what}`,
+      title: `🩺 ${c.memberName}: ${what}`,
       body: [when, c.followUp.doctor].filter(Boolean).join(' · '),
     }
   }
   if (c.kind === 'follow_up') {
-    return { title: `🩺 ${c.memberName} — ${c.title}`, body: [c.body, time].filter(Boolean).join(' · ') }
+    return { title: `🩺 ${c.memberName}: ${c.title}`, body: [c.body, time].filter(Boolean).join(' · ') }
   }
   if (c.kind === 'vaccine') {
     const label = c.vaccineLabel?.[locale] ?? c.title
     return {
-      title: `💉 ${c.memberName} — ${label}`,
+      title: `💉 ${c.memberName}: ${label}`,
       body: locale === 'bn' ? 'আগামীকাল টিকা দেওয়ার দিন' : 'Vaccine due tomorrow',
     }
   }

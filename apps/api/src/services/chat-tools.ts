@@ -341,7 +341,7 @@ const TOOLS = {
               : a.group_by === 'month'
                 ? r.month
                 : a.group_by === 'episode'
-                  ? (r.episode ?? '—')
+                  ? (r.episode ?? '-')
                   : p.category
           groups.set(key, (groups.get(key) ?? 0) + p.amount)
           total += p.amount

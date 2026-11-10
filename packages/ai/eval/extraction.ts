@@ -11,7 +11,7 @@ import { OpenAIExtractor } from '../src/openai/extractor'
 const key = process.env.OPENAI_API_KEY ?? ''
 const model = process.env.OPENAI_EXTRACTION_MODEL ?? ''
 if (!key || !model) {
-  console.log('eval:extraction skipped — set OPENAI_API_KEY and OPENAI_EXTRACTION_MODEL to run it.')
+  console.log('eval:extraction skipped: set OPENAI_API_KEY and OPENAI_EXTRACTION_MODEL to run it.')
   process.exit(0)
 }
 const root = join(import.meta.dir, '../../../e2e/fixtures')
@@ -20,7 +20,7 @@ const rows: string[] = [
   '| Document | Type | Date | Medicines (name) | Dose patterns | Test values |',
   '|---|---|---|---|---|---|',
 ]
-const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '—')
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '-')
 
 for (const file of readdirSync(join(root, 'extractions')).filter((f) => f.endsWith('.json'))) {
   const name = file.replace('.json', '')

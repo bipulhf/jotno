@@ -47,7 +47,7 @@ function StepRow({ step, i }: { step: ChatStepDto; i: number }) {
       <span className="min-w-0 text-ink-2">
         <span className={cn(step.status === 'running' && 'text-ink')}>{label}</span>
         {step.detail ? <span className="text-ink-3"> · {step.detail}</span> : null}
-        <span className="sr-only"> — {t(`ask.stepStatus.${step.status}`)}</span>
+        <span className="sr-only">, {t(`ask.stepStatus.${step.status}`)}</span>
       </span>
     </li>
   )

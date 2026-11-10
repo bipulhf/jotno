@@ -18,7 +18,7 @@ test.describe('@phase9 hardening', () => {
     const page = await ctx.newPage()
     await page.goto('/')
     await expect(
-      page.getByRole('heading', { level: 1, name: 'আপনার পরিবারের মেডিকেল ফাইল — গোছানো, খুঁজে পাওয়া সহজ, সবসময় সাথে।' }),
+      page.getByRole('heading', { level: 1, name: 'আপনার পরিবারের মেডিকেল ফাইল: গোছানো, খুঁজে পাওয়া সহজ, সবসময় সাথে।' }),
     ).toBeVisible()
     await expect(page.getByRole('link', { name: 'পরিবারের ফাইল খুলুন' })).toBeVisible()
     await expect(page.getByRole('link', { name: /গোপনীয়তা/ }).first()).toBeVisible()

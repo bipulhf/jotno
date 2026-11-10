@@ -117,7 +117,7 @@ export async function buildDraft(
     tests.push({
       rawName: im.modality,
       panel: im.modality,
-      valueText: im.impression ?? '—',
+      valueText: im.impression ?? '-',
       valueNumber: null,
       unit: null,
       refLow: null,

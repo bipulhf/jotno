@@ -203,7 +203,7 @@ function UserBody({
                       {f.name}
                     </span>,
                   ],
-                  [t('admin.col.role'), u.role ? t(`family.role.${u.role}`) : '—'],
+                  [t('admin.col.role'), u.role ? t(`family.role.${u.role}`) : '-'],
                   [
                     t('admin.col.plan'),
                     <span key="plan" className="font-semibold">
@@ -213,7 +213,7 @@ function UserBody({
                   ],
                   [t('admin.col.members'), t('admin.users.familyFacts', { members: f.members, logins: f.logins })],
                   [t('admin.col.storage'), formatBytes(f.storageBytes, locale)],
-                  [t('admin.col.owner'), f.ownerName ?? '—'],
+                  [t('admin.col.owner'), f.ownerName ?? '-'],
                 ]}
               />
               {f.disabled ? (

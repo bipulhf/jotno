@@ -1,7 +1,7 @@
 import type { SummaryInput } from '../types'
 
 const NR = 'Not recorded'
-const cell = (s: string | null | undefined) => (s ? s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim() : '—')
+const cell = (s: string | null | undefined) => (s ? s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim() : '-')
 
 /**
  * The doctor summary laid out exactly as 05 §7 asks, from facts only. The fake provider returns it as is;
@@ -45,7 +45,7 @@ export function templateSummary(i: SummaryInput): string {
       ? i.visits
           .map(
             (v) =>
-              `- ${v.date}: ${[v.doctor, v.specialty].filter(Boolean).map(cell).join(', ') || 'Doctor not recorded'}${v.diagnosis ? ` — ${cell(v.diagnosis)}` : ''}`,
+              `- ${v.date}: ${[v.doctor, v.specialty].filter(Boolean).map(cell).join(', ') || 'Doctor not recorded'}${v.diagnosis ? `: ${cell(v.diagnosis)}` : ''}`,
           )
           .join('\n')
       : NR,

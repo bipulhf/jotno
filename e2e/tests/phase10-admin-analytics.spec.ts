@@ -53,7 +53,7 @@ test.describe('@phase10 admin users & analytics', () => {
     await rows.first().getByRole('link', { name: 'Abdul Karim' }).click()
 
     await expect(page.getByRole('heading', { level: 1, name: 'Abdul Karim' })).toBeVisible()
-    await expect(page.getByText('এখানে শুধু অ্যাকাউন্টের তথ্য — কারও স্বাস্থ্যের তথ্য দেখানো হয় না।')).toBeVisible()
+    await expect(page.getByText('এখানে শুধু অ্যাকাউন্টের তথ্য। কারও স্বাস্থ্যের তথ্য দেখানো হয় না।')).toBeVisible()
     await checkPage()
     // account facts only: no condition, allergy, medicine or record ever reaches this page
     for (const word of ['Hypertension', 'Penicillin', 'Osartil', 'Lipid', 'রেকর্ড'])

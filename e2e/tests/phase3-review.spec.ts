@@ -98,7 +98,7 @@ test.describe('@phase3 extraction & review', () => {
     await page.getByRole('link', { name: /Bipul/ }).first().click()
     await expect(page.getByText('ডকুমেন্টটি পড়া যায়নি')).toBeVisible()
     await page.getByRole('button', { name: 'অন্যান্য' }).click()
-    await page.getByLabel('সারাংশ').fill('ঝাপসা কাগজ — ডাক্তারের নোট')
+    await page.getByLabel('সারাংশ').fill('ঝাপসা কাগজ, ডাক্তারের নোট')
     await page.getByRole('button', { name: 'তথ্য সেভ করুন' }).click()
     await expect(page.getByText('তথ্য নিশ্চিত হয়েছে')).toBeVisible()
   })

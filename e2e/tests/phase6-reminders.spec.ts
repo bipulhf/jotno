@@ -37,7 +37,7 @@ test.describe('@phase6 reminders & push', () => {
     await page.getByRole('link', { name: /Abbu/ }).first().click()
     await page.getByRole('button', { name: 'তথ্য নিশ্চিত করুন' }).click()
     const sheet = page.getByRole('dialog', { name: 'রিমাইন্ডার দেবেন?' })
-    await expect(sheet.getByLabel(/Ciprocin 500 mg — সকাল · রাত/)).toBeChecked()
+    await expect(sheet.getByLabel(/Ciprocin 500 mg: সকাল · রাত/)).toBeChecked()
     await sheet.getByRole('checkbox', { name: 'Bipul' }).click()
     await expect(sheet.getByRole('checkbox', { name: 'Abbu' })).toHaveAttribute('aria-checked', 'true')
     await checkPage()
@@ -49,7 +49,7 @@ test.describe('@phase6 reminders & push', () => {
       const n = await testApi.notifications(u as string)
       const rem = n.notifications.filter((x) => String(x.payload.tag ?? '').startsWith('reminder-'))
       expect(rem).toHaveLength(1)
-      expect(rem[0]?.payload.title).toBe('💊 Abbu — Ciprocin 500 mg')
+      expect(rem[0]?.payload.title).toBe('💊 Abbu: Ciprocin 500 mg')
       expect(rem[0]?.payload.body).toBe('১ ট্যাবলেট · খাবারের পরে · সকাল ৮:০০')
     }
   })

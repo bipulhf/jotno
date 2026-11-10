@@ -111,7 +111,7 @@ export function exportIndexHtml(
                     }${r.files.map((f, i) => ` <a href="${esc(f.path)}">page ${i + 1}</a>`).join('')}</li>`,
                 )
                 .join('')}</ul>`
-            : '<p>—</p>'
+            : '<p>-</p>'
         }</section>`,
     )
     .join('')

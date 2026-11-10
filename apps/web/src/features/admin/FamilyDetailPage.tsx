@@ -120,7 +120,7 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
                   key: 'phone',
                   label: t('admin.col.phone'),
                   cell: (r) =>
-                    r.phone ? <span className="whitespace-nowrap">{formatBdPhone(r.phone, locale)}</span> : '—',
+                    r.phone ? <span className="whitespace-nowrap">{formatBdPhone(r.phone, locale)}</span> : '-',
                 },
               ]}
               actions={(r) =>

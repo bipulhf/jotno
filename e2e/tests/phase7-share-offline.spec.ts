@@ -67,7 +67,7 @@ test.describe('@phase7 sharing & emergency', () => {
     expect(res?.headers()['x-robots-tag']).toBe('noindex, nofollow')
     await expect(doc.getByRole('heading', { name: 'Abbu-এর স্বাস্থ্য রেকর্ড' })).toBeVisible()
     await expect(doc.getByRole('heading', { name: 'Current medicines' })).toBeVisible()
-    await expect(doc.getByText('Osartil — 1+0+0 — continue')).toBeVisible()
+    await expect(doc.getByText('Osartil · 1+0+0 · continue')).toBeVisible()
     const img = doc.getByRole('img', { name: /প্রেসক্রিপশন, পাতা ১/ })
     await img.scrollIntoViewIfNeeded()
     await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(100)
@@ -197,7 +197,7 @@ test.describe('@phase7 offline & app lock', () => {
 
     await context.setOffline(true)
     await page.reload()
-    await expect(page.getByText('আপনি অফলাইনে আছেন — সেভ করা তথ্য দেখানো হচ্ছে')).toBeVisible()
+    await expect(page.getByText('আপনি অফলাইনে আছেন। সেভ করা তথ্য দেখানো হচ্ছে')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Abbu' })).toBeVisible()
     await expect(page.getByText('জরুরি তথ্য', { exact: true })).toBeVisible()
     await page.goto(`/app/records/${fam.records.abbuRx}`)
@@ -226,7 +226,7 @@ test.describe('@phase7 offline & app lock', () => {
       .first()
       .fill('Napa Extra')
     await page.getByRole('button', { name: /সেভ করুন/ }).click()
-    await expect(page.getByText('ফোনে রাখা হলো — ইন্টারনেট পেলেই পাঠানো হবে')).toBeVisible()
+    await expect(page.getByText('ফোনে রাখা হলো। ইন্টারনেট পেলেই পাঠানো হবে')).toBeVisible()
     await expect(page).toHaveURL(/\/app$/)
     await openAddSheet(page)
     await chooseFiles(page, /ছবি বা PDF আপলোড করুন/, ['photo-1.jpg'])
@@ -292,7 +292,7 @@ test.describe('@phase7 offline & app lock', () => {
     await expect(pad(page)).toBeVisible()
     for (let i = 1; i <= 4; i++) {
       await page.keyboard.type('1111')
-      await expect(page.getByText(`ভুল PIN — আর ${['৪', '৩', '২', '১'][i - 1]} বার চেষ্টা করতে পারবেন`)).toBeVisible()
+      await expect(page.getByText(`ভুল PIN, আর ${['৪', '৩', '২', '১'][i - 1]} বার চেষ্টা করতে পারবেন`)).toBeVisible()
     }
     await page.keyboard.type('1111')
     await page.waitForURL(/\/login/)

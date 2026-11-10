@@ -65,7 +65,7 @@ describe('medicine reminders', () => {
     for (const u of [fam.members.abbu.userId, fam.members.bipul.userId]) {
       const n = await sink(u)
       expect(n).toHaveLength(1)
-      expect(n[0]?.payload.title).toBe('💊 Abbu — Seclo 20 mg')
+      expect(n[0]?.payload.title).toBe('💊 Abbu: Seclo 20 mg')
       expect(n[0]?.payload.body).toBe('১ ক্যাপসুল · খাবারের আগে · সকাল ৮:০০')
       expect(n[0]?.payload.url).toBe(`/app/family/${fam.members.abbu.memberId}?tab=medicines`)
     }
@@ -169,7 +169,7 @@ describe('follow-up, vaccine and custom reminders', () => {
     await runJobs()
     const n = await sink(fam.members.abbu.userId)
     expect(n).toHaveLength(1)
-    expect(n[0]?.payload.title).toBe('🩺 Abbu — Dr. Rahman')
+    expect(n[0]?.payload.title).toBe('🩺 Abbu: Dr. Rahman')
     expect(n[0]?.payload.body).toBe('সন্ধ্যা ৬:০০')
   })
 

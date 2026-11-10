@@ -34,7 +34,7 @@ export function JobsPage() {
             {
               key: 'error',
               label: t('admin.jobs.error'),
-              cell: (r) => <span className="break-all">{r.lastError ?? '—'}</span>,
+              cell: (r) => <span className="break-all">{r.lastError ?? '-'}</span>,
             },
             { key: 'tries', label: t('admin.jobs.tries'), cell: (r) => formatNumber(r.attempts, locale) },
             {

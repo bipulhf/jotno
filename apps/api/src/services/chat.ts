@@ -5,6 +5,7 @@ import { clock } from '@jotno/shared/clock'
 import { toLocalDate } from '@jotno/shared/dates'
 import { formatDate } from '@jotno/shared/format'
 import { CitationStream } from '@jotno/shared/search/citations'
+import { DashFilter } from '@jotno/shared/text/no-dash'
 import type {
   ChatActionDto,
   ChatMessageDto,
@@ -161,13 +162,15 @@ export async function answerQuestion(
   const ctx: ToolContext = { actor, returned: new Map(), charts: [], threadId, actions: [] }
   const steps: ChatStepDto[] = []
   const cs = new CitationStream((id) => ctx.returned.has(id))
+  const dash = new DashFilter()
   let out = ''
   let chartsSent = 0
   const citations: ChatMessageDto['citations'] = []
-  const flush = async (r: { text: string; cited: { n: number; recordId: string }[] }) => {
-    if (r.text) {
-      out += r.text
-      await emit({ type: 'delta', text: r.text })
+  const flush = async (r: { text: string; cited: { n: number; recordId: string }[] }, last = false) => {
+    const text = dash.push(r.text) + (last ? dash.end() : '')
+    if (text) {
+      out += text
+      await emit({ type: 'delta', text })
     }
     for (const c of r.cited) {
       const info = ctx.returned.get(c.recordId)
@@ -229,7 +232,7 @@ export async function answerQuestion(
     if (!signal.aborted) logger().warn('chat failed', { threadId, err: e instanceof Error ? e.name : 'error' })
   }
   await pending
-  await flush(cs.finish())
+  await flush(cs.finish(), true)
   if (out.trim()) {
     const line = doctorLineFor(out, actor.locale)
     if (line) await flush({ text: `\n\n${line}`, cited: [] })

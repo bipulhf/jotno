@@ -89,8 +89,7 @@ export function ReviewBanners({
                   {labelFor(c.path)}
                 </button>
                 <span className="text-ink-2">
-                  {' '}
-                  — {t(`review.reason.${c.path === 'documentDate' ? 'date' : c.kind}`)}
+                  : {t(`review.reason.${c.path === 'documentDate' ? 'date' : c.kind}`)}
                 </span>
               </li>
             ))}

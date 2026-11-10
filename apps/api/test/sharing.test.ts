@@ -76,7 +76,7 @@ describe('share with a doctor', () => {
     expect(pub.body.summaryMd).toContain('Type 2 diabetes')
     expect(pub.body.summaryMd).not.toContain('Creatinine')
     expect(pub.body.records.map((r) => r.id)).toEqual([rx, lab])
-    expect(pub.body.records[0]?.lines).toContain('Comet 500 mg — 1+0+1 — continue')
+    expect(pub.body.records[0]?.lines).toContain('Comet 500 mg · 1+0+1 · continue')
     expect(pub.body.records[1]?.lines[0]).toBe('HbA1c: 8.1 % (H) · ref 4–5.6')
     const fileId = pub.body.records[1]?.files[0]?.id as string
     const file = await anon().get(`/api/v1/public/shares/${token}/files/${fileId}`)

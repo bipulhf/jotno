@@ -37,7 +37,7 @@ export function VaccinesPage() {
             { key: 'label', label: t('admin.col.name'), cell: (r) => `${r.labelEn} · ${r.labelBn}` },
             { key: 'code', label: t('admin.vax.code'), cell: (r) => `${r.vaccineCode} #${r.doseNumber}` },
             { key: 'due', label: t('admin.vax.due'), cell: (r) => t('admin.vax.days', { n: r.dueAgeDays }) },
-            { key: 'notes', label: t('admin.vax.notes'), cell: (r) => r.notes ?? '—' },
+            { key: 'notes', label: t('admin.vax.notes'), cell: (r) => r.notes ?? '-' },
           ]}
           actions={(r) => (
             <Button size="sm" variant="secondary" onClick={() => setEdit(r)}>

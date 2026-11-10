@@ -161,7 +161,7 @@ export const reminderRoutes = new Hono<AppEnv>()
   .post('/push/test', requireAuth, async (c) => {
     const a = actorOf(c)
     await notify(a.userId, {
-      title: a.locale === 'bn' ? 'যত্ন — পরীক্ষামূলক নোটিফিকেশন' : 'Jotno — test notification',
+      title: a.locale === 'bn' ? 'যত্ন: পরীক্ষামূলক নোটিফিকেশন' : 'Jotno: test notification',
       body: a.locale === 'bn' ? 'রিমাইন্ডার এভাবেই আসবে।' : 'This is how reminders will arrive.',
       url: '/app/settings',
       tag: 'test',

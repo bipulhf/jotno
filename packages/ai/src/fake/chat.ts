@@ -168,8 +168,8 @@ export class FakeChatModel implements ChatModel {
           return L(`${member.name}-এর জন্য রিমাইন্ডার দেওয়ার অনুমতি আপনার নেই।`, `You can't set reminders for ${member.name}.`)
         }
         return L(
-          'রিমাইন্ডারটি তৈরি করে রেখেছি — নিচে দেখে নিশ্চিত করুন।',
-          "I've prepared the reminder — review it below and tap Confirm.",
+          'রিমাইন্ডারটি তৈরি করে রেখেছি। নিচে দেখে নিশ্চিত করুন।',
+          "I've prepared the reminder. Review it below and tap Confirm.",
         )
       }
       case 'share': {
@@ -191,8 +191,8 @@ export class FakeChatModel implements ChatModel {
           return L(`${member.name}-এর লিংক বানানোর অনুমতি আপনার নেই।`, `You can't make a link for ${member.name}.`)
         }
         return L(
-          `${member.name}-এর ${n(found.hits.length)}টি রেকর্ড দিয়ে ডাক্তারের লিংক তৈরি করে রেখেছি — নিচে দেখে নিশ্চিত করুন।`,
-          `I've prepared a doctor link with ${found.hits.length} of ${member.name}'s records — review it below and tap Confirm.`,
+          `${member.name}-এর ${n(found.hits.length)}টি রেকর্ড দিয়ে ডাক্তারের লিংক তৈরি করে রেখেছি। নিচে দেখে নিশ্চিত করুন।`,
+          `I've prepared a doctor link with ${found.hits.length} of ${member.name}'s records. Review it below and tap Confirm.`,
         )
       }
       case 'trend': {
@@ -222,7 +222,7 @@ export class FakeChatModel implements ChatModel {
         const unit = last.unit ? ` ${last.unit}` : ''
         return L(
           `${member.name}-এর ${series.test.name} ${n(first.date)} তারিখে ছিল ${n(first.valueText)}${unit}${cite(first.recordId)}, আর সর্বশেষ ${n(last.date)} তারিখে ${n(last.valueText)}${unit}${cite(last.recordId)}। অর্থাৎ ${dir}।`,
-          `${member.name}'s ${series.test.name} was ${first.valueText}${unit} on ${first.date}${cite(first.recordId)} and ${last.valueText}${unit} on ${last.date}${cite(last.recordId)} — it ${dir}.`,
+          `${member.name}'s ${series.test.name} was ${first.valueText}${unit} on ${first.date}${cite(first.recordId)} and ${last.valueText}${unit} on ${last.date}${cite(last.recordId)}, so it ${dir}.`,
         )
       }
       case 'spending': {
@@ -277,7 +277,7 @@ export class FakeChatModel implements ChatModel {
           .slice(0, 3)
           .map((x) => {
             const v = x.visits[0]
-            return `${x.name}${x.specialty ? ` (${x.specialty})` : ''}${v?.date ? L(` — ${n(v.date)}`, ` — ${v.date}`) : ''}${v ? cite(v.recordId) : ''}`
+            return `${x.name}${x.specialty ? ` (${x.specialty})` : ''}${v?.date ? L(`, ${n(v.date)}`, `, ${v.date}`) : ''}${v ? cite(v.recordId) : ''}`
           })
           .join('\n')
       }
@@ -306,8 +306,8 @@ export class FakeChatModel implements ChatModel {
               .join(', ')
           : L('অস্বাভাবিক কিছু নেই', 'nothing out of range')
         return L(
-          `${member.name}: চলমান ওষুধ — ${medLine}।\nসর্বশেষ অস্বাভাবিক ফল — ${labLine}।\n\n${DOCTOR_LINE.bn}`,
-          `${member.name}: current medicines — ${medLine}.\nLatest out-of-range results — ${labLine}.\n\n${DOCTOR_LINE.en}`,
+          `${member.name}: চলমান ওষুধ: ${medLine}।\nসর্বশেষ অস্বাভাবিক ফল: ${labLine}।\n\n${DOCTOR_LINE.bn}`,
+          `${member.name}: current medicines: ${medLine}.\nLatest out-of-range results: ${labLine}.\n\n${DOCTOR_LINE.en}`,
         )
       }
       case 'druginfo': {

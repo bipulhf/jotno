@@ -9,8 +9,6 @@ if (!e.PLATFORM_ADMIN_PHONE) {
 }
 const r = await ensurePlatformAdmin(e.PLATFORM_ADMIN_PHONE, e.PLATFORM_ADMIN_PASSWORD)
 console.log(
-  r.created
-    ? 'Platform admin created — change the password on first login.'
-    : 'Existing user marked as platform admin.',
+  r.created ? 'Platform admin created. Change the password on first login.' : 'Existing user marked as platform admin.',
 )
 await closeDb()

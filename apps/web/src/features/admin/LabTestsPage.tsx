@@ -106,8 +106,8 @@ export function LabTestsPage() {
               columns={[
                 { key: 'name', label: t('admin.col.name'), cell: (r) => `${r.nameEn} · ${r.nameBn}` },
                 { key: 'code', label: t('admin.lab.code'), cell: (r) => r.code },
-                { key: 'unit', label: t('admin.lab.unit'), cell: (r) => r.canonicalUnit || '—' },
-                { key: 'aliases', label: t('admin.lab.aliases'), cell: (r) => r.aliases.join(', ') || '—' },
+                { key: 'unit', label: t('admin.lab.unit'), cell: (r) => r.canonicalUnit || '-' },
+                { key: 'aliases', label: t('admin.lab.aliases'), cell: (r) => r.aliases.join(', ') || '-' },
               ]}
               actions={(r) => (
                 <Button

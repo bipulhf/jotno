@@ -83,9 +83,9 @@ test.describe('@phase5 health tracking', () => {
     await page.getByLabel('সরকারি টিকাসূচি (ইপিআই) দেখান').check()
     const schedule = page.getByRole('region', { name: 'ইপিআই টিকাসূচি' })
     // 6-week visit (Penta-1, OPV-1, PCV-1, fIPV-1) is late; later Penta doses wait for it
-    const sixWeeks = schedule.getByRole('article').filter({ hasText: 'পেন্টাভ্যালেন্ট — ১ম ডোজ' })
+    const sixWeeks = schedule.getByRole('article').filter({ hasText: 'পেন্টাভ্যালেন্ট, ১ম ডোজ' })
     await expect(sixWeeks).toContainText('দেরি হয়েছে')
-    await expect(schedule.getByRole('article').filter({ hasText: 'পেন্টাভ্যালেন্ট — ২য় ডোজ' })).toContainText(
+    await expect(schedule.getByRole('article').filter({ hasText: 'পেন্টাভ্যালেন্ট, ২য় ডোজ' })).toContainText(
       'আগের ডোজের পরে',
     )
     await checkPage()
@@ -93,9 +93,9 @@ test.describe('@phase5 health tracking', () => {
     await page.getByRole('dialog').getByLabel('কোথায়', { exact: false }).fill('Upazila Health Complex')
     await page.getByRole('dialog').getByRole('button', { name: 'সেভ করুন' }).click()
     await expect(page.getByText('টিকার রেকর্ড হিসেবে রাখা হলো')).toBeVisible()
-    await expect(schedule.getByRole('article').filter({ hasText: 'পেন্টাভ্যালেন্ট — ১ম ডোজ' })).toHaveCount(0)
+    await expect(schedule.getByRole('article').filter({ hasText: 'পেন্টাভ্যালেন্ট, ১ম ডোজ' })).toHaveCount(0)
     await schedule.getByText(/দেওয়া হয়ে গেছে/).click()
-    await expect(schedule.getByText('পেন্টাভ্যালেন্ট — ১ম ডোজ')).toBeVisible()
+    await expect(schedule.getByText('পেন্টাভ্যালেন্ট, ১ম ডোজ')).toBeVisible()
     await page.goto(`/app/records?member=${m('ayaan')}&type=vaccination`)
     await expect(page.getByRole('link', { name: /পেন্টাভ্যালেন্ট/ }).first()).toBeVisible()
   })

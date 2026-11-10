@@ -108,7 +108,7 @@ export function ActivitySection({ a }: { a: A }) {
           <StatTile label={t('admin.analytics.mau')} value={n(a.active.mau)} />
           <StatTile
             label={t('admin.analytics.stickiness')}
-            value={a.active.mau ? percent(a.active.dau / a.active.mau, locale) : '—'}
+            value={a.active.mau ? percent(a.active.dau / a.active.mau, locale) : '-'}
           />
         </dl>
         <Box title={t('admin.analytics.lastSeen')}>
@@ -374,7 +374,7 @@ export function PushJobsSection({ a }: { a: A }) {
             value={
               a.jobs.oldestQueuedAt
                 ? formatRelative(new Date(a.jobs.oldestQueuedAt), new Date(a.generatedAt), locale)
-                : '—'
+                : '-'
             }
             hint={a.jobs.oldestQueuedAt ? undefined : t('admin.analytics.nothingWaiting')}
           />

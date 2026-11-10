@@ -65,7 +65,7 @@ describe('admin users', () => {
     expect((await admin.get('/api/v1/admin/users/00000000-0000-4000-8000-000000000000')).status).toBe(404)
   })
 
-  test('one account: facts, devices and family — no health data', async () => {
+  test('one account: facts, devices and family, no health data', async () => {
     const r = await admin.get<AdminUserDetail>(`/api/v1/admin/users/${fam.members.abbu.userId}`)
     expect(r.status).toBe(200)
     expect(r.body).toMatchObject({ name: 'Abdul Karim', role: 'member', mustChangePassword: false, pushDevices: 0 })
@@ -86,7 +86,7 @@ describe('admin users', () => {
 })
 
 describe('admin analytics', () => {
-  test('signups, activity, plans, revenue, AI, storage, push and jobs — all aggregates', async () => {
+  test('signups, activity, plans, revenue, AI, storage, push and jobs, all aggregates', async () => {
     const pay = await owner.post<{ id: string }>('/api/v1/plan/payments', {
       planCode: 'plus',
       period: 'month',

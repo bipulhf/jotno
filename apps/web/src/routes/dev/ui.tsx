@@ -209,7 +209,7 @@ function DevUi() {
             />
             <RecordCard
               kind="test_report"
-              title="HbA1c, FBS — Popular Diagnostic"
+              title="HbA1c, FBS · Popular Diagnostic"
               memberName="Bipul"
               colorIndex={0}
               dateLabel={s('date')}

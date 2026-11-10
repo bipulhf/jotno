@@ -48,7 +48,7 @@ const groups: Record<string, (f: string) => boolean> = {
   'packages/shared': (f) => f.startsWith('packages/shared/src/') && !f.endsWith('.test.ts'),
   'apps/api/src/{authz,services}': (f) => /^apps\/api\/src\/(authz|services)\//.test(f) && !f.endsWith('.test.ts'),
 }
-const lines: string[] = [`Coverage — phase ${phase} — ${new Date().toISOString()}`, '']
+const lines: string[] = [`Coverage, phase ${phase}, ${new Date().toISOString()}`, '']
 let ok = true
 for (const [name, pred] of Object.entries(groups)) {
   const fs = files.filter((f) => pred(f.file))

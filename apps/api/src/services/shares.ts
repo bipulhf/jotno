@@ -6,6 +6,7 @@ import { clock } from '@jotno/shared/clock'
 import { addMonths, ageInYears, toLocalDate } from '@jotno/shared/dates'
 import { formatDate } from '@jotno/shared/format'
 import { type CreateShareInput, SHARE_EXPIRY } from '@jotno/shared/schemas/sharing'
+import { noDash } from '@jotno/shared/text/no-dash'
 import type { RecordDetailDto } from '@jotno/shared/types/records'
 import type { CreatedShareDto, PublicShareDto, PublicShareRecord, ShareDto } from '@jotno/shared/types/sharing'
 import { and, desc, eq, inArray, isNull, type SQL, sql } from 'drizzle-orm'
@@ -148,7 +149,7 @@ export function recordLines(d: RecordDetailDto): string[] {
   for (const m of d.medicines) {
     const name = m.brand ? `${m.brand}${m.strength ? ` ${m.strength}` : ''}` : m.rawText
     const course = m.isContinuing ? 'continue' : m.durationDays ? `${m.durationDays} days` : null
-    out.push([name, m.dosePattern, course].filter(Boolean).join(' — '))
+    out.push([name, m.dosePattern, course].filter(Boolean).join(' · '))
   }
   for (const t of d.tests) {
     // the name as printed on the report: doctors read the lab's own words (and two rows never collapse into one)
@@ -252,7 +253,7 @@ export async function summaryInput(actor: Actor, s: ShareRow): Promise<SummaryIn
   return {
     patient: { name: m.displayName, age, sex: m.sex, bloodGroup: m.bloodGroup },
     allergies: m.allergies.map((a) =>
-      [a.name, a.reaction, a.severity !== 'mild' ? a.severity : null].filter(Boolean).join(' — '),
+      [a.name, a.reaction, a.severity !== 'mild' ? a.severity : null].filter(Boolean).join(' · '),
     ),
     conditions: m.conditions.map((c) => (c.sinceYear ? `${c.name} (since ${c.sinceYear})` : c.name)),
     medicines: meds.current.map((x) => ({
@@ -292,7 +293,10 @@ export async function runShareSummary(shareId: string): Promise<void> {
     try {
       const { markdown, usage } = await getSummarizer().doctorSummary(await summaryInput(actor, s))
       await logAiUsage(usage, 'share_summary', { familyId: s.familyId, userId: s.createdByUserId })
-      await db().update(shares).set({ summaryMd: markdown, summaryStatus: 'ready' }).where(eq(shares.id, s.id))
+      await db()
+        .update(shares)
+        .set({ summaryMd: noDash(markdown), summaryStatus: 'ready' })
+        .where(eq(shares.id, s.id))
       return
     } catch (err) {
       logger().warn('share summary failed', { shareId, attempt, err: err instanceof Error ? err.message : 'error' })

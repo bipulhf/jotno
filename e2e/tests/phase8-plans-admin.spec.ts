@@ -54,14 +54,14 @@ test.describe('@phase8 plans & payments', () => {
     const admin = await adminPage(browser)
     await toFree(admin)
     await submitTrx(page, '9F3K2L7QWE')
-    await expect(page.getByText('পেমেন্ট জমা হয়েছে — যাচাইয়ের পর প্ল্যান চালু হবে')).toBeVisible()
+    await expect(page.getByText('পেমেন্ট জমা হয়েছে। যাচাইয়ের পর প্ল্যান চালু হবে')).toBeVisible()
     await expect(page.getByText('পেমেন্ট যাচাই হচ্ছে')).toBeVisible()
     await checkPage()
 
     await admin.goto('/admin/payments')
     const row = admin.locator('li, tr').filter({ hasText: '9F3K2L7QWE' }).filter({ visible: true }).first()
     await row.getByRole('button', { name: 'গ্রহণ করুন' }).click()
-    await expect(admin.getByText('পেমেন্ট গৃহীত — প্ল্যান চালু হয়েছে')).toBeVisible()
+    await expect(admin.getByText('পেমেন্ট গৃহীত। প্ল্যান চালু হয়েছে')).toBeVisible()
 
     await page.reload()
     await expect(page.getByRole('heading', { name: 'যত্ন প্লাস', level: 2 }).first()).toBeVisible()
@@ -197,7 +197,7 @@ test.describe('@phase8 lifecycle', () => {
   test('E2E-807 export my data and the family’s: a ZIP with index.html and the files', async ({ page, testApi }) => {
     await page.goto('/app/settings/data')
     await page.getByRole('button', { name: 'পরিবারের তথ্য ডাউনলোড' }).click()
-    await expect(page.getByText('তৈরি হচ্ছে — শেষ হলে জানানো হবে')).toBeVisible()
+    await expect(page.getByText('তৈরি হচ্ছে। শেষ হলে জানানো হবে')).toBeVisible()
     await testApi.runJobs()
     await page.reload()
     const [dl] = await Promise.all([

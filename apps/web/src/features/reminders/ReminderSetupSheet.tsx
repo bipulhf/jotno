@@ -151,7 +151,7 @@ export function ReminderSetupSheet({
                 key={m.id}
                 label={
                   <>
-                    <span className="block">{`${m.name} — ${slotsText(m.dosePattern)}`}</span>
+                    <span className="block">{`${m.name}: ${slotsText(m.dosePattern)}`}</span>
                     <span className="block text-sm text-ink-2">{detailText(m)}</span>
                   </>
                 }

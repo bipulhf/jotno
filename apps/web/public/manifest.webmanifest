@@ -1,7 +1,7 @@
 {
-  "name": "Jotno — যত্ন",
+  "name": "Jotno · যত্ন",
   "short_name": "Jotno",
-  "description": "Your family's medical file — organized, searchable, and always with you.",
+  "description": "Your family's medical file: organized, searchable, and always with you.",
   "start_url": "/app?source=pwa",
   "scope": "/",
   "display": "standalone",

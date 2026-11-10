@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Jotno",
-    "tagline": "Your family's medical file — organized, searchable, and always with you.",
+    "tagline": "Your family's medical file: organized, searchable, and always with you.",
     "skipToContent": "Skip to main content"
   },
   "nav": {
@@ -40,7 +40,7 @@
   },
   "state": {
     "loading": "Loading…",
-    "offlineBanner": "You're offline — showing saved information",
+    "offlineBanner": "You're offline. Showing saved information",
     "offlineAction": "This needs the internet. Connect and try again.",
     "updateAvailable": "Update available",
     "errorGeneric": "We couldn't load this. Check your internet and try again.",
@@ -162,7 +162,7 @@
     "TRXID_DUPLICATE": "This TrxID was already submitted.",
     "AI_NOT_CONFIGURED": "AI reading isn't available right now. Your file was saved.",
     "INTERNAL": "Something broke on our side. Please try again.",
-    "NETWORK": "Couldn't connect — check your internet and try again.",
+    "NETWORK": "Couldn't connect. Check your internet and try again.",
     "NAME_REQUIRED": "Enter a name.",
     "MESSAGE_TOO_SHORT": "Please write a little more (at least 10 characters)."
   },
@@ -323,7 +323,7 @@
     }
   },
   "landing": {
-    "headline": "Your family's medical file — organized, searchable, and always with you.",
+    "headline": "Your family's medical file: organized, searchable, and always with you.",
     "sub": "Prescriptions, test reports and bills for everyone in the family, on your phone. Ask questions in Bangla or English.",
     "cta": "Create your family file",
     "privacy": "Only your family can see your records. You can export or delete everything at any time.",
@@ -345,7 +345,7 @@
       "t3": "You are responsible for the documents you upload and for who you add to your family.",
       "t4": "This is a draft and will be reviewed before public launch."
     },
-    "draft": "Draft — to be reviewed by a lawyer before public launch.",
+    "draft": "Draft: to be reviewed by a lawyer before public launch.",
     "updated": "Last updated {date}",
     "privacyDoc": {
       "s1": {
@@ -362,7 +362,7 @@
       },
       "s4": {
         "title": "Who can see what",
-        "body": "Your family sees records shared with the family. A private record is seen only by the person it belongs to — not by admins or the owner. The Jotno team cannot open your records, files or chats; the admin panel only shows accounts, plans and payments."
+        "body": "Your family sees records shared with the family. A private record is seen only by the person it belongs to, not by admins or the owner. The Jotno team cannot open your records, files or chats; the admin panel only shows accounts, plans and payments."
       },
       "s5": {
         "title": "Sharing outside the family",
@@ -400,7 +400,7 @@
       },
       "s3": {
         "title": "Medicines and emergencies",
-        "body": "Ask a doctor or pharmacist before starting, stopping or changing a medicine. In an emergency call 999 — do not wait for Jotno."
+        "body": "Ask a doctor or pharmacist before starting, stopping or changing a medicine. In an emergency call 999. Do not wait for Jotno."
       },
       "s4": {
         "title": "Your account and family",
@@ -485,7 +485,7 @@
     },
     "side": "Today and coming up",
     "hero": {
-      "sub": "{family} — today at a glance."
+      "sub": "{family}: today at a glance."
     },
     "stats": {
       "title": "This month",
@@ -626,7 +626,7 @@
     "about": "About",
     "version": "Version",
     "emailVerified": "Verified",
-    "emailUnverified": "Not verified yet — check your inbox",
+    "emailUnverified": "Not verified yet. Check your inbox",
     "emailNone": "Add an email to reset your password yourself",
     "sendVerification": "Send verification link",
     "emailSent": "We sent a verification link to your email.",
@@ -659,7 +659,7 @@
     "groupSeparate": "Separate documents",
     "uploading": "Uploading {n, plural, one {# file} other {# files}}… {pct}%",
     "reading": "Reading… tap to see",
-    "failed": "Upload stopped — check your internet."
+    "failed": "Upload stopped. Check your internet."
   },
   "capture": {
     "cropTitle": "Crop the page",
@@ -730,7 +730,7 @@
     "failedTitle": "Couldn't read",
     "saveManual": "Save details",
     "manualHint": "Or fill in the details yourself below and save.",
-    "notInList": "Not found in the medicine list — it will be kept as written.",
+    "notInList": "Not found in the medicine list. It will be kept as written.",
     "useMember": "Save for {name}",
     "reason": {
       "date": "Date unclear",
@@ -988,7 +988,7 @@
     "deleteThreadTitle": "Delete this chat?",
     "deleteThreadBody": "The questions and answers in it will be removed. Your records stay as they are.",
     "intro": "Ask about your family's records in Bangla or English.",
-    "disclaimer": "Answers are based on your records. They don't replace a doctor's advice — talk to your doctor before any medicine decision.",
+    "disclaimer": "Answers are based on your records. They don't replace a doctor's advice. Talk to your doctor before any medicine decision.",
     "suggest": {
       "lastSugar": "What was {name}'s last sugar result?",
       "medicines": "What medicines is {name} taking now?",
@@ -1004,7 +1004,7 @@
     "quota": "AI questions",
     "recordSheet": "Record",
     "limitTitle": "This month's AI questions are used up",
-    "limitBody": "You can still search your records in the Results tab — it doesn't use AI questions. Questions open again at the start of next month.",
+    "limitBody": "You can still search your records in the Results tab. It doesn't use AI questions. Questions open again at the start of next month.",
     "useResults": "Go to Results",
     "chartUnavailable": "The chart couldn't be loaded.",
     "table": "Table",
@@ -1045,7 +1045,7 @@
         "pharmacy_entry": "Pharmacy medicine"
       },
       "status": {
-        "pending": "Ready — review and confirm",
+        "pending": "Ready: review and confirm",
         "confirmed": "Done",
         "cancelled": "Cancelled",
         "failed": "Could not be done"
@@ -1228,7 +1228,7 @@
       "upcoming": "No upcoming reminders",
       "paused": "No paused reminders"
     },
-    "emptyBody": "Set reminders from a prescription, a follow-up or a vaccine — or add your own.",
+    "emptyBody": "Set reminders from a prescription, a follow-up or a vaccine, or add your own.",
     "kind": {
       "medicine": "Medicine",
       "follow_up": "Doctor visit",
@@ -1312,7 +1312,7 @@
       "custom": "Something else"
     },
     "medNone": "{name} has no current medicine with dose times. Add a prescription and its medicines will show here.",
-    "vaccineHint": "Set vaccine reminders from the vaccine list — every dose still to come has “Remind me the day before”.",
+    "vaccineHint": "Set vaccine reminders from the vaccine list. Every dose still to come has “Remind me the day before”.",
     "openVaccines": "Open the vaccine list",
     "doctorLabel": "Which doctor, or what for",
     "doctorNeeded": "Write which doctor, or what for",
@@ -1321,7 +1321,7 @@
     "upcomingFor": "Upcoming reminders"
   },
   "offline": {
-    "queued": "Kept on this phone — it will be sent when you're online",
+    "queued": "Kept on this phone. It will be sent when you're online",
     "waiting": "Waiting for internet ({n})"
   },
   "share": {
@@ -1344,7 +1344,7 @@
     "noRecords": "No records to share yet",
     "noRecordsBody": "Add a prescription or report first, then you can share it with a doctor.",
     "summary": "One-page summary for the doctor",
-    "summaryHint": "In English, built from the records. Uses 1 AI question — {n} left this month.",
+    "summaryHint": "In English, built from the records. Uses 1 AI question, {n} left this month.",
     "summaryNoQuota": "No AI questions left this month, so the link will have no summary.",
     "expiry": "How long should the link work?",
     "expiries": {
@@ -1362,16 +1362,16 @@
     "link": "Link",
     "copy": "Copy",
     "copied": "Link copied",
-    "copyFailed": "Couldn't copy — press and hold the link to copy it",
+    "copyFailed": "Couldn't copy. Press and hold the link to copy it",
     "send": "Send",
     "shareTitle": "{name}'s health records",
-    "summaryPending": "The summary is being prepared — the doctor will see it when they open the page.",
+    "summaryPending": "The summary is being prepared. The doctor will see it when they open the page.",
     "done": "Done",
     "listTitle": "Links shared with doctors",
     "listHint": "Links where {name}'s records were shared.",
     "listLink": "Links shared with doctors",
     "listEmpty": "No links shared yet",
-    "listEmptyBody": "Before a doctor visit, send the records in one link — no papers to carry.",
+    "listEmptyBody": "Before a doctor visit, send the records in one link, no papers to carry.",
     "records": "{n, plural, one {# record} other {# records}}",
     "madeBy": "Created by {name} · {date}",
     "someone": "A family member",
@@ -1395,8 +1395,8 @@
       "expires": "Open until {time}",
       "print": "Print",
       "summary": "Summary",
-      "summaryNote": "AI summary of the records — check it against the original records below.",
-      "summaryPending": "The summary is being prepared — open this page again in a minute.",
+      "summaryNote": "AI summary of the records. Check it against the original records below.",
+      "summaryPending": "The summary is being prepared. Open this page again in a minute.",
       "records": "Records ({n})",
       "page": "{title}, page {n}",
       "disclaimer": "The family keeps these records in the Jotno app. Jotno does not give medical advice.",
@@ -1421,7 +1421,7 @@
       "open": "Edit card",
       "title": "Edit emergency card",
       "contacts": "Emergency contacts",
-      "contactsHint": "People a stranger should call in an accident — up to 3.",
+      "contactsHint": "People a stranger should call in an accident, up to 3.",
       "contactN": "Contact {n}",
       "removeContact": "Remove contact {n}",
       "name": "Name",
@@ -1450,13 +1450,13 @@
       "wallet": "Download wallet card",
       "rotate": "Change QR",
       "rotateTitle": "Make a new QR?",
-      "rotateBody": "The old QR will stop working — download any printed card or wallpaper again.",
+      "rotateBody": "The old QR will stop working. Download any printed card or wallpaper again.",
       "turnOn": "Turn on emergency QR",
       "turnOff": "Turn off emergency QR",
       "offConfirmTitle": "Turn off the emergency QR?",
       "offConfirmBody": "Scanning the QR will show nothing. Turning it on later brings the same QR back.",
       "offTitle": "Emergency QR is off",
-      "offBody": "When it's on, anyone who scans the QR sees {name}'s emergency card — only this card, nothing else.",
+      "offBody": "When it's on, anyone who scans the QR sees {name}'s emergency card: only this card, nothing else.",
       "askAdmin": "A family admin or the member can turn it on.",
       "done": {
         "on": "Emergency QR turned on",
@@ -1526,7 +1526,7 @@
     "welcome": "Welcome back, {name}",
     "welcomeAnon": "Welcome back",
     "enterPin": "Enter your PIN",
-    "wrong": "Wrong PIN — {n, plural, one {# try left} other {# tries left}}",
+    "wrong": "Wrong PIN, {n, plural, one {# try left} other {# tries left}}",
     "biometric": "Unlock with fingerprint or face",
     "forgot": "Forgot PIN? Log in again",
     "setup": {
@@ -1540,14 +1540,14 @@
       "current": "Enter your current PIN",
       "hint": "Avoid easy PINs like a birthday or 1234.",
       "digits": "{n} digits",
-      "mismatch": "The PINs didn't match — start again",
+      "mismatch": "The PINs didn't match. Start again",
       "wrongCurrent": "Wrong PIN",
       "after": "Lock when Jotno has been closed for",
       "now": "Immediately",
       "minutes": "{n, plural, one {# minute} other {# minutes}}",
       "biometric": "Unlock with fingerprint or face",
       "biometricHint": "The PIN still works too.",
-      "biometricFailed": "Couldn't turn it on — try again",
+      "biometricFailed": "Couldn't turn it on. Try again",
       "on": "App lock is on",
       "off": "App lock is off",
       "changed": "PIN changed",
@@ -1559,13 +1559,13 @@
     "title": "Plan & payments",
     "until": "Active until {date}",
     "ended": "Ended on {date}",
-    "freeForever": "Free plan — no cost",
-    "graceNote": "Your plan has ended. Pay within {n, plural, one {# day} other {# days}} or the family moves to Free — nothing will be deleted.",
+    "freeForever": "Free plan: no cost",
+    "graceNote": "Your plan has ended. Pay within {n, plural, one {# day} other {# days}} or the family moves to Free. Nothing will be deleted.",
     "aiReads": "AI document reads this month",
     "aiQuestions": "AI questions this month",
     "resets": "Counts start again on {date}",
     "pendingTitle": "Payment being checked",
-    "pendingBody": "TrxID {trx} · {amount} — usually active within a day.",
+    "pendingBody": "TrxID {trx} · {amount}. Usually active within a day.",
     "offer": {
       "members": "Up to {n} members",
       "reads": "{n} AI document reads a month",
@@ -1606,9 +1606,9 @@
       "sender": "Number you sent from",
       "amount": "Amount: {amount}",
       "submit": "Submit payment",
-      "sent": "Payment submitted — the plan starts once it's checked"
+      "sent": "Payment submitted. The plan starts once it's checked"
     },
-    "overMembers": "You're over the Free member limit — you can't add members until you upgrade. Nobody's data is deleted.",
+    "overMembers": "You're over the Free member limit. You can't add members until you upgrade. Nobody's data is deleted.",
     "pendingBodyFull": "TrxID {trx} · {amount}. Usually active within a day. If the TrxID is wrong the payment is rejected and you can submit again."
   },
   "data": {
@@ -1618,7 +1618,7 @@
     "exportBody": "We'll build a ZIP: a folder per person with the original files, all details in one file, and a page you can open without internet. You'll get a notification; the download works for 24 hours.",
     "exportSelf": "Download my data",
     "exportFamily": "Download the family's data",
-    "started": "Being prepared — we'll let you know",
+    "started": "Being prepared. We'll let you know",
     "scope": {
       "self": "My data",
       "family": "Family data"
@@ -1627,7 +1627,7 @@
       "queued": "Waiting",
       "building": "Being prepared…",
       "ready": "Ready",
-      "failed": "Couldn't be prepared — try again",
+      "failed": "Couldn't be prepared. Try again",
       "expired": "Expired"
     },
     "readyUntil": "{size} · download until {time}",
@@ -1637,7 +1637,7 @@
     "deleteOwnerBody": "You own this family. If others are in it, give ownership to another admin first; if you're alone, the family is deleted too.",
     "deleteAction": "Delete my account",
     "deleteConfirmTitle": "Delete your account?",
-    "deleteConfirmBody": "Your account, all your records, files, chats and device logins are deleted for good — this can't be undone. Type the word below to confirm.",
+    "deleteConfirmBody": "Your account, all your records, files, chats and device logins are deleted for good. This can't be undone. Type the word below to confirm.",
     "deleteWord": "DELETE",
     "exportFirst": "Export my data first",
     "transferFirst": "Transfer ownership first"
@@ -1749,7 +1749,7 @@
       "search": "Search",
       "searchHint": "Family name, member name or phone number",
       "disabled": "Disabled",
-      "isDisabled": "This family is disabled — no one can log in.",
+      "isDisabled": "This family is disabled. No one can log in.",
       "usage": "Usage this month",
       "usageValue": "Reads {up} · questions {q}",
       "planTitle": "Change plan",
@@ -1767,7 +1767,7 @@
     "payments": {
       "empty": "No payments",
       "approve": "Approve",
-      "approved": "Payment accepted — plan is active",
+      "approved": "Payment accepted. Plan is active",
       "reject": "Reject",
       "rejectTitle": "Reject TrxID {trx}?",
       "reason": "Reason",
@@ -1820,7 +1820,7 @@
     },
     "lab": {
       "unmapped": "Unrecognised test names",
-      "unmappedHint": "Names from reports that didn't match a test — names and counts only, nobody's records.",
+      "unmappedHint": "Names from reports that didn't match a test: names and counts only, nobody's records.",
       "noneUnmapped": "Every name is recognised",
       "refresh": "Count again",
       "refreshing": "Counting…",
@@ -1828,7 +1828,7 @@
       "seen": "Seen",
       "map": "Match to a test",
       "mapTitle": "Which test is “{name}”?",
-      "mapped": "Matched — older reports are being updated",
+      "mapped": "Matched. Older reports are being updated",
       "catalog": "Test catalogue",
       "filter": "Filter the catalogue",
       "code": "Code",
@@ -1836,7 +1836,7 @@
       "aliases": "Other names"
     },
     "vax": {
-      "hint": "Government schedule (EPI). Days after birth for each dose — changes affect every family.",
+      "hint": "Government schedule (EPI). Days after birth for each dose. Changes affect every family.",
       "code": "Vaccine",
       "due": "Days after birth",
       "days": "{n} days",
@@ -1900,7 +1900,7 @@
       "openFamily": "Open family page",
       "familyFacts": "{members} members, {logins} with a login",
       "noFamilyBody": "This account isn't in a family, so its plan and password can't be changed from here.",
-      "privacy": "Account details only — no one's health information is shown here.",
+      "privacy": "Account details only. No one's health information is shown here.",
       "ownerIs": "Owner: {name}"
     },
     "planSheet": {
@@ -1927,7 +1927,7 @@
       "saved": "Plan updated"
     },
     "analytics": {
-      "intro": "Every number comes from accounts, plans, payments and usage counts — never from anyone's health records.",
+      "intro": "Every number comes from accounts, plans, payments and usage counts, never from anyone's health records.",
       "updated": "Updated {time}",
       "period": "Period",
       "d30": "30 days",
@@ -2011,7 +2011,7 @@
       "close": "Close menu"
     },
     "footer": {
-      "tagline": "Your family's medical file — organized, searchable and always with you.",
+      "tagline": "Your family's medical file: organized, searchable and always with you.",
       "product": "Product",
       "company": "Help & policies",
       "prefs": "Preferences",
@@ -2021,7 +2021,7 @@
     },
     "cta": {
       "title": "Get your family's file in order today",
-      "body": "Start free — no card needed, just your mobile number.",
+      "body": "Start free. No card needed, just your mobile number.",
       "primary": "Start now"
     },
     "hero": {
@@ -2038,7 +2038,7 @@
         "ayaan": "Ayaan"
       },
       "comingUp": "Coming up today",
-      "reminder": "9:00 pm — Abbu's medicine",
+      "reminder": "9:00 pm: Abbu's medicine",
       "record": {
         "rx": {
           "title": "Prescription · Dr. Rahman",
@@ -2072,7 +2072,7 @@
           "label": "Follow-up",
           "value": "After 1 month"
         },
-        "read": "Read by AI — check and save",
+        "read": "Read by AI. Check and save",
         "badgeLabel": "Fields read",
         "badgeValue": "4 of 4"
       },
@@ -2084,11 +2084,11 @@
       },
       "remind": {
         "morning": {
-          "title": "Ammu — morning medicine",
+          "title": "Ammu: morning medicine",
           "meta": "8:00 am · after breakfast"
         },
         "visit": {
-          "title": "Abbu — doctor visit",
+          "title": "Abbu: doctor visit",
           "meta": "Thursday · Dr. Rahman"
         }
       }
@@ -2112,8 +2112,8 @@
     },
     "panel": {
       "scan": {
-        "title": "One photo — Jotno does the rest",
-        "body": "Take a photo of a prescription, test report or bill. AI reads the doctor, medicines, doses and results — you just check and save."
+        "title": "One photo, Jotno does the rest",
+        "body": "Take a photo of a prescription, test report or bill. AI reads the doctor, medicines, doses and results. You just check and save."
       },
       "trend": {
         "title": "See how results change over time",
@@ -2125,7 +2125,7 @@
       },
       "family": {
         "title": "Reminders for everyone, from one place",
-        "body": "Parents, children, yourself — everyone has their own profile. Medicine and doctor-visit reminders go to whoever needs them."
+        "body": "Parents, children, yourself: everyone has their own profile. Medicine and doctor-visit reminders go to whoever needs them."
       }
     },
     "privacy": {
@@ -2159,7 +2159,7 @@
       },
       "snap": {
         "title": "Snap your papers",
-        "body": "Photograph prescriptions, reports and bills — AI sorts out the details.",
+        "body": "Photograph prescriptions, reports and bills. AI sorts out the details.",
         "n": "2"
       },
       "ask": {
@@ -2171,7 +2171,7 @@
     },
     "pricingPreview": {
       "title": "Simple pricing",
-      "sub": "Start free. Move to Jotno Plus when you need more — pay with bKash.",
+      "sub": "Start free. Move to Jotno Plus when you need more, pay with bKash.",
       "all": "See all plans"
     },
     "faq": {
@@ -2195,9 +2195,9 @@
       },
       "members": {
         "q": "How many family members can I add?",
-        "a": "It depends on the plan — the limits for each plan are on the pricing page."
+        "a": "It depends on the plan. The limits for each plan are on the pricing page."
       },
-      "more": "Didn't find your answer? Write to us — we read every message."
+      "more": "Didn't find your answer? Write to us. We read every message."
     },
     "pricing": {
       "title": "The right plan for your family",
@@ -2244,11 +2244,11 @@
         "title": "Enter the TrxID",
         "body": "Type the TrxID from your bKash message. Your plan starts once it's checked."
       },
-      "note": "When a plan ends, nothing is deleted — adding new things may wait until you upgrade again."
+      "note": "When a plan ends, nothing is deleted. Adding new things may wait until you upgrade again."
     },
     "contact": {
       "title": "Talk to us",
-      "sub": "A question, an idea or a problem? Write to us — we read every message.",
+      "sub": "A question, an idea or a problem? Write to us. We read every message.",
       "formTitle": "Send us a message",
       "name": "Your name",
       "reply": "Mobile number or email",
@@ -2256,7 +2256,7 @@
       "message": "Message",
       "send": "Send message",
       "sending": "Sending…",
-      "sentTitle": "Thank you — your message has reached us",
+      "sentTitle": "Thank you. Your message has reached us",
       "sentBody": "We'll get back to you soon.",
       "again": "Write another message",
       "honeypot": "Leave this empty",
@@ -2266,11 +2266,11 @@
       },
       "feedback": {
         "title": "Ideas and feedback",
-        "body": "Tell us what works and what could be better — it helps us improve Jotno."
+        "body": "Tell us what works and what could be better. It helps us improve Jotno."
       },
       "emergency": {
         "title": "In an emergency",
-        "body": "Don't wait for Jotno — call 999."
+        "body": "Don't wait for Jotno. Call 999."
       }
     },
     "auth": {
@@ -2309,7 +2309,7 @@
       },
       "qr": {
         "title": "An emergency card in the wallet",
-        "body": "A QR code that shows blood group, allergies and who to call — nothing else.",
+        "body": "A QR code that shows blood group, allergies and who to call, nothing else.",
         "blood": "Blood group B+",
         "allergy": "Allergy: penicillin"
       },

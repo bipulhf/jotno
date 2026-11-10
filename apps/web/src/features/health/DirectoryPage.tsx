@@ -149,7 +149,7 @@ export function DirectoryPage() {
                 <li key={e.id} className="px-4 py-2">
                   {selecting ? (
                     <Checkbox
-                      label={`${e.name}${meta ? ` — ${meta}` : ''}`}
+                      label={`${e.name}${meta ? ` · ${meta}` : ''}`}
                       checked={picked.includes(e.id)}
                       onChange={(ev) =>
                         setPicked((p) => (ev.target.checked ? [...p, e.id] : p.filter((x) => x !== e.id)))

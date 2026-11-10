@@ -26,6 +26,8 @@ Abnormal test results as bullets: date: test value (flag; reference range).
 
 ## Recent visits
 
-Bullets: date: doctor, specialty — diagnosis.
+Bullets: date: doctor, specialty: diagnosis.
+
+Never use em dashes (—).
 
 Copy names, values, units and dates exactly as given. Return only the Markdown, with no preface.

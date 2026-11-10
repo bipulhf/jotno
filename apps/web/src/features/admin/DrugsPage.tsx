@@ -149,8 +149,8 @@ export function DrugsPage() {
                 ),
               },
               { key: 'generic', label: t('admin.drugs.generic'), cell: (r) => r.genericName },
-              { key: 'form', label: t('admin.drugs.form'), cell: (r) => r.form ?? '—' },
-              { key: 'maker', label: t('admin.drugs.maker'), cell: (r) => r.manufacturer ?? '—' },
+              { key: 'form', label: t('admin.drugs.form'), cell: (r) => r.form ?? '-' },
+              { key: 'maker', label: t('admin.drugs.maker'), cell: (r) => r.manufacturer ?? '-' },
             ]}
             actions={(r) => (
               <>
