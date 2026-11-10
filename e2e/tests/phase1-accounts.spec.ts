@@ -64,7 +64,7 @@ test.describe('@phase1 accounts & family', () => {
     await page.getByLabel('পাসওয়ার্ড', { exact: true }).fill(SEED_PASSWORD)
     await page.getByRole('button', { name: 'লগইন করুন' }).click()
     await expect(page).toHaveURL(/\/app\/?$/)
-    await expect(page.getByText('শুভ').first()).toBeVisible()
+    await expect(page.getByText(/^(সুপ্রভাত|শুভ বিকাল|শুভ সন্ধ্যা), /).first()).toBeVisible()
     await page.getByRole('button', { name: 'অ্যাকাউন্ট মেনু' }).click()
     await page.locator('[role=menuitem], [role=dialog] button').filter({ hasText: 'লগ আউট' }).click()
     await expect(page).toHaveURL(/\/login/)
@@ -212,7 +212,7 @@ test.describe('@phase1 accounts & family', () => {
     const other = await ctx.newPage()
     await loginViaApi(other, PHONES.bipul)
     await other.goto('/app')
-    await expect(other.getByText('শুভ').first()).toBeVisible()
+    await expect(other.getByText(/^(সুপ্রভাত|শুভ বিকাল|শুভ সন্ধ্যা), /).first()).toBeVisible()
 
     await loginViaApi(page, PHONES.bipul)
     await visit('/app/settings/sessions')

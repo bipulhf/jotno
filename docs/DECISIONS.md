@@ -284,3 +284,6 @@ Format:
 - Offline: me, family, every emergency card and the last 30 opened records are kept in IndexedDB (network first, saved copy on a network failure). Pharmacy/manual/vaccination entries and uploads made offline wait in an IndexedDB outbox and are sent on `online` or the next start. Everything is wiped on logout or lock-out.
 - App lock: PBKDF2 PIN hash in IndexedDB plus a non-secret localStorage flag so the first render is already locked; a cold start always asks for the PIN. The server keeps only `app_lock_enabled` on the session (`PUT /me/sessions/current/app-lock`). Biometric unlock is a local WebAuthn check (this gate protects the screen, not the session).
 - Lighthouse checks the public share and emergency pages with fixed demo tokens from a test-only scenario (`with_sharing`), at ≥ 0.95 performance and accessibility.
+
+## 2026-11-10 — E2E-102/107 greeting check works at any time of day
+- E2E-102 and E2E-107 looked for "শুভ" in the Home greeting, which only appears in the afternoon and evening; the morning greeting is "সুপ্রভাত" (02 §6.2). Run before noon, both failed. The check now accepts any of the three greetings 02 §6.2 lists (`/^(সুপ্রভাত|শুভ বিকাল|শুভ সন্ধ্যা), /`). The tests still check the same thing: that login lands on Home with the greeting. Changing the copy to "শুভ সকাল" instead was rejected because it would contradict the spec.
