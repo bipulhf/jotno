@@ -1,13 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { CloudUpload, RefreshCw, X } from 'lucide-react'
+import { CloudOff, CloudUpload, RefreshCw, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useI18n } from '~/i18n/context'
+import { useOutbox } from '~/lib/upload-queue'
 import { uploadManager, useUploads } from '~/lib/uploads'
 
 /** Persistent progress pill: "Uploading 2/3…" → "Reading…" (tap → To review). */
 export function UploadPill() {
   const { t } = useI18n()
   const jobs = useUploads()
+  const waiting = useOutbox()
   const active = jobs.filter((j) => j.state === 'queued' || j.state === 'uploading')
   const failed = jobs.find((j) => j.state === 'error')
   const done = jobs.filter((j) => j.state === 'done')
@@ -17,7 +19,7 @@ export function UploadPill() {
       return () => clearTimeout(id)
     }
   }, [active.length, done.length, failed])
-  if (!jobs.length) return null
+  if (!jobs.length && !waiting.length) return null
   const total = active.reduce((a, j) => a + j.totalBytes, 0)
   const sent = active.reduce((a, j) => a + j.sentBytes, 0)
   const pct = total ? Math.round((sent / total) * 100) : 0
@@ -48,6 +50,11 @@ export function UploadPill() {
             >
               <X size={16} aria-hidden />
             </button>
+          </>
+        ) : waiting.length && !active.length ? (
+          <>
+            <CloudOff size={18} aria-hidden />
+            <span data-testid="outbox-pill">{t('offline.waiting', { n: waiting.length })}</span>
           </>
         ) : active.length ? (
           <>

@@ -145,7 +145,7 @@ export function CapturePage() {
                 })),
               })
               captureStore.reset()
-              toast(t('upload.started'))
+              toast(t(navigator.onLine ? 'upload.started' : 'offline.queued'))
               void navigate({ to: '/app' })
             }}
           >

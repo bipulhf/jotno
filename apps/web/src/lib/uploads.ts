@@ -1,7 +1,8 @@
 import type { UploadInitResult } from '@jotno/shared/types/records'
 import { useSyncExternalStore } from 'react'
-import { api } from './api'
+import { ApiError, api } from './api'
 import { getQueryClient } from './query-client'
+import { outbox } from './upload-queue'
 
 export type UploadFile = { name: string; blob: Blob; mime: string }
 export type UploadJob = {
@@ -79,6 +80,15 @@ async function pump(): Promise<void> {
       try {
         await runJob(next)
       } catch (e) {
+        if (
+          navigator.onLine === false ||
+          (e instanceof ApiError && e.code === 'NETWORK') ||
+          (e as Error).message === 'network'
+        ) {
+          // the connection dropped: keep the files in the outbox and send them when it's back (01 §11)
+          await toOutbox(next)
+          continue
+        }
         next.state = 'error'
         next.error = (e as { code?: string }).code ?? 'NETWORK'
         emit()
@@ -89,7 +99,22 @@ async function pump(): Promise<void> {
   }
 }
 
-/** Uploads keep going while the user navigates around the app (02 §6.3). */
+async function toOutbox(job: UploadJob): Promise<void> {
+  jobs = jobs.filter((j) => j.id !== job.id)
+  emit()
+  await outbox.add({
+    id: job.id,
+    kind: 'upload',
+    createdAt: Date.now(),
+    memberId: job.memberId,
+    grouping: job.grouping,
+    typeHint: job.typeHint,
+    enhanced: job.enhanced,
+    files: job.files,
+  })
+}
+
+/** Uploads keep going while the user navigates around the app (02 §6.3); offline they wait in the outbox. */
 export const uploadManager = {
   enqueue(input: Omit<UploadJob, 'id' | 'state' | 'sentBytes' | 'totalBytes' | 'error' | 'recordIds'>): string {
     const job: UploadJob = {

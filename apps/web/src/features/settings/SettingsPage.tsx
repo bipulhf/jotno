@@ -2,7 +2,19 @@ import { formatBytes, formatNumber } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { FileText, KeyRound, LogOut, Mail, MonitorSmartphone, Pencil, Phone, Shield, User, Users } from 'lucide-react'
+import {
+  FileText,
+  KeyRound,
+  LockKeyhole,
+  LogOut,
+  Mail,
+  MonitorSmartphone,
+  Pencil,
+  Phone,
+  Shield,
+  User,
+  Users,
+} from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { AppBar } from '~/components/ui/AppBar'
@@ -17,6 +29,7 @@ import { Skeleton } from '~/components/ui/Skeleton'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { isLockEnabled } from '~/lib/app-lock'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useUsage } from '~/lib/record-queries'
@@ -134,6 +147,13 @@ export function SettingsPage() {
         </section>
 
         <ListGroup title={t('settings.security')}>
+          <Link to="/app/settings/lock" className={listRowClass}>
+            <ListRowInner
+              icon={<LockKeyhole size={22} aria-hidden />}
+              label={t('lock.setup.title')}
+              value={isLockEnabled() ? t('lock.setup.stateOn') : t('lock.setup.stateOff')}
+            />
+          </Link>
           <Link to="/app/settings/sessions" className={listRowClass}>
             <ListRowInner icon={<MonitorSmartphone size={22} aria-hidden />} label={t('settings.sessions')} />
           </Link>

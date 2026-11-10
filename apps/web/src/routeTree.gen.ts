@@ -26,8 +26,11 @@ import { Route as AppDirectoryRouteImport } from './routes/app/directory'
 import { Route as AppFamilyRouteImport } from './routes/app/family'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as AppRemindersRouteImport } from './routes/app/reminders'
+import { Route as AppShareRouteImport } from './routes/app/share'
 import { Route as AppSpendingRouteImport } from './routes/app/spending'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
+import { Route as ETokenRouteImport } from './routes/e.$token'
+import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppAddManualRouteImport } from './routes/app/add/manual'
 import { Route as AppAddPharmacyRouteImport } from './routes/app/add/pharmacy'
 import { Route as AppAddVaccineRouteImport } from './routes/app/add/vaccine'
@@ -37,13 +40,17 @@ import { Route as AppRecordsIndexRouteImport } from './routes/app/records/index'
 import { Route as AppReviewIndexRouteImport } from './routes/app/review.index'
 import { Route as AppReviewRecordIdRouteImport } from './routes/app/review.$recordId'
 import { Route as AppSettingsIndexRouteImport } from './routes/app/settings/index'
+import { Route as AppSettingsLockRouteImport } from './routes/app/settings/lock'
 import { Route as AppSettingsPasswordRouteImport } from './routes/app/settings/password'
 import { Route as AppSettingsSessionsRouteImport } from './routes/app/settings/sessions'
 import { Route as AppFamilyMemberIdIndexRouteImport } from './routes/app/family/$memberId.index'
 import { Route as AppFamilyMemberIdEditRouteImport } from './routes/app/family/$memberId.edit'
+import { Route as AppFamilyMemberIdSharesRouteImport } from './routes/app/family/$memberId.shares'
 import { Route as AppRecordsRecordIdIndexRouteImport } from './routes/app/records/$recordId.index'
 import { Route as AppRecordsRecordIdEditRouteImport } from './routes/app/records/$recordId.edit'
 import { Route as AppRecordsEpisodesEpisodeIdRouteImport } from './routes/app/records/episodes/$episodeId'
+import { Route as AppFamilyMemberIdEmergencyIndexRouteImport } from './routes/app/family/$memberId.emergency.index'
+import { Route as AppFamilyMemberIdEmergencyQrRouteImport } from './routes/app/family/$memberId.emergency.qr'
 import { Route as AppFamilyMemberIdTestsTestKeyRouteImport } from './routes/app/family/$memberId.tests.$testKey'
 
 const IndexRoute = IndexRouteImport.update({
@@ -131,6 +138,11 @@ const AppRemindersRoute = AppRemindersRouteImport.update({
   path: '/reminders',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppShareRoute = AppShareRouteImport.update({
+  id: '/share',
+  path: '/share',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppSpendingRoute = AppSpendingRouteImport.update({
   id: '/spending',
   path: '/spending',
@@ -139,6 +151,16 @@ const AppSpendingRoute = AppSpendingRouteImport.update({
 const DevUiRoute = DevUiRouteImport.update({
   id: '/dev/ui',
   path: '/dev/ui',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ETokenRoute = ETokenRouteImport.update({
+  id: '/e/$token',
+  path: '/e/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAddManualRoute = AppAddManualRouteImport.update({
@@ -186,6 +208,11 @@ const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppSettingsLockRoute = AppSettingsLockRouteImport.update({
+  id: '/settings/lock',
+  path: '/settings/lock',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppSettingsPasswordRoute = AppSettingsPasswordRouteImport.update({
   id: '/settings/password',
   path: '/settings/password',
@@ -206,6 +233,11 @@ const AppFamilyMemberIdEditRoute = AppFamilyMemberIdEditRouteImport.update({
   path: '/$memberId/edit',
   getParentRoute: () => AppFamilyRoute,
 } as any)
+const AppFamilyMemberIdSharesRoute = AppFamilyMemberIdSharesRouteImport.update({
+  id: '/$memberId/shares',
+  path: '/$memberId/shares',
+  getParentRoute: () => AppFamilyRoute,
+} as any)
 const AppRecordsRecordIdIndexRoute = AppRecordsRecordIdIndexRouteImport.update({
   id: '/records/$recordId/',
   path: '/records/$recordId/',
@@ -221,6 +253,18 @@ const AppRecordsEpisodesEpisodeIdRoute =
     id: '/records/episodes/$episodeId',
     path: '/records/episodes/$episodeId',
     getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppFamilyMemberIdEmergencyIndexRoute =
+  AppFamilyMemberIdEmergencyIndexRouteImport.update({
+    id: '/$memberId/emergency/',
+    path: '/$memberId/emergency/',
+    getParentRoute: () => AppFamilyRoute,
+  } as any)
+const AppFamilyMemberIdEmergencyQrRoute =
+  AppFamilyMemberIdEmergencyQrRouteImport.update({
+    id: '/$memberId/emergency/qr',
+    path: '/$memberId/emergency/qr',
+    getParentRoute: () => AppFamilyRoute,
   } as any)
 const AppFamilyMemberIdTestsTestKeyRoute =
   AppFamilyMemberIdTestsTestKeyRouteImport.update({
@@ -246,14 +290,18 @@ export interface FileRoutesByFullPath {
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/reminders': typeof AppRemindersRoute
+  '/app/share': typeof AppShareRoute
   '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
+  '/e/$token': typeof ETokenRoute
+  '/s/$token': typeof STokenRoute
   '/app/': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
   '/app/review/$recordId': typeof AppReviewRecordIdRoute
+  '/app/settings/lock': typeof AppSettingsLockRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/app/family/': typeof AppFamilyIndexRoute
@@ -261,11 +309,14 @@ export interface FileRoutesByFullPath {
   '/app/review/': typeof AppReviewIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
   '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
+  '/app/family/$memberId/shares': typeof AppFamilyMemberIdSharesRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
   '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId/': typeof AppRecordsRecordIdIndexRoute
+  '/app/family/$memberId/emergency/qr': typeof AppFamilyMemberIdEmergencyQrRoute
   '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
+  '/app/family/$memberId/emergency/': typeof AppFamilyMemberIdEmergencyIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -282,14 +333,18 @@ export interface FileRoutesByTo {
   '/app/directory': typeof AppDirectoryRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/reminders': typeof AppRemindersRoute
+  '/app/share': typeof AppShareRoute
   '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
+  '/e/$token': typeof ETokenRoute
+  '/s/$token': typeof STokenRoute
   '/app': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
   '/app/review/$recordId': typeof AppReviewRecordIdRoute
+  '/app/settings/lock': typeof AppSettingsLockRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/app/family': typeof AppFamilyIndexRoute
@@ -297,11 +352,14 @@ export interface FileRoutesByTo {
   '/app/review': typeof AppReviewIndexRoute
   '/app/settings': typeof AppSettingsIndexRoute
   '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
+  '/app/family/$memberId/shares': typeof AppFamilyMemberIdSharesRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
   '/app/family/$memberId': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId': typeof AppRecordsRecordIdIndexRoute
+  '/app/family/$memberId/emergency/qr': typeof AppFamilyMemberIdEmergencyQrRoute
   '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
+  '/app/family/$memberId/emergency': typeof AppFamilyMemberIdEmergencyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -321,14 +379,18 @@ export interface FileRoutesById {
   '/app/family': typeof AppFamilyRouteWithChildren
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/reminders': typeof AppRemindersRoute
+  '/app/share': typeof AppShareRoute
   '/app/spending': typeof AppSpendingRoute
   '/dev/ui': typeof DevUiRoute
+  '/e/$token': typeof ETokenRoute
+  '/s/$token': typeof STokenRoute
   '/app/': typeof AppIndexRoute
   '/app/add/manual': typeof AppAddManualRoute
   '/app/add/pharmacy': typeof AppAddPharmacyRoute
   '/app/add/vaccine': typeof AppAddVaccineRoute
   '/app/family/add': typeof AppFamilyAddRoute
   '/app/review/$recordId': typeof AppReviewRecordIdRoute
+  '/app/settings/lock': typeof AppSettingsLockRoute
   '/app/settings/password': typeof AppSettingsPasswordRoute
   '/app/settings/sessions': typeof AppSettingsSessionsRoute
   '/app/family/': typeof AppFamilyIndexRoute
@@ -336,11 +398,14 @@ export interface FileRoutesById {
   '/app/review/': typeof AppReviewIndexRoute
   '/app/settings/': typeof AppSettingsIndexRoute
   '/app/family/$memberId/edit': typeof AppFamilyMemberIdEditRoute
+  '/app/family/$memberId/shares': typeof AppFamilyMemberIdSharesRoute
   '/app/records/$recordId/edit': typeof AppRecordsRecordIdEditRoute
   '/app/records/episodes/$episodeId': typeof AppRecordsEpisodesEpisodeIdRoute
   '/app/family/$memberId/': typeof AppFamilyMemberIdIndexRoute
   '/app/records/$recordId/': typeof AppRecordsRecordIdIndexRoute
+  '/app/family/$memberId/emergency/qr': typeof AppFamilyMemberIdEmergencyQrRoute
   '/app/family/$memberId/tests/$testKey': typeof AppFamilyMemberIdTestsTestKeyRoute
+  '/app/family/$memberId/emergency/': typeof AppFamilyMemberIdEmergencyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -361,14 +426,18 @@ export interface FileRouteTypes {
     | '/app/family'
     | '/app/onboarding'
     | '/app/reminders'
+    | '/app/share'
     | '/app/spending'
     | '/dev/ui'
+    | '/e/$token'
+    | '/s/$token'
     | '/app/'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
     | '/app/review/$recordId'
+    | '/app/settings/lock'
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/app/family/'
@@ -376,11 +445,14 @@ export interface FileRouteTypes {
     | '/app/review/'
     | '/app/settings/'
     | '/app/family/$memberId/edit'
+    | '/app/family/$memberId/shares'
     | '/app/records/$recordId/edit'
     | '/app/records/episodes/$episodeId'
     | '/app/family/$memberId/'
     | '/app/records/$recordId/'
+    | '/app/family/$memberId/emergency/qr'
     | '/app/family/$memberId/tests/$testKey'
+    | '/app/family/$memberId/emergency/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -397,14 +469,18 @@ export interface FileRouteTypes {
     | '/app/directory'
     | '/app/onboarding'
     | '/app/reminders'
+    | '/app/share'
     | '/app/spending'
     | '/dev/ui'
+    | '/e/$token'
+    | '/s/$token'
     | '/app'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
     | '/app/review/$recordId'
+    | '/app/settings/lock'
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/app/family'
@@ -412,11 +488,14 @@ export interface FileRouteTypes {
     | '/app/review'
     | '/app/settings'
     | '/app/family/$memberId/edit'
+    | '/app/family/$memberId/shares'
     | '/app/records/$recordId/edit'
     | '/app/records/episodes/$episodeId'
     | '/app/family/$memberId'
     | '/app/records/$recordId'
+    | '/app/family/$memberId/emergency/qr'
     | '/app/family/$memberId/tests/$testKey'
+    | '/app/family/$memberId/emergency'
   id:
     | '__root__'
     | '/'
@@ -435,14 +514,18 @@ export interface FileRouteTypes {
     | '/app/family'
     | '/app/onboarding'
     | '/app/reminders'
+    | '/app/share'
     | '/app/spending'
     | '/dev/ui'
+    | '/e/$token'
+    | '/s/$token'
     | '/app/'
     | '/app/add/manual'
     | '/app/add/pharmacy'
     | '/app/add/vaccine'
     | '/app/family/add'
     | '/app/review/$recordId'
+    | '/app/settings/lock'
     | '/app/settings/password'
     | '/app/settings/sessions'
     | '/app/family/'
@@ -450,11 +533,14 @@ export interface FileRouteTypes {
     | '/app/review/'
     | '/app/settings/'
     | '/app/family/$memberId/edit'
+    | '/app/family/$memberId/shares'
     | '/app/records/$recordId/edit'
     | '/app/records/episodes/$episodeId'
     | '/app/family/$memberId/'
     | '/app/records/$recordId/'
+    | '/app/family/$memberId/emergency/qr'
     | '/app/family/$memberId/tests/$testKey'
+    | '/app/family/$memberId/emergency/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -469,6 +555,8 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   DevUiRoute: typeof DevUiRoute
+  ETokenRoute: typeof ETokenRoute
+  STokenRoute: typeof STokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -592,6 +680,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRemindersRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/share': {
+      id: '/app/share'
+      path: '/share'
+      fullPath: '/app/share'
+      preLoaderRoute: typeof AppShareRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/spending': {
       id: '/app/spending'
       path: '/spending'
@@ -604,6 +699,20 @@ declare module '@tanstack/react-router' {
       path: '/dev/ui'
       fullPath: '/dev/ui'
       preLoaderRoute: typeof DevUiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/e/$token': {
+      id: '/e/$token'
+      path: '/e/$token'
+      fullPath: '/e/$token'
+      preLoaderRoute: typeof ETokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/add/manual': {
@@ -669,6 +778,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/settings/lock': {
+      id: '/app/settings/lock'
+      path: '/settings/lock'
+      fullPath: '/app/settings/lock'
+      preLoaderRoute: typeof AppSettingsLockRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/settings/password': {
       id: '/app/settings/password'
       path: '/settings/password'
@@ -697,6 +813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamilyMemberIdEditRouteImport
       parentRoute: typeof AppFamilyRoute
     }
+    '/app/family/$memberId/shares': {
+      id: '/app/family/$memberId/shares'
+      path: '/$memberId/shares'
+      fullPath: '/app/family/$memberId/shares'
+      preLoaderRoute: typeof AppFamilyMemberIdSharesRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
     '/app/records/$recordId/': {
       id: '/app/records/$recordId/'
       path: '/records/$recordId'
@@ -718,6 +841,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecordsEpisodesEpisodeIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/family/$memberId/emergency/': {
+      id: '/app/family/$memberId/emergency/'
+      path: '/$memberId/emergency'
+      fullPath: '/app/family/$memberId/emergency/'
+      preLoaderRoute: typeof AppFamilyMemberIdEmergencyIndexRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
+    '/app/family/$memberId/emergency/qr': {
+      id: '/app/family/$memberId/emergency/qr'
+      path: '/$memberId/emergency/qr'
+      fullPath: '/app/family/$memberId/emergency/qr'
+      preLoaderRoute: typeof AppFamilyMemberIdEmergencyQrRouteImport
+      parentRoute: typeof AppFamilyRoute
+    }
     '/app/family/$memberId/tests/$testKey': {
       id: '/app/family/$memberId/tests/$testKey'
       path: '/$memberId/tests/$testKey'
@@ -732,16 +869,22 @@ interface AppFamilyRouteChildren {
   AppFamilyAddRoute: typeof AppFamilyAddRoute
   AppFamilyIndexRoute: typeof AppFamilyIndexRoute
   AppFamilyMemberIdEditRoute: typeof AppFamilyMemberIdEditRoute
+  AppFamilyMemberIdSharesRoute: typeof AppFamilyMemberIdSharesRoute
   AppFamilyMemberIdIndexRoute: typeof AppFamilyMemberIdIndexRoute
+  AppFamilyMemberIdEmergencyQrRoute: typeof AppFamilyMemberIdEmergencyQrRoute
   AppFamilyMemberIdTestsTestKeyRoute: typeof AppFamilyMemberIdTestsTestKeyRoute
+  AppFamilyMemberIdEmergencyIndexRoute: typeof AppFamilyMemberIdEmergencyIndexRoute
 }
 
 const AppFamilyRouteChildren: AppFamilyRouteChildren = {
   AppFamilyAddRoute: AppFamilyAddRoute,
   AppFamilyIndexRoute: AppFamilyIndexRoute,
   AppFamilyMemberIdEditRoute: AppFamilyMemberIdEditRoute,
+  AppFamilyMemberIdSharesRoute: AppFamilyMemberIdSharesRoute,
   AppFamilyMemberIdIndexRoute: AppFamilyMemberIdIndexRoute,
+  AppFamilyMemberIdEmergencyQrRoute: AppFamilyMemberIdEmergencyQrRoute,
   AppFamilyMemberIdTestsTestKeyRoute: AppFamilyMemberIdTestsTestKeyRoute,
+  AppFamilyMemberIdEmergencyIndexRoute: AppFamilyMemberIdEmergencyIndexRoute,
 }
 
 const AppFamilyRouteWithChildren = AppFamilyRoute._addFileChildren(
@@ -755,12 +898,14 @@ interface AppRouteRouteChildren {
   AppFamilyRoute: typeof AppFamilyRouteWithChildren
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppRemindersRoute: typeof AppRemindersRoute
+  AppShareRoute: typeof AppShareRoute
   AppSpendingRoute: typeof AppSpendingRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAddManualRoute: typeof AppAddManualRoute
   AppAddPharmacyRoute: typeof AppAddPharmacyRoute
   AppAddVaccineRoute: typeof AppAddVaccineRoute
   AppReviewRecordIdRoute: typeof AppReviewRecordIdRoute
+  AppSettingsLockRoute: typeof AppSettingsLockRoute
   AppSettingsPasswordRoute: typeof AppSettingsPasswordRoute
   AppSettingsSessionsRoute: typeof AppSettingsSessionsRoute
   AppRecordsIndexRoute: typeof AppRecordsIndexRoute
@@ -778,12 +923,14 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppFamilyRoute: AppFamilyRouteWithChildren,
   AppOnboardingRoute: AppOnboardingRoute,
   AppRemindersRoute: AppRemindersRoute,
+  AppShareRoute: AppShareRoute,
   AppSpendingRoute: AppSpendingRoute,
   AppIndexRoute: AppIndexRoute,
   AppAddManualRoute: AppAddManualRoute,
   AppAddPharmacyRoute: AppAddPharmacyRoute,
   AppAddVaccineRoute: AppAddVaccineRoute,
   AppReviewRecordIdRoute: AppReviewRecordIdRoute,
+  AppSettingsLockRoute: AppSettingsLockRoute,
   AppSettingsPasswordRoute: AppSettingsPasswordRoute,
   AppSettingsSessionsRoute: AppSettingsSessionsRoute,
   AppRecordsIndexRoute: AppRecordsIndexRoute,
@@ -810,6 +957,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   DevUiRoute: DevUiRoute,
+  ETokenRoute: ETokenRoute,
+  STokenRoute: STokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

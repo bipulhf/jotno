@@ -16,8 +16,9 @@ import { ListSkeleton } from '~/components/ui/Skeleton'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
-import { api, errorMessage } from '~/lib/api'
+import { errorMessage } from '~/lib/api'
 import { haptic } from '~/lib/haptics'
+import { postOrQueue } from '~/lib/outbox-sync'
 import { useFamily } from '~/lib/queries'
 import { initialFromRecord, RecordForm, type RecordFormType } from './RecordForm'
 
@@ -30,11 +31,13 @@ function useBack() {
 async function afterSave(
   qc: ReturnType<typeof useQueryClient>,
   navigate: ReturnType<typeof useNavigate>,
-  id: string,
+  id: string | null,
   msg: string,
 ) {
   haptic(10)
   toast.success(msg)
+  // queued offline (id null): back Home, where "Waiting for internet" shows it
+  if (!id) return void (await navigate({ to: '/app', replace: true }))
   await qc.invalidateQueries({ queryKey: ['records'] })
   await navigate({ to: '/app/records/$recordId', params: { recordId: id }, replace: true })
 }
@@ -61,14 +64,14 @@ export function PharmacyPage({ member }: { member: string }) {
     }
     setBusy(true)
     try {
-      const r = await api.post<{ id: string }>('/records/pharmacy', {
+      const r = await postOrQueue('/records/pharmacy', {
         memberId,
         recordDate: date,
         medicines,
         reasons,
         reasonText: reasonText || null,
       })
-      await afterSave(qc, navigate, r.id, t('records.saved'))
+      await afterSave(qc, navigate, r?.id ?? null, t(r ? 'records.saved' : 'offline.queued'))
     } catch (e) {
       toast.error(errorMessage(e, t))
     } finally {
@@ -191,7 +194,7 @@ export function ManualPage({ type, member }: { type: RecordFormType; member: str
           submitLabel={t('records.saveRecord')}
           onSubmit={async (v) => {
             try {
-              const r = await api.post<{ id: string }>('/records/manual', {
+              const r = await postOrQueue('/records/manual', {
                 memberId: v.memberId,
                 type: v.type,
                 title: v.title || null,
@@ -199,7 +202,7 @@ export function ManualPage({ type, member }: { type: RecordFormType; member: str
                 notes: v.notes || null,
                 details: v.details,
               })
-              await afterSave(qc, navigate, r.id, t('records.saved'))
+              await afterSave(qc, navigate, r?.id ?? null, t(r ? 'records.saved' : 'offline.queued'))
             } catch (e) {
               throw new Error(errorMessage(e, t))
             }
@@ -235,7 +238,7 @@ export function VaccinePage({ member }: { member: string }) {
     }
     setBusy(true)
     try {
-      const r = await api.post<{ id: string }>('/records/vaccination', {
+      const r = await postOrQueue('/records/vaccination', {
         memberId,
         vaccineName: name.trim(),
         doseNumber: Number.parseInt(dose, 10) || 1,
@@ -243,7 +246,7 @@ export function VaccinePage({ member }: { member: string }) {
         place: place || null,
         nextDueOn: next,
       })
-      await afterSave(qc, navigate, r.id, t('records.saved'))
+      await afterSave(qc, navigate, r?.id ?? null, t(r ? 'records.saved' : 'offline.queued'))
     } catch (e) {
       toast.error(errorMessage(e, t))
     } finally {

@@ -2,9 +2,13 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
+import { useEmergencySync } from '~/features/emergency/queries'
+import { LockScreen } from '~/features/lock/LockScreen'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useI18n } from '~/i18n/context'
 import { setApiErrorHandler } from '~/lib/api'
+import { useLocked, watchLock } from '~/lib/app-lock'
+import { startOutboxSync } from '~/lib/outbox-sync'
 import { familyQuery, meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
 import { useInbox } from '~/lib/record-queries'
@@ -36,9 +40,12 @@ function ShellInner() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hideNav =
-    /\/(review\/[^/]+|capture|lock|onboarding|add\/)/.test(pathname) ||
+    /\/(review\/[^/]+|capture|lock|onboarding|share|add\/)/.test(pathname) ||
     /\/app\/(family\/(add|[^/]+\/edit)|settings\/password|records\/[^/]+\/edit)$/.test(pathname)
   usePrefsSync()
+  // offline: every emergency card on each start, and send whatever waited for internet (01 §11)
+  useEmergencySync()
+  useEffect(() => startOutboxSync(), [])
   // the bottom nav steps aside while the on-screen keyboard is up (forms and the chat composer need the room)
   const keyboard = useKeyboardInset()
   const family = useQuery(familyQuery)
@@ -72,6 +79,10 @@ function ShellInner() {
 
 /** Authenticated app frame: navigation (bottom/rail/sidebar), offline banner, add sheet. */
 export function AppShell() {
+  const locked = useLocked()
+  useEffect(() => watchLock(), [])
+  // locked: only the lock screen exists — the shell (and its queries) is not even mounted (03 §9)
+  if (locked) return <LockScreen />
   return (
     <QueryClientProvider client={getQueryClient()}>
       <ShellInner />

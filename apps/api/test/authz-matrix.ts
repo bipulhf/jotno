@@ -455,6 +455,12 @@ export const CASES: Case[] = [
     expect: same(200),
     mutates: true,
   },
+  {
+    route: 'PUT /api/v1/me/sessions/current/app-lock',
+    path: () => '/api/v1/me/sessions/current/app-lock',
+    body: () => ({ enabled: true }),
+    expect: same(200),
+  },
   // sharing & emergency (01 §9–10)
   {
     route: 'GET /api/v1/members/:id/shares',

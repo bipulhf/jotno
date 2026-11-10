@@ -28,7 +28,7 @@ type ShareRow = typeof shares.$inferSelect
 const statusOf = (s: ShareRow, now: Date): ShareDto['status'] =>
   s.revokedAt ? 'revoked' : s.expiresAt <= now ? 'expired' : 'active'
 
-function toDto(s: ShareRow, createdByName: string | null): ShareDto {
+function toDto(actor: Actor, s: ShareRow, createdByName: string | null): ShareDto {
   return {
     id: s.id,
     memberId: s.memberId,
@@ -42,6 +42,7 @@ function toDto(s: ShareRow, createdByName: string | null): ShareDto {
     lastViewedAt: s.lastViewedAt?.toISOString() ?? null,
     status: statusOf(s, clock.now()),
     createdByName,
+    canRevoke: s.createdByUserId === actor.userId || actor.role === 'owner' || actor.role === 'admin',
   }
 }
 
@@ -77,7 +78,7 @@ export async function createShare(actor: Actor, input: CreateShareInput): Promis
   if (!row) throw new Error('share insert failed')
   if (input.includeSummary) await enqueue('share_summary', { shareId: row.id }, { priority: 2, maxAttempts: 1 })
   const [me] = await db().select({ name: members.displayName }).from(members).where(eq(members.id, actor.memberId))
-  return { share: toDto(row, me?.name ?? null), url: `${env().APP_URL}/s/${token}`, token }
+  return { share: toDto(actor, row, me?.name ?? null), url: `${env().APP_URL}/s/${token}`, token }
 }
 
 /** Shares of one member that the actor may see: everyone sees shares in the family; private records stay hidden in counts. */
@@ -89,7 +90,7 @@ export async function listShares(actor: Actor, memberId: string): Promise<ShareD
     .leftJoin(members, eq(members.userId, shares.createdByUserId))
     .where(and(eq(shares.familyId, actor.familyId), eq(shares.memberId, memberId)))
     .orderBy(desc(shares.createdAt))
-  return rows.map((r) => toDto(r.s, r.name))
+  return rows.map((r) => toDto(actor, r.s, r.name))
 }
 
 /** The creator or a family admin can revoke; the link stops working at once. */

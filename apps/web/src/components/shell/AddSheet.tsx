@@ -77,7 +77,7 @@ export function AddSheet({
           })
       }
       uploadManager.enqueue({ memberId: member, grouping: mode, typeHint: null, enhanced: true, files: prepared })
-      toast(t('upload.started'))
+      toast(t(navigator.onLine ? 'upload.started' : 'offline.queued'))
     } catch {
       toast.error(t('upload.prepareFailed'))
     } finally {

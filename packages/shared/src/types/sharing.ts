@@ -19,6 +19,7 @@ export type ShareDto = {
   lastViewedAt: string | null
   status: 'active' | 'expired' | 'revoked'
   createdByName: string | null
+  canRevoke: boolean
 }
 
 /** Returned once, on create: the token is never readable again. */

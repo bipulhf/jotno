@@ -1,4 +1,5 @@
 import { api } from './api'
+import { wipeOffline } from './offline-store'
 import { getQueryClient } from './query-client'
 
 /** Sign out and wipe local data (query cache, offline caches). */
@@ -10,6 +11,8 @@ export async function logout(): Promise<void> {
   }
   getQueryClient().clear()
   window.dispatchEvent(new Event('jt:logout'))
-  navigator.serviceWorker?.controller?.postMessage({ type: 'WIPE' })
+  await wipeOffline()
+  const { removeLock } = await import('./app-lock')
+  await removeLock()
   window.location.assign('/login')
 }

@@ -67,7 +67,16 @@ const server = Bun.serve({
       if (url.pathname.endsWith('.webmanifest')) headers['Content-Type'] = 'application/manifest+json'
       return new Response(Bun.file(file), { headers })
     }
-    return handler.fetch(req)
+    const res = await handler.fetch(req)
+    // public share / emergency pages: never indexed, never cached, no referrer (03 §10)
+    if (/^\/(s|e)\//.test(url.pathname)) {
+      const headers = new Headers(res.headers)
+      headers.set('X-Robots-Tag', 'noindex, nofollow')
+      headers.set('Cache-Control', 'no-store')
+      headers.set('Referrer-Policy', 'no-referrer')
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
+    }
+    return res
   },
 })
 console.log(JSON.stringify({ level: 'info', msg: 'web listening', port: server.port, apiProxy: Boolean(apiProxy) }))

@@ -27,6 +27,8 @@ import { OverviewHealth } from '../health/OverviewHealth'
 import { SpendingView } from '../health/SpendingView'
 import { TestsTab } from '../health/TestsTab'
 import { VaccinesTab } from '../health/VaccinesTab'
+import { MemberReminders } from '../reminders/MemberReminders'
+import { MemberCareActions } from '../share/MemberCareActions'
 import { LoginShareHelp } from './fields'
 import { memberAge, relationLabel } from './member-meta'
 
@@ -150,7 +152,9 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
             {tab === 'spending' ? <SpendingView memberId={memberId} /> : null}
             {tab === 'overview' ? (
               <>
+                <MemberCareActions memberId={memberId} canShare={isAdmin || isSelf} />
                 <OverviewHealth memberId={memberId} />
+                <MemberReminders memberId={memberId} />
                 <ListGroup title={t('family.details')}>
                   <ListRowStatic
                     label={m.dob || !age ? t('family.dob') : t('family.ageLabel')}

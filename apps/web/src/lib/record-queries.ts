@@ -1,6 +1,7 @@
 import type { EpisodeDto, RecordDetailDto, RecordSummaryDto, UsageDto } from '@jotno/shared/types/records'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from './api'
+import { networkFirst, readRecord, saveRecord } from './offline-store'
 
 export type RecordFilters = { member?: string | undefined; types?: string[] | undefined; episode?: string | undefined }
 
@@ -29,10 +30,18 @@ export function useRecordList(f: RecordFilters, limit = 20) {
   })
 }
 
+/** A record; the last 30 opened stay readable offline (01 §11). */
 export const useRecord = (id: string, draft = false) =>
   useQuery({
     queryKey: rk.detail(id),
-    queryFn: () => api.get<RecordDetailDto>(`/records/${id}${draft ? '?draft=1' : ''}`),
+    queryFn: () =>
+      draft
+        ? api.get<RecordDetailDto>(`/records/${id}?draft=1`)
+        : networkFirst(
+            () => api.get<RecordDetailDto>(`/records/${id}`),
+            saveRecord,
+            () => readRecord(id),
+          ),
   })
 
 export const useEpisodes = (member?: string) =>

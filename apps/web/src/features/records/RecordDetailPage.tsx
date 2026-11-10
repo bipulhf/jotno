@@ -2,7 +2,7 @@ import { formatDate } from '@jotno/shared/format'
 import type { RecordDetailDto } from '@jotno/shared/types/records'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { Download, FolderInput, Lock, Pencil, Trash2, Unlock, UserRound } from 'lucide-react'
+import { Download, FolderInput, Lock, Pencil, Share2, Trash2, Unlock, UserRound } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { toast } from 'sonner'
 import { AppBar } from '~/components/ui/AppBar'
@@ -22,6 +22,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { haptic } from '~/lib/haptics'
+import { forgetRecord, OfflineMissing } from '~/lib/offline-store'
 import { useFamily } from '~/lib/queries'
 import { fileSrc, rk, useEpisodes, useRecord } from '~/lib/record-queries'
 import { RecordReminderButton } from '../reminders/RecordReminderButton'
@@ -95,6 +96,13 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
       icon: r.visibility === 'private' ? <Unlock size={20} aria-hidden /> : <Lock size={20} aria-hidden />,
       onSelect: () => setSheet('privacy'),
     })
+  if (r?.canEdit && r.status !== 'needs_review')
+    items.push({
+      key: 'doctor',
+      label: t('share.cta'),
+      icon: <Share2 size={20} aria-hidden />,
+      onSelect: () => void navigate({ to: '/app/share', search: { member: r.memberId, record: recordId } }),
+    })
   if (r?.files[0])
     items.push({
       key: 'download',
@@ -146,7 +154,10 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
             <ListSkeleton rows={2} label={t('state.loading')} />
           </>
         ) : rec.isError || !r ? (
-          <ErrorState message={errorMessage(rec.error, t)} onRetry={() => void rec.refetch()} />
+          <ErrorState
+            message={rec.error instanceof OfflineMissing ? t('state.notOffline') : errorMessage(rec.error, t)}
+            onRetry={() => void rec.refetch()}
+          />
         ) : (
           <>
             {r.files.length ? (
@@ -300,6 +311,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
             onConfirm={async () => {
               try {
                 await api.delete(`/records/${recordId}`)
+                await forgetRecord(recordId)
                 await qc.invalidateQueries({ queryKey: ['records'] })
                 await qc.invalidateQueries({ queryKey: ['usage'] })
                 toast.success(t('records.delete.done'))

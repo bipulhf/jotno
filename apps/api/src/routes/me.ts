@@ -1,9 +1,10 @@
-import { families, members, users } from '@jotno/db/schema/identity'
+import { families, members, sessions, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
 import { EmailInput, PreferencesInput } from '@jotno/shared/schemas/auth'
 import type { MeDto, SessionDto } from '@jotno/shared/types/api'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { z } from 'zod'
 import { listSessions, revokeOtherSessions, revokeSession } from '../auth/session'
 import { actorOf, requireAuth } from '../authz/guards'
 import { db } from '../db'
@@ -80,6 +81,16 @@ export const meRoutes = new Hono<AppEnv>()
       }))
       .sort((x, y) => Number(y.current) - Number(x.current) || y.lastSeenAt.localeCompare(x.lastSeenAt))
     return c.json({ sessions: list })
+  })
+  // this device's app lock on/off, shown in the sessions list (03 §9); the PIN itself never leaves the device
+  .put('/sessions/current/app-lock', v('json', z.object({ enabled: z.boolean() })), async (c) => {
+    const id = c.get('sessionId')
+    if (!id) throw notFound()
+    await db()
+      .update(sessions)
+      .set({ appLockEnabled: c.req.valid('json').enabled })
+      .where(eq(sessions.id, id))
+    return c.json({ ok: true })
   })
   .delete('/sessions/:id', async (c) => {
     const ok = await revokeSession(c.req.param('id'), actorOf(c).userId)

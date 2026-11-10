@@ -59,13 +59,13 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 
 ## Current phase plan
 Phase 7 — Sharing, emergency, offline, app lock — in progress. Slices:
-- [ ] schema: shares, emergency_cards (+ migration)
-- [ ] AI: Summarizer (fake + Claude), `share_summary` job, quota
-- [ ] API: shares create/list/revoke + public share (files via short-lived URLs), emergency card get/edit/public/rotate + list for offline + public card; authz matrix
-- [ ] web: share flow (records → summary → expiry → link + QR), shares list, public `/s/:token` (SSR, printable, expired page)
-- [ ] web: emergency card view/editor, QR screen, wallpaper + wallet card PNG, public `/e/:token` (SSR, bilingual)
-- [ ] web: offline store (IndexedDB: me/family, recently viewed records LRU 30, emergency cards), offline banner + action guards, offline upload queue, wipe on logout
-- [ ] web: app lock (PIN PBKDF2, timeout, WebAuthn biometric, lock screen, 5 wrong → sign out)
+- [x] schema: shares, emergency_cards (+ migration)
+- [x] AI: Summarizer (fake + Claude), `share_summary` job, quota
+- [x] API: shares create/list/revoke + public share (files via short-lived URLs), emergency card get/edit/public/rotate + list for offline + public card; authz matrix
+- [x] web: share flow (records → summary → expiry → link + QR), shares list, public `/s/:token` (SSR, printable, expired page)
+- [x] web: emergency card view/editor, QR screen, wallpaper + wallet card PNG, public `/e/:token` (SSR, bilingual)
+- [x] web: offline store (IndexedDB: me/family, recently viewed records LRU 30, emergency cards), offline banner + action guards, offline upload queue, wipe on logout
+- [x] web: app lock (PIN PBKDF2, timeout, WebAuthn biometric, lock screen, 5 wrong → sign out)
 - [ ] tests: API + matrix, e2e 701–708, ux-shots, gates
 
 ## Phase log
