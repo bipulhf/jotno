@@ -41,7 +41,7 @@ export function ShareFlow({
   const router = useRouter()
   const qc = useQueryClient()
   const member = useMember(memberId)
-  const list = useRecordList({ member: memberId }, 100)
+  const list = useRecordList({ member: memberId }, 50)
   const episodes = useEpisodes(memberId)
   const usage = useUsage()
   const [step, setStep] = useState(1)
@@ -50,12 +50,16 @@ export function ShareFlow({
   const [expiry, setExpiry] = useState<ShareExpiry>('24h')
   const [busy, setBusy] = useState(false)
   const [made, setMade] = useState<CreatedShareDto | null>(null)
+  // every record of the member is offered, page by page
+  useEffect(() => {
+    if (list.hasNextPage && !list.isFetchingNextPage) void list.fetchNextPage()
+  }, [list.hasNextPage, list.isFetchingNextPage, list.fetchNextPage])
   const items = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data])
   const quotaLeft = usage.data ? Math.max(0, usage.data.aiQuestionsLimit - usage.data.aiQuestions) : null
 
   // Preselect (01 §9): this record, this illness, or the last 6 months shared with the family.
   useEffect(() => {
-    if (picked !== null || !list.data) return
+    if (picked !== null || !list.data || list.hasNextPage) return
     const since = addMonths(toLocalDate(new Date()), -6)
     setPicked(
       recordId
@@ -64,7 +68,7 @@ export function ShareFlow({
           ? items.filter((r) => r.episode?.id === episodeId).map((r) => r.id)
           : items.filter((r) => r.visibility === 'family' && (r.recordDate ?? '') >= since).map((r) => r.id),
     )
-  }, [list.data, items, picked, recordId, episodeId])
+  }, [list.data, list.hasNextPage, items, picked, recordId, episodeId])
   useEffect(() => {
     if (quotaLeft === 0) setSummary(false)
   }, [quotaLeft])
