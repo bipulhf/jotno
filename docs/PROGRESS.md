@@ -47,7 +47,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 4 Search & Ask | done | phase-4 | pass | 79 | 99.7% / 93.4% | done (23 issues; 8 major fixed, 9 minor fixed, 5 minor deferred, 1 no change) | / perf 99, /login perf 92; a11y 100; bp 100 |
 | 5 Health tracking | done | phase-5 | pass | 88 | 99.7% / 94.1% | done (23 issues; 2 blocking + 11 major fixed or scheduled, 6 minor fixed, 4 minor deferred) | / perf 98, /login perf 89 (median of 3); a11y 100; bp 100 |
 | 6 Reminders & push | done | phase-6 | pass | 96 | 99.6% / 93.3% | done (25 issues; 14 major fixed, 1 major deferred with its phase-1 twin, 7 minor fixed, 3 minor deferred) | / perf 99, /login perf 96 (median of 3); a11y 100; bp 100 |
-| 7 Share, emergency, offline, lock | in progress | | | | | | |
+| 7 Share, emergency, offline, lock | done | phase-7 | pass | 114 | 99.6% / 93.8% | done (25 issues; 12 major fixed, 1 major deferred, 10 minor fixed, 2 no change) | / perf 99, /login 98, /s 97, /e 98 (median of 3); a11y 100; bp 100 |
 | 8 Plans, admin, lifecycle | not started | | | | | | |
 | 9 Polish & deploy | not started | | | | | | |
 
@@ -58,7 +58,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 - 2026-11-09: scanner-app style enhancement (auto crop suggestion, white paper, contrast, sharpen) — readable rather than exact (see DECISIONS). Phase 2.
 
 ## Current phase plan
-Phase 7 — Sharing, emergency, offline, app lock — in progress. Slices:
+Phase 7 — Sharing, emergency, offline, app lock — done. Slices:
 - [x] schema: shares, emergency_cards (+ migration)
 - [x] AI: Summarizer (fake + Claude), `share_summary` job, quota
 - [x] API: shares create/list/revoke + public share (files via short-lived URLs), emergency card get/edit/public/rotate + list for offline + public card; authz matrix
@@ -69,6 +69,12 @@ Phase 7 — Sharing, emergency, offline, app lock — in progress. Slices:
 - [x] tests: API + matrix, e2e 701–708, ux-shots, gates
 
 ## Phase log
+### Phase 7 — Sharing, emergency, offline, app lock (done)
+- Share with a doctor: records → optional English doctor summary (Claude/fake, 1 AI question, refunded on failure) → 1 h / 24 h / 7 d → link + QR, copy and share; list with views and revoke; public `/s/:token` (SSR, noindex, printable, files through 5-minute signed URLs, expired page).
+- Emergency card: editor (3 contacts, note, photo, own medicine list), public QR on/off and rotate, wallpaper and wallet-card PNGs drawn in the browser, public bilingual `/e/:token` that prints on one A4 page.
+- Offline: IndexedDB copies of me/family, every emergency card and the last 30 records; offline banner; network-only actions explain themselves; outbox for entries and uploads made offline; wiped on logout or lock-out.
+- App lock: 4/6-digit PIN (PBKDF2), lock timeout, fingerprint/face via WebAuthn, lock screen with nothing underneath, 5 wrong PINs sign the device out.
+- Gate: verify pass (unit 305, web 40, api 106, e2e 114 across 4 projects); coverage 99.6% / 93.8%; UX review `docs/ux-review/phase-7.md`; LHCI (median of 3) / 99, /login 98, /s 97, /e 98.
 ### Phase 6 — Reminders & push (done)
 - Reminders from prescriptions (one per medicine, family slot times), follow-ups (the day before and on the day at 09:00), EPI doses (the day before) and hand-added ones (doctor visit or anything, once or repeating), with recipients picked from members who log in.
 - A minute tick sends each occurrence once (15 min catch-up), honouring per-kind preferences; snooze from the notification uses a signed token. Pause/resume/delete; stopping a medicine ends its reminder; moving a record moves its reminders.
