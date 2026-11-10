@@ -30,7 +30,7 @@ describe('patientNameMismatch', () => {
 })
 
 describe('lowConfidenceList', () => {
-  test('collects low fields, low medicines, unmatched medicines and low tests', () => {
+  test('collects low fields, low medicines, unmatched and close-matched medicines and low tests', () => {
     const r = lowConfidenceList({
       fieldConfidence: [
         { path: 'documentDate', confidence: 0.6 },
@@ -40,6 +40,7 @@ describe('lowConfidenceList', () => {
         { confidence: 0.93, matched: true },
         { confidence: 0.68, matched: true },
         { confidence: 0.9, matched: false },
+        { confidence: 0.95, matched: true, close: true },
       ],
       tests: [{ confidence: 0.7 }],
       dateMissing: false,
@@ -48,6 +49,7 @@ describe('lowConfidenceList', () => {
       'field:documentDate',
       'medicine:medicines.1',
       'unmatched:medicines.2',
+      'close:medicines.3',
       'test:tests.0',
     ])
   })

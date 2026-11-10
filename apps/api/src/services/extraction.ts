@@ -55,7 +55,7 @@ export async function buildDraft(
   const recordDate = validateDocDate(x.documentDate, ctx.today)
   const medicines: DraftMedicine[] = []
   for (const m of x.medicines) {
-    const { match, suggestions } = await matchDrug(m)
+    const { match, suggestions, close } = await matchDrug(m)
     const dose = parseDosePattern(m.dosePattern ?? m.rawText)
     const dur =
       m.durationDays !== null || m.isContinuing
@@ -75,6 +75,7 @@ export async function buildDraft(
       instructions: m.instructions,
       confidence: m.confidence,
       matched: Boolean(match),
+      ...(close ? { closeMatch: true } : {}),
       suggestions,
     })
   }
@@ -187,7 +188,7 @@ export async function buildDraft(
     fieldConfidence,
     checks: lowConfidenceList({
       fieldConfidence: x.fieldConfidence,
-      medicines: medicines.map((m) => ({ confidence: m.confidence, matched: m.matched })),
+      medicines: medicines.map((m) => ({ confidence: m.confidence, matched: m.matched, close: m.closeMatch === true })),
       tests: x.tests,
       dateMissing: recordDate === null,
     }),

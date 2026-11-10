@@ -752,7 +752,8 @@
       "field": "Unclear",
       "medicine": "Name or dose unclear",
       "test": "Value unclear",
-      "unmatched": "Not in the medicine list"
+      "unmatched": "Not in the medicine list",
+      "close": "Close match: check it's the right medicine"
     }
   },
   "viewer": {
@@ -813,7 +814,8 @@
       "forDays": "{n, plural, one {# day} other {# days}}",
       "add": "Add medicine",
       "remove": "Remove medicine {n}",
-      "didYouMean": "Did you mean:"
+      "didYouMean": "Did you mean:",
+      "orOneOf": "Or one of these?"
     },
     "slot": {
       "morning": "Morning",

@@ -15,6 +15,7 @@ import { cn } from '~/lib/cn'
 export type MedicineDraft = MedicineInput & {
   confidence?: number | undefined
   matched?: boolean | undefined
+  closeMatch?: boolean | undefined
   suggestions?: DrugSuggestion[] | undefined
 }
 
@@ -42,6 +43,8 @@ export function MedicineEditor({
   // matched drug: show the clean name; the line as written on the paper stays as a hint
   // unmatched lines read by AI still show the parsed name, not the whole line with dose and duration
   const matchedName = value.brand ? `${value.brand}${value.strength ? ` ${value.strength}` : ''}` : null
+  // a close match shows the other near names too, so a wrong pick is one tap to fix
+  const alternatives = (value.suggestions ?? []).filter((d) => d.id !== value.drugId)
   const toggle = (i: number) => {
     const next = [...parts]
     next[i] = (next[i] ?? 0) > 0 ? 0 : 1
@@ -52,7 +55,11 @@ export function MedicineEditor({
       {needsCheck ? (
         <p className="flex items-center gap-1.5 text-sm font-semibold text-amber">
           <TriangleAlert size={16} aria-hidden />
-          {value.matched === false ? t('review.reason.unmatched') : t('review.reason.medicine')}
+          {value.matched === false
+            ? t('review.reason.unmatched')
+            : value.closeMatch
+              ? t('review.reason.close')
+              : t('review.reason.medicine')}
         </p>
       ) : null}
       <div className="flex items-end gap-2">
@@ -60,7 +67,9 @@ export function MedicineEditor({
           <DrugAutocomplete
             label={t('records.med.name')}
             value={matchedName ?? value.rawText}
-            onChange={(v) => onChange({ ...value, rawText: v, drugId: null, brand: null, generic: null })}
+            onChange={(v) =>
+              onChange({ ...value, rawText: v, drugId: null, brand: null, generic: null, closeMatch: false })
+            }
             onPick={(d) =>
               onChange({
                 ...value,
@@ -70,6 +79,7 @@ export function MedicineEditor({
                 generic: d.genericName,
                 strength: d.strength,
                 form: d.form,
+                closeMatch: false,
               })
             }
           />
@@ -89,11 +99,13 @@ export function MedicineEditor({
       {!value.drugId && value.matched === false && !value.suggestions?.length ? (
         <p className="-mt-2 text-sm text-ink-2">{t('review.notInList')}</p>
       ) : null}
-      {!value.drugId && value.suggestions?.length ? (
+      {(!value.drugId || value.closeMatch) && alternatives.length ? (
         <div className="-mt-1 space-y-2">
-          <p className="text-sm font-medium text-ink-2">{t('records.med.didYouMean')}</p>
+          <p className="text-sm font-medium text-ink-2">
+            {value.drugId ? t('records.med.orOneOf') : t('records.med.didYouMean')}
+          </p>
           <div className="flex flex-wrap gap-2">
-            {value.suggestions.map((d) => (
+            {alternatives.map((d) => (
               <ChoiceChip
                 key={d.id}
                 selected={false}
@@ -106,6 +118,7 @@ export function MedicineEditor({
                     strength: d.strength ?? value.strength ?? null,
                     form: d.form,
                     matched: true,
+                    closeMatch: false,
                   })
                 }
               >

@@ -6,6 +6,8 @@ export type DrugSuggestion = DrugDto & { score: number }
 export type DraftMedicine = NonNullable<RecordDetailsInput['medicines']>[number] & {
   confidence: number
   matched: boolean
+  /** Picked from a close (not exact) name match: the user is asked to check it. */
+  closeMatch?: boolean
   suggestions: DrugSuggestion[]
 }
 
@@ -50,7 +52,7 @@ export type ReviewDraft = {
   } | null
   summary: string | null
   fieldConfidence: Record<string, number>
-  checks: { path: string; kind: 'field' | 'medicine' | 'test' | 'unmatched'; index?: number }[]
+  checks: { path: string; kind: 'field' | 'medicine' | 'test' | 'unmatched' | 'close'; index?: number }[]
   warnings: {
     nameMismatch: { docName: string } | null
     allergies: { allergy: string; medicine: string; via: 'direct' | 'class'; className?: string }[]

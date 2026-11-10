@@ -1,0 +1,63 @@
+import { beforeAll, describe, expect, test } from 'bun:test'
+import { allowedEdits, matchDrug } from '../src/services/drug-match'
+import { searchDrugs } from '../src/services/drugs'
+import { resetAll } from './helpers'
+
+beforeAll(async () => {
+  await resetAll()
+})
+
+const line = (rawText: string, brand: string | null, strength: string | null, genericGuess: string | null = null) =>
+  matchDrug({ rawText, brand, strength, genericGuess })
+
+describe('close medicine name matching', () => {
+  test('an exact name is picked as before, not marked close', async () => {
+    const r = await line('Tab. Seclo 20 mg', 'Seclo', '20 mg')
+    expect(r.match?.brandName).toBe('Seclo')
+    expect(r.close).toBe(false)
+  })
+
+  test('a name misread by one letter is picked when the strength agrees, and marked close', async () => {
+    for (const brand of ['Secl0', 'Seklo', 'Osartill']) {
+      const r = await line(`Tab. ${brand}`, brand, brand === 'Osartill' ? '50 mg' : '20 mg')
+      expect(r.match, brand).not.toBeNull()
+      expect(r.close, brand).toBe(true)
+    }
+    expect((await line('Tab. Secl0 20 mg', 'Secl0', '20 mg')).match?.brandName).toBe('Seclo')
+  })
+
+  test('the generic name can back up a close match when there is no strength', async () => {
+    const r = await line('Tab. Fexa', 'Fexa', null, 'Fexofenadine')
+    expect(r.match?.brandName).toBe('Fexo')
+    expect(r.close).toBe(true)
+  })
+
+  test('a close name alone, with nothing else agreeing, is only suggested', async () => {
+    const r = await line('Tab. Secl0', 'Secl0', null)
+    expect(r.match).toBeNull()
+    expect(r.suggestions[0]?.brandName).toBe('Seclo')
+  })
+
+  test('a wrong strength or a different first letter is never picked', async () => {
+    expect((await line('Tab. Secl0 40 mg', 'Secl0', '40 mg')).match).toBeNull()
+    expect((await line('Tab. Xeclo 20 mg', 'Xeclo', '20 mg')).match).toBeNull()
+  })
+
+  test('a brand found only in part of the line is suggested, never picked', async () => {
+    // "Seclo Max" is not in the register: plain Seclo is a different product, so it is only offered
+    const r = await line('Cap. Seclo Max 20 mg', 'Seclo Max', '20 mg')
+    expect(r.match).toBeNull()
+    expect(r.suggestions.some((d) => d.brandName === 'Seclo')).toBe(true)
+  })
+
+  test('very short names get no letter slack', () => {
+    expect(allowedEdits(3)).toBe(0)
+    expect(allowedEdits(5)).toBe(1)
+    expect(allowedEdits(9)).toBe(2)
+  })
+
+  test('the medicine search box finds a brand typed with a typo', async () => {
+    expect((await searchDrugs('seklo')).map((d) => d.brandName)).toContain('Seclo')
+    expect((await searchDrugs('osartill')).map((d) => d.brandName)).toContain('Osartil')
+  })
+})

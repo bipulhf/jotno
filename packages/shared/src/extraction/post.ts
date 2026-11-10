@@ -55,12 +55,12 @@ export function patientNameMismatch(
   return best < 0.4
 }
 
-export type CheckItem = { path: string; kind: 'field' | 'medicine' | 'test' | 'unmatched'; index?: number }
+export type CheckItem = { path: string; kind: 'field' | 'medicine' | 'test' | 'unmatched' | 'close'; index?: number }
 
 /** "Please check these": every field/item with confidence < 0.75 plus every unmatched medicine (05 §1.5.9). */
 export function lowConfidenceList(input: {
   fieldConfidence: { path: string; confidence: number }[]
-  medicines: { confidence: number; matched: boolean }[]
+  medicines: { confidence: number; matched: boolean; close?: boolean }[]
   tests: { confidence: number }[]
   dateMissing: boolean
 }): CheckItem[] {
@@ -71,6 +71,7 @@ export function lowConfidenceList(input: {
   input.medicines.forEach((m, i) => {
     if (m.confidence < 0.75) out.push({ path: `medicines.${i}`, kind: 'medicine', index: i })
     else if (!m.matched) out.push({ path: `medicines.${i}`, kind: 'unmatched', index: i })
+    else if (m.close) out.push({ path: `medicines.${i}`, kind: 'close', index: i })
   })
   input.tests.forEach((t, i) => {
     if (t.confidence < 0.75) out.push({ path: `tests.${i}`, kind: 'test', index: i })
