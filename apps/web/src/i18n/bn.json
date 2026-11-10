@@ -645,7 +645,8 @@
     "plan": "প্ল্যান ও ব্যবহার",
     "storage": "স্টোরেজ",
     "storageUsed": "{limit}-এর মধ্যে {used}",
-    "membersQuota": "পরিবারের সদস্য"
+    "membersQuota": "পরিবারের সদস্য",
+    "privacyData": "গোপনীয়তা ও আপনার তথ্য"
   },
   "upload": {
     "started": "ডকুমেন্ট পড়া হচ্ছে… তৈরি হলে জানিয়ে দেব।",

@@ -645,7 +645,8 @@
     "plan": "Plan and usage",
     "storage": "Storage",
     "storageUsed": "{used} of {limit}",
-    "membersQuota": "Family members"
+    "membersQuota": "Family members",
+    "privacyData": "Privacy and your data"
   },
   "upload": {
     "started": "Reading your document… we'll let you know when it's ready.",
