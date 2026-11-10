@@ -80,7 +80,7 @@ test.describe('@phase1 accounts & family', () => {
     await testApi.seed('family_basic')
     await loginViaApi(page, PHONES.bipul)
     await visit('/app/family')
-    await page.getByRole('link', { name: 'সদস্য যোগ করুন' }).click()
+    await page.getByRole('button', { name: 'সদস্য যোগ করুন' }).click()
     await page.getByRole('radio', { name: 'হ্যাঁ, লগইন চালু করুন' }).click()
     await page.getByLabel('নাম', { exact: true }).fill('Rafi')
     await page.getByRole('button', { name: 'অন্যান্য…' }).click()
@@ -207,7 +207,7 @@ test.describe('@phase1 accounts & family', () => {
     await loginViaApi(abbu, PHONES.abbu)
     await abbu.goto('/app/family')
     await expect(abbu.getByRole('link', { name: /Bipul/ })).toBeVisible()
-    await expect(abbu.getByRole('link', { name: 'সদস্য যোগ করুন' })).toHaveCount(0)
+    await expect(abbu.getByRole('button', { name: 'সদস্য যোগ করুন' })).toHaveCount(0)
 
     await loginViaApi(page, PHONES.bipul)
     await visit('/app/family')
@@ -218,14 +218,14 @@ test.describe('@phase1 accounts & family', () => {
     await expect(page.getByText('এখন অ্যাডমিন')).toBeVisible()
 
     await abbu.reload()
-    await expect(abbu.getByRole('link', { name: 'সদস্য যোগ করুন' })).toBeVisible()
+    await expect(abbu.getByRole('button', { name: 'সদস্য যোগ করুন' })).toBeVisible()
 
     await page.getByRole('button', { name: 'আরও অপশন' }).click()
     await page.getByRole('button', { name: 'অ্যাডমিন অধিকার সরান' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'অ্যাডমিন অধিকার সরান' }).click()
     await abbu.reload()
     await expect(abbu.getByRole('link', { name: /Bipul/ })).toBeVisible()
-    await expect(abbu.getByRole('link', { name: 'সদস্য যোগ করুন' })).toHaveCount(0)
+    await expect(abbu.getByRole('button', { name: 'সদস্য যোগ করুন' })).toHaveCount(0)
     await ctx.close()
   })
 

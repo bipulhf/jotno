@@ -2,17 +2,15 @@ import { toLatinDigits } from '@jotno/shared/digits'
 import { AddMemberInput } from '@jotno/shared/schemas/family'
 import type { AddMemberResult } from '@jotno/shared/types/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { CircleCheck, Send } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
 import { DateField } from '~/components/ui/DateField'
 import { PhoneField } from '~/components/ui/PhoneField'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
-import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
+import { Sheet } from '~/components/ui/Sheet'
 import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -20,10 +18,22 @@ import { applyServerError, fieldError, useZodForm } from '~/lib/form'
 import { qk } from '~/lib/queries'
 import { LoginShareHelp, RelationPicker, SexPicker } from './fields'
 
-export function AddMemberPage() {
+type SheetProps = { open: boolean; onOpenChange: (open: boolean) => void }
+
+/** Add a family member in a modal (bottom sheet on phones); a fresh form every time it opens. */
+export function AddMemberSheet({ open, onOpenChange }: SheetProps) {
+  const [session, setSession] = useState(0)
+  useEffect(() => {
+    if (open) return
+    // after the closing animation, start over with an empty form
+    const id = setTimeout(() => setSession((n) => n + 1), 400)
+    return () => clearTimeout(id)
+  }, [open])
+  return <AddMemberContent key={session} open={open} onOpenChange={onOpenChange} />
+}
+
+function AddMemberContent({ open, onOpenChange }: SheetProps) {
   const t = useT()
-  const router = useRouter()
-  const navigate = useNavigate()
   const qc = useQueryClient()
   const [result, setResult] = useState<AddMemberResult | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -47,13 +57,28 @@ export function AddMemberPage() {
     }
   })
 
-  const back = () => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))
-
   if (result) {
     return (
-      <>
-        <AppBar title={t('family.addMember')} onBack={back} />
-        <div className="mx-auto max-w-md space-y-5 px-4 py-6">
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title={t('family.addMember')}
+        footer={
+          <>
+            <Button onClick={() => onOpenChange(false)}>{t('action.done')}</Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                form.reset()
+                setResult(null)
+              }}
+            >
+              {t('family.addAnother')}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-5 py-2">
           {result.kind === 'created' ? (
             <>
               <p className="flex items-center gap-2 text-md font-semibold" role="status">
@@ -68,27 +93,30 @@ export function AddMemberPage() {
               <p>{t('family.invited', { name: result.invitation.inviteeName })}</p>
             </Card>
           )}
-          <div className="grid gap-2">
-            <Button onClick={() => void navigate({ to: '/app/family' })}>{t('action.done')}</Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                form.reset()
-                setResult(null)
-              }}
-            >
-              {t('family.addAnother')}
-            </Button>
-          </div>
         </div>
-      </>
+      </Sheet>
     )
   }
 
   return (
-    <>
-      <AppBar title={t('family.addMember')} onBack={back} />
-      <form onSubmit={onSubmit} noValidate className="mx-auto max-w-md space-y-6 px-4 py-5">
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('family.addMember')}
+      size="full"
+      footer={
+        <Button
+          type="submit"
+          form="add-member-form"
+          block
+          loading={formState.isSubmitting}
+          loadingLabel={t('action.saving')}
+        >
+          {kind === 'login' ? t('family.addWithLogin') : t('family.addProfile')}
+        </Button>
+      }
+    >
+      <form id="add-member-form" onSubmit={onSubmit} noValidate className="space-y-6 py-2">
         <Controller
           control={control}
           name="kind"
@@ -115,7 +143,7 @@ export function AddMemberPage() {
           control={control}
           name="relation"
           render={({ field }) => (
-            <RelationPicker value={field.value ?? null} onChange={field.onChange} error={e('relation')} />
+            <RelationPicker value={field.value ?? null} onChange={field.onChange} error={e('relation')} inline />
           )}
         />
         {kind === 'login' ? (
@@ -169,16 +197,7 @@ export function AddMemberPage() {
             {formError}
           </p>
         ) : null}
-        <Link to="/app/family" className="sr-only">
-          {t('action.cancel')}
-        </Link>
-        <StickyActionsSpacer />
-        <StickyActions>
-          <Button type="submit" block loading={formState.isSubmitting} loadingLabel={t('action.saving')}>
-            {kind === 'login' ? t('family.addWithLogin') : t('family.addProfile')}
-          </Button>
-        </StickyActions>
       </form>
-    </>
+    </Sheet>
   )
 }

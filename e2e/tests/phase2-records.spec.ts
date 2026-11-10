@@ -297,7 +297,8 @@ test.describe('@phase2 records core', () => {
     })
     await visit('/app/records')
     const pane = page.getByRole('complementary', { name: 'বাছাই করা রেকর্ড' })
-    await expect(pane).toContainText('বাঁ দিকের তালিকা থেকে')
+    // the newest record is already open, so the pane is never empty
+    await expect(pane.getByRole('heading', { level: 2 }).first()).toBeVisible()
     await page.getByRole('link', { name: /Seclo 20 mg/ }).click()
     await expect(page).toHaveURL(/selected=/)
     await expect(pane.getByRole('heading', { level: 2, name: /Seclo 20 mg/ })).toBeVisible()

@@ -3,7 +3,7 @@ import { Plus, Settings } from 'lucide-react'
 import { Logo } from '~/components/ui/Logo'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
-import { NAV_ITEMS, type NavItem } from './nav-items'
+import { NAV_ITEMS, type NavItem, SIDE_ITEMS } from './nav-items'
 import { SidebarAccount } from './SidebarAccount'
 
 function useIsActive() {
@@ -35,6 +35,8 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
   // Family-wide pages reached from the Family tab keep it highlighted.
   const underFamily = () =>
     isActive({ to: '/app/spending' }) || isActive({ to: '/app/directory' }) || isActive({ to: '/app/reminders' })
+  // with Doctors & hospitals in the rail/sidebar, only spending and reminders stay under Family there
+  const underFamilySide = () => isActive({ to: '/app/spending' }) || isActive({ to: '/app/reminders' })
 
   const bottomItem = (item: NavItem) => {
     // Settings lives under Family on phones, so Family stays highlighted there.
@@ -69,7 +71,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
     rail: boolean,
     label = t(`nav.${item.key}`),
   ) => {
-    const active = isActive(item) || (item.key === 'family' && underFamily())
+    const active = isActive(item) || (item.key === 'family' && underFamilySide())
     const Icon = item.icon
     return (
       <Link
@@ -144,6 +146,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
           <span className="nav-label font-semibold leading-tight">{t('nav.add')}</span>
         </button>
         {NAV_ITEMS.map((i) => sideItem(i, true))}
+        {SIDE_ITEMS.map((i) => sideItem(i, true, t(`nav.${i.key}Short`)))}
         <div className="mt-auto">{sideItem({ key: 'settings', to: '/app/settings', icon: Settings }, true)}</div>
       </nav>
 
@@ -172,6 +175,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, sidebarExtra }:
           {t('nav.add')}
         </button>
         {NAV_ITEMS.map((i) => sideItem(i, false))}
+        {SIDE_ITEMS.map((i) => sideItem(i, false))}
         {sidebarExtra}
         <div className="mt-auto space-y-2">
           {sideItem({ key: 'settings', to: '/app/settings', icon: Settings }, false)}

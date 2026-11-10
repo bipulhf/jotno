@@ -1,14 +1,16 @@
 import type { MemberDto } from '@jotno/shared/types/api'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight, UserPlus } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
+import { AddMemberSheet } from '~/features/family/AddMemberSheet'
 import { relationLabel } from '~/features/family/member-meta'
 import { useT } from '~/i18n/context'
 
 /** The family at a glance beside Home's main column: each member opens their profile. */
 export function HomeFamily({ members, canAdd }: { members: MemberDto[]; canAdd: boolean }) {
   const t = useT()
+  const [adding, setAdding] = useState(false)
   if (!members.length) return null
   return (
     <section aria-labelledby="home-family" className="animate-enter rounded-sheet border border-line bg-surface p-4">
@@ -42,13 +44,17 @@ export function HomeFamily({ members, canAdd }: { members: MemberDto[]; canAdd: 
         ))}
       </ul>
       {canAdd ? (
-        <Link
-          to="/app/family/add"
-          className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-sm font-semibold text-ink transition-colors hover:border-primary hover:bg-sunken"
-        >
-          <UserPlus size={18} aria-hidden />
-          {t('home.addMember')}
-        </Link>
+        <>
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-sm font-semibold text-ink transition-colors hover:border-primary hover:bg-sunken"
+          >
+            <UserPlus size={18} aria-hidden />
+            {t('home.addMember')}
+          </button>
+          <AddMemberSheet open={adding} onOpenChange={setAdding} />
+        </>
       ) : null}
     </section>
   )

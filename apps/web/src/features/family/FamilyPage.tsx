@@ -1,7 +1,8 @@
 import type { MemberDto } from '@jotno/shared/types/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, Settings, X } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { FamilyGridSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
@@ -14,6 +15,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useFamily, useFamilyInvitations, useMe } from '~/lib/queries'
 import { FamilyHealthLinks } from '../health/FamilyHealthLinks'
+import { AddMemberSheet } from './AddMemberSheet'
 import { memberAge, relationLabel } from './member-meta'
 
 function MemberCard({ m }: { m: MemberDto }) {
@@ -37,8 +39,15 @@ function MemberCard({ m }: { m: MemberDto }) {
   )
 }
 
-export function FamilyPage() {
+/** `adding`: opened at /app/family/add, so the add-member modal starts open. */
+export function FamilyPage({ adding = false }: { adding?: boolean }) {
   const { t, locale } = useI18n()
+  const navigate = useNavigate()
+  const [addOpen, setAddOpen] = useState(adding)
+  const closeAdd = (o: boolean) => {
+    setAddOpen(o)
+    if (!o && adding) void navigate({ to: '/app/family', replace: true })
+  }
   const family = useFamily()
   const me = useMe()
   const qc = useQueryClient()
@@ -81,15 +90,16 @@ export function FamilyPage() {
                   <MemberCard key={m.id} m={m} />
                 ))}
                 {isAdmin ? (
-                  <Link
-                    to="/app/family/add"
-                    className="press flex min-h-40 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-strong/50 p-3 text-center font-semibold text-primary"
+                  <button
+                    type="button"
+                    onClick={() => setAddOpen(true)}
+                    className="press flex min-h-40 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-strong/50 p-3 text-center font-semibold text-primary hover:bg-sunken"
                   >
                     <span className="inline-flex size-14 items-center justify-center rounded-full bg-tint">
                       <Plus size={28} aria-hidden />
                     </span>
                     {t('family.addMember')}
-                  </Link>
+                  </button>
                 ) : null}
               </div>
             </section>
@@ -123,6 +133,7 @@ export function FamilyPage() {
           </>
         )}
       </div>
+      <AddMemberSheet open={addOpen} onOpenChange={closeAdd} />
     </>
   )
 }

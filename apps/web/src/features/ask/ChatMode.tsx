@@ -22,7 +22,7 @@ import { AssistantMessage } from './ChatMessage'
 import { ChatSteps } from './ChatSteps'
 import { streamAnswer } from './chat-stream'
 import { suggestedQuestions } from './suggestions'
-import { threadsKey } from './ThreadsDrawer'
+import { threadsKey } from './ThreadList'
 
 type Live = ChatMessageDto & { streaming?: boolean; failed?: boolean }
 
@@ -50,7 +50,10 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
     queryFn: () => api.get<ChatThreadDetailDto>(`/chat/threads/${threadId}`),
   })
   useEffect(() => {
-    if (!threadId) setMessages([])
+    if (threadId) return
+    setMessages([])
+    // a thread made during this visit must load from the server when it is opened again
+    skipLoad.current = null
   }, [threadId])
   useEffect(() => {
     if (thread.data && !busy) setMessages(thread.data.messages)
@@ -172,33 +175,38 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
 
   return (
     // fills the screen so the composer sits right above the nav even when the chat is short
-    <div className="flex min-h-[calc(100dvh-56px-64px-env(safe-area-inset-bottom)-76px)] flex-col md:min-h-[calc(100dvh-56px-76px)]">
+    <div className="flex min-h-[calc(100dvh-56px-64px-env(safe-area-inset-bottom)-76px)] flex-col md:min-h-[calc(100dvh-56px-76px)] lg:min-h-[calc(100dvh-64px-12px)]">
       <div className="flex-1 space-y-5 pb-4">
         {loading ? (
           <ChatSkeleton />
         ) : thread.isError && !messages.length ? (
           <ErrorState message={errorMessage(thread.error, t)} onRetry={() => void thread.refetch()} />
         ) : !messages.length ? (
-          <section className="space-y-4 pt-2">
-            <div className="flex items-start gap-3">
-              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-primary">
-                <MessageCircleQuestion size={22} aria-hidden />
+          <section className="animate-enter space-y-4 pt-2 md:space-y-6 md:pt-[8vh]">
+            <div className="flex items-start gap-3 md:flex-col md:items-center md:gap-4 md:text-center">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-primary md:size-16 md:rounded-3xl md:bg-lilac md:text-on-accent">
+                <MessageCircleQuestion size={22} aria-hidden className="md:size-8" />
               </span>
-              <p className="pt-2 text-ink">{t('ask.intro')}</p>
+              <div className="space-y-1">
+                <h2 className="hidden font-heading text-2xl font-semibold text-heading md:block">
+                  {t('ask.introTitle')}
+                </h2>
+                <p className="pt-2 text-ink md:pt-0 md:text-ink-2">{t('ask.intro')}</p>
+              </div>
             </div>
-            <div className="flex flex-col items-start gap-2">
+            <div className="flex flex-col items-start gap-2 md:grid md:grid-cols-2 md:gap-3">
               {suggestions.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => void send(s)}
-                  className="press min-h-11 rounded-card border border-line bg-surface px-4 py-2 text-left text-ink hover:bg-sunken"
+                  className="press min-h-11 rounded-card border border-line bg-surface px-4 py-2 text-left text-ink hover:bg-sunken md:hover-lift md:flex md:h-full md:min-h-16 md:w-full md:items-center md:p-4"
                 >
                   {s}
                 </button>
               ))}
             </div>
-            <p className="text-sm text-ink-2">{t('ask.disclaimer')}</p>
+            <p className="text-sm text-ink-2 md:text-center">{t('ask.disclaimer')}</p>
           </section>
         ) : (
           <ol className="space-y-5" aria-live="polite" aria-label={t('ask.conversation')}>
@@ -249,7 +257,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
         className={
           keyboard
             ? 'fixed inset-x-0 z-30 border-t border-line bg-surface px-4 py-2'
-            : 'sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-surface/95 px-4 pt-2 pb-2 backdrop-blur-sm md:bottom-0'
+            : 'sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-surface/95 px-4 pt-2 pb-2 backdrop-blur-sm md:bottom-3 md:mx-0 md:mb-3 md:rounded-panel md:border md:px-3 md:py-2.5 md:shadow-float md:focus-within:border-primary md:focus-within:ring-2 md:focus-within:ring-primary/30'
         }
       >
         <div className="mx-auto max-w-[720px] space-y-2">
@@ -285,7 +293,7 @@ export function ChatMode({ threadId }: { threadId: string | undefined }) {
                 }
               }}
               placeholder={t('ask.inputPlaceholder')}
-              className="max-h-[154px] min-h-12 flex-1 resize-none rounded-input border border-line-strong/60 bg-surface px-3 py-2.5 text-base leading-[26px] text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="max-h-[154px] min-h-12 flex-1 resize-none rounded-input border border-line-strong/60 bg-surface px-3 py-2.5 text-base leading-[26px] text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 md:border-transparent md:bg-transparent md:focus:border-transparent md:focus:ring-0"
             />
             {busy ? (
               <button

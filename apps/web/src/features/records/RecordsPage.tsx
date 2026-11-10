@@ -1,7 +1,7 @@
 import { formatDate, formatTaka } from '@jotno/shared/format'
 import type { RecordType } from '@jotno/shared/schemas/records'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Camera, FolderPlus, Search } from 'lucide-react'
+import { Camera, FolderOpen, FolderPlus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { RecordListSkeleton, RowsSkeleton } from '~/components/skeletons/AppSkeletons'
@@ -53,6 +53,8 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
   const members = new Map((family.data?.members ?? []).map((m) => [m.id, m]))
   const isDesktop = useIsDesktop()
   const twoPane = isDesktop && view === 'timeline'
+  // desktop: the newest record is open on the right until another one is picked
+  const shown = search.selected ?? (twoPane ? items[0]?.id : undefined)
 
   useEffect(() => {
     const el = sentinel.current
@@ -85,7 +87,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
           className={cn(
             'mx-auto px-4 py-3',
             twoPane
-              ? 'grid max-w-[1600px] grid-cols-[minmax(0,440px)_minmax(0,1fr)] items-start gap-6 lg:px-8'
+              ? 'grid max-w-[1600px] grid-cols-[minmax(0,480px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]'
               : 'max-w-[1400px] md:px-6',
           )}
         >
@@ -114,7 +116,12 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
             />
             {view === 'timeline' ? (
               <>
-                <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+                <fieldset
+                  className={cn(
+                    '-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]',
+                    twoPane && 'mx-0 flex-wrap overflow-visible px-0',
+                  )}
+                >
                   <legend className="sr-only">{t('records.filterType')}</legend>
                   <ChoiceChip selected={!search.type} onClick={() => setSearch({ type: undefined })}>
                     {t('records.allTypes')}
@@ -155,7 +162,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                               to="/app/records"
                               search={clean({ ...search, selected: r.id })}
                               replace
-                              aria-current={search.selected === r.id ? 'true' : undefined}
+                              aria-current={shown === r.id ? 'true' : undefined}
                               className="block rounded-card aria-[current]:ring-2 aria-[current]:ring-primary"
                             >
                               <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} />
@@ -229,12 +236,14 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
           {twoPane ? (
             <aside
               aria-label={t('records.detailPane')}
-              className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-card border border-line bg-surface"
+              className="sticky top-20 h-[calc(100dvh-6rem)] overflow-y-auto rounded-panel border border-line bg-surface shadow-soft"
             >
-              {search.selected ? (
-                <RecordDetailPage key={search.selected} recordId={search.selected} embedded />
+              {shown ? (
+                <RecordDetailPage key={shown} recordId={shown} embedded />
               ) : (
-                <EmptyState title={t('records.pickOne')} />
+                <div className="flex h-full items-center justify-center p-6">
+                  <EmptyState icon={<FolderOpen size={28} aria-hidden />} title={t('records.pickOne')} />
+                </div>
               )}
             </aside>
           ) : null}

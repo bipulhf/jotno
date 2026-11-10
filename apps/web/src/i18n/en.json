@@ -12,7 +12,9 @@
     "family": "Family",
     "settings": "Settings",
     "main": "Main navigation",
-    "toReviewBadge": "{count, plural, one {# document to check} other {# documents to check}}"
+    "toReviewBadge": "{count, plural, one {# document to check} other {# documents to check}}",
+    "directory": "Doctors & hospitals",
+    "directoryShort": "Doctors"
   },
   "action": {
     "save": "Save",
@@ -649,7 +651,8 @@
     "analytics": {
       "label": "Share usage statistics",
       "body": "Anonymous app usage (screens, button taps, speed) through Google Analytics. Never your records, names, numbers or questions."
-    }
+    },
+    "sections": "Settings sections"
   },
   "upload": {
     "started": "Reading your document… we'll let you know when it's ready.",
@@ -1078,7 +1081,15 @@
         "emergency_update": "Emergency card updated",
         "pharmacy_entry": "Pharmacy medicine added"
       }
-    }
+    },
+    "threadGroup": {
+      "today": "Today",
+      "week": "Last 7 days",
+      "older": "Earlier"
+    },
+    "introTitle": "What would you like to know?",
+    "pickResult": "Pick a result to see the record here.",
+    "openFull": "Open full record"
   },
   "chart": {
     "summary": "{test}: {first} to {last}",

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { AddMemberPage } from '~/features/family/AddMemberPage'
+import { FamilyPage } from '~/features/family/FamilyPage'
 
-export const Route = createFileRoute('/app/family/add')({ component: AddMemberPage })
+/** Old link target: the Family page with the add-member modal open. */
+export const Route = createFileRoute('/app/family/add')({ component: () => <FamilyPage adding /> })

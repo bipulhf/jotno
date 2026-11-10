@@ -4,72 +4,99 @@ import { useEffect, useState } from 'react'
 import { AppBar } from '~/components/ui/AppBar'
 import { IconButton } from '~/components/ui/IconButton'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
+import { useIsDesktop } from '~/hooks/use-media-query'
 import { useT } from '~/i18n/context'
+import { cn } from '~/lib/cn'
 import { clean } from '~/lib/search-params'
 import { ChatMode } from './ChatMode'
 import { ResultsMode } from './ResultsMode'
 import { type AskMode, lastMode, saveMode } from './search-prefs'
+import { ThreadList } from './ThreadList'
 import { ThreadsDrawer } from './ThreadsDrawer'
 
-export type AskSearch = { mode?: AskMode | undefined; thread?: string | undefined }
+export type AskSearch = {
+  mode?: AskMode | undefined
+  thread?: string | undefined
+  /** Desktop results: the record open in the right pane. */
+  selected?: string | undefined
+}
 
 /** Ask tab: Chat | Results; the last-used mode is remembered per device (01 §6). */
 export function AskPage({ search }: { search: AskSearch }) {
   const t = useT()
   const navigate = useNavigate()
+  const isDesktop = useIsDesktop()
   const [drawer, setDrawer] = useState(false)
   const mode: AskMode = search.mode ?? lastMode()
   useEffect(() => saveMode(mode), [mode])
   const go = (patch: Partial<AskSearch>) =>
     void navigate({ to: '/app/ask', search: clean({ ...search, mode, ...patch }), replace: true })
+  const modeSwitch = (
+    <SegmentedControl
+      label={t('ask.mode')}
+      value={mode}
+      onChange={(m) => go({ mode: m, thread: m === 'chat' ? search.thread : undefined, selected: undefined })}
+      segments={[
+        { value: 'chat', label: t('ask.chat') },
+        { value: 'results', label: t('ask.results') },
+      ]}
+    />
+  )
+  const pick = (id: string) => {
+    setDrawer(false)
+    go({ mode: 'chat', thread: id })
+  }
+  const fresh = () => {
+    setDrawer(false)
+    go({ mode: 'chat', thread: undefined })
+  }
+  const chat = mode === 'chat'
   return (
     <>
       <AppBar
         title={t('nav.ask')}
         action={
-          mode === 'chat' ? (
-            <span className="flex">
-              {search.thread ? (
-                <IconButton
-                  label={t('ask.newChat')}
-                  icon={<MessageSquarePlus size={22} aria-hidden />}
-                  onClick={() => go({ mode: 'chat', thread: undefined })}
-                />
-              ) : null}
+          <span className="flex items-center gap-1">
+            {/* desktop: the mode switch sits in the bar, history beside the chat */}
+            {isDesktop ? <div className="mr-2 w-[280px]">{modeSwitch}</div> : null}
+            {chat && search.thread && !isDesktop ? (
+              <IconButton label={t('ask.newChat')} icon={<MessageSquarePlus size={22} aria-hidden />} onClick={fresh} />
+            ) : null}
+            {chat && !isDesktop ? (
               <IconButton
                 label={t('ask.threads')}
                 icon={<History size={22} aria-hidden />}
                 onClick={() => setDrawer(true)}
               />
-            </span>
-          ) : null
+            ) : null}
+          </span>
         }
       />
-      <div className="mx-auto max-w-[760px] space-y-4 px-4 pt-3">
-        <SegmentedControl
-          label={t('ask.mode')}
-          value={mode}
-          onChange={(m) => go({ mode: m, thread: m === 'chat' ? search.thread : undefined })}
-          segments={[
-            { value: 'chat', label: t('ask.chat') },
-            { value: 'results', label: t('ask.results') },
-          ]}
-        />
-        {mode === 'chat' ? <ChatMode threadId={search.thread} /> : <ResultsMode />}
+      <div
+        className={cn(
+          chat &&
+            isDesktop &&
+            'mx-auto grid max-w-[1440px] grid-cols-[280px_minmax(0,1fr)] gap-8 px-8 xl:grid-cols-[300px_minmax(0,1fr)]',
+        )}
+      >
+        {chat && isDesktop ? (
+          <aside aria-label={t('ask.threads')} className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col py-4">
+            <ThreadList current={search.thread} onPick={pick} onNew={fresh} className="h-full" />
+          </aside>
+        ) : null}
+        <div
+          className={cn(
+            'mx-auto w-full space-y-4 px-4 pt-3',
+            chat ? 'max-w-[760px] lg:px-0' : 'max-w-[1600px] md:px-6 lg:px-8',
+          )}
+        >
+          {isDesktop ? null : modeSwitch}
+          {chat ? <ChatMode threadId={search.thread} /> : <ResultsMode selected={search.selected} />}
+        </div>
       </div>
-      <ThreadsDrawer
-        open={drawer}
-        onOpenChange={setDrawer}
-        current={search.thread}
-        onPick={(id) => {
-          setDrawer(false)
-          go({ mode: 'chat', thread: id })
-        }}
-        onNew={() => {
-          setDrawer(false)
-          go({ mode: 'chat', thread: undefined })
-        }}
-      />
+      {isDesktop ? null : (
+        <ThreadsDrawer open={drawer} onOpenChange={setDrawer} current={search.thread} onPick={pick} onNew={fresh} />
+      )}
     </>
   )
 }

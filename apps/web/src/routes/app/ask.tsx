@@ -7,6 +7,7 @@ export const Route = createFileRoute('/app/ask')({
     clean({
       mode: oneOf(s.mode, ['chat', 'results'] as const),
       thread: uuid(s.thread),
+      selected: uuid(s.selected),
     }),
   component: () => <AskPage search={Route.useSearch()} />,
 })

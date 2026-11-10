@@ -12,7 +12,9 @@
     "family": "পরিবার",
     "settings": "সেটিংস",
     "main": "মূল নেভিগেশন",
-    "toReviewBadge": "{count, plural, other {#টি ডকুমেন্ট মিলিয়ে দেখা বাকি}}"
+    "toReviewBadge": "{count, plural, other {#টি ডকুমেন্ট মিলিয়ে দেখা বাকি}}",
+    "directory": "ডাক্তার ও হাসপাতাল",
+    "directoryShort": "ডাক্তার"
   },
   "action": {
     "save": "সেভ করুন",
@@ -649,7 +651,8 @@
     "analytics": {
       "label": "ব্যবহারের পরিসংখ্যান পাঠান",
       "body": "Google Analytics-এর মাধ্যমে নাম-পরিচয়হীন ব্যবহার (কোন পাতা, কোন বোতাম, গতি)। আপনার রেকর্ড, নাম, নম্বর বা প্রশ্ন কখনো নয়।"
-    }
+    },
+    "sections": "সেটিংসের অংশ"
   },
   "upload": {
     "started": "ডকুমেন্ট পড়া হচ্ছে… তৈরি হলে জানিয়ে দেব।",
@@ -1078,7 +1081,15 @@
         "emergency_update": "জরুরি কার্ড আপডেট হয়েছে",
         "pharmacy_entry": "ফার্মেসির ওষুধ যোগ হয়েছে"
       }
-    }
+    },
+    "threadGroup": {
+      "today": "আজ",
+      "week": "গত ৭ দিন",
+      "older": "আগের"
+    },
+    "introTitle": "কী জানতে চান?",
+    "pickResult": "রেকর্ডটি এখানে দেখতে একটি ফল বেছে নিন।",
+    "openFull": "পুরো রেকর্ড খুলুন"
   },
   "chart": {
     "summary": "{test}: {first} থেকে {last}",
