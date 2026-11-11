@@ -25,6 +25,7 @@ export function PlanPage() {
   const router = useRouter()
   const q = usePlan()
   const name = (p: { nameBn: string; nameEn: string }) => (locale === 'bn' ? p.nameBn : p.nameEn)
+  const paid = q.data ? q.data.plan.code !== 'free' : false
   return (
     <>
       <AppBar
@@ -42,43 +43,48 @@ export function PlanPage() {
               aria-labelledby="plan-now"
               className={cn(
                 'animate-enter relative overflow-hidden rounded-panel p-6 md:p-8 lg:col-start-1',
-                q.data.plan.code !== 'free' ? 'bg-primary text-on-primary' : 'bg-lilac text-on-accent',
+                paid ? 'bg-primary text-on-primary' : 'bg-lilac text-on-accent',
               )}
             >
               <span
                 aria-hidden
                 className={cn(
                   'absolute -top-20 -right-16 size-56 rounded-full',
-                  q.data.plan.code !== 'free' ? 'bg-on-primary/10' : 'bg-sun/80',
+                  paid ? 'bg-on-primary/10' : 'bg-sun/80',
                 )}
               />
               <span
                 aria-hidden
                 className={cn(
                   'absolute -right-6 -bottom-24 size-40 rounded-full',
-                  q.data.plan.code !== 'free' ? 'bg-lilac/25' : 'bg-peach/70',
+                  paid ? 'bg-lilac/25' : 'bg-peach/70',
                 )}
               />
               <div className="relative space-y-4">
                 <span
                   className={cn(
                     'inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold',
-                    q.data.plan.code !== 'free' ? 'bg-on-primary/15' : 'bg-surface/80 text-ink',
+                    paid ? 'bg-on-primary/15' : 'bg-surface/80 text-ink',
                   )}
                 >
                   <Crown size={16} aria-hidden />
                   {t('plan.current')}
                 </span>
                 <div className="space-y-1">
-                  <h2 id="plan-now" className="font-heading text-3xl font-semibold tracking-tight md:text-[2.5rem]">
+                  <h2
+                    id="plan-now"
+                    className="font-heading text-3xl font-semibold tracking-tight text-inherit md:text-[2.5rem]"
+                  >
                     {name(q.data.plan)}
                   </h2>
-                  <p className={q.data.plan.code !== 'free' ? 'text-on-primary/75' : 'text-on-accent/80'}>
+                  <p className={paid ? 'text-on-primary/75' : 'text-on-accent/80'}>
                     {q.data.expiresAt
                       ? t(q.data.inGrace ? 'plan.ended' : 'plan.until', {
                           date: formatDate(q.data.expiresAt, locale),
                         })
-                      : t('plan.freeForever')}
+                      : paid
+                        ? t('plan.noEnd')
+                        : t('plan.freeForever')}
                   </p>
                 </div>
               </div>
@@ -116,26 +122,43 @@ export function PlanPage() {
               <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-6 lg:row-start-1">
                 {q.data.offers.map((o) => {
                   const save = o.priceMonth * 12 - o.priceYear
+                  const mine = q.data.plan.code === o.code
+                  // a plan with no end date has nothing to extend
+                  const canBuy = q.data.canPay && !q.data.pending && !(mine && !q.data.expiresAt)
                   return (
                     <section
                       key={o.code}
-                      className="animate-enter relative overflow-hidden rounded-panel border-2 border-primary bg-surface p-6 shadow-float"
+                      className={cn(
+                        'animate-enter relative overflow-hidden rounded-panel bg-surface p-6',
+                        mine ? 'border border-line' : 'border-2 border-primary shadow-float',
+                      )}
                     >
-                      <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-sun px-3 text-sm font-semibold text-on-accent">
-                        <Sparkles size={15} aria-hidden />
-                        {t('plan.best')}
-                      </span>
-                      <h2 className="mt-4 font-heading text-2xl font-semibold">{name(o)}</h2>
-                      <p className="mt-2 flex items-baseline gap-1">
-                        <span className="font-heading text-[2.75rem] leading-none font-bold tracking-tight tabular">
-                          {formatTaka(o.priceMonth, locale)}
+                      {mine ? (
+                        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-lime px-3 text-sm font-semibold text-on-accent">
+                          <Check size={15} aria-hidden />
+                          {t('plan.included')}
                         </span>
-                        <span className="text-ink-2">{t('plan.perMonth')}</span>
-                      </p>
-                      <p className="mt-1 text-sm text-ink-2">
-                        {t('plan.orYear', { price: formatTaka(o.priceYear, locale) })}
-                      </p>
-                      {save > 0 ? (
+                      ) : (
+                        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-sun px-3 text-sm font-semibold text-on-accent">
+                          <Sparkles size={15} aria-hidden />
+                          {t('plan.best')}
+                        </span>
+                      )}
+                      <h2 className="mt-4 font-heading text-2xl font-semibold">{name(o)}</h2>
+                      {canBuy || !mine ? (
+                        <>
+                          <p className="mt-2 flex items-baseline gap-1">
+                            <span className="font-heading text-[2.75rem] leading-none font-bold tracking-tight tabular">
+                              {formatTaka(o.priceMonth, locale)}
+                            </span>
+                            <span className="text-ink-2">{t('plan.perMonth')}</span>
+                          </p>
+                          <p className="mt-1 text-sm text-ink-2">
+                            {t('plan.orYear', { price: formatTaka(o.priceYear, locale) })}
+                          </p>
+                        </>
+                      ) : null}
+                      {save > 0 && canBuy ? (
                         <p className="mt-3 inline-flex rounded-full bg-lime px-3 py-1 text-sm font-semibold text-on-accent">
                           {t('plan.saveYear', { amount: formatTaka(save, locale) })}
                         </p>
@@ -156,7 +179,7 @@ export function PlanPage() {
                         ))}
                       </ul>
                       <div className="mt-6">
-                        {q.data.canPay && !q.data.pending ? (
+                        {canBuy ? (
                           <Link
                             to="/app/settings/plan/pay"
                             search={{ plan: o.code }}
@@ -164,7 +187,7 @@ export function PlanPage() {
                           >
                             {q.data.plan.code === o.code ? t('plan.renew') : t('plan.upgrade')}
                           </Link>
-                        ) : !q.data.canPay ? (
+                        ) : !q.data.canPay && !mine ? (
                           <p className="text-sm text-ink-2">{t('plan.askAdmin')}</p>
                         ) : null}
                       </div>

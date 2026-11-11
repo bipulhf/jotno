@@ -274,6 +274,7 @@ export const SHOTS: Shot[] = [
   { name: 'review', state: 'empty', path: '/app/review', scenario: 'family_basic', loginAs: '01711000001', widths: [360] },
   // ── phase 8 ──
   { name: 'plan', path: '/app/settings/plan', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
+  { name: 'plan', state: 'plus', path: '/app/settings/plan', scenario: 'family_with_records', loginAs: '01711000001', widths: [360, 1366], fullPage: true },
   { name: 'plan-pay', path: '/app/settings/plan/pay?plan=plus', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
   { name: 'settings', state: 'data', path: '/app/settings/data', scenario: 'admin_demo', loginAs: '01711000001', widths: [320, 360] },
   { name: 'settings', state: 'data-member', path: '/app/settings/data', scenario: 'admin_demo', loginAs: '01711000002', widths: [360] },

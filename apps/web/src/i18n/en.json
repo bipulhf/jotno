@@ -1685,7 +1685,9 @@
     "perMonth": "/month",
     "orYear": "or {price} a year",
     "saveYear": "Save {amount} with a year",
-    "best": "Best for families"
+    "best": "Best for families",
+    "noEnd": "No end date",
+    "included": "Included in your plan"
   },
   "data": {
     "title": "Your data",
