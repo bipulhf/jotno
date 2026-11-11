@@ -17,7 +17,7 @@ export function medicinePickText(items: MedicinePickItem[]): string {
   return items
     .map(
       (it, i) =>
-        `Line ${i + 1}: first read as "${it.rawText}"\n` + it.candidates.map((c, j) => `  ${j + 1}. ${c}`).join('\n'),
+        `Line ${i + 1}: first read as "${it.rawText}"\n${it.candidates.map((c, j) => `  ${j + 1}. ${c}`).join('\n')}`,
     )
     .join('\n\n')
 }

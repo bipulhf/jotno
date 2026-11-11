@@ -48,9 +48,9 @@ export function AnswerRating({
     />
   )
   return (
-    <div className="-ml-2.5 flex items-center gap-1" role="group" aria-label={t('ask.rate.label')}>
+    <fieldset className="-ml-2.5 flex items-center gap-1" aria-label={t('ask.rate.label')}>
       {button('up', t('ask.rate.up'), ThumbsUp)}
       {button('down', t('ask.rate.down'), ThumbsDown)}
-    </div>
+    </fieldset>
   )
 }
