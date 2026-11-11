@@ -6,6 +6,7 @@ import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { Faq } from './Faq'
+import { PlusPitch } from './PlusPitch'
 import { type Billing, monthsSaved, PlanGrid } from './PricingCards'
 import { Eyebrow, SectionHead } from './SectionHead'
 
@@ -52,6 +53,8 @@ export function PricingPage({ plans }: { plans: PublicPlanDto[] }) {
         </div>
         <PlanGrid plans={plans} billing={billing} />
       </section>
+
+      <PlusPitch plans={plans} />
 
       <section aria-labelledby="pay-title" className="mx-auto max-w-7xl px-4 py-20 md:px-6 md:py-28">
         <SectionHead

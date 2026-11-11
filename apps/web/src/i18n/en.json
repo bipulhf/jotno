@@ -2385,7 +2385,7 @@
       "freeNote": "Free for as long as you like",
       "paidNote": "Pay with bKash, no card needed",
       "saveMonths": "{n, plural, one {Pay yearly and save # month} other {Pay yearly and save # months}}",
-      "featured": "For the whole family",
+      "featured": "Most families pick this",
       "limit": {
         "members": "{n, plural, one {# family member} other {# family members}}",
         "uploads": "{n, plural, one {# AI-read document a month} other {# AI-read documents a month}}",
@@ -2404,7 +2404,34 @@
       },
       "startFree": "Start free",
       "choose": "Get {plan}",
-      "unavailable": "Prices can't be shown right now. Please try again in a little while."
+      "unavailable": "Prices can't be shown right now. Please try again in a little while.",
+      "perDay": "Less than {amount} a day",
+      "why": {
+        "title": "Why families move to {plan}",
+        "sub": "Free is a good way to try Jotno. Plus is for keeping a whole family's health in one place, year after year.",
+        "monthly": {
+          "title": "New documents every month",
+          "body": "{n} documents and {q} AI questions, fresh every month. Every new prescription and report gets read."
+        },
+        "space": {
+          "title": "Room for years of records",
+          "body": "{size} holds thousands of pages: scans, PDFs and reports for everyone."
+        },
+        "family": {
+          "title": "Everyone in the family",
+          "body": "Up to {members} family members, from grandparents to the newest baby, each with their own records."
+        }
+      },
+      "compare": {
+        "caption": "Free and Plus compared",
+        "what": "What you get",
+        "documents": "Documents",
+        "questions": "AI questions",
+        "storage": "Storage",
+        "members": "Family members",
+        "total": "{n} in total",
+        "everyMonth": "{n} every month"
+      }
     },
     "pay": {
       "eyebrow": "Paying with bKash",

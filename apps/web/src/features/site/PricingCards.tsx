@@ -1,4 +1,5 @@
 import { formatBytes, formatTaka } from '@jotno/shared/format'
+import { quotaPeriod } from '@jotno/shared/plan-limits'
 import type { PublicPlanDto } from '@jotno/shared/types/site'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Check } from 'lucide-react'
@@ -8,7 +9,6 @@ import { cn } from '~/lib/cn'
 
 export type Billing = 'month' | 'year'
 
-const TONES = ['bg-surface border border-line', 'bg-lilac text-on-accent', 'bg-sun text-on-accent'] as const
 // Free has the emergency QR card; doctor links and app lock come with a paid plan
 const FEATURES = {
   free: ['records', 'reminders', 'qr', 'offlineBasic'],
@@ -21,25 +21,35 @@ export function monthsSaved(p: Pick<PublicPlanDto, 'priceMonthBdt' | 'priceYearB
   return Math.max(0, Math.floor(12 - p.priceYearBdt / p.priceMonthBdt))
 }
 
-export function PlanCard({ plan, billing, index }: { plan: PublicPlanDto; billing: Billing; index: number }) {
+/** Plan allowances as card lines, worded for monthly or once-for-life allowances. */
+export function limitLines(plan: PublicPlanDto, t: ReturnType<typeof useI18n>['t'], locale: 'bn' | 'en'): string[] {
+  const life = quotaPeriod(plan.limits) === 'lifetime'
+  return [
+    t(life ? 'site.pricing.limit.uploadsLifetime' : 'site.pricing.limit.uploads', { n: plan.limits.ai_uploads_month }),
+    t(life ? 'site.pricing.limit.questionsLifetime' : 'site.pricing.limit.questions', {
+      n: plan.limits.ai_questions_month,
+    }),
+    t('site.pricing.limit.storage', { size: formatBytes(plan.limits.storage_mb * 1024 * 1024, locale) }),
+    t('site.pricing.limit.members', { n: plan.limits.members }),
+  ]
+}
+
+/** One plan. A paid plan is the featured one: larger, coloured, first on phones, with its price per day. */
+export function PlanCard({ plan, billing }: { plan: PublicPlanDto; billing: Billing }) {
   const { t, locale } = useI18n()
   const free = plan.priceMonthBdt <= 0
   const price = billing === 'year' ? plan.priceYearBdt : plan.priceMonthBdt
   const name = locale === 'bn' ? plan.nameBn : plan.nameEn
   const saved = monthsSaved(plan)
-  const featured = index === 1
-  const limits = [
-    t('site.pricing.limit.members', { n: plan.limits.members }),
-    t('site.pricing.limit.uploads', { n: plan.limits.ai_uploads_month }),
-    t('site.pricing.limit.questions', { n: plan.limits.ai_questions_month }),
-    t('site.pricing.limit.storage', { size: formatBytes(plan.limits.storage_mb * 1024 * 1024, locale) }),
-  ]
+  const featured = !free
+  const perDay = Math.ceil(price / (billing === 'year' ? 365 : 30))
   return (
     <article
       className={cn(
-        'reveal hover-lift flex flex-col rounded-panel p-7 md:p-9',
-        TONES[index % TONES.length],
-        featured && 'shadow-float',
+        'reveal hover-lift flex flex-col rounded-panel',
+        featured
+          ? 'order-first bg-lilac p-7 text-on-accent shadow-float ring-1 ring-primary/10 md:order-none md:p-10'
+          : 'border border-line bg-surface p-7 md:p-9',
       )}
       aria-labelledby={`plan-${plan.code}`}
     >
@@ -54,7 +64,12 @@ export function PlanCard({ plan, billing, index }: { plan: PublicPlanDto; billin
         ) : null}
       </div>
       <p className="mt-6 flex items-baseline gap-1.5">
-        <span className="font-heading text-[2.75rem] leading-none font-semibold tracking-tight">
+        <span
+          className={cn(
+            'font-heading leading-none font-semibold tracking-tight',
+            featured ? 'text-[3.5rem] md:text-[4rem]' : 'text-[2.5rem]',
+          )}
+        >
           {formatTaka(free ? 0 : price, locale)}
         </span>
         <span className="text-current/70">
@@ -68,13 +83,20 @@ export function PlanCard({ plan, billing, index }: { plan: PublicPlanDto; billin
             ? t('site.pricing.saveMonths', { n: saved })
             : t('site.pricing.paidNote')}
       </p>
+      {featured && perDay > 0 ? (
+        <p className="mt-1 text-sm font-semibold">{t('site.pricing.perDay', { amount: formatTaka(perDay, locale) })}</p>
+      ) : null}
       <ul className="mt-6 space-y-3 border-t border-current/15 pt-6">
-        {[...limits, ...FEATURES[free ? 'free' : 'paid'].map((c) => t(`site.pricing.common.${c}`))].map((line) => (
+        {[
+          ...limitLines(plan, t, locale),
+          ...FEATURES[free ? 'free' : 'paid'].map((c) => t(`site.pricing.common.${c}`)),
+        ].map((line, i) => (
           <li key={line} className="flex gap-3">
             <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
               <Check size={12} aria-hidden />
             </span>
-            <span>{line}</span>
+            {/* the allowances are what differ between plans: they lead, in bold on the featured plan */}
+            <span className={cn(featured && i < 4 && 'font-semibold')}>{line}</span>
           </li>
         ))}
       </ul>
@@ -100,10 +122,13 @@ export function PlanGrid({ plans, billing }: { plans: PublicPlanDto[]; billing: 
     )
   return (
     <div
-      className={cn('mt-12 grid gap-6', plans.length > 2 ? 'lg:grid-cols-3' : 'md:grid-cols-2 lg:mx-auto lg:max-w-5xl')}
+      className={cn(
+        'mt-12 grid gap-6 md:items-center',
+        plans.length > 2 ? 'lg:grid-cols-3' : 'md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:mx-auto lg:max-w-5xl',
+      )}
     >
-      {plans.map((p, i) => (
-        <PlanCard key={p.code} plan={p} billing={billing} index={i} />
+      {plans.map((p) => (
+        <PlanCard key={p.code} plan={p} billing={billing} />
       ))}
     </div>
   )
