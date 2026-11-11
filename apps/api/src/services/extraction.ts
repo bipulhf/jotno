@@ -18,6 +18,7 @@ import { db, sql } from '../db'
 import { logger } from '../logger'
 import { getObjectBytes } from '../storage/s3'
 import { getExtractor, isAiReady, logAiUsage } from './ai'
+import { straightenForAi } from './deskew'
 import { matchDrug } from './drug-match'
 import { toCatalog } from './lab-normalize'
 import { findOnMedex, medexEnabled, sameBrand } from './medex'
@@ -314,7 +315,10 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
     const pages = await Promise.all(
       forAi.map(async (f) => ({
         mime: 'image/jpeg' as const,
-        data: await getObjectBytes(f.mime === 'application/pdf' ? (f.previewKey ?? f.originalKey) : f.originalKey),
+        // the AI reads a level copy; the stored page stays as the user took it
+        data: await straightenForAi(
+          await getObjectBytes(f.mime === 'application/pdf' ? (f.previewKey ?? f.originalKey) : f.originalKey),
+        ),
         originalName: f.originalName,
       })),
     )
