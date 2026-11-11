@@ -87,6 +87,7 @@ export class OpenAIChatModel implements ChatModel {
           reasoning: { effort: this.effort },
           max_output_tokens: Math.max(8000, (input.maxTokens ?? 1500) * 6),
           store: false,
+          ...(input.cacheKey ? { prompt_cache_key: input.cacheKey } : {}),
           include: ['reasoning.encrypted_content'],
           stream: true,
         }),

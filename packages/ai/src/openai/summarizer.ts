@@ -22,6 +22,7 @@ export class OpenAISummarizer implements Summarizer {
       body: JSON.stringify({
         model: this.model,
         store: false,
+        prompt_cache_key: `summary-${SUMMARY_PROMPT_VERSION}`,
         instructions: SUMMARY_PROMPT,
         input: [{ role: 'user', content: JSON.stringify(input) }],
         reasoning: { effort: 'low' },

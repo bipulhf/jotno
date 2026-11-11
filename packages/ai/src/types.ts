@@ -48,6 +48,8 @@ export type ChatRunInput = {
   locale: 'bn' | 'en'
   /** Records the user attached to this question, as JSON (already checked against what the user may see). */
   attachments?: string | undefined
+  /** Groups requests that share a prompt prefix so the provider's prompt cache hits more often (no personal data). */
+  cacheKey?: string | undefined
 }
 
 export interface ChatModel {

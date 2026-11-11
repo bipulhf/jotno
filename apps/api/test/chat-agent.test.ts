@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import type { ChatActionDto, ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
 import type { ReminderDto } from '@jotno/shared/types/reminders'
-import { doctorLineFor } from '../src/services/chat'
+import { chatCacheKey, doctorLineFor } from '../src/services/chat'
 import { type Client, errCode, type FamilyBasic, loginAs, resetAll, seed } from './helpers'
 
 type Fam = FamilyBasic & { records: { bipulNapa: string; abbuPrivate: string; abbuEcg: string } }
@@ -54,6 +54,15 @@ describe('agentic chat', () => {
     expect(doctorLineFor('The last report was on 12 October.', 'bn')).toBe('Always consult your doctor about this.')
     expect(doctorLineFor('Done. Please confirm with your doctor or pharmacist.', 'en')).toBeNull()
     expect(doctorLineFor('হয়ে গেছে। এ বিষয়ে আপনার ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।', 'bn')).toBeNull()
+  })
+
+  test('the prompt cache key is per family and carries no family id', () => {
+    const id = '0b6f3c1e-9d2a-4c55-8a51-2f3e7d9c1a01'
+    const key = chatCacheKey(id)
+    expect(key).toMatch(/^chat-[0-9a-f]{8}-[0-9a-f]{16}$/)
+    expect(key).not.toContain(id.slice(0, 8))
+    expect(chatCacheKey(id)).toBe(key)
+    expect(chatCacheKey('5d1c7e0a-1b2c-4d3e-8f40-516273849abc')).not.toBe(key)
   })
 
   test('a prepared reminder does nothing until confirmed, then exists once', async () => {

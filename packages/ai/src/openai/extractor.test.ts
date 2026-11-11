@@ -31,6 +31,8 @@ describe('OpenAIExtractor (mocked HTTP)', () => {
     expect(sent.store).toBe(false)
     expect(JSON.stringify(sent)).toContain('Page 2 of 2')
     expect((sent.text as { format: { strict: boolean } }).format.strict).toBe(true)
+    expect(sent.prompt_cache_key).toMatch(/^extraction-[0-9a-f]{8}$/)
+    expect(r.usage.promptVersion).toMatch(/^[0-9a-f]{8}$/)
   })
   test('retries once with validation errors, then fails', async () => {
     let calls = 0

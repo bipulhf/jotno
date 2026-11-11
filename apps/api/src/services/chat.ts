@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { CHAT_PROMPT_VERSION, CHAT_PROMPT as PROMPT } from '@jotno/ai/prompts/chat'
 import { type ChatRef, chatMessages, chatThreads } from '@jotno/db/schema/chat'
 import { members, users } from '@jotno/db/schema/identity'
@@ -58,6 +59,11 @@ export function doctorLineFor(answer: string, locale: 'bn' | 'en'): string | nul
   if (HAS_DOCTOR_LINE.test(answer)) return null
   const lang = /[ঀ-৿]/.test(answer) ? 'bn' : /[a-z]/i.test(answer) ? 'en' : locale
   return DOCTOR_LINES[lang]
+}
+
+/** One prompt-cache group per family (its member list is part of the prompt); hashed, so no id leaves the server. */
+export function chatCacheKey(familyId: string): string {
+  return `chat-${CHAT_PROMPT_VERSION}-${createHash('sha256').update(familyId).digest('hex').slice(0, 16)}`
 }
 
 async function ownThread(actor: Actor, id: string) {
@@ -219,6 +225,7 @@ export async function answerQuestion(
       ...(attached.length ? { attachments: JSON.stringify(attached) } : {}),
       maxRounds: 8,
       maxTokens: 1500,
+      cacheKey: chatCacheKey(actor.familyId),
       callTool: async (name, args) => {
         // each tool call is a visible step: running now, then done or failed
         const step: ChatStepDto = {

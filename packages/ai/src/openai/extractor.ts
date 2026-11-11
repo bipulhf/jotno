@@ -27,6 +27,8 @@ export class OpenAIExtractor implements DocumentExtractor {
     const body = {
       model: this.model,
       store: false,
+      // the system prompt and schema are the same for every document: one cache group for all
+      prompt_cache_key: `extraction-${EXTRACTION_PROMPT_VERSION}`,
       input: [
         { role: 'system', content: [{ type: 'input_text', text: PROMPT }] },
         {
