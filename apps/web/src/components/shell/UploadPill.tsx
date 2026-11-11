@@ -33,15 +33,29 @@ export function UploadPill() {
       >
         {failed ? (
           <>
-            <span>{failed.error === 'STORAGE_LIMIT' ? t('errors.STORAGE_LIMIT') : t('upload.failed')}</span>
-            <button
-              type="button"
-              className="press inline-flex min-h-11 items-center gap-1 underline"
-              onClick={() => uploadManager.retry(failed.id)}
-            >
-              <RefreshCw size={16} aria-hidden />
-              {t('action.retry')}
-            </button>
+            <span>
+              {failed.error === 'STORAGE_LIMIT' || failed.error === 'DOCUMENT_LIMIT'
+                ? t(`errors.${failed.error}`)
+                : t('upload.failed')}
+            </span>
+            {failed.error === 'DOCUMENT_LIMIT' ? (
+              <Link
+                to="/app/settings/plan"
+                className="press inline-flex min-h-11 items-center underline"
+                onClick={() => uploadManager.dismiss(failed.id)}
+              >
+                {t('limits.ai.upgrade')}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="press inline-flex min-h-11 items-center gap-1 underline"
+                onClick={() => uploadManager.retry(failed.id)}
+              >
+                <RefreshCw size={16} aria-hidden />
+                {t('action.retry')}
+              </button>
+            )}
             <button
               type="button"
               aria-label={t('action.close')}

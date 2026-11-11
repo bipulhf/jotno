@@ -288,9 +288,11 @@ const setStatus = (
 export async function runExtraction(recordId: string, opts: { chargeQuota?: boolean } = {}): Promise<void> {
   const [rec] = await db().select().from(records).where(eq(records.id, recordId))
   if (!rec) return
-  const baseMeta = (rec.extractionMeta ?? {}) as Record<string, unknown>
+  // an upload on a lifetime plan was counted when it started; a retry later is counted like any other reading
+  const { prepaid, ...baseMeta } = (rec.extractionMeta ?? {}) as Record<string, unknown>
+  const charge = opts.chargeQuota !== false && prepaid !== true
   if (!isAiReady()) return void (await setStatus(recordId, 'file_only', { ...baseMeta, reason: 'ai_not_configured' }))
-  if (opts.chargeQuota !== false && !(await takeQuota(rec.familyId, 'ai_uploads'))) {
+  if (charge && !(await takeQuota(rec.familyId, 'ai_uploads'))) {
     return void (await setStatus(recordId, 'file_only', { ...baseMeta, reason: 'quota_exhausted' }))
   }
   const [m] = await db()
@@ -378,7 +380,7 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
     )
     if (rec.createdByUserId) await notifyReviewReady(rec.createdByUserId)
   } catch (e) {
-    await refundQuota(rec.familyId, 'ai_uploads')
+    if (charge) await refundQuota(rec.familyId, 'ai_uploads')
     logger().warn('extraction failed', { recordId, err: e instanceof Error ? e.message : String(e) })
     await setStatus(recordId, 'failed', { ...baseMeta, reason: e instanceof ExtractionFailed ? 'unreadable' : 'error' })
   }

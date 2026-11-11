@@ -1,6 +1,7 @@
 import { families } from '@jotno/db/schema/identity'
 import { recordFiles, records } from '@jotno/db/schema/records'
 import { clock } from '@jotno/shared/clock'
+import { quotaPeriod } from '@jotno/shared/plan-limits'
 import type { UploadInitInput } from '@jotno/shared/schemas/records'
 import type { UploadInitResult } from '@jotno/shared/types/records'
 import { and, eq, inArray } from 'drizzle-orm'
@@ -14,6 +15,7 @@ import { enqueue } from '../jobs/queue'
 import { extFor, fileKey } from '../storage/keys'
 import { headObject, presignPut } from '../storage/s3'
 import { familyPlan } from './plans'
+import { refundQuota, takeQuota } from './quota'
 
 type Init = z.output<typeof UploadInitInput>
 
@@ -40,49 +42,60 @@ export async function initUpload(actor: Actor, input: Init): Promise<UploadInitR
   const docs = groupFiles(input.files, input.grouping)
   const wait = takeToken(`uploads:${actor.userId}`, LIMITS.uploadsPerUser.limit, LIMITS.uploadsPerUser.windowMs)
   if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many uploads', { retryAfterSec: wait })
+  // a lifetime plan (Free) counts every uploaded document and stops uploads at its allowance; the document is
+  // paid for here, so reading it later doesn't count again (`prepaid`)
+  const plan = await familyPlan(actor.familyId)
+  const prepaid = quotaPeriod(plan.limits) === 'lifetime'
+  if (prepaid && !(await takeQuota(actor.familyId, 'ai_uploads', docs.length)))
+    throw new AppError(409, 'DOCUMENT_LIMIT', 'Document limit reached')
   const now = clock.now()
   const out: UploadInitResult['records'] = []
-  await db().transaction(async (tx) => {
-    for (const doc of docs) {
-      const [rec] = await tx
-        .insert(records)
-        .values({
-          familyId: actor.familyId,
-          memberId: member.id,
-          type: input.typeHint ?? 'other',
-          status: 'uploading',
-          source: 'upload',
-          typeHint: input.typeHint ?? null,
-          extractionMeta: { enhanced: input.enhanced },
-          createdByUserId: actor.userId,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .returning({ id: records.id })
-      if (!rec) throw new Error('record insert failed')
-      const files: UploadInitResult['records'][number]['files'] = []
-      for (const [i, f] of doc.entries()) {
-        const fileId = crypto.randomUUID()
-        const key = fileKey(actor.familyId, rec.id, fileId, 'original', extFor(f.mime))
-        await tx.insert(recordFiles).values({
-          id: fileId,
-          recordId: rec.id,
-          pageIndex: i,
-          originalName: f.name,
-          mime: f.mime,
-          originalKey: key,
-          bytesTotal: f.size,
-        })
-        files.push({
-          fileId,
-          name: f.name,
-          putUrl: await presignPut(key, f.mime, f.size),
-          headers: { 'content-type': f.mime },
-        })
+  try {
+    await db().transaction(async (tx) => {
+      for (const doc of docs) {
+        const [rec] = await tx
+          .insert(records)
+          .values({
+            familyId: actor.familyId,
+            memberId: member.id,
+            type: input.typeHint ?? 'other',
+            status: 'uploading',
+            source: 'upload',
+            typeHint: input.typeHint ?? null,
+            extractionMeta: prepaid ? { enhanced: input.enhanced, prepaid: true } : { enhanced: input.enhanced },
+            createdByUserId: actor.userId,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .returning({ id: records.id })
+        if (!rec) throw new Error('record insert failed')
+        const files: UploadInitResult['records'][number]['files'] = []
+        for (const [i, f] of doc.entries()) {
+          const fileId = crypto.randomUUID()
+          const key = fileKey(actor.familyId, rec.id, fileId, 'original', extFor(f.mime))
+          await tx.insert(recordFiles).values({
+            id: fileId,
+            recordId: rec.id,
+            pageIndex: i,
+            originalName: f.name,
+            mime: f.mime,
+            originalKey: key,
+            bytesTotal: f.size,
+          })
+          files.push({
+            fileId,
+            name: f.name,
+            putUrl: await presignPut(key, f.mime, f.size),
+            headers: { 'content-type': f.mime },
+          })
+        }
+        out.push({ recordId: rec.id, files })
       }
-      out.push({ recordId: rec.id, files })
-    }
-  })
+    })
+  } catch (e) {
+    if (prepaid) await refundQuota(actor.familyId, 'ai_uploads', docs.length)
+    throw e
+  }
   return { records: out }
 }
 

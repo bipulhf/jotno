@@ -54,6 +54,7 @@ export function AddSheet({
   const [grouping, setGrouping] = useState<File[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [storageFull, setStorageFull] = useState(false)
+  const [documentsUsed, setDocumentsUsed] = useState(false)
   const usage = useUsage()
 
   useEffect(() => {
@@ -109,6 +110,12 @@ export function AddSheet({
     if ((a === 'scan' || a === 'upload') && u && u.storageLimitBytes - u.storageBytes < 1024 * 1024) {
       onOpenChange(false)
       setStorageFull(true)
+      return
+    }
+    // a lifetime plan (Free) stops uploads once its documents are used
+    if ((a === 'scan' || a === 'upload') && u?.quotaPeriod === 'lifetime' && u.aiUploads >= u.aiUploadsLimit) {
+      onOpenChange(false)
+      setDocumentsUsed(true)
       return
     }
     if (a === 'scan') return cameraRef.current?.click()
@@ -240,6 +247,34 @@ export function AddSheet({
             />
           ) : null}
           <p className="text-ink-2">{t('limits.storage.hint')}</p>
+        </div>
+      </Sheet>
+      <Sheet
+        open={documentsUsed}
+        onOpenChange={setDocumentsUsed}
+        title={t('limits.documents.title')}
+        footer={
+          <Button
+            block
+            onClick={() => {
+              setDocumentsUsed(false)
+              void navigate({ to: '/app/settings/plan' })
+            }}
+          >
+            {t('limits.documents.action')}
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          <p>{t('limits.documents.body', { n: usage.data?.aiUploadsLimit ?? 0 })}</p>
+          {usage.data ? (
+            <QuotaMeter
+              lifetime
+              label={t('plan.aiReadsLifetime')}
+              used={usage.data.aiUploads}
+              limit={usage.data.aiUploadsLimit}
+            />
+          ) : null}
         </div>
       </Sheet>
       <Sheet

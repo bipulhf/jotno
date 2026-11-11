@@ -30,7 +30,16 @@ export type MemberDto = {
   epiTracking: boolean
 }
 
-export type PlanLimits = { members: number; ai_uploads_month: number; ai_questions_month: number; storage_mb: number }
+export type PlanLimits = {
+  members: number
+  /** AI-read documents per period (a lifetime plan: documents uploaded, after which uploads stop). */
+  ai_uploads_month: number
+  /** AI questions per period. */
+  ai_questions_month: number
+  storage_mb: number
+  /** How the two AI allowances are counted (plan-limits.ts); monthly when left out. */
+  quota_period?: 'month' | 'lifetime'
+}
 
 export type FamilyDto = {
   id: string

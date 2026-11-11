@@ -6,12 +6,15 @@ export function QuotaMeter({
   limit,
   label,
   valueLabel,
+  lifetime = false,
   className,
 }: {
   used: number
   limit: number
   label: string
   valueLabel?: string | undefined
+  /** A once-for-life allowance: "3 of 7 in total" instead of "this month". */
+  lifetime?: boolean | undefined
   className?: string | undefined
 }) {
   const t = useT()
@@ -21,7 +24,9 @@ export function QuotaMeter({
     <div className={cn('space-y-1', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
         <span className="font-medium text-ink">{label}</span>
-        <span className="tabular text-ink-2">{valueLabel ?? t('quota.usedOf', { used, limit })}</span>
+        <span className="tabular text-ink-2">
+          {valueLabel ?? t(lifetime ? 'quota.usedOfTotal' : 'quota.usedOf', { used, limit })}
+        </span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: styled meter; native <meter> can't be themed consistently */}
       <div

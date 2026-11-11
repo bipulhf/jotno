@@ -1,3 +1,4 @@
+import { quotaPeriod } from '@jotno/shared/plan-limits'
 import type { AdminPlan, AdminSettings } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -6,6 +7,7 @@ import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { ErrorState } from '~/components/ui/ErrorState'
+import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -58,6 +60,21 @@ function PlanCard({ plan, onSaved }: { plan: AdminPlan; onSaved: () => Promise<v
           value={String(p.priceYear)}
           onChange={(e) => setP({ ...p, priceYear: num(e.target.value) })}
         />
+      </div>
+      <div className="space-y-1.5">
+        <p id={`period-${plan.code}`} className="text-sm font-medium text-ink">
+          {t('admin.plans.period.label')}
+        </p>
+        <SegmentedControl
+          label={t('admin.plans.period.label')}
+          value={quotaPeriod(p.limits)}
+          onChange={(v) => setP({ ...p, limits: { ...p.limits, quota_period: v } })}
+          segments={[
+            { value: 'month', label: t('admin.plans.period.month') },
+            { value: 'lifetime', label: t('admin.plans.period.lifetime') },
+          ]}
+        />
+        <p className="text-sm text-ink-2">{t(`admin.plans.period.${quotaPeriod(p.limits)}Hint`)}</p>
       </div>
       {plan.code !== 'free' ? (
         <Checkbox

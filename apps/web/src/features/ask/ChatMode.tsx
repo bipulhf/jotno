@@ -330,7 +330,12 @@ export function ChatMode({
       >
         <div className="mx-auto max-w-[720px] space-y-2 md:max-w-none">
           {nearLimit && u ? (
-            <QuotaMeter label={t('ask.quota')} used={u.aiQuestions} limit={u.aiQuestionsLimit} />
+            <QuotaMeter
+              lifetime={u.quotaPeriod === 'lifetime'}
+              label={t('ask.quota')}
+              used={u.aiQuestions}
+              limit={u.aiQuestionsLimit}
+            />
           ) : null}
           {refs.length ? (
             <ul className="flex flex-wrap gap-1.5" aria-label={t('ask.attachedLabel')}>
@@ -436,10 +441,21 @@ export function ChatMode({
         {record ? <RecordDetailPage key={record.recordId} recordId={record.recordId} embedded /> : null}
       </Sheet>
       <RecordPickerSheet open={picker} onOpenChange={setPicker} value={refs} onDone={setRefs} />
-      <Sheet open={limit} onOpenChange={setLimit} title={t('ask.limitTitle')}>
+      <Sheet
+        open={limit}
+        onOpenChange={setLimit}
+        title={t(u?.quotaPeriod === 'lifetime' ? 'ask.limitTitleLifetime' : 'ask.limitTitle')}
+      >
         <div className="space-y-4">
-          <p className="text-ink">{t('ask.limitBody')}</p>
-          {u ? <QuotaMeter label={t('ask.quota')} used={u.aiQuestions} limit={u.aiQuestionsLimit} /> : null}
+          <p className="text-ink">{t(u?.quotaPeriod === 'lifetime' ? 'ask.limitBodyLifetime' : 'ask.limitBody')}</p>
+          {u ? (
+            <QuotaMeter
+              lifetime={u.quotaPeriod === 'lifetime'}
+              label={t('ask.quota')}
+              used={u.aiQuestions}
+              limit={u.aiQuestionsLimit}
+            />
+          ) : null}
           <Button
             block
             variant="secondary"

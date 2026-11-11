@@ -16,9 +16,10 @@ function Tile({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   )
 }
 
-/** The four plan meters (01 §12.1): members, storage, AI reads and AI questions this month. */
+/** The four plan meters (01 §12.1): members, storage, AI reads and AI questions (this month, or for life). */
 export function UsageMeters({ usage }: { usage: UsageDto }) {
   const { t, locale } = useI18n()
+  const lifetime = usage.quotaPeriod === 'lifetime'
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -42,13 +43,27 @@ export function UsageMeters({ usage }: { usage: UsageDto }) {
           />
         </Tile>
         <Tile icon={<Bot size={20} aria-hidden />}>
-          <QuotaMeter label={t('plan.aiReads')} used={usage.aiUploads} limit={usage.aiUploadsLimit} />
+          <QuotaMeter
+            lifetime={lifetime}
+            label={t(lifetime ? 'plan.aiReadsLifetime' : 'plan.aiReads')}
+            used={usage.aiUploads}
+            limit={usage.aiUploadsLimit}
+          />
         </Tile>
         <Tile icon={<MessageCircleQuestion size={20} aria-hidden />}>
-          <QuotaMeter label={t('plan.aiQuestions')} used={usage.aiQuestions} limit={usage.aiQuestionsLimit} />
+          <QuotaMeter
+            lifetime={lifetime}
+            label={t(lifetime ? 'plan.aiQuestionsLifetime' : 'plan.aiQuestions')}
+            used={usage.aiQuestions}
+            limit={usage.aiQuestionsLimit}
+          />
         </Tile>
       </div>
-      <p className="text-sm text-ink-2">{t('plan.resets', { date: formatDate(usage.resetsAt, locale, 'dayMonth') })}</p>
+      <p className="text-sm text-ink-2">
+        {usage.resetsAt
+          ? t('plan.resets', { date: formatDate(usage.resetsAt, locale, 'dayMonth') })
+          : t('plan.lifetimeNote')}
+      </p>
     </div>
   )
 }

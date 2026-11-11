@@ -107,7 +107,8 @@
     "needsCheck": "Please check"
   },
   "quota": {
-    "usedOf": "{used} of {limit} this month"
+    "usedOf": "{used} of {limit} this month",
+    "usedOfTotal": "{used} of {limit} in total"
   },
   "empty": {
     "recordsTitle": "No records yet",
@@ -153,8 +154,8 @@
     "FAMILY_DISABLED": "This family account is disabled. Contact support.",
     "MEMBER_LIMIT": "Your plan's member limit is reached.",
     "STORAGE_LIMIT": "Your storage is full.",
-    "AI_UPLOAD_LIMIT": "This month's document reads are used up.",
-    "AI_QUESTION_LIMIT": "This month's questions are used up.",
+    "AI_UPLOAD_LIMIT": "Your plan's document reads are used up.",
+    "AI_QUESTION_LIMIT": "Your plan's AI questions are used up.",
     "ALREADY_IN_FAMILY": "This number already belongs to another family. They must leave that family first.",
     "OWNER_CANNOT_LEAVE": "Transfer ownership to another admin before leaving.",
     "FILE_TOO_LARGE": "This file is too large. The limit is 20 MB.",
@@ -166,7 +167,8 @@
     "INTERNAL": "Something broke on our side. Please try again.",
     "NETWORK": "Couldn't connect. Check your internet and try again.",
     "NAME_REQUIRED": "Enter a name.",
-    "MESSAGE_TOO_SHORT": "Please write a little more (at least 10 characters)."
+    "MESSAGE_TOO_SHORT": "Please write a little more (at least 10 characters).",
+    "DOCUMENT_LIMIT": "You've used all the documents on your plan. Upgrade to Jotno Plus to add more."
   },
   "dev": {
     "title": "Design system",
@@ -506,7 +508,8 @@
       "members": "members of {of}",
       "uploads": "AI-read documents of {of}",
       "questions": "questions of {of}",
-      "storage": "used of {of}"
+      "storage": "used of {of}",
+      "titleLifetime": "On your plan"
     },
     "addMember": "Add a member"
   },
@@ -983,11 +986,16 @@
     "storage": {
       "title": "Your storage is full",
       "body": "New photos and PDFs can't be added until there's space. Everything you saved is safe and still readable.",
-      "hint": "Free up space by deleting documents you don't need, or upgrade to Jotno Plus for 10 GB.",
+      "hint": "Free up space by deleting documents you don't need, or upgrade to Jotno Plus for more space.",
       "action": "See plan and usage"
     },
     "ai": {
       "upgrade": "See plan and upgrade"
+    },
+    "documents": {
+      "title": "You've used your free documents",
+      "body": "The Free plan includes {n} documents. Everything you saved stays safe and readable. Jotno Plus adds new documents every month.",
+      "action": "See Jotno Plus"
     }
   },
   "ask": {
@@ -1143,7 +1151,9 @@
     "attachNoMatch": "No record matches. Load more or try another word.",
     "attachMore": "Show older records",
     "removeRef": "Remove {name}",
-    "attachedLabel": "Attached records"
+    "attachedLabel": "Attached records",
+    "limitTitleLifetime": "Your free AI questions are used up",
+    "limitBodyLifetime": "You can still search your records in the Results tab. It doesn't use AI questions. Jotno Plus gives you new questions every month."
   },
   "chart": {
     "summary": "{test}: {first} to {last}",
@@ -1420,8 +1430,8 @@
     "noRecords": "No records to share yet",
     "noRecordsBody": "Add a prescription or report first, then you can share it with a doctor.",
     "summary": "One-page summary for the doctor",
-    "summaryHint": "In English, built from the records. Uses 1 AI question, {n} left this month.",
-    "summaryNoQuota": "No AI questions left this month, so the link will have no summary.",
+    "summaryHint": "In English, built from the records. Uses 1 AI question, {n} left.",
+    "summaryNoQuota": "No AI questions left, so the link will have no summary.",
     "expiry": "How long should the link work?",
     "expiries": {
       "1h": "1 hour",
@@ -1655,7 +1665,9 @@
       "members": "Up to {n} members",
       "reads": "{n} AI document reads a month",
       "questions": "{n} AI questions a month",
-      "storage": "{size} of storage"
+      "storage": "{size} of storage",
+      "readsLifetime": "{n} documents in total",
+      "questionsLifetime": "{n} AI questions in total"
     },
     "prices": "{month} a month · {year} a year",
     "upgrade": "Upgrade",
@@ -1708,7 +1720,10 @@
     "saveYear": "Save {amount} with a year",
     "best": "Best for families",
     "noEnd": "No end date",
-    "included": "Included in your plan"
+    "included": "Included in your plan",
+    "aiReadsLifetime": "Documents added (for life)",
+    "aiQuestionsLifetime": "AI questions (for life)",
+    "lifetimeNote": "These allowances are for life: they don't reset each month."
   },
   "data": {
     "title": "Your data",
@@ -1887,9 +1902,16 @@
       "active": "Open for new payments",
       "limit": {
         "members": "Max members",
-        "ai_uploads_month": "AI reads a month",
-        "ai_questions_month": "AI questions a month",
+        "ai_uploads_month": "AI documents",
+        "ai_questions_month": "AI questions",
         "storage_mb": "Storage (MB)"
+      },
+      "period": {
+        "label": "AI allowances are counted",
+        "month": "Every month",
+        "lifetime": "Once, for life",
+        "monthHint": "Counts start again each month. When the documents are used, new uploads are saved without AI reading.",
+        "lifetimeHint": "Counted once and never reset. When the documents are used, the family can't upload more until it upgrades."
       }
     },
     "drugs": {
@@ -2368,7 +2390,9 @@
         "members": "{n, plural, one {# family member} other {# family members}}",
         "uploads": "{n, plural, one {# AI-read document a month} other {# AI-read documents a month}}",
         "questions": "{n, plural, one {# question a month} other {# questions a month}}",
-        "storage": "{size} of storage"
+        "storage": "{size} of storage",
+        "uploadsLifetime": "{n, plural, one {# document in total} other {# documents in total}}",
+        "questionsLifetime": "{n, plural, one {# AI question in total} other {# AI questions in total}}"
       },
       "common": {
         "records": "Every record in one place",

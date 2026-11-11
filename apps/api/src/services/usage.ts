@@ -1,6 +1,7 @@
 import { families } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
 import { monthPeriod, nextMonthStart } from '@jotno/shared/dates'
+import { quotaPeriod, usagePeriod } from '@jotno/shared/plan-limits'
 import type { UsageDto } from '@jotno/shared/types/records'
 import { eq } from 'drizzle-orm'
 import type { Actor } from '../authz/actor'
@@ -15,7 +16,8 @@ export async function familyUsage(actor: Actor): Promise<UsageDto> {
     .where(eq(families.id, actor.familyId))
   const plan = await familyPlan(actor.familyId)
   const now = clock.now()
-  const counters = await aiCounters(actor.familyId, monthPeriod(now))
+  const counters = await aiCounters(actor.familyId, usagePeriod(plan.limits, now))
+  const lifetime = quotaPeriod(plan.limits) === 'lifetime'
   return {
     storageBytes: fam?.storage ?? 0,
     storageLimitBytes: plan.limits.storage_mb * 1024 * 1024,
@@ -25,8 +27,9 @@ export async function familyUsage(actor: Actor): Promise<UsageDto> {
     aiUploadsLimit: plan.limits.ai_uploads_month,
     aiQuestions: counters.aiQuestions,
     aiQuestionsLimit: plan.limits.ai_questions_month,
+    quotaPeriod: lifetime ? 'lifetime' : 'month',
     period: monthPeriod(now),
-    resetsAt: nextMonthStart(now).toISOString(),
+    resetsAt: lifetime ? null : nextMonthStart(now).toISOString(),
   }
 }
 

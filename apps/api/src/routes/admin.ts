@@ -56,6 +56,7 @@ const limits = z.object({
   ai_uploads_month: z.number().int().min(0).max(100_000),
   ai_questions_month: z.number().int().min(0).max(100_000),
   storage_mb: z.number().int().min(10).max(1_000_000),
+  quota_period: z.enum(['month', 'lifetime']).optional(),
 })
 const drugBody = z.object({
   brandName: z.string().trim().min(1).max(120),

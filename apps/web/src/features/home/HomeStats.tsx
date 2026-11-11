@@ -34,7 +34,7 @@ export function HomeStats() {
   return (
     <section aria-labelledby="home-stats">
       <h2 id="home-stats" className="sr-only">
-        {t('home.stats.title')}
+        {t(u.quotaPeriod === 'lifetime' ? 'home.stats.titleLifetime' : 'home.stats.title')}
       </h2>
       <ul
         // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolls sideways on phones, so it must be focusable

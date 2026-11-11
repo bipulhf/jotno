@@ -1,4 +1,5 @@
 import { formatBytes, formatDate, formatTaka } from '@jotno/shared/format'
+import { quotaPeriod } from '@jotno/shared/plan-limits'
 import type { PaymentDto } from '@jotno/shared/types/billing'
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { Check, Clock, Crown, Sparkles } from 'lucide-react'
@@ -166,8 +167,15 @@ export function PlanPage() {
                       <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
                         {[
                           t('plan.offer.members', { n: o.limits.members }),
-                          t('plan.offer.reads', { n: o.limits.ai_uploads_month }),
-                          t('plan.offer.questions', { n: o.limits.ai_questions_month }),
+                          t(quotaPeriod(o.limits) === 'lifetime' ? 'plan.offer.readsLifetime' : 'plan.offer.reads', {
+                            n: o.limits.ai_uploads_month,
+                          }),
+                          t(
+                            quotaPeriod(o.limits) === 'lifetime'
+                              ? 'plan.offer.questionsLifetime'
+                              : 'plan.offer.questions',
+                            { n: o.limits.ai_questions_month },
+                          ),
                           t('plan.offer.storage', { size: formatBytes(o.limits.storage_mb * 1024 * 1024, locale) }),
                         ].map((line) => (
                           <li key={line} className="flex items-start gap-2.5">

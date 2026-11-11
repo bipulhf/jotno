@@ -139,8 +139,10 @@ export type UsageDto = {
   aiUploadsLimit: number
   aiQuestions: number
   aiQuestionsLimit: number
+  /** Whether the AI allowances renew each month or are once for the plan's lifetime (no reset). */
+  quotaPeriod: 'month' | 'lifetime'
   period: string
-  resetsAt: string
+  resetsAt: string | null
 }
 
 export type SearchHitDto = RecordSummaryDto & {

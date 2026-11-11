@@ -2,6 +2,7 @@ import { recordFiles, records } from '@jotno/db/schema/records'
 import { clock } from '@jotno/shared/clock'
 import { and, eq, inArray, lt } from 'drizzle-orm'
 import { db } from '../db'
+import { refundQuota } from '../services/quota'
 import { deleteObjects } from '../storage/s3'
 
 export async function deleteObjectsJob(payload: Record<string, unknown>): Promise<void> {
@@ -13,11 +14,16 @@ export async function deleteObjectsJob(payload: Record<string, unknown>): Promis
 export async function cleanupJob(): Promise<void> {
   const cutoff = new Date(clock.nowMs() - 24 * 3_600_000)
   const stale = await db()
-    .select({ id: records.id })
+    .select({ id: records.id, familyId: records.familyId, meta: records.extractionMeta })
     .from(records)
     .where(and(eq(records.status, 'uploading'), lt(records.createdAt, cutoff)))
   if (!stale.length) return
   const ids = stale.map((r) => r.id)
+  // an upload that never arrived gives its document back to a lifetime plan's allowance
+  const prepaid = new Map<string, number>()
+  for (const r of stale)
+    if ((r.meta as { prepaid?: boolean } | null)?.prepaid) prepaid.set(r.familyId, (prepaid.get(r.familyId) ?? 0) + 1)
+  for (const [familyId, n] of prepaid) await refundQuota(familyId, 'ai_uploads', n)
   const files = await db()
     .select({ k: recordFiles.originalKey })
     .from(recordFiles)
