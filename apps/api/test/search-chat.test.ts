@@ -54,6 +54,15 @@ describe('search (results mode)', () => {
     expect(r.body.items[0]?.snippet).toContain('HbA1c')
   })
 
+  test("romanised and Bangla questions: question words and possessive endings don't stop the match", async () => {
+    for (const q of ['ammur hba1c koto', 'আম্মুর HbA1c কত ছিল']) {
+      const r = await search(owner, `q=${encodeURIComponent(q)}`)
+      expect(r.body.items[0]?.memberId).toBe(fam.members.ammu.memberId)
+      expect(r.body.items[0]?.snippet).toContain('HbA1c')
+    }
+    expect((await search(owner, 'q=koto')).status).toBe(200)
+  })
+
   test('date range and type filters; empty query lists chronologically', async () => {
     const r = await search(owner, 'q=hba1c&from=2026-01-01&to=2026-12-31&types=test_report')
     expect(r.body.items.length).toBeGreaterThan(0)

@@ -2,6 +2,7 @@ import { records } from '@jotno/db/schema/records'
 import { searchChunks } from '@jotno/db/schema/search'
 import { clock } from '@jotno/shared/clock'
 import type { SearchQuery } from '@jotno/shared/schemas/records'
+import { expandQuery } from '@jotno/shared/search/expand'
 import { highlightTerms, normalizeQuery, reciprocalRankFusion } from '@jotno/shared/search/fusion'
 import type { SearchHitDto, SearchResultDto } from '@jotno/shared/types/records'
 import { and, desc, eq, gte, inArray, lte, or, type SQL, sql } from 'drizzle-orm'
@@ -78,15 +79,21 @@ async function ranked(where: SQL, scoreExpr: SQL, limit = CANDIDATES): Promise<{
   return rows
 }
 
-/** Hybrid search (05 §4): FTS + trigram + vector, fused with reciprocal rank fusion. */
+/** Hybrid search (05 §4): FTS (all words, then any expanded word) + trigram + vector, fused with RRF. */
 export async function searchRecords(actor: Actor, f: SearchQuery): Promise<SearchResultDto> {
   const q = normalizeQuery(f.q)
   if (!q) return chronological(actor, f)
-  const terms = highlightTerms(q)
+  const words = expandQuery(q)
+  const terms = [...new Set([...highlightTerms(q), ...words.filter((w) => w.length >= 3)])]
   const scope = chunkScope(actor, f)
   const fts = sql`websearch_to_tsquery('simple', jt_unaccent(${q}))`
   const lists: { id: string; content: string }[][] = []
   lists.push(await ranked(and(scope, sql`tsv @@ ${fts}`) as SQL, sql`ts_rank_cd(tsv, ${fts})`))
+  // any of the search words: questions ("ammur sugar koto") and possessives miss the all-words match
+  if (words.length > 1 || (words.length === 1 && words[0] !== q)) {
+    const anyWord = sql`websearch_to_tsquery('simple', jt_unaccent(${words.join(' or ')}))`
+    lists.push(await ranked(and(scope, sql`tsv @@ ${anyWord}`) as SQL, sql`ts_rank_cd(tsv, ${anyWord})`))
+  }
   if (q.split(' ').length <= 3)
     lists.push(await ranked(and(scope, sql`${q} <% lower(content)`) as SQL, sql`word_similarity(${q}, lower(content))`))
   const v = await embedQuery(q)
