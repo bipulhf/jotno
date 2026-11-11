@@ -46,4 +46,15 @@ describe('OpenAIChatModel (mocked HTTP)', () => {
     await new OpenAIChatModel('k', 'gpt-x', 'low', fetchMock).run(base)
     expect('prompt_cache_key' in sent).toBe(false)
   })
+
+  test('a question that needs more reasoning raises the effort, never lowers it', async () => {
+    const efforts: unknown[] = []
+    const fetchMock = (async (_url: string, init: RequestInit) => {
+      efforts.push(JSON.parse(String(init.body)).reasoning)
+      return streamed('x')
+    }) as unknown as typeof fetch
+    await new OpenAIChatModel('k', 'm', 'low', fetchMock).run({ ...base, minEffort: 'medium' })
+    await new OpenAIChatModel('k', 'm', 'high', fetchMock).run({ ...base, minEffort: 'medium' })
+    expect(efforts).toEqual([{ effort: 'medium' }, { effort: 'high' }])
+  })
 })

@@ -5,6 +5,7 @@ import { members, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
 import { toLocalDate } from '@jotno/shared/dates'
 import { formatDate } from '@jotno/shared/format'
+import type { Relation } from '@jotno/shared/schemas/family'
 import { CitationStream } from '@jotno/shared/search/citations'
 import { DashFilter } from '@jotno/shared/text/no-dash'
 import type {
@@ -23,6 +24,7 @@ import { AppError, notFound } from '../http/errors'
 import { logger } from '../logger'
 import { getChatModel, getTitler, isAiReady, logAiUsage } from './ai'
 import { actionsByMessage, attachActions } from './chat-actions'
+import { needsMoreReasoning } from './chat-effort'
 import { recordForModel, runTool, stepDetail, type ToolContext, toolDefs } from './chat-tools'
 import { refundQuota, takeQuota } from './quota'
 
@@ -117,7 +119,13 @@ export async function deleteThread(actor: Actor, id: string): Promise<void> {
   await db().delete(chatThreads).where(eq(chatThreads.id, id))
 }
 
-async function systemPrompt(actor: Actor): Promise<{ prompt: string; memberNames: Map<string, string> }> {
+async function systemPrompt(
+  actor: Actor,
+): Promise<{
+  prompt: string
+  memberNames: Map<string, string>
+  family: { id: string; name: string; relation: Relation }[]
+}> {
   const [me] = await db().select({ name: users.name }).from(users).where(eq(users.id, actor.userId))
   const fam = await db()
     .select({ id: members.id, name: members.displayName, relation: members.relation })
@@ -126,7 +134,7 @@ async function systemPrompt(actor: Actor): Promise<{ prompt: string; memberNames
   const prompt = PROMPT.replace('{today}', `${toLocalDate(clock.now())} (${formatDate(clock.now(), 'en')})`)
     .replace('{userName}', me?.name ?? 'a family member')
     .replace('{membersList}', fam.map((m) => `${m.name} (${m.relation}, id ${m.id})`).join('; '))
-  return { prompt, memberNames: new Map(fam.map((m) => [m.id, m.name])) }
+  return { prompt, memberNames: new Map(fam.map((m) => [m.id, m.name])), family: fam }
 }
 
 /** Checks done before the stream opens, so the client gets a normal JSON error (limit sheet). */
@@ -213,7 +221,7 @@ export async function answerQuestion(
   let pending = Promise.resolve()
   let usage: Awaited<ReturnType<Awaited<ReturnType<typeof getChatModel>>['run']>>['usage'] | null = null
   let failed: string | null = null
-  const { prompt, memberNames } = await systemPrompt(actor)
+  const { prompt, memberNames, family } = await systemPrompt(actor)
   try {
     const model = await getChatModel()
     const res = await model.run({
@@ -226,6 +234,7 @@ export async function answerQuestion(
       maxRounds: 8,
       maxTokens: 1500,
       cacheKey: chatCacheKey(actor.familyId),
+      ...(needsMoreReasoning(text, family, attached.length) ? { minEffort: 'medium' as const } : {}),
       callTool: async (name, args) => {
         // each tool call is a visible step: running now, then done or failed
         const step: ChatStepDto = {

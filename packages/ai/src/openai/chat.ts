@@ -10,6 +10,8 @@ type Completed = {
 }
 type StreamEvent = { type: string; delta?: string; response?: Completed; message?: string }
 
+const EFFORTS = ['low', 'medium', 'high'] as const
+
 const REFUSED = {
   bn: 'দুঃখিত, এই প্রশ্নের উত্তর দিতে পারছি না।',
   en: "Sorry, I can't help with that question.",
@@ -72,6 +74,8 @@ export class OpenAIChatModel implements ChatModel {
     const usage: Usage = { inputTokens: 0, outputTokens: 0, cachedTokens: 0, model: this.model, provider: 'openai' }
     let text = ''
     const maxRounds = input.maxRounds ?? 8
+    const effort =
+      EFFORTS.indexOf(input.minEffort ?? 'low') > EFFORTS.indexOf(this.effort) ? input.minEffort : this.effort
 
     for (let round = 0; round <= maxRounds; round++) {
       // the last round may not call tools, so the model has to answer
@@ -84,7 +88,7 @@ export class OpenAIChatModel implements ChatModel {
           instructions: input.system,
           input: items,
           ...(lastRound ? {} : { tools, parallel_tool_calls: true }),
-          reasoning: { effort: this.effort },
+          reasoning: { effort },
           max_output_tokens: Math.max(8000, (input.maxTokens ?? 1500) * 6),
           store: false,
           ...(input.cacheKey ? { prompt_cache_key: input.cacheKey } : {}),
