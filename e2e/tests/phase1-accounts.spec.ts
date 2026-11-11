@@ -243,11 +243,13 @@ test.describe('@phase1 accounts & family', () => {
     await expect(other.getByText(/^(সুপ্রভাত|শুভ বিকাল|শুভ সন্ধ্যা), /).first()).toBeVisible()
 
     await loginViaApi(page, PHONES.bipul)
-    await visit('/app/settings/sessions')
-    await expect(page.getByText('এই ডিভাইস')).toBeVisible()
-    await expect(page.getByText('Safari on iPhone')).toBeVisible()
-    await page.getByRole('button', { name: 'লগ আউট', exact: true }).click()
-    await expect(page.getByText('শুধু এই ডিভাইসেই লগইন করা আছে।')).toBeVisible()
+    await visit('/app/settings')
+    await page.getByRole('button', { name: 'লগইন করা ডিভাইস' }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByText('এই ডিভাইস')).toBeVisible()
+    await expect(sheet.getByText('Safari on iPhone')).toBeVisible()
+    await sheet.getByRole('button', { name: 'লগ আউট', exact: true }).click()
+    await expect(sheet.getByText('শুধু এই ডিভাইসেই লগইন করা আছে।')).toBeVisible()
 
     await other.goto('/app/family')
     await expect(other).toHaveURL(/\/login/)

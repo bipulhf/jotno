@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { SessionsPage } from '~/features/settings/SessionsPage'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/app/settings/sessions')({ component: SessionsPage })
+/** Old page address: this now opens as a sheet over settings. */
+export const Route = createFileRoute('/app/settings/sessions')({
+  beforeLoad: () => {
+    throw redirect({ to: '/app/settings', search: { sheet: 'sessions' }, replace: true })
+  },
+})

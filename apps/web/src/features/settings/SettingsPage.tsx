@@ -48,6 +48,7 @@ import { applyTextSize, applyTheme, type TextSize, type ThemePref } from '~/lib/
 import { openBugReport } from '../feedback/bug-report'
 import { NotificationSettings } from '../reminders/NotificationSettings'
 import { SettingsNav, type SettingsSection } from './SettingsNav'
+import { SettingsSheets, useSettingsSheet } from './SettingsSheets'
 
 type EditKind = null | 'name' | 'email' | 'family'
 
@@ -87,6 +88,7 @@ export function SettingsPage() {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
+  const sheets = useSettingsSheet()
   const user = me.data?.user
   const usage = useUsage()
   const isAdmin = me.data?.role === 'owner' || me.data?.role === 'admin'
@@ -186,9 +188,11 @@ export function SettingsPage() {
                 }
                 onClick={() => openEdit('email', user?.email ?? '')}
               />
-              <Link to="/app/settings/password" className={listRowClass}>
-                <ListRowInner icon={<KeyRound size={22} aria-hidden />} label={t('settings.password')} />
-              </Link>
+              <ListRowButton
+                icon={<KeyRound size={22} aria-hidden />}
+                label={t('settings.password')}
+                onClick={() => sheets.open('password')}
+              />
             </ListGroup>
           </div>
           <div id="set-plan" className="scroll-mt-24">
@@ -278,16 +282,17 @@ export function SettingsPage() {
           </div>
           <div id="set-privacy" className="scroll-mt-24">
             <ListGroup title={t('settings.privacyData')}>
-              <Link to="/app/settings/lock" className={listRowClass}>
-                <ListRowInner
-                  icon={<LockKeyhole size={22} aria-hidden />}
-                  label={t('lock.setup.title')}
-                  value={isLockEnabled() ? t('lock.setup.stateOn') : t('lock.setup.stateOff')}
-                />
-              </Link>
-              <Link to="/app/settings/sessions" className={listRowClass}>
-                <ListRowInner icon={<MonitorSmartphone size={22} aria-hidden />} label={t('settings.sessions')} />
-              </Link>
+              <ListRowButton
+                icon={<LockKeyhole size={22} aria-hidden />}
+                label={t('lock.setup.title')}
+                value={isLockEnabled() ? t('lock.setup.stateOn') : t('lock.setup.stateOff')}
+                onClick={() => sheets.open('lock')}
+              />
+              <ListRowButton
+                icon={<MonitorSmartphone size={22} aria-hidden />}
+                label={t('settings.sessions')}
+                onClick={() => sheets.open('sessions')}
+              />
               <Link to="/app/settings/data" className={listRowClass}>
                 <ListRowInner icon={<FileArchive size={22} aria-hidden />} label={t('data.rowLabel')} />
               </Link>
@@ -354,6 +359,7 @@ export function SettingsPage() {
         </div>
       </div>
 
+      <SettingsSheets sheet={sheets.sheet} close={sheets.close} />
       <Sheet
         open={edit !== null}
         onOpenChange={(o) => !o && setEdit(null)}

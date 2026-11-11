@@ -257,7 +257,7 @@ test.describe('@phase7 offline & app lock', () => {
     page,
   }) => {
     await page.goto('/app/settings')
-    await page.getByRole('link', { name: /অ্যাপ লক/ }).click()
+    await page.getByRole('button', { name: /অ্যাপ লক/ }).click()
     await page.getByRole('button', { name: 'অ্যাপ লক চালু করুন' }).click()
     await expect(page.getByRole('heading', { name: '৪ সংখ্যার PIN বেছে নিন' })).toBeVisible()
     await page.keyboard.type('2580')

@@ -1,20 +1,19 @@
 import { formatRelative } from '@jotno/shared/format'
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { MonitorSmartphone } from 'lucide-react'
 import { toast } from 'sonner'
 import { RowsSkeleton } from '~/components/skeletons/AppSkeletons'
-import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Chip } from '~/components/ui/Chip'
 import { ErrorState } from '~/components/ui/ErrorState'
+import { Sheet } from '~/components/ui/Sheet'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useSessions } from '~/lib/queries'
 
-export function SessionsPage() {
+/** Settings → Sessions & devices, in a sheet over settings: where you're signed in, sign out remotely. */
+export function SessionsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t, locale } = useI18n()
-  const navigate = useNavigate()
   const qc = useQueryClient()
   const sessions = useSessions()
   const now = new Date()
@@ -29,9 +28,8 @@ export function SessionsPage() {
   }
   const others = sessions.data?.filter((s) => !s.current) ?? []
   return (
-    <>
-      <AppBar title={t('settings.sessions')} onBack={() => void navigate({ to: '/app/settings' })} />
-      <div className="w-full space-y-4 px-4 py-5 md:px-6 lg:px-8">
+    <Sheet open={open} onOpenChange={onOpenChange} title={t('settings.sessions')}>
+      <div className="space-y-4">
         {sessions.isPending ? (
           <RowsSkeleton rows={2} trailing />
         ) : sessions.isError ? (
@@ -83,6 +81,6 @@ export function SessionsPage() {
           </>
         )}
       </div>
-    </>
+    </Sheet>
   )
 }

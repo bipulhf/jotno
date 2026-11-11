@@ -1,11 +1,10 @@
-import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { ChoiceChip } from '~/components/ui/Chip'
 import { PinPad } from '~/components/ui/PinPad'
+import { Sheet } from '~/components/ui/Sheet'
 import { useI18n } from '~/i18n/context'
 import { api } from '~/lib/api'
 import {
@@ -25,11 +24,12 @@ import { useMe } from '~/lib/queries'
 const TIMEOUTS: LockTimeout[] = [0, 1, 5, 15]
 type Step = null | 'new' | 'confirm' | 'current-change' | 'current-off'
 
-/** Settings → Security → App lock (01 §3.11): PIN, lock timeout, fingerprint/face, change, turn off. */
-export function AppLockSettings() {
+/**
+ * Settings → Security → App lock (01 §3.11), in a sheet over settings: PIN, lock timeout,
+ * fingerprint/face, change, turn off. PIN entry happens in the same sheet.
+ */
+export function AppLockSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useI18n()
-  const navigate = useNavigate()
-  const router = useRouter()
   const me = useMe()
   const [config, setConfig] = useState<LockConfig | null | undefined>(undefined)
   const [step, setStep] = useState<Step>(null)
@@ -85,8 +85,13 @@ export function AppLockSettings() {
     void reload()
   }
 
-  const back = () =>
-    step ? setStep(null) : router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' })
+  const close = (o: boolean) => {
+    if (!o) {
+      setStep(null)
+      setMessage(null)
+    }
+    onOpenChange(o)
+  }
 
   if (step) {
     const title =
@@ -96,9 +101,8 @@ export function AppLockSettings() {
           ? t('lock.setup.again')
           : t('lock.setup.current')
     return (
-      <>
-        <AppBar title={t('lock.setup.title')} onBack={back} />
-        <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-6 text-center">
+      <Sheet open={open} onOpenChange={close} title={t('lock.setup.title')}>
+        <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-2 text-center">
           <div className="space-y-1">
             <h2 className="font-heading text-lg font-semibold">{title}</h2>
             <p className="min-h-6 text-ink-2" aria-live="polite">
@@ -120,15 +124,23 @@ export function AppLockSettings() {
             errorKey={errorKey}
             onComplete={(p) => void onPin(p)}
           />
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setStep(null)
+              setMessage(null)
+            }}
+          >
+            {t('action.cancel')}
+          </Button>
         </div>
-      </>
+      </Sheet>
     )
   }
 
   return (
-    <>
-      <AppBar title={t('lock.setup.title')} onBack={back} />
-      <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
+    <Sheet open={open} onOpenChange={close} title={t('lock.setup.title')}>
+      <div className="space-y-6">
         <p className="text-ink-2">{t('lock.setup.about')}</p>
         {config === undefined ? null : !config ? (
           <Button block onClick={() => setStep('new')}>
@@ -186,6 +198,6 @@ export function AppLockSettings() {
           </>
         )}
       </div>
-    </>
+    </Sheet>
   )
 }

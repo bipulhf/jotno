@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ChangePasswordPage } from '~/features/settings/ChangePasswordPage'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/app/settings/password')({ component: ChangePasswordPage })
+/** Old page address: this now opens as a sheet over settings. */
+export const Route = createFileRoute('/app/settings/password')({
+  beforeLoad: () => {
+    throw redirect({ to: '/app/settings', search: { sheet: 'password' }, replace: true })
+  },
+})

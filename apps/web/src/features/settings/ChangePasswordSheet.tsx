@@ -1,13 +1,11 @@
 import { passwordSchema } from '@jotno/shared/schemas/common'
-import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Checkbox } from '~/components/ui/Checkbox'
 import { PasswordField } from '~/components/ui/PasswordField'
-import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
+import { Sheet } from '~/components/ui/Sheet'
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { applyServerError, fieldError, useZodForm } from '~/lib/form'
@@ -21,13 +19,13 @@ const Form = z
   })
   .refine((v) => v.newPassword === v.confirm, { path: ['confirm'], message: 'PASSWORD_MISMATCH' })
 
-export function ChangePasswordPage() {
+const DEFAULTS = { currentPassword: '', newPassword: '', confirm: '', signOutOthers: true }
+
+/** Settings → Change password, in a sheet over settings. */
+export function ChangePasswordSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useT()
-  const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
-  const form = useZodForm(Form, {
-    defaultValues: { currentPassword: '', newPassword: '', confirm: '', signOutOthers: true },
-  })
+  const form = useZodForm(Form, { defaultValues: DEFAULTS })
   const e = (n: string) =>
     form.formState.errors.confirm && n === 'confirm'
       ? t('auth.setPassword.mismatch')
@@ -41,19 +39,36 @@ export function ChangePasswordPage() {
         signOutOthers: v.signOutOthers,
       })
       toast.success(t('settings.passwordChanged'))
-      await navigate({ to: '/app/settings' })
+      form.reset(DEFAULTS)
+      onOpenChange(false)
     } catch (err) {
       if (!applyServerError(form, err)) setFormError(errorMessage(err, t))
     }
   })
   return (
-    <>
-      <AppBar title={t('settings.password')} onBack={() => void navigate({ to: '/app/settings' })} />
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        className="w-full grid items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8"
-      >
+    <Sheet
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) {
+          form.reset(DEFAULTS)
+          setFormError(null)
+        }
+        onOpenChange(o)
+      }}
+      title={t('settings.password')}
+      footer={
+        <Button
+          type="submit"
+          form="change-password"
+          block
+          loading={form.formState.isSubmitting}
+          loadingLabel={t('action.saving')}
+        >
+          {t('settings.changePassword')}
+        </Button>
+      }
+    >
+      <form id="change-password" onSubmit={onSubmit} noValidate className="space-y-5">
         <PasswordField
           label={t('auth.setPassword.current')}
           autoComplete="current-password"
@@ -75,17 +90,11 @@ export function ChangePasswordPage() {
         />
         <Checkbox label={t('settings.signOutOthers')} {...form.register('signOutOthers')} />
         {formError ? (
-          <p role="alert" className="font-medium text-high lg:col-span-2">
+          <p role="alert" className="font-medium text-high">
             {formError}
           </p>
         ) : null}
-        <StickyActionsSpacer />
-        <StickyActions className="md:max-w-sm lg:col-span-2">
-          <Button type="submit" block loading={form.formState.isSubmitting} loadingLabel={t('action.saving')}>
-            {t('settings.changePassword')}
-          </Button>
-        </StickyActions>
       </form>
-    </>
+    </Sheet>
   )
 }
