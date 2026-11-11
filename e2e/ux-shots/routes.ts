@@ -142,6 +142,8 @@ export const SHOTS: Shot[] = [
     },
   },
   { name: 'settings', path: '/app/settings', scenario: 'family_basic', loginAs: '01711000001', fullPage: true },
+
+  },
   { name: 'sessions', path: '/app/settings/sessions', scenario: 'family_basic', loginAs: '01711000001' },
   { name: 'change-password', path: '/app/settings/password', scenario: 'family_basic', loginAs: '01711000001' },
 
@@ -364,9 +366,10 @@ export const SHOTS: Shot[] = [
     path: (s) => `/app/family/${s.members.abbu.memberId}/emergency/qr`,
     scenario: 'with_sharing',
     loginAs: '01711000001',
-    widths: [320, 360, 768],
+    widths: [320, 360, 768, 1366],
     prepare: async (p) => {
       await p.getByTestId('qr').locator('svg').waitFor()
+      await p.locator('button img').nth(1).waitFor()
     },
   },
   { name: 'emergency', state: 'qr-off', path: (s) => `/app/family/${s.members.ammu.memberId}/emergency/qr`, scenario: 'with_sharing', loginAs: '01711000001', widths: [360] },

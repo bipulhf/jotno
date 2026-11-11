@@ -1,8 +1,8 @@
 import type { EmergencyCardDto } from '@jotno/shared/types/sharing'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { CreditCard, Download, HeartPulse, QrCode as QrCodeIcon, RefreshCw, Smartphone, Sun } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { HeartPulse, PowerOff, QrCode as QrCodeIcon, RefreshCw, Sun } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { EmergencySkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
@@ -10,13 +10,26 @@ import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OnlineButton } from '~/components/ui/OnlineButton'
 import { Skeleton } from '~/components/ui/Skeleton'
-import { Spinner } from '~/components/ui/Spinner'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { OfflineMissing } from '~/lib/offline-store'
+import { EmergencyDownloads } from './EmergencyDownloads'
 import { ek, useEmergencyCard } from './queries'
 
 const QrCode = lazy(async () => ({ default: (await import('~/components/ui/QrCode')).QrCode }))
+
+/** Width of the element, kept current: the QR fills its card at every screen size. */
+function useWidth<T extends HTMLElement>(fallback: number) {
+  const [el, setEl] = useState<T | null>(null)
+  const [w, setW] = useState(fallback)
+  useEffect(() => {
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => e && setW(Math.floor(e.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [el])
+  return [setEl, w] as const
+}
 
 /** Emergency QR (02 §6.14): QR at max size, brightness hint, downloads, turn off, change QR. */
 export function EmergencyQrPage({ memberId }: { memberId: string }) {
@@ -25,7 +38,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
   const router = useRouter()
   const qc = useQueryClient()
   const q = useEmergencyCard(memberId)
-  const [busy, setBusy] = useState<null | 'on' | 'off' | 'rotate' | 'wall' | 'wallet'>(null)
+  const [busy, setBusy] = useState<null | 'on' | 'off' | 'rotate'>(null)
   const [confirm, setConfirm] = useState<null | 'off' | 'rotate'>(null)
 
   const call = async (kind: 'on' | 'off' | 'rotate') => {
@@ -46,36 +59,9 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
     }
   }
 
-  const save = async (kind: 'wall' | 'wallet') => {
-    const card = q.data
-    if (!card?.publicUrl) return
-    setBusy(kind)
-    try {
-      const img = await import('~/lib/emergency-images')
-      const labels = {
-        title: t('emergency.img.title'),
-        blood: t('emergency.img.blood'),
-        allergies: t('emergency.img.allergies'),
-        none: t('emergency.img.none'),
-        scan: t('emergency.img.scan'),
-        call: t('emergency.img.call'),
-      }
-      const blob =
-        kind === 'wall'
-          ? await img.wallpaperPng(card, card.publicUrl, labels)
-          : await img.walletCardPng(card, card.publicUrl, labels)
-      const slug = card.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()
-      img.download(blob, `jotno-emergency-${slug}-${kind === 'wall' ? 'wallpaper' : 'wallet-card'}.png`)
-    } catch {
-      toast.error(t('errors.INTERNAL'))
-    } finally {
-      setBusy(null)
-    }
-  }
-
   const card = q.data
-  const qrSize =
-    typeof window === 'undefined' ? 300 : window.innerWidth >= 768 ? 300 : Math.min(320, window.innerWidth - 72)
+  const [qrBox, qrWidth] = useWidth<HTMLDivElement>(280)
+  const qrSize = Math.min(qrWidth, 360)
   return (
     <>
       <AppBar
@@ -86,7 +72,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
             : void navigate({ to: '/app/family/$memberId/emergency', params: { memberId } })
         }
       />
-      <div className="mx-auto w-full max-w-[480px] px-4 py-4 md:max-w-4xl md:px-6 md:py-8">
+      <div className="mx-auto w-full max-w-[480px] px-4 py-4 md:max-w-4xl md:px-6 md:py-8 lg:max-w-5xl">
         {q.isPending ? (
           <EmergencySkeleton />
         ) : q.isError || !card ? (
@@ -112,7 +98,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
             )}
           </section>
         ) : (
-          <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-8 md:space-y-0">
+          <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-8 md:space-y-0 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
             {/* the card someone scans: name and blood group above the code */}
             <section
               aria-labelledby="qr-name"
@@ -134,12 +120,14 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
                   </span>
                 ) : null}
               </div>
-              <div className="flex flex-col items-center gap-4 px-5 py-6">
-                <Suspense fallback={<Skeleton className="rounded-card" style={{ width: qrSize, height: qrSize }} />}>
-                  <QrCode value={card.publicUrl} size={qrSize} label={t('emergency.qr.label', { name: card.name })} />
-                </Suspense>
-                <p className="flex items-center gap-2 text-center text-sm text-ink-2">
-                  <Sun size={18} aria-hidden className="shrink-0" />
+              <div className="space-y-4 p-4 sm:p-5">
+                <div ref={qrBox} className="flex w-full justify-center">
+                  <Suspense fallback={<Skeleton className="rounded-card" style={{ width: qrSize, height: qrSize }} />}>
+                    <QrCode value={card.publicUrl} size={qrSize} label={t('emergency.qr.label', { name: card.name })} />
+                  </Suspense>
+                </div>
+                <p className="flex items-start gap-2.5 rounded-input bg-sunken px-3 py-2.5 text-sm text-ink-2">
+                  <Sun size={18} aria-hidden className="mt-0.5 shrink-0" />
                   {t('emergency.qr.brightness')}
                 </p>
               </div>
@@ -150,35 +138,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
                 <h2 id="qr-save" className="font-heading text-md font-semibold">
                   {t('emergency.qr.saveTitle')}
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1">
-                  {(
-                    [
-                      ['wall', Smartphone, 'wallpaper', 'wallpaperHint', 'bg-lilac'],
-                      ['wallet', CreditCard, 'wallet', 'walletHint', 'bg-lime'],
-                    ] as const
-                  ).map(([kind, Icon, label, hint, tone]) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      disabled={busy !== null}
-                      onClick={() => void save(kind)}
-                      className="press hover-lift flex min-h-20 items-start gap-3 rounded-card border border-line bg-surface p-4 text-left disabled:opacity-60"
-                    >
-                      <span
-                        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-input text-on-accent ${tone}`}
-                      >
-                        {busy === kind ? <Spinner /> : <Icon size={22} aria-hidden />}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-1.5 font-semibold text-ink">
-                          {t(`emergency.qr.${label}`)}
-                          <Download size={16} aria-hidden className="shrink-0 text-ink-2" />
-                        </span>
-                        <span className="mt-0.5 block text-sm text-ink-2">{t(`emergency.qr.${hint}`)}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                <EmergencyDownloads card={card} publicUrl={card.publicUrl} />
               </section>
 
               {card.canEdit ? (
@@ -199,7 +159,12 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
                       <p className="text-sm text-ink-2">{t('emergency.qr.rotateHint')}</p>
                     </div>
                     <div className="space-y-2 p-4">
-                      <OnlineButton variant="destructiveOutline" block onClick={() => setConfirm('off')}>
+                      <OnlineButton
+                        variant="destructiveOutline"
+                        block
+                        icon={<PowerOff size={20} aria-hidden />}
+                        onClick={() => setConfirm('off')}
+                      >
                         {t('emergency.qr.turnOff')}
                       </OnlineButton>
                       <p className="text-sm text-ink-2">{t('emergency.qr.offHint')}</p>
