@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { cn } from '~/lib/cn'
 import { Chip } from './Chip'
 import { MemberAvatar } from './MemberAvatar'
-import { MemberTab } from './MemberTab'
 
 export type RecordKind =
   | 'prescription'
@@ -65,11 +64,10 @@ export function RecordCard({
     <div
       className={cn(
         'relative flex items-start gap-3 overflow-hidden rounded-card border border-line bg-surface',
-        compact ? 'py-3 pr-3 pl-4' : 'p-4 pl-5',
+        compact ? 'p-3' : 'p-4',
         className,
       )}
     >
-      <MemberTab colorIndex={colorIndex} />
       <div className="relative shrink-0">
         {thumbnailUrl && !compact ? (
           <img

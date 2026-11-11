@@ -24,7 +24,6 @@ export function SkeletonFrame({ children, className }: { children: ReactNode; cl
 export function RecordCardSkeleton() {
   return (
     <div aria-hidden className="flex gap-3 rounded-card border border-line bg-surface p-4">
-      <Skeleton className="h-14 w-1 rounded-full" />
       <Skeleton className="size-10 rounded-xl" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-3/4" />

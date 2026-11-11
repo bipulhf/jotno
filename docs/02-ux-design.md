@@ -8,7 +8,7 @@
 
 Almost every Bangladeshi family keeps a plastic file folder of prescriptions and reports, one bundle per person. Jotno is that file, made calm and searchable. The logo is that folder.
 
-The one distinctive device of the whole UI is the **member tab**: each family member gets a colour, and every record carries a slim coloured tab on its left edge — like the index tabs on a real file. Scanning a mixed family timeline, you see whose paper is whose before you read anything. Everything else stays quiet, clinical and spacious so this one device carries the identity.
+Each family member gets a colour, shown on their avatar, which sits on every record card, so in a mixed family timeline you see whose paper is whose before you read anything. Everything else stays quiet, clinical and spacious. (Until 2026-11-11 records also had a coloured left edge; the owner removed it. Cards have no coloured left borders anywhere.)
 
 What Jotno is **not**: no gradient washes, no glassmorphism, no stock-photo doctors, no decorative illustrations on working screens, no confetti. Calm, precise, kind.
 
@@ -39,12 +39,12 @@ Refreshed 2026-11-10 (owner's request): near-black ink with pastel accents. `app
 
 Dark theme: background `#141318`, surface `#1F1E25`, ink `#ECEBF2`, ink-2 `#B5B4BD`, primary `#ECEBF2` (on-primary `#16151B`), line `#33323B`, deep versions of the pastels; semantic colours lightened to keep ≥ 4.5:1 contrast. `bun run contrast` checks every text/background pair (WCAG AA: 4.5:1 body, 3:1 large text and UI components).
 
-### 2.2 Member tab colours
+### 2.2 Member colours
 Assigned in order of member creation, user-changeable on the member profile. Each has a tab colour and a pale background for avatar fallback:
 
-`teal #0F8585`, `coral #D0603F`, `indigo #4C5BB8`, `saffron #C98A0B`, `plum #8D4A8F`, `sky #2B87C4`, `olive #6B7F2A`, `rose #C2416B`, then repeat with a 2-px dashed tab style for members 9–15.
+`teal #0F8585`, `coral #D0603F`, `indigo #4C5BB8`, `saffron #C98A0B`, `plum #8D4A8F`, `sky #2B87C4`, `olive #6B7F2A`, `rose #C2416B`, then repeat for members 9–15.
 
-Never rely on colour alone: the tab always sits next to the member's avatar/initials.
+Never rely on colour alone: the avatar always shows the member's initials or photo, and cards name the member.
 
 ### 2.3 Typography
 
@@ -147,8 +147,7 @@ Base on shadcn/ui (Radix primitives) restyled with the tokens above; Vaul for dr
 - **Button**: primary (filled teal-700), secondary (teal outline), ghost, destructive; sizes md (48 px) and sm (40 px); full-width variant for sticky bars; loading state.
 - **AppBar**, **BottomNav**, **NavRail**, **Sidebar**.
 - **MemberAvatar** (photo or initials on member colour; sizes 24/32/40/56/88) and **MemberStrip** (horizontal scroll picker with "Everyone" option, selected ring).
-- **MemberTab**: the 4-px coloured left edge used on RecordCard and timeline rows.
-- **RecordCard**: member tab, type icon, title (2 lines max), date, doctor/facility line, chips (episode, private 🔒, needs-check). Variants: compact row, full card.
+- **RecordCard**: member avatar, type icon, title (2 lines max), date, doctor/facility line, chips (episode, private 🔒, needs-check). Variants: compact row, full card.
 - **TimelineGroup**: sticky month header ("November 2026" / "নভেম্বর ২০২৬").
 - **FileViewer**: swipe pages, pinch/double-tap zoom, full-screen, page dots, download; keyboard arrows on desktop.
 - **CaptureFlow**: camera input, CropRotate editor, PageStrip with drag-reorder (dnd-kit, touch-friendly with long-press to drag).
@@ -223,7 +222,7 @@ Desktop: two columns — left (review, today, medicines), right (recent records,
 ### 6.5 Records `/app/records`
 - App bar title "Records", search icon (jumps to Ask → Results mode with focus).
 - MemberStrip; type filter chips (All, Prescriptions, Tests, Bills, Pharmacy, Vaccines, Other); segmented toggle **Timeline | Episodes**.
-- Timeline: month-grouped RecordCards with member tabs; infinite scroll; pull to refresh.
+- Timeline: month-grouped RecordCards with member avatars; infinite scroll; pull to refresh.
 - Episodes: cards with member avatar, title, date range, status pill, record count, total cost; "New episode" button.
 - Desktop: list left, detail right (selected record).
 

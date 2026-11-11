@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, FileText, HeartPulse, TriangleAlert } from 'lucide-react'
 import { Chip } from '~/components/ui/Chip'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
-import { MemberTab } from '~/components/ui/MemberTab'
 import { useI18n } from '~/i18n/context'
 import { memberAge, relationLabel } from './member-meta'
 
@@ -22,11 +21,10 @@ export function MemberCard({ m }: { m: MemberDto }) {
   const conditions = m.conditions.map((c) => c.name)
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
-      <MemberTab colorIndex={m.colorIndex} />
       <Link
         to="/app/family/$memberId"
         params={{ memberId: m.id }}
-        className="press flex items-center gap-3 py-4 pr-3 pl-5 hover:bg-sunken/60"
+        className="press flex items-center gap-3 py-4 pr-3 pl-4 hover:bg-sunken/60"
       >
         <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={56} />
         <span className="min-w-0 flex-1">
@@ -50,7 +48,7 @@ export function MemberCard({ m }: { m: MemberDto }) {
       </Link>
 
       {m.bloodGroup !== 'unknown' || allergies.length || conditions.length ? (
-        <ul className="flex flex-wrap gap-1.5 px-5 pb-3" aria-label={t('family.healthFacts')}>
+        <ul className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label={t('family.healthFacts')}>
           {m.bloodGroup !== 'unknown' ? (
             <li className="rounded-full bg-high-bg px-2.5 py-0.5 text-sm font-semibold text-high tabular">
               {t('family.bloodPill', { g: m.bloodGroup })}
