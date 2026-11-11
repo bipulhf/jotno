@@ -1,16 +1,18 @@
-import { formatBytes, formatNumber, formatTaka } from '@jotno/shared/format'
-import type { AdminDashboardDto } from '@jotno/shared/types/admin'
+import { formatBytes, formatNumber, formatRelative, formatTaka } from '@jotno/shared/format'
+import type { AdminDashboardDto, AdminUserPage } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
-import { BarChart3, UserRound } from 'lucide-react'
+import { BarChart3, ChevronRight, UserRound } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { AdminTilesSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
+import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
+import { cn } from '~/lib/cn'
 import { AdminHeader } from './AdminShell'
 import { sum, usd } from './analytics-format'
-import { DataTable } from './DataTable'
+import { DashboardAttention } from './DashboardAttention'
 import { useAdmin } from './queries'
 import { StatTile } from './StatTile'
 
@@ -19,11 +21,93 @@ const Sparkline = lazy(() => import('~/components/ui/Sparkline').then((m) => ({ 
 /** Decorative trend line under a tile (the tile's number carries the value). */
 const trend = (values: number[]) => (
   <Suspense fallback={<span className="block h-6" />}>
-    <Sparkline values={values} className="block" />
+    <Sparkline values={values} variant="area" className="block" />
   </Suspense>
 )
 
-/** Admin dashboard (01 §14): totals, activity, trends, AI cost this month, storage, queue health. */
+type Row = { key: string; label: string; value: string; hint?: string | undefined; to: string; warn?: boolean }
+
+/** A titled card of label → number rows; every row opens the screen where that number lives. */
+function StatPanel({ id, title, rows }: { id: string; title: string; rows: Row[] }) {
+  return (
+    <section aria-labelledby={id} className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
+      <h2 id={id} className="px-4 pt-3 pb-1 font-heading text-md font-semibold">
+        {title}
+      </h2>
+      <dl className="divide-y divide-line pb-1">
+        {rows.map((r) => (
+          <div key={r.key} className="relative flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-sunken">
+            <dt className="min-w-0 flex-1 text-sm text-ink-2">
+              <Link to={r.to} className="after:absolute after:inset-0">
+                {r.label}
+              </Link>
+              {r.hint ? <span className="block text-xs text-ink-2">{r.hint}</span> : null}
+            </dt>
+            <dd
+              className={cn(
+                'font-heading text-lg font-semibold tabular',
+                r.warn ? 'rounded-full bg-amber-bg px-2 text-amber' : 'text-ink',
+              )}
+            >
+              {r.value}
+            </dd>
+            <ChevronRight size={16} aria-hidden className="shrink-0 text-ink-3" />
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/** The five newest accounts (same query as the first Users page), each opening its detail. */
+function NewestUsers() {
+  const { t, locale } = useI18n()
+  const q = useAdmin<AdminUserPage>('/users?q=&page=0')
+  const now = new Date()
+  return (
+    <section aria-labelledby="newest-h" className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
+      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1">
+        <h2 id="newest-h" className="font-heading text-md font-semibold">
+          {t('admin.dash.newest')}
+        </h2>
+        <Link to="/admin/users" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+          {t('action.seeAll')}
+        </Link>
+      </div>
+      {q.isPending ? (
+        <div className="space-y-3 px-4 py-3">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-3/5" />
+        </div>
+      ) : !q.data?.users.length ? (
+        <p className="px-4 py-3 text-sm text-ink-2">{t('admin.users.none')}</p>
+      ) : (
+        <ul className="divide-y divide-line pb-1">
+          {q.data.users.slice(0, 5).map((u) => (
+            <li key={u.id}>
+              <Link
+                to="/admin/users/$userId"
+                params={{ userId: u.id }}
+                className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-sunken"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{u.name}</span>
+                  <span className="block truncate text-xs text-ink-2">{u.familyName ?? t('admin.users.noFamily')}</span>
+                </span>
+                <span className="shrink-0 text-xs text-ink-2">
+                  {formatRelative(new Date(u.createdAt), now, locale)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** Admin dashboard (01 §14): what needs attention, headline trends, then the platform's numbers by area. */
 export function DashboardPage() {
   const { t, locale } = useI18n()
   const q = useAdmin<AdminDashboardDto>('/dashboard')
@@ -50,6 +134,7 @@ export function DashboardPage() {
           </div>
         }
       />
+      <DashboardAttention dash={d} />
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <StatTile
           label={t('admin.dash.trendSignups')}
@@ -73,52 +158,82 @@ export function DashboardPage() {
           chart={trend(d.trends.revenueMonthly)}
         />
       </dl>
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        <StatTile label={t('admin.dash.families')} value={n(d.families)} to="/admin/families" />
-        <StatTile label={t('admin.dash.users')} value={n(d.users)} to="/admin/users" />
-        <StatTile label={t('admin.dash.paying')} value={n(d.trends.payingFamilies)} to="/admin/analytics" />
-        <StatTile label={t('admin.dash.active7')} value={n(d.active7d)} to="/admin/analytics" />
-        <StatTile label={t('admin.dash.active30')} value={n(d.active30d)} to="/admin/analytics" />
-        <StatTile label={t('admin.dash.uploads')} value={n(d.uploadsThisMonth)} to="/admin/ai-usage" />
-        <StatTile label={t('admin.dash.questions')} value={n(d.questionsThisMonth)} to="/admin/ai-usage" />
-        <StatTile
-          label={t('admin.col.cost')}
-          value={usd(total)}
-          hint={`${t('admin.col.calls')}: ${n(totalCalls)}`}
-          to="/admin/ai-usage"
-        />
-        <StatTile label={t('admin.dash.storage')} value={formatBytes(d.storageBytes, locale)} to="/admin/analytics" />
-        <StatTile
-          label={t('admin.dash.pending')}
-          value={n(d.pendingPayments)}
-          to="/admin/payments"
-          tone={d.pendingPayments ? 'warning' : 'plain'}
-        />
-        <StatTile label={t('admin.dash.queued')} value={n(d.jobs.queued)} to="/admin/jobs" />
-        <StatTile
-          label={t('admin.dash.failed')}
-          value={n(d.jobs.failed)}
-          to="/admin/jobs"
-          tone={d.jobs.failed ? 'warning' : 'plain'}
-        />
-      </dl>
-      <section className="space-y-2" aria-labelledby="cost-h">
-        <h2 id="cost-h" className="font-heading text-md font-semibold">
-          {t('admin.dash.cost', { total: usd(total) })}
-        </h2>
-        <DataTable
-          caption={t('admin.dash.costCaption')}
-          rows={d.aiCostThisMonth}
-          rowKey={(r) => `${r.provider}/${r.model}`}
-          empty={t('admin.ai.noneYet')}
-          columns={[
-            { key: 'model', label: t('admin.col.model'), cell: (r) => r.model },
-            { key: 'provider', label: t('admin.col.provider'), cell: (r) => r.provider },
-            { key: 'calls', label: t('admin.col.calls'), cell: (r) => n(r.calls) },
-            { key: 'cost', label: t('admin.col.cost'), cell: (r) => usd(r.costUsd, 3) },
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <StatPanel
+          id="dash-accounts"
+          title={t('admin.dash.groupAccounts')}
+          rows={[
+            { key: 'families', label: t('admin.dash.families'), value: n(d.families), to: '/admin/families' },
+            { key: 'users', label: t('admin.dash.users'), value: n(d.users), to: '/admin/users' },
+            {
+              key: 'paying',
+              label: t('admin.dash.paying'),
+              value: n(d.trends.payingFamilies),
+              to: '/admin/analytics',
+            },
+            { key: 'a7', label: t('admin.dash.active7'), value: n(d.active7d), to: '/admin/analytics' },
+            { key: 'a30', label: t('admin.dash.active30'), value: n(d.active30d), to: '/admin/analytics' },
           ]}
         />
-      </section>
+        <StatPanel
+          id="dash-ai"
+          title={t('admin.dash.groupAi')}
+          rows={[
+            { key: 'uploads', label: t('admin.dash.uploads'), value: n(d.uploadsThisMonth), to: '/admin/ai-usage' },
+            {
+              key: 'questions',
+              label: t('admin.dash.questions'),
+              value: n(d.questionsThisMonth),
+              to: '/admin/ai-usage',
+            },
+            {
+              key: 'cost',
+              label: t('admin.col.cost'),
+              hint: `${t('admin.col.calls')}: ${n(totalCalls)}`,
+              value: usd(total),
+              to: '/admin/ai-usage',
+            },
+            // the month's cost per model, most expensive first
+            ...[...d.aiCostThisMonth]
+              .sort((a, b) => b.costUsd - a.costUsd)
+              .map((c) => ({
+                key: `${c.provider}/${c.model}`,
+                label: c.model,
+                hint: `${c.provider} · ${t('admin.col.calls')}: ${n(c.calls)}`,
+                value: usd(c.costUsd, 3),
+                to: '/admin/ai-usage',
+              })),
+          ]}
+        />
+        <StatPanel
+          id="dash-ops"
+          title={t('admin.dash.groupOps')}
+          rows={[
+            {
+              key: 'pending',
+              label: t('admin.dash.pending'),
+              value: n(d.pendingPayments),
+              to: '/admin/payments',
+              warn: d.pendingPayments > 0,
+            },
+            { key: 'queued', label: t('admin.dash.queued'), value: n(d.jobs.queued), to: '/admin/jobs' },
+            {
+              key: 'failed',
+              label: t('admin.dash.failed'),
+              value: n(d.jobs.failed),
+              to: '/admin/jobs',
+              warn: d.jobs.failed > 0,
+            },
+            {
+              key: 'storage',
+              label: t('admin.dash.storage'),
+              value: formatBytes(d.storageBytes, locale),
+              to: '/admin/analytics',
+            },
+          ]}
+        />
+        <NewestUsers />
+      </div>
     </>
   )
 }

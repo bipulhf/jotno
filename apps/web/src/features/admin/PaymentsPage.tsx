@@ -3,28 +3,28 @@ import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminPaymentRow } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
+import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Sheet } from '~/components/ui/Sheet'
 import { TextArea } from '~/components/ui/TextArea'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
-import { cn } from '~/lib/cn'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { PaymentStatusPill } from './PaymentStatusPill'
 import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
 
-const TONE: Record<AdminPaymentRow['status'], string> = {
-  pending: 'bg-amber-bg text-amber',
-  approved: 'bg-success-bg text-success-ink',
-  rejected: 'bg-high-bg text-high',
-}
+type Filter = AdminPaymentRow['status'] | 'all'
 
-/** Payment requests (01 §14): pending first; approve, or reject with a reason the family sees. */
+/**
+ * Payment requests (01 §14): opens on the ones waiting (or on all when none wait); approve, or reject with a
+ * reason the family sees.
+ */
 export function PaymentsPage() {
   const { t, locale } = useI18n()
   const qc = useQueryClient()
@@ -32,6 +32,11 @@ export function PaymentsPage() {
   const [reject, setReject] = useState<AdminPaymentRow | null>(null)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
+  const [picked, setPicked] = useState<Filter | null>(null)
+  const all = q.data?.payments
+  const waiting = useMemo(() => (all ?? []).filter((p) => p.status === 'pending'), [all])
+  const filter: Filter = picked ?? (waiting.length ? 'pending' : 'all')
+  const rows = filter === 'all' ? (all ?? []) : (all ?? []).filter((p) => p.status === filter)
 
   const act = async (id: string, fn: () => Promise<unknown>, done: string) => {
     setBusy(id)
@@ -51,6 +56,36 @@ export function PaymentsPage() {
   return (
     <>
       <AdminHeader title={t('admin.nav.payments')} />
+      {all ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl
+            label={t('admin.payments.filter')}
+            value={filter}
+            onChange={setPicked}
+            size="sm"
+            className="max-w-md"
+            segments={(
+              [
+                ['pending', t('admin.payments.fPending')],
+                ['approved', t('admin.payments.fApproved')],
+                ['rejected', t('admin.payments.fRejected')],
+                ['all', t('admin.payments.fAll')],
+              ] as const
+            ).map(([value, label]) => ({ value, label }))}
+          />
+          {waiting.length ? (
+            <p className="text-sm font-medium text-ink-2" aria-live="polite">
+              {t('admin.payments.waitingSum', {
+                count: waiting.length,
+                amount: formatTaka(
+                  waiting.reduce((a, p) => a + p.amountBdt, 0),
+                  locale,
+                ),
+              })}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {q.isPending ? (
         <AdminTableSkeleton rows={4} />
       ) : q.isError ? (
@@ -58,7 +93,7 @@ export function PaymentsPage() {
       ) : (
         <DataTable
           caption={t('admin.nav.payments')}
-          rows={q.data.payments}
+          rows={rows}
           rowKey={(r) => r.id}
           empty={t('admin.payments.empty')}
           columns={[
@@ -100,13 +135,7 @@ export function PaymentsPage() {
             {
               key: 'status',
               label: t('admin.col.status'),
-              cell: (r) => (
-                <span
-                  className={cn('rounded-full px-2 py-0.5 text-sm font-semibold whitespace-nowrap', TONE[r.status])}
-                >
-                  {t(`plan.status.${r.status}`)}
-                </span>
-              ),
+              cell: (r) => <PaymentStatusPill status={r.status} />,
             },
           ]}
           actions={(r) =>

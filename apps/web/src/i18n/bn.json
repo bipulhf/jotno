@@ -1858,7 +1858,19 @@
       "trendRevenue": "৬ মাসে আয়",
       "paying": "টাকা দেওয়া পরিবার",
       "seeAnalytics": "সব পরিসংখ্যান দেখুন",
-      "seeUsers": "সব ব্যবহারকারী দেখুন"
+      "seeUsers": "সব ব্যবহারকারী দেখুন",
+      "attention": "আপনার নজর দরকার",
+      "allClear": "সব ঠিক আছে। এখন কিছুই আপনার অপেক্ষায় নেই।",
+      "attnPayments": "{count, plural, other {#টি পেমেন্ট যাচাই বাকি}}",
+      "attnPaymentsHint": "মোট {amount}, সবচেয়ে পুরোনোটি {when}",
+      "attnJobs": "{count, plural, other {#টি জব ব্যর্থ হয়েছে}}",
+      "attnJobsHint": "জব পাতায় ত্রুটি দেখে আবার চালান",
+      "attnBugs": "{count, plural, other {#টি সমস্যার রিপোর্ট খোলা}}",
+      "attnBugsHint": "অ্যাপের ভেতর থেকে জানানো",
+      "groupAccounts": "অ্যাকাউন্ট",
+      "groupAi": "এ মাসে AI",
+      "groupOps": "পরিচালনা",
+      "newest": "নতুন ব্যবহারকারী"
     },
     "families": {
       "search": "খুঁজুন",
@@ -1877,7 +1889,8 @@
       "disableTitle": "পরিবার বন্ধ করবেন?",
       "disableBody": "এই পরিবারের কেউ আর লগইন করতে পারবেন না; সবাই এখনই লগআউট হবেন। কোনো তথ্য মোছা হবে না।",
       "enable": "পরিবার আবার চালু করুন",
-      "enableBody": "সদস্যরা আবার লগইন করতে পারবেন।"
+      "enableBody": "সদস্যরা আবার লগইন করতে পারবেন।",
+      "access": "লগইনের অনুমতি"
     },
     "payments": {
       "empty": "কোনো পেমেন্ট নেই",
@@ -1887,7 +1900,13 @@
       "rejectTitle": "TrxID {trx} বাতিল করবেন?",
       "reason": "কারণ",
       "reasonHint": "পরিবার এই কারণ দেখতে পাবে।",
-      "rejected": "পেমেন্ট বাতিল করা হয়েছে"
+      "rejected": "পেমেন্ট বাতিল করা হয়েছে",
+      "filter": "কোন পেমেন্ট দেখাবে",
+      "fPending": "অপেক্ষায়",
+      "fApproved": "গৃহীত",
+      "fRejected": "বাতিল",
+      "fAll": "সব",
+      "waitingSum": "{count, plural, other {#টি পেমেন্ট}} অপেক্ষায় · {amount}"
     },
     "plans": {
       "settings": "সাধারণ সেটিংস",

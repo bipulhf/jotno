@@ -11,6 +11,7 @@ import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { Pill } from './Pill'
 import { PlanSheet, type PlanTarget } from './PlanSheet'
 import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
@@ -75,8 +76,15 @@ export function FamiliesPage() {
             {
               key: 'plan',
               label: t('admin.col.plan'),
-              cell: (r) =>
-                `${planLabel(r.planCode, t)}${r.planExpiresAt ? ` · ${formatDate(r.planExpiresAt, locale)}` : ''}${r.disabled ? ` · ${t('admin.families.disabled')}` : ''}`,
+              cell: (r) => (
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {r.planCode === 'free' ? planLabel(r.planCode, t) : <Pill>{planLabel(r.planCode, t)}</Pill>}
+                  {r.planExpiresAt ? (
+                    <span className="text-sm text-ink-2">{formatDate(r.planExpiresAt, locale)}</span>
+                  ) : null}
+                  {r.disabled ? <Pill tone="danger">{t('admin.families.disabled')}</Pill> : null}
+                </span>
+              ),
             },
             { key: 'members', label: t('admin.col.members'), cell: (r) => formatNumber(r.members, locale) },
             { key: 'storage', label: t('admin.col.storage'), cell: (r) => formatBytes(r.storageBytes, locale) },

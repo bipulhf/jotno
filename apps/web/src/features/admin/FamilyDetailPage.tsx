@@ -14,6 +14,7 @@ import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { PaymentStatusPill } from './PaymentStatusPill'
 import { PlanSheet } from './PlanSheet'
 import { planLabel } from './plan-label'
 import { adminKey, useAdmin } from './queries'
@@ -56,7 +57,10 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (
         <>
-          <AdminHeader title={q.data.name} />
+          <AdminHeader
+            title={q.data.name}
+            action={<Button onClick={() => setPlanOpen(true)}>{t('admin.planSheet.change')}</Button>}
+          />
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(
               [
@@ -83,26 +87,6 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
               {t('admin.families.isDisabled')}
             </p>
           ) : null}
-
-          <section
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4"
-            aria-labelledby="plan-h"
-          >
-            <div className="min-w-0">
-              <h2 id="plan-h" className="font-heading text-md font-semibold">
-                {t('admin.families.planTitle')}
-              </h2>
-              <p className="text-ink-2">
-                {q.data.planExpiresAt && q.data.planCode !== 'free'
-                  ? t('admin.planSheet.nowUntil', {
-                      plan: planLabel(q.data.planCode, t),
-                      date: formatDate(q.data.planExpiresAt, locale),
-                    })
-                  : t('admin.planSheet.now', { plan: planLabel(q.data.planCode, t) })}
-              </p>
-            </div>
-            <Button onClick={() => setPlanOpen(true)}>{t('admin.planSheet.change')}</Button>
-          </section>
 
           <section className="space-y-2" aria-labelledby="mem-h">
             <h2 id="mem-h" className="font-heading text-md font-semibold">
@@ -149,15 +133,28 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
               columns={[
                 { key: 'trx', label: 'TrxID', cell: (r) => <span className="tabular">{r.trxId}</span> },
                 { key: 'amount', label: t('admin.col.amount'), cell: (r) => formatTaka(r.amountBdt, locale) },
-                { key: 'status', label: t('admin.col.status'), cell: (r) => t(`plan.status.${r.status}`) },
+                { key: 'status', label: t('admin.col.status'), cell: (r) => <PaymentStatusPill status={r.status} /> },
                 { key: 'date', label: t('admin.col.created'), cell: (r) => formatDate(r.createdAt, locale) },
               ]}
             />
           </section>
 
-          <Button variant={q.data.disabled ? 'secondary' : 'destructiveOutline'} onClick={() => setDisable(true)}>
-            {q.data.disabled ? t('admin.families.enable') : t('admin.families.disable')}
-          </Button>
+          <section
+            aria-labelledby="access-h"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4"
+          >
+            <div className="min-w-0 flex-1 basis-64">
+              <h2 id="access-h" className="font-heading text-md font-semibold">
+                {t('admin.families.access')}
+              </h2>
+              <p className="text-sm text-ink-2">
+                {q.data.disabled ? t('admin.families.enableBody') : t('admin.families.disableBody')}
+              </p>
+            </div>
+            <Button variant={q.data.disabled ? 'secondary' : 'destructiveOutline'} onClick={() => setDisable(true)}>
+              {q.data.disabled ? t('admin.families.enable') : t('admin.families.disable')}
+            </Button>
+          </section>
 
           <PlanSheet family={q.data} open={planOpen} onOpenChange={setPlanOpen} />
           <ConfirmSheet
