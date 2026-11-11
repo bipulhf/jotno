@@ -34,7 +34,7 @@ export function getExtractor(): DocumentExtractor {
     const e = env()
     extractor =
       e.AI_PROVIDER === 'live'
-        ? new OpenAIExtractor(e.OPENAI_API_KEY, e.OPENAI_EXTRACTION_MODEL)
+        ? new OpenAIExtractor(e.OPENAI_API_KEY, e.OPENAI_EXTRACTION_MODEL, fetch, e.OPENAI_EXTRACTION_EFFORT)
         : new FakeExtractor(fixturesDir())
   }
   return extractor

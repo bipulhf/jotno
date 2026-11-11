@@ -4,6 +4,10 @@ import { EXTRACTION_PROMPT_VERSION, EXTRACTION_PROMPT as PROMPT } from '../promp
 import { type DocumentExtractor, type ExtractInput, ExtractionFailed, type Usage } from '../types'
 
 const MAX_AI_PAGES = 10
+/** Reasoning on handwriting takes longer than the 90 s the spec first set (05 §1.2). */
+const TIMEOUT_MS = 150_000
+
+export type ExtractionEffort = 'none' | 'low' | 'medium' | 'high'
 
 type ResponsesApiResult = {
   output?: { type: string; content?: { type: string; text?: string }[] }[]
@@ -13,12 +17,13 @@ type ResponsesApiResult = {
 
 const toBase64 = (b: Uint8Array) => Buffer.from(b).toString('base64')
 
-/** OpenAI Responses API with strict JSON-schema output, `store: false`, 90 s timeout, retries per 05 §1.2. */
+/** OpenAI Responses API with strict JSON-schema output, `store: false`, 150 s timeout, retries per 05 §1.2. */
 export class OpenAIExtractor implements DocumentExtractor {
   constructor(
     private readonly apiKey: string,
     private readonly model: string,
     private readonly fetchImpl: typeof fetch = fetch,
+    private readonly effort: ExtractionEffort = 'medium',
   ) {}
 
   private async call(input: ExtractInput, fixHint: string | null): Promise<{ text: string; usage: Usage }> {
@@ -29,6 +34,7 @@ export class OpenAIExtractor implements DocumentExtractor {
       store: false,
       // the system prompt and schema are the same for every document: one cache group for all
       prompt_cache_key: `extraction-${EXTRACTION_PROMPT_VERSION}`,
+      ...(this.effort === 'none' ? {} : { reasoning: { effort: this.effort } }),
       input: [
         { role: 'system', content: [{ type: 'input_text', text: PROMPT }] },
         {
@@ -45,7 +51,7 @@ export class OpenAIExtractor implements DocumentExtractor {
       text: { format: { type: 'json_schema', name: 'medical_document', strict: true, schema: extractionJsonSchema() } },
     }
     const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), 90_000)
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
     try {
       const res = await this.fetchImpl('https://api.openai.com/v1/responses', {
         method: 'POST',

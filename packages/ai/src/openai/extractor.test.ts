@@ -32,6 +32,7 @@ describe('OpenAIExtractor (mocked HTTP)', () => {
     expect(JSON.stringify(sent)).toContain('Page 2 of 2')
     expect((sent.text as { format: { strict: boolean } }).format.strict).toBe(true)
     expect(sent.prompt_cache_key).toMatch(/^extraction-[0-9a-f]{8}$/)
+    expect(sent.reasoning).toEqual({ effort: 'medium' })
     expect(r.usage.promptVersion).toMatch(/^[0-9a-f]{8}$/)
   })
   test('retries once with validation errors, then fails', async () => {
@@ -67,5 +68,20 @@ describe('OpenAIExtractor (mocked HTTP)', () => {
       new OpenAIExtractor('k', 'm', fetchMock).extract({ pages: [page], memberName: 'A', locale: 'en' }),
     ).rejects.toBeInstanceOf(ExtractionFailed)
     expect(calls).toBe(1)
+  })
+
+  test('effort none leaves reasoning out (models without reasoning)', async () => {
+    let sent: Record<string, unknown> = {}
+    const fetchMock = (async (_url: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body))
+      return ok(JSON.stringify(emptyExtraction('bill')))
+    }) as unknown as typeof fetch
+    await new OpenAIExtractor('k', 'gpt-x', fetchMock, 'none').extract({
+      pages: [page],
+      memberName: 'Ammu',
+      locale: 'bn',
+      typeHint: null,
+    })
+    expect('reasoning' in sent).toBe(false)
   })
 })

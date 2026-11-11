@@ -29,6 +29,8 @@ export const EnvSchema = z.object({
   OPENAI_API_KEY: z.string().default(''),
   OPENAI_EXTRACTION_MODEL: z.string().default(''),
   OPENAI_SMALL_MODEL: z.string().default(''),
+  /** Reasoning effort when reading documents; `none` for a model without reasoning. */
+  OPENAI_EXTRACTION_EFFORT: z.enum(['none', 'low', 'medium', 'high']).default('medium'),
   /** Chat model until the platform admin picks one (admin → AI usage); empty = OPENAI_EXTRACTION_MODEL. */
   OPENAI_CHAT_MODEL: z.string().default(''),
   OPENAI_EMBEDDING_MODEL: z.string().default('text-embedding-3-small'),

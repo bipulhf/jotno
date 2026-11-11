@@ -195,6 +195,7 @@ AI_PROVIDER=fake|live            # fake = deterministic fixtures, no network
 OPENAI_API_KEY=
 OPENAI_EXTRACTION_MODEL=         # current OpenAI flagship vision model; check docs at build time
 OPENAI_SMALL_MODEL=              # cheaper model for query parsing / name matching
+OPENAI_EXTRACTION_EFFORT=medium  # reasoning effort for document reading; none = model without reasoning
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 EMBEDDING_DIMENSIONS=1536
 ANTHROPIC_API_KEY=

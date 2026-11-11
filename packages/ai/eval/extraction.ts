@@ -15,7 +15,8 @@ if (!key || !model) {
   process.exit(0)
 }
 const root = join(import.meta.dir, '../../../e2e/fixtures')
-const ex = new OpenAIExtractor(key, model)
+const effort = (['none', 'low', 'medium', 'high'] as const).find((e) => e === process.env.OPENAI_EXTRACTION_EFFORT)
+const ex = new OpenAIExtractor(key, model, fetch, effort ?? 'medium')
 const rows: string[] = [
   '| Document | Type | Date | Medicines (name) | Dose patterns | Test values |',
   '|---|---|---|---|---|---|',
