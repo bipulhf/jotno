@@ -77,6 +77,8 @@ type ListOpts = {
   member?: string | undefined
   types: string[]
   episode?: string | undefined
+  doctor?: string | undefined
+  facility?: string | undefined
   cursor?: string | undefined
   limit: number
 }
@@ -92,6 +94,8 @@ export async function listRecords(
   if (q.member) conds.push(eq(records.memberId, q.member))
   if (q.types.length) conds.push(inArray(records.type, q.types as (typeof records.$inferSelect)['type'][]))
   if (q.episode) conds.push(eq(records.episodeId, q.episode))
+  if (q.doctor) conds.push(eq(records.doctorId, q.doctor))
+  if (q.facility) conds.push(eq(records.facilityId, q.facility))
   if (q.cursor) {
     try {
       const [d, c, id] = JSON.parse(Buffer.from(q.cursor, 'base64url').toString()) as [string, string, string]

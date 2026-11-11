@@ -172,6 +172,9 @@ export const RecordListQuery = z.object({
       s ? s.split(',').filter((t): t is RecordType => (RECORD_TYPES as readonly string[]).includes(t)) : [],
     ),
   episode: z.string().uuid().optional(),
+  /** Visits to one doctor or one hospital/lab (Doctors & hospitals page). */
+  doctor: z.string().uuid().optional(),
+  facility: z.string().uuid().optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 })

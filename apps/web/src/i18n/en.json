@@ -623,7 +623,11 @@
         "done": "Admin rights removed"
       }
     },
-    "ageLabel": "Age"
+    "ageLabel": "Age",
+    "healthFacts": "Health at a glance",
+    "allergyPill": "Allergy: {names}",
+    "recordsLink": "Records",
+    "emergencyLink": "Emergency card"
   },
   "settings": {
     "account": "Account",
@@ -1259,11 +1263,22 @@
       "edit": "Edit",
       "name": "Name",
       "emptyTitle": "No doctors or hospitals yet",
-      "emptyBody": "They are added from prescriptions, reports and bills."
+      "emptyBody": "They are added from prescriptions, reports and bills.",
+      "searchDoctors": "Search doctors",
+      "searchFacilities": "Search hospitals and labs",
+      "noMatch": "Nothing matches “{q}”",
+      "lastOn": "Last {date}",
+      "visitsLabel": "Visits",
+      "visitCount": "{n, plural, one {# time} other {# times}}",
+      "lastVisit": "Last visit",
+      "visitsTitle": "Visits",
+      "noVisits": "No records you can see are linked here yet."
     },
     "family": {
       "section": "Health",
-      "thisMonth": "This month: {amount}"
+      "thisMonth": "This month: {amount}",
+      "activeReminders": "{n, plural, =0 {None active} one {# active} other {# active}}",
+      "dirCount": "{d, plural, one {# doctor} other {# doctors}} · {h, plural, one {# hospital or lab} other {# hospitals and labs}}"
     },
     "home": {
       "currentMeds": "{name} is taking",

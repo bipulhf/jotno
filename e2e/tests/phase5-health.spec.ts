@@ -123,6 +123,12 @@ test.describe('@phase5 health tracking', () => {
     await expect(page.getByText('একসাথে করা হলো')).toBeVisible()
     await expect(page.getByText('Kamrul Islam (Medicine)')).toHaveCount(0)
     await expect(page.locator('li', { hasText: 'Dr. Kamrul Islam' })).toContainText('২ বার দেখিয়েছেন')
+    // tapping the doctor lists both visits, each opening its record
+    await page.getByRole('button', { name: /Dr\. Kamrul Islam/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'Dr. Kamrul Islam' })
+    await expect(sheet.getByRole('link')).toHaveCount(2)
+    await sheet.getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/app\/records\/[0-9a-f-]{36}$/)
   })
 
   test('health screens fit small phones @layout', async ({ visit }) => {

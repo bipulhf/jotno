@@ -153,4 +153,21 @@ describe('directory', () => {
     const fac = await owner.get<{ entries: DirectoryEntryDto[] }>('/api/v1/directory/facilities')
     expect(fac.body.entries.length).toBeGreaterThan(0)
   })
+
+  test("one doctor's or hospital's visits: the record list filters by them, and private records stay hidden", async () => {
+    const docs = await owner.get<{ entries: DirectoryEntryDto[] }>('/api/v1/directory/doctors')
+    const farhana = docs.body.entries.find((e) => e.name.includes('Farhana'))
+    expect(farhana).toBeTruthy()
+    const visits = await owner.get<{ items: { doctorName: string | null }[] }>(`/api/v1/records?doctor=${farhana?.id}`)
+    expect(visits.status).toBe(200)
+    expect(visits.body.items.length).toBe(farhana?.visits as number)
+    expect(visits.body.items.every((r) => r.doctorName?.includes('Farhana'))).toBe(true)
+
+    const facs = await owner.get<{ entries: DirectoryEntryDto[] }>('/api/v1/directory/facilities')
+    const fac = facs.body.entries[0]
+    const atFac = await owner.get<{ items: { facilityName: string | null }[] }>(`/api/v1/records?facility=${fac?.id}`)
+    expect(atFac.body.items.length).toBe(fac?.visits as number)
+    expect(atFac.body.items.every((r) => r.facilityName === fac?.name)).toBe(true)
+    expect((await owner.get('/api/v1/records?doctor=not-a-uuid')).status).toBe(400)
+  })
 })

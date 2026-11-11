@@ -623,7 +623,11 @@
         "done": "অ্যাডমিন অধিকার সরানো হয়েছে"
       }
     },
-    "ageLabel": "বয়স"
+    "ageLabel": "বয়স",
+    "healthFacts": "স্বাস্থ্যের মূল তথ্য",
+    "allergyPill": "অ্যালার্জি: {names}",
+    "recordsLink": "রেকর্ড",
+    "emergencyLink": "জরুরি কার্ড"
   },
   "settings": {
     "account": "অ্যাকাউন্ট",
@@ -1259,11 +1263,22 @@
       "edit": "সম্পাদনা",
       "name": "নাম",
       "emptyTitle": "এখনো কোনো ডাক্তার বা হাসপাতাল নেই",
-      "emptyBody": "প্রেসক্রিপশন, রিপোর্ট আর বিল থেকে এগুলো যোগ হয়।"
+      "emptyBody": "প্রেসক্রিপশন, রিপোর্ট আর বিল থেকে এগুলো যোগ হয়।",
+      "searchDoctors": "ডাক্তার খুঁজুন",
+      "searchFacilities": "হাসপাতাল ও ল্যাব খুঁজুন",
+      "noMatch": "“{q}” এর সাথে কিছু মেলেনি",
+      "lastOn": "শেষবার {date}",
+      "visitsLabel": "দেখিয়েছেন",
+      "visitCount": "{n} বার",
+      "lastVisit": "শেষবার",
+      "visitsTitle": "যতবার গিয়েছেন",
+      "noVisits": "আপনি দেখতে পান এমন কোনো রেকর্ড এখানে যুক্ত নেই।"
     },
     "family": {
       "section": "স্বাস্থ্য",
-      "thisMonth": "এ মাসে: {amount}"
+      "thisMonth": "এ মাসে: {amount}",
+      "activeReminders": "{n, plural, =0 {কোনোটি চালু নেই} other {#টি চালু}}",
+      "dirCount": "{d}জন ডাক্তার · {h}টি হাসপাতাল ও ল্যাব"
     },
     "home": {
       "currentMeds": "{name} যা খাচ্ছেন",

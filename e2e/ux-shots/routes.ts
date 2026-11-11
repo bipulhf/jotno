@@ -111,7 +111,7 @@ export const SHOTS: Shot[] = [
   },
   { name: 'home', path: '/app', scenario: 'family_basic', loginAs: '01711000001' },
   { name: 'home', state: 'invitation', path: '/app', scenario: 'invite_pending', loginAs: '01911000001', widths: [360] },
-  { name: 'family', path: '/app/family', scenario: 'family_basic', loginAs: '01711000001' },
+  { name: 'family', path: '/app/family', scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
   { name: 'family', state: 'member-view', path: '/app/family', scenario: 'family_basic', loginAs: '01711000003', widths: [360] },
   { name: 'member', path: (s) => `/app/family/${s.members.ammu.memberId}`, scenario: 'family_basic', loginAs: '01711000001', fullPage: true },
   {
@@ -541,7 +541,7 @@ export const SHOTS: Shot[] = [
     },
   },
   { name: 'spending', path: '/app/spending', scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
-  { name: 'directory', path: '/app/directory', scenario: 'family_with_records', loginAs: '01711000001', widths: [360, 1366] },
+  { name: 'directory', path: '/app/directory', scenario: 'family_with_records', loginAs: '01711000001', widths: [320, 360, 768, 1366], fullPage: true },
   {
     name: 'home',
     state: 'member-meds',
