@@ -16,9 +16,11 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
         <h1 className="animate-enter text-[2.25rem] leading-[1.1] font-semibold tracking-tight text-heading md:text-[3.25rem]">
           {kind === 'terms' ? t('legal.terms') : t('legal.privacy')}
         </h1>
-        <p role="note" className="rounded-input bg-amber-bg p-3 text-sm font-medium text-amber">
-          {t('legal.draft')}
-        </p>
+        {kind === 'terms' ? (
+          <p role="note" className="rounded-input bg-amber-bg p-3 text-sm font-medium text-amber">
+            {t('legal.draft')}
+          </p>
+        ) : null}
         {Array.from({ length: SECTIONS[kind] }, (_, i) => `s${i + 1}`).map((s) => (
           <section key={s} className="reveal space-y-1.5 rounded-sheet border border-line bg-surface p-5 md:p-6">
             <h2 className="font-heading text-md font-semibold">{t(`legal.${doc}.${s}.title`)}</h2>
