@@ -6,6 +6,7 @@ import {
   Banknote,
   BarChart3,
   Bot,
+  Bug,
   ChevronDown,
   FlaskConical,
   LayoutDashboard,
@@ -38,6 +39,7 @@ const NAV = [
   { to: '/admin/vaccines', key: 'vaccines', icon: Syringe },
   { to: '/admin/ai-usage', key: 'ai', icon: Bot },
   { to: '/admin/jobs', key: 'jobs', icon: ListChecks },
+  { to: '/admin/bugs', key: 'bugs', icon: Bug },
 ] as const
 
 function AdminNav() {

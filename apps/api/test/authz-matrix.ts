@@ -610,6 +610,24 @@ export const CASES: Case[] = [
     body: () => ({ name: 'Rahim', reply: 'rahim@example.com', message: 'Hello from the matrix test', website: 'bot' }),
     expect: { anon: 200, mustChange: 200, ...same(200) },
   },
+  // in-app bug reports: anyone signed in
+  {
+    route: 'POST /api/v1/feedback/bugs',
+    path: () => '/api/v1/feedback/bugs',
+    body: () => ({
+      message: 'The matrix test found a problem here',
+      context: {
+        path: '/app',
+        viewport: '360x800',
+        locale: 'en',
+        theme: 'light',
+        online: true,
+        standalone: false,
+        error: null,
+      },
+    }),
+    expect: same(201),
+  },
   // review (drafts: family admins and the record's own member act on them)
   {
     route: 'GET /api/v1/review/:id',

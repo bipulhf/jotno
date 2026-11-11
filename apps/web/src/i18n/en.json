@@ -666,6 +666,20 @@
     },
     "sections": "Settings sections"
   },
+  "bug": {
+    "row": "Report a problem",
+    "title": "Report a problem",
+    "intro": "Tell us what went wrong. We read every report.",
+    "label": "What happened?",
+    "hint": "What were you trying to do, and what happened instead? Please don't write medical details.",
+    "sentWith": "Sent with your report:",
+    "sentWithBody": "the screen you were on, your screen size, language, theme and browser. Nothing from your records.",
+    "errorAttached": "The error message on screen is included too.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "sent": "Thanks! We got your report.",
+    "fromError": "Report this problem"
+  },
   "upload": {
     "started": "Reading your document… we'll let you know when it's ready.",
     "prepareFailed": "Couldn't prepare these files. Try again.",
@@ -1745,7 +1759,8 @@
       "ai": "AI usage",
       "jobs": "Jobs",
       "users": "Users",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "bugs": "Bug reports"
     },
     "empty": "Nothing here",
     "saved": "Saved",
@@ -2071,6 +2086,25 @@
       "noData": "Nothing in this period",
       "peak": "Peak {value}",
       "total": "Total {value}"
+    },
+    "bugs": {
+      "title": "Bug reports",
+      "filter": "Show reports",
+      "open": "Open",
+      "fixed": "Fixed",
+      "all": "All",
+      "none": "No reports here.",
+      "markFixed": "Mark fixed",
+      "reopen": "Reopen",
+      "markedFixed": "Marked fixed",
+      "reopened": "Reopened",
+      "screen": "Screen",
+      "device": "Device",
+      "error": "Error shown",
+      "browser": "Browser",
+      "offline": "offline",
+      "installed": "installed app",
+      "deletedUser": "Deleted account"
     }
   },
   "site": {

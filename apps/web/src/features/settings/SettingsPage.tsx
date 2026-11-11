@@ -5,6 +5,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import {
   BarChart3,
   Bell,
+  Bug,
   Crown,
   DoorOpen,
   FileArchive,
@@ -44,6 +45,7 @@ import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useUsage } from '~/lib/record-queries'
 import { applyTextSize, applyTheme, type TextSize, type ThemePref } from '~/lib/theme'
+import { openBugReport } from '../feedback/bug-report'
 import { NotificationSettings } from '../reminders/NotificationSettings'
 import { SettingsNav, type SettingsSection } from './SettingsNav'
 
@@ -330,6 +332,11 @@ export function SettingsPage() {
               <Link to="/terms" className={listRowClass}>
                 <ListRowInner icon={<FileText size={22} aria-hidden />} label={t('legal.terms')} />
               </Link>
+              <ListRowButton
+                icon={<Bug size={22} aria-hidden />}
+                label={t('bug.row')}
+                onClick={() => openBugReport()}
+              />
             </ListGroup>
             <InstallPrompt />
             <Button

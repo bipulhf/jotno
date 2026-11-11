@@ -25,6 +25,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAiUsageRouteImport } from './routes/admin/ai-usage'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
+import { Route as AdminBugsRouteImport } from './routes/admin/bugs'
 import { Route as AdminDrugsRouteImport } from './routes/admin/drugs'
 import { Route as AdminJobsRouteImport } from './routes/admin/jobs'
 import { Route as AdminLabTestsRouteImport } from './routes/admin/lab-tests'
@@ -151,6 +152,11 @@ const AdminAiUsageRoute = AdminAiUsageRouteImport.update({
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminBugsRoute = AdminBugsRouteImport.update({
+  id: '/bugs',
+  path: '/bugs',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminDrugsRoute = AdminDrugsRouteImport.update({
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/admin/ai-usage': typeof AdminAiUsageRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/bugs': typeof AdminBugsRoute
   '/admin/drugs': typeof AdminDrugsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/lab-tests': typeof AdminLabTestsRoute
@@ -472,6 +479,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/admin/ai-usage': typeof AdminAiUsageRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/bugs': typeof AdminBugsRoute
   '/admin/drugs': typeof AdminDrugsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/lab-tests': typeof AdminLabTestsRoute
@@ -537,6 +545,7 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/admin/ai-usage': typeof AdminAiUsageRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/bugs': typeof AdminBugsRoute
   '/admin/drugs': typeof AdminDrugsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/lab-tests': typeof AdminLabTestsRoute
@@ -604,6 +613,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/admin/ai-usage'
     | '/admin/analytics'
+    | '/admin/bugs'
     | '/admin/drugs'
     | '/admin/jobs'
     | '/admin/lab-tests'
@@ -667,6 +677,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/admin/ai-usage'
     | '/admin/analytics'
+    | '/admin/bugs'
     | '/admin/drugs'
     | '/admin/jobs'
     | '/admin/lab-tests'
@@ -731,6 +742,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/admin/ai-usage'
     | '/admin/analytics'
+    | '/admin/bugs'
     | '/admin/drugs'
     | '/admin/jobs'
     | '/admin/lab-tests'
@@ -912,6 +924,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/admin/analytics'
       preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/bugs': {
+      id: '/admin/bugs'
+      path: '/bugs'
+      fullPath: '/admin/bugs'
+      preLoaderRoute: typeof AdminBugsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/drugs': {
@@ -1249,6 +1268,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteRouteChildren {
   AdminAiUsageRoute: typeof AdminAiUsageRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBugsRoute: typeof AdminBugsRoute
   AdminDrugsRoute: typeof AdminDrugsRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminLabTestsRoute: typeof AdminLabTestsRoute
@@ -1265,6 +1285,7 @@ interface AdminRouteRouteChildren {
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAiUsageRoute: AdminAiUsageRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBugsRoute: AdminBugsRoute,
   AdminDrugsRoute: AdminDrugsRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminLabTestsRoute: AdminLabTestsRoute,

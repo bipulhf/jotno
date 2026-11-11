@@ -142,7 +142,17 @@ export const SHOTS: Shot[] = [
     },
   },
   { name: 'settings', path: '/app/settings', scenario: 'family_basic', loginAs: '01711000001', fullPage: true },
-
+  {
+    name: 'bug-report',
+    path: '/app/settings',
+    scenario: 'family_basic',
+    loginAs: '01711000001',
+    widths: [320, 360, 768, 1366],
+    prepare: async (p) => {
+      await p.getByRole('button', { name: /সমস্যা জানান|Report a problem/ }).click()
+      await p.getByRole('dialog').waitFor()
+      await p.waitForTimeout(400)
+    },
   },
   { name: 'sessions', path: '/app/settings/sessions', scenario: 'family_basic', loginAs: '01711000001' },
   { name: 'change-password', path: '/app/settings/password', scenario: 'family_basic', loginAs: '01711000001' },
@@ -302,6 +312,8 @@ export const SHOTS: Shot[] = [
   },
   { name: 'admin', path: '/admin', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
   { name: 'admin-families', path: '/admin/families', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-bugs', path: '/admin/bugs', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
+  { name: 'admin-bugs', state: 'all', path: '/admin/bugs', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 1366], fullPage: true, prepare: async (p) => { await p.getByRole('radio', { name: /^(সব|All)$/ }).click(); await p.getByRole('article').nth(1).waitFor() } },
   { name: 'admin-payments', path: '/admin/payments', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
   { name: 'admin-plans', path: '/admin/plans', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },
   { name: 'admin-drugs', path: '/admin/drugs', scenario: 'admin_demo', loginAs: '01999000000', widths: [360, 768, 1366], fullPage: true },

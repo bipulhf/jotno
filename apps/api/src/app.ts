@@ -13,6 +13,7 @@ import { chatRoutes } from './routes/chat'
 import { drugRoutes } from './routes/drugs'
 import { episodeRoutes } from './routes/episodes'
 import { familyRoutes } from './routes/family'
+import { feedbackRoutes } from './routes/feedback'
 import { fileRoutes } from './routes/files'
 import { healthRoutes } from './routes/health'
 import { invitationRoutes } from './routes/invitations'
@@ -52,6 +53,7 @@ export function buildV1() {
     .route('/admin', adminRoutes)
     .route('/public', publicRoutes)
     .route('/site', siteRoutes)
+    .route('/feedback', feedbackRoutes)
     .route('/review', reviewRoutes)
 }
 

@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useEmergencySync } from '~/features/emergency/queries'
+import { registerBugReporter } from '~/features/feedback/bug-report'
 import { LockScreen } from '~/features/lock/LockScreen'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useSignedInPage } from '~/hooks/use-signed-in-page'
@@ -22,6 +23,9 @@ import { UploadPill } from './UploadPill'
 // The add sheet (radix/vaul + upload helpers) loads on first open, and quietly once the app is idle.
 const loadAddSheet = () => import('./AddSheet')
 const AddSheet = lazy(async () => ({ default: (await loadAddSheet()).AddSheet }))
+const BugReportSheet = lazy(async () => ({
+  default: (await import('~/features/feedback/BugReportSheet')).BugReportSheet,
+}))
 
 /** Keep device prefs in sync with the account (language, theme, text size). */
 function usePrefsSync() {
@@ -57,6 +61,9 @@ function ShellInner() {
     if (o) setAddMounted(true)
     setAddOpenState(o)
   }
+  // "Report a problem" opens from settings or any error box (loads on first use)
+  const [bug, setBug] = useState<{ open: boolean; error: string | null } | null>(null)
+  useEffect(() => registerBugReporter((error) => setBug({ open: true, error })), [])
   useEffect(() => {
     const idle = () => void loadAddSheet()
     const id = setTimeout(() => ('requestIdleCallback' in window ? window.requestIdleCallback(idle) : idle()), 4000)
@@ -103,6 +110,15 @@ function ShellInner() {
       {addMounted ? (
         <Suspense fallback={null}>
           <AddSheet open={addOpen} onOpenChange={setAddOpen} family={family.data} myMemberId={me.data?.memberId} />
+        </Suspense>
+      ) : null}
+      {bug ? (
+        <Suspense fallback={null}>
+          <BugReportSheet
+            open={bug.open}
+            error={bug.error}
+            onOpenChange={(open) => setBug((b) => (b ? { ...b, open } : b))}
+          />
         </Suspense>
       ) : null}
       {hideNav || formScreen ? null : <UploadPill />}

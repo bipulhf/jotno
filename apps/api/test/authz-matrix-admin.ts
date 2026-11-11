@@ -232,4 +232,15 @@ export const ADMIN_CASES: Case[] = [
     path: () => '/api/v1/admin/analytics?days=30&months=6',
     expect: platformOnly(200),
   },
+  {
+    route: 'GET /api/v1/admin/bug-reports',
+    path: () => '/api/v1/admin/bug-reports?status=all',
+    expect: platformOnly(200),
+  },
+  {
+    route: 'PUT /api/v1/admin/bug-reports/:id',
+    path: () => '/api/v1/admin/bug-reports/00000000-0000-4000-8000-000000000000',
+    body: () => ({ status: 'fixed' }),
+    expect: platformOnly(404),
+  },
 ]

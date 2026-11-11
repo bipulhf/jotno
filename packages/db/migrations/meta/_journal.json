@@ -134,6 +134,13 @@
       "when": 1794336207838,
       "tag": "0018_chat_record_refs",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794377030027,
+      "tag": "0019_bug_reports",
+      "breakpoints": true
     }
   ]
 }

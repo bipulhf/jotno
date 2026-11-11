@@ -169,6 +169,10 @@ projects: [
 - E2E-903 Large text setting + 200% zoom: no horizontal scroll on Home, Records, Review, Ask, Member page.
 - E2E-904 Security headers present on app, `/s/*`, `/e/*` (noindex, no-store).
 
+**Phase 14 — bug reports**
+- E2E-1401 ★ Settings → Report a problem: too-short text is refused, a real report sends; the admin sees it at /admin/bugs with the screen path, marks it fixed, and it moves to Fixed.
+- E2E-1402 An error box offers "Report this problem"; the report carries the screen path and the error shown.
+
 ## 7. UX screenshot review (the UX gate)
 `bun run ux:shots` starts the stack, seeds `family_with_records`, logs in, and visits a list of **every route and key state** (empty, loading — via a `?__delay=` test hook, error, sheet open, keyboard-open forms emulated with `page.setViewportSize` height reduced by 300 px). For each: widths **320, 360, 390, 768, 1366**; locales **bn, en**; themes **light** (dark only at 360). Output `e2e/ux-shots/<phase>/<route>__<state>__<w>__<locale>__<theme>.png` and an `index.html` contact sheet.
 

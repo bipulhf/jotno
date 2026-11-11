@@ -1,4 +1,5 @@
 import { adminAnalyticsQuerySchema, adminFamilyPlanSchema, adminUserListQuerySchema } from '@jotno/shared/schemas/admin'
+import { BugListQuery, BugStatusInput } from '@jotno/shared/schemas/feedback'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { clientIp } from '../auth/session'
@@ -46,6 +47,7 @@ import {
 import { searchUsers, userDetail } from '../services/admin-users'
 import { aiSettings } from '../services/ai'
 import { approvePayment, rejectPayment } from '../services/billing'
+import { listBugReports, setBugStatus } from '../services/feedback'
 
 const limits = z.object({
   members: z.number().int().min(1).max(100),
@@ -252,5 +254,12 @@ export const adminRoutes = new Hono<AppEnv>()
   .get('/jobs', async (c) => c.json({ jobs: await failedJobs() }))
   .post('/jobs/:id/retry', uuidParams, async (c) => {
     if (!(await retryJob(c.req.param('id')))) throw notFound()
+    return c.json({ ok: true })
+  })
+  .get('/bug-reports', v('query', BugListQuery), async (c) =>
+    c.json({ reports: await listBugReports(c.req.valid('query').status) }),
+  )
+  .put('/bug-reports/:id', uuidParams, v('json', BugStatusInput), async (c) => {
+    await setBugStatus(c.req.param('id'), c.req.valid('json').status)
     return c.json({ ok: true })
   })
