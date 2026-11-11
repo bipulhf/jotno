@@ -11,6 +11,7 @@ import { editableRecord, memberForRecords } from '../authz/records'
 import { db } from '../db'
 import { AppError } from '../http/errors'
 import { enqueue } from '../jobs/queue'
+import { recordCorrections } from './ai-quality'
 import { writeDetails } from './record-details'
 import { recordChanged } from './record-events'
 
@@ -95,6 +96,7 @@ export async function confirmRecord(actor: Actor, id: string, input: Confirm): P
     await writeDetails(tx, updated, input.details)
   })
   await recordChanged(id)
+  if (rec.status === 'needs_review') await recordCorrections(rec, input)
   const today = now.toISOString().slice(0, 10)
   const eps = await db()
     .select({ id: episodes.id, title: episodes.title })

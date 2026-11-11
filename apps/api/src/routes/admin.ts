@@ -1,3 +1,4 @@
+import { clock } from '@jotno/shared/clock'
 import { adminAnalyticsQuerySchema, adminFamilyPlanSchema, adminUserListQuerySchema } from '@jotno/shared/schemas/admin'
 import { BugListQuery, BugStatusInput } from '@jotno/shared/schemas/feedback'
 import { Hono } from 'hono'
@@ -10,6 +11,7 @@ import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
 import { retryJob } from '../jobs/queue'
 import { resetPasswordToPhone } from '../services/accounts'
+import { aiQuality } from '../services/admin-ai-quality'
 import { analytics } from '../services/admin-analytics'
 import {
   commitDrugCsv,
@@ -236,6 +238,7 @@ export const adminRoutes = new Hono<AppEnv>()
     },
   )
   .get('/ai-usage', async (c) => c.json({ families: await aiUsageByFamily(), prices: await modelPrices() }))
+  .get('/ai-quality', async (c) => c.json(await aiQuality(clock.now())))
   .put(
     '/ai-prices',
     v(

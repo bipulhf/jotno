@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { FakeExtractor } from '@jotno/ai/fake/extractor'
 import type { MedicinePickItem } from '@jotno/ai/types'
+import type { AdminAiQualityDto } from '@jotno/shared/types/admin'
 import type { RecordDetailDto, UsageDto } from '@jotno/shared/types/records'
 import type { ConfirmResult, ReviewDto } from '@jotno/shared/types/review'
 import { fixturesDir, setExtractorForTests } from '../src/services/ai'
@@ -121,6 +122,28 @@ describe('extraction & review', () => {
     expect(
       (await owner.post(`/api/v1/review/${id}/confirm`, { type: 'prescription', recordDate: '2026-10-20' })).status,
     ).toBe(409)
+  })
+
+  test('confirming a draft records what was corrected, as counts the platform admin can read', async () => {
+    const id = await upload('rx-handwritten-bn-01.jpg')
+    const d = (await review(id)).body.draft!
+    const medicines = d.medicines.map((m, i) => (i === 1 ? { ...m, dosePattern: '1+0+0' } : m))
+    const c = await owner.post(`/api/v1/review/${id}/confirm`, {
+      type: d.type,
+      recordDate: '2026-11-04',
+      details: { doctorName: d.doctorName, medicines, followUpDays: d.followUpDays, complaints: d.complaints },
+    })
+    expect(c.status).toBe(200)
+    await seed('platform_admin')
+    const admin = await loginAs('01999000000')
+    const q = await admin.get<AdminAiQualityDto>('/api/v1/admin/ai-quality')
+    expect(q.status).toBe(200)
+    const v = q.body.reading[0]!
+    expect(v).toMatchObject({ model: 'fake-extractor', documents: 1 })
+    expect(v.fields.recordDate).toEqual({ total: 1, changed: 1 })
+    expect(v.fields.medicineDose).toEqual({ total: d.medicines.length, changed: 1 })
+    expect(v.fields.medicineName).toEqual({ total: d.medicines.length, changed: 0 })
+    expect(JSON.stringify(q.body)).not.toMatch(/Seclo|Napa|Fexo/)
   })
 
   test('fail- fixture → failed; retry consumes quota; manual confirm works', async () => {

@@ -209,6 +209,18 @@ export type AdminAiUsageRow = {
   costUsd: number
 }
 
+/** How often people corrected the AI's reading, for one model and prompt version (counts only). */
+export type AdminReadingQuality = {
+  model: string
+  promptVersion: string | null
+  documents: number
+  lastAt: string
+  /** Per part of the reading (CORRECTION_FIELDS): things the AI gave and how many were changed. */
+  fields: Record<string, { total: number; changed: number }>
+}
+
+export type AdminAiQualityDto = { days: number; reading: AdminReadingQuality[] }
+
 export type AdminModelPrice = { model: string; inputPerMtokUsd: number; outputPerMtokUsd: number }
 
 export type AdminJob = {

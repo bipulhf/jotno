@@ -1,4 +1,16 @@
-import { char, index, integer, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import {
+  char,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core'
 import { families, users } from './identity'
 
 export const usageCounters = pgTable(
@@ -52,3 +64,21 @@ export const aiModelPrices = pgTable('ai_model_prices', {
   outputPerMtokUsd: numeric('output_per_mtok_usd', { precision: 10, scale: 4 }).notNull().default('0'),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+/**
+ * One row per AI draft a person confirmed: for each part of the reading (medicine names, doses, test values…),
+ * how many the AI gave and how many the person changed. Counts only, never content or a record id (01 §14).
+ */
+export const extractionReviews = pgTable(
+  'extraction_reviews',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id').references(() => families.id, { onDelete: 'set null' }),
+    model: text('model').notNull(),
+    promptVersion: text('prompt_version'),
+    recordType: text('record_type').notNull(),
+    fields: jsonb('fields').$type<Record<string, { total: number; changed: number }>>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('extraction_reviews_created_idx').on(t.createdAt)],
+)

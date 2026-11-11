@@ -1972,6 +1972,20 @@
       },
       "chatSaved": "Chat model saved"
     },
+    "quality": {
+      "title": "How often people correct the AI",
+      "body": "Last {days} days. Share of what the AI read that people changed before saving: lower is better. Each model and prompt version has its own row. Counts only, never content.",
+      "version": "Model · prompt",
+      "noVersion": "no version",
+      "documents": "Documents",
+      "overall": "Everything",
+      "medicineName": "Medicine names",
+      "medicineDose": "Doses",
+      "testValue": "Test values",
+      "recordDate": "Dates",
+      "secondLook": "Second-look picks",
+      "none": "No AI readings confirmed yet"
+    },
     "jobs": {
       "none": "No failed jobs",
       "type": "Type",

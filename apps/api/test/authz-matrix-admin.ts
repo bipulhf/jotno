@@ -194,6 +194,11 @@ export const ADMIN_CASES: Case[] = [
     expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },
   },
   {
+    route: 'GET /api/v1/admin/ai-quality',
+    path: () => '/api/v1/admin/ai-quality',
+    expect: platformOnly(200),
+  },
+  {
     route: 'PUT /api/v1/admin/ai-prices',
     path: () => '/api/v1/admin/ai-prices',
     body: () => ({ model: 'claude-sonnet-5-5', inputPerMtokUsd: 3, outputPerMtokUsd: 15 }),
