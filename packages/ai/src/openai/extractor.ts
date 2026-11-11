@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs'
 import { extractionJsonSchema } from '../extraction/json-schema'
 import { ExtractionResult } from '../extraction/schema'
+import { EXTRACTION_PROMPT_VERSION, EXTRACTION_PROMPT as PROMPT } from '../prompts/extraction'
 import { type DocumentExtractor, type ExtractInput, ExtractionFailed, type Usage } from '../types'
 
-const PROMPT = readFileSync(new URL('../prompts/extraction.md', import.meta.url), 'utf8')
 const MAX_AI_PAGES = 10
 
 type ResponsesApiResult = {
@@ -67,6 +66,7 @@ export class OpenAIExtractor implements DocumentExtractor {
           cachedTokens: json.usage?.input_tokens_details?.cached_tokens ?? 0,
           model: this.model,
           provider: 'openai',
+          promptVersion: EXTRACTION_PROMPT_VERSION,
         },
       }
     } finally {
@@ -75,7 +75,13 @@ export class OpenAIExtractor implements DocumentExtractor {
   }
 
   async extract(input: ExtractInput) {
-    let usage: Usage = { inputTokens: 0, outputTokens: 0, model: this.model, provider: 'openai' }
+    let usage: Usage = {
+      inputTokens: 0,
+      outputTokens: 0,
+      model: this.model,
+      provider: 'openai',
+      promptVersion: EXTRACTION_PROMPT_VERSION,
+    }
     const add = (u: Usage) => {
       usage = {
         ...usage,

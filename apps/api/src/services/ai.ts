@@ -144,6 +144,7 @@ export async function logAiUsage(
       purpose,
       provider: u.provider,
       model: u.model,
+      promptVersion: u.promptVersion ?? null,
       inputTokens: u.inputTokens,
       outputTokens: u.outputTokens,
       cachedTokens: u.cachedTokens ?? 0,

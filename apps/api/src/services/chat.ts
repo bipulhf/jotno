@@ -1,4 +1,4 @@
-import { CHAT_PROMPT as PROMPT } from '@jotno/ai/prompts/chat'
+import { CHAT_PROMPT_VERSION, CHAT_PROMPT as PROMPT } from '@jotno/ai/prompts/chat'
 import { type ChatRef, chatMessages, chatThreads } from '@jotno/db/schema/chat'
 import { members, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
@@ -251,7 +251,7 @@ export async function answerQuestion(
         pending = pending.then(() => flush(cs.push(delta)))
       },
     })
-    usage = res.usage
+    usage = { ...res.usage, promptVersion: CHAT_PROMPT_VERSION }
   } catch (e) {
     failed = signal.aborted ? 'ABORTED' : 'AI_ERROR'
     if (!signal.aborted) logger().warn('chat failed', { threadId, err: e instanceof Error ? e.name : 'error' })
@@ -288,6 +288,7 @@ export async function answerQuestion(
             outputTokens: usage.outputTokens,
             model: usage.model,
             provider: usage.provider,
+            promptVersion: CHAT_PROMPT_VERSION,
           }
         : null,
       createdAt: nextTime(userMsg.createdAt),

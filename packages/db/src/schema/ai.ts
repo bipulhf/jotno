@@ -34,6 +34,8 @@ export const aiUsageLog = pgTable(
     purpose: aiPurpose('purpose').notNull(),
     provider: text('provider').notNull(),
     model: text('model').notNull(),
+    /** Prompt hash (packages/ai prompts/version.ts); null for calls without a versioned prompt. */
+    promptVersion: text('prompt_version'),
     inputTokens: integer('input_tokens').notNull().default(0),
     outputTokens: integer('output_tokens').notNull().default(0),
     cachedTokens: integer('cached_tokens').notNull().default(0),

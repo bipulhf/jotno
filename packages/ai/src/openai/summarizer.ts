@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { SUMMARY_PROMPT, SUMMARY_PROMPT_VERSION } from '../prompts/summary'
 import type { Summarizer, SummaryInput, Usage } from '../types'
-
-const SUMMARY_PROMPT = readFileSync(new URL('../prompts/summary.md', import.meta.url), 'utf8')
 
 type Response = {
   status?: string
@@ -49,6 +47,7 @@ export class OpenAISummarizer implements Summarizer {
         cachedTokens: json.usage?.input_tokens_details?.cached_tokens ?? 0,
         model: this.model,
         provider: 'openai',
+        promptVersion: SUMMARY_PROMPT_VERSION,
       },
     }
   }

@@ -7,6 +7,8 @@ export type Usage = {
   cachedTokens?: number
   model: string
   provider: 'openai' | 'anthropic' | 'fake'
+  /** Hash of the prompt this call used (prompts/version.ts), so stats can compare prompt changes. */
+  promptVersion?: string
 }
 
 export type ExtractionPage = { mime: 'image/jpeg' | 'image/webp' | 'image/png'; data: Uint8Array; originalName: string }

@@ -292,6 +292,7 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
         reason: null,
         model: usage.model,
         provider: usage.provider,
+        promptVersion: usage.promptVersion ?? null,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
         durationMs: Date.now() - started,

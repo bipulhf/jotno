@@ -141,6 +141,13 @@
       "when": 1794377030027,
       "tag": "0019_bug_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794390802665,
+      "tag": "0020_ai_prompt_version",
+      "breakpoints": true
     }
   ]
 }

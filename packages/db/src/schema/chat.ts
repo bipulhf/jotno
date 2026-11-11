@@ -14,7 +14,13 @@ export type ChatCitation = {
 /** A record the user attached to a question. */
 export type ChatRef = Omit<ChatCitation, 'n'>
 export type ChatChart = { chartId: string; memberId: string; test: string }
-export type ChatUsage = { inputTokens: number; outputTokens: number; model: string; provider: string }
+export type ChatUsage = {
+  inputTokens: number
+  outputTokens: number
+  model: string
+  provider: string
+  promptVersion?: string
+}
 /** One thing the assistant did while answering (a tool call), shown as a step in the answer. */
 export type ChatStep = { id: string; tool: string; status: 'done' | 'error'; detail: string | null }
 
