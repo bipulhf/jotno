@@ -772,7 +772,8 @@
       "test": "Value unclear",
       "unmatched": "Not in the medicine list",
       "close": "Close match: check it's the right medicine",
-      "addedOnline": "Not in our list, so it was found on MedEx and added: check it's right"
+      "addedOnline": "Not in our list, so it was found on MedEx and added: check it's right",
+      "secondLook": "Picked from the medicine list on a second look: check it's right"
     }
   },
   "viewer": {

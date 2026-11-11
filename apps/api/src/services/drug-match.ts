@@ -13,6 +13,9 @@ type Row = {
   full_close: number
 }
 
+/** Products offered to the AI's second look at an unsure line. */
+const POOL_SIZE = 8
+
 /** Letters a brand name may differ by and still count as close: none for very short names. */
 export const allowedEdits = (n: number) => (n <= 3 ? 0 : n <= 7 ? 1 : 2)
 
@@ -49,14 +52,14 @@ export async function matchDrug(m: {
   strength: string | null
   /** The form read by the AI (tablet, injection…), when there is one. */
   form?: string | null
-}): Promise<{ match: DrugSuggestion | null; suggestions: DrugSuggestion[]; close: boolean }> {
+}): Promise<{ match: DrugSuggestion | null; suggestions: DrugSuggestion[]; close: boolean; pool: DrugSuggestion[] }> {
   const parsed = parseMedicineName(m.brand ?? m.rawText)
   // the form from the AI, else from the brand or the whole line ("Tab." stays on the line when the brand is split)
   const line = { ...parsed, form: m.form ?? parsed.form ?? parseMedicineName(m.rawText).form }
   const q = line.name.slice(0, 120)
   // the strength read by the AI when there is one, else the numbers written on the line
   const written = m.strength ? strengthNumbers(m.strength) : line.numbers
-  if (q.length < 2) return { match: null, suggestions: [], close: false }
+  if (q.length < 2) return { match: null, suggestions: [], close: false, pool: [] }
   // the brand alone, and with the number written after it for brands that carry one ("mixtard 30")
   const wholes = [...new Set([q, line.nameWithNumber?.slice(0, 120)].filter((w): w is string => Boolean(w)))]
   const useGeneric = !m.brand && m.genericGuess ? m.genericGuess.toLowerCase() : null
@@ -163,7 +166,18 @@ export async function matchDrug(m: {
     return fits(d) !== false
   })
   const suggestions = [...(top ? [top] : []), ...otherVariants.slice(0, 2), ...unique.slice(1)].slice(0, 4).map(strip)
-  if (!top) return { match: null, suggestions, close: false }
+  // the best distinct products (brand, strength, form) for a second look by the AI when the line is unsure
+  const seenProduct = new Set<string>()
+  const pool = all
+    .filter((d) => {
+      const key = `${d.brandName.toLowerCase()}|${d.strength ?? ''}|${d.form ?? ''}`
+      if (seenProduct.has(key)) return false
+      seenProduct.add(key)
+      return true
+    })
+    .slice(0, POOL_SIZE)
+    .map(strip)
+  if (!top) return { match: null, suggestions, close: false, pool }
   // more than one strength or form of this brand still fits, or another brand of the same name ("Mixtard 30"
   // and "Mixtard 50" for "Mixtard"): pick the best, but ask the user to check
   const variants = new Set(
@@ -174,9 +188,9 @@ export async function matchDrug(m: {
   const sameName = unique.filter((d) => d.trigram >= 0.95 && fits(d) !== false).length > 1
   // the same name with a strength that fits: picked as sure unless several products still fit
   if (top.trigram >= 0.75 && fits(top) !== false)
-    return { match: strip(top), suggestions, close: variants.size > 1 || sameName }
+    return { match: strip(top), suggestions, close: variants.size > 1 || sameName, pool }
   // an almost-identical name (a letter or two off, or part of the line) is a match too, but the user checks it,
   // and so does a strength that doesn't fit what the paper says
-  if (top.score >= 0.6) return { match: strip(top), suggestions, close: true }
-  return { match: null, suggestions, close: false }
+  if (top.score >= 0.6) return { match: strip(top), suggestions, close: true, pool }
+  return { match: null, suggestions, close: false, pool }
 }

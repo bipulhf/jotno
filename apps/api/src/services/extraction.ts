@@ -1,5 +1,5 @@
 import type { ExtractionResult } from '@jotno/ai/extraction/schema'
-import { ExtractionFailed } from '@jotno/ai/types'
+import { ExtractionFailed, type MedicinePickItem } from '@jotno/ai/types'
 import { families, members, users } from '@jotno/db/schema/identity'
 import { recordFiles, records } from '@jotno/db/schema/records'
 import { labTests } from '@jotno/db/schema/reference'
@@ -12,7 +12,7 @@ import { parseDosePattern, parseDuration } from '@jotno/shared/rx/dose'
 import { parseMedicineName } from '@jotno/shared/rx/tables'
 import { autoTitle } from '@jotno/shared/schemas/records'
 import { normalizeName } from '@jotno/shared/text/normalize'
-import type { DraftMedicine, DraftTest, ReviewDraft } from '@jotno/shared/types/review'
+import type { DraftMedicine, DraftTest, DrugSuggestion, ReviewDraft } from '@jotno/shared/types/review'
 import { asc, eq } from 'drizzle-orm'
 import { db, sql } from '../db'
 import { logger } from '../logger'
@@ -25,6 +25,8 @@ import { notifyReviewReady } from './notify'
 import { refundQuota, takeQuota } from './quota'
 
 const MAX_AI_PAGES = 10
+/** Below this the AI wasn't sure it read the line right (05 §1.5.9). */
+const LOW_CONFIDENCE = 0.75
 
 async function directoryMatch(
   table: 'doctors' | 'facilities',
@@ -45,17 +47,59 @@ async function directoryMatch(
  * match again (the user is always asked to check a medicine found online).
  */
 export async function matchMedicine(m: Parameters<typeof matchDrug>[0]) {
-  let { match, suggestions, close } = await matchDrug(m)
+  let { match, suggestions, close, pool } = await matchDrug(m)
   let addedOnline = false
   const name = parseMedicineName(m.brand ?? m.rawText).name
   if (!match && medexEnabled() && name && !suggestions.some((d) => sameBrand(name, d.brandName))) {
     if (await findOnMedex(name)) {
-      ;({ match, suggestions, close } = await matchDrug(m))
+      ;({ match, suggestions, close, pool } = await matchDrug(m))
       addedOnline = Boolean(match)
       close = close || addedOnline
     }
   }
-  return { match, suggestions, close, addedOnline }
+  return { match, suggestions, close, addedOnline, pool }
+}
+
+/** At most this many medicine lines get a second look per document. */
+const MAX_SECOND_LOOK = 10
+export type SecondLook = (items: MedicinePickItem[]) => Promise<(number | null)[]>
+
+const drugLabel = (d: DrugSuggestion) =>
+  `${[d.brandName, d.strength, d.form].filter(Boolean).join(' ')}${d.genericName ? ` (${d.genericName})` : ''}`
+
+/**
+ * Unsure medicine lines (not in the list, a close match, or read with low confidence) are shown to the AI again
+ * with the closest register products; a product it picks is filled in but still marked for the user to check.
+ * A line it can't place is left as it was.
+ */
+async function applySecondLook(medicines: DraftMedicine[], pools: DrugSuggestion[][], look: SecondLook) {
+  const unsure = medicines
+    .flatMap((m, i) =>
+      (pools[i]?.length ?? 0) > 0 && (!m.matched || m.closeMatch || m.confidence < LOW_CONFIDENCE) ? [i] : [],
+    )
+    .slice(0, MAX_SECOND_LOOK)
+  if (!unsure.length) return
+  const picks = await look(
+    unsure.map((i) => ({ rawText: medicines[i]?.rawText ?? '', candidates: (pools[i] ?? []).map(drugLabel) })),
+  )
+  unsure.forEach((i, k) => {
+    const choice = picks[k]
+    const m = medicines[i]
+    const d = choice === null || choice === undefined ? undefined : pools[i]?.[choice]
+    if (!m || !d) return
+    medicines[i] = {
+      ...m,
+      drugId: d.id,
+      brand: d.brandName,
+      generic: d.genericName,
+      strength: d.strength ?? m.strength ?? null,
+      form: d.form ?? m.form ?? null,
+      matched: true,
+      closeMatch: true,
+      secondLook: true,
+      suggestions: [d, ...m.suggestions.filter((x) => x.id !== d.id)].slice(0, 4),
+    }
+  })
 }
 
 /** Deterministic post-processing of a validated extraction into an editable draft (05 §1.5). */
@@ -68,14 +112,18 @@ export async function buildDraft(
     memberNames: string[]
     allergies: { name: string }[]
     pagesNotRead: number
+    /** The AI's second look at unsure medicine lines, when the provider offers one. */
+    secondLook?: SecondLook | undefined
   },
 ): Promise<ReviewDraft> {
   const typeHint = (['prescription', 'test_report', 'bill', 'other'] as const).find((t) => t === ctx.typeHint) ?? null
   const { type, overridden } = decideType(typeHint, x.documentType, x.documentTypeConfidence)
   const recordDate = validateDocDate(x.documentDate, ctx.today)
   const medicines: DraftMedicine[] = []
+  const pools: DrugSuggestion[][] = []
   for (const m of x.medicines) {
-    const { match, suggestions, close, addedOnline } = await matchMedicine(m)
+    const { match, suggestions, close, addedOnline, pool } = await matchMedicine(m)
+    pools.push(pool)
     const dose = parseDosePattern(m.dosePattern ?? m.rawText)
     const dur =
       m.durationDays !== null || m.isContinuing
@@ -100,6 +148,7 @@ export async function buildDraft(
       suggestions,
     })
   }
+  if (ctx.secondLook) await applySecondLook(medicines, pools, ctx.secondLook)
   const labRows = await db().select().from(labTests)
   const catalog = toCatalog(labRows)
   const tests: DraftTest[] = x.tests.map((t) => {
@@ -269,14 +318,32 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
         originalName: f.originalName,
       })),
     )
-    const { result, usage } = await getExtractor().extract({
+    const extractor = getExtractor()
+    const { result, usage } = await extractor.extract({
       pages,
       typeHint: (rec.typeHint as never) ?? null,
       memberName: m?.displayName ?? '',
       locale: 'bn',
     })
     await logAiUsage(usage, 'extraction', { familyId: rec.familyId })
+    let looked = 0
+    const pick = extractor.pickMedicines?.bind(extractor)
+    const secondLook: SecondLook | undefined = pick
+      ? async (items) => {
+          looked = items.length
+          try {
+            const r = await pick({ pages, items })
+            await logAiUsage(r.usage, 'extraction', { familyId: rec.familyId })
+            return r.picks
+          } catch (e) {
+            // the first reading stands; the user checks these lines anyway
+            logger().warn('medicine second look failed', { recordId, err: e instanceof Error ? e.message : 'error' })
+            return items.map(() => null)
+          }
+        }
+      : undefined
     const draft = await buildDraft(result, {
+      secondLook,
       familyId: rec.familyId,
       typeHint: rec.typeHint,
       today: toLocalDate(clock.now(), m?.tz ?? 'Asia/Dhaka'),
@@ -296,6 +363,7 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
         durationMs: Date.now() - started,
+        secondLook: { lines: looked, picked: draft.medicines.filter((x) => x.secondLook).length },
       },
       {
         extraction: draft as unknown as Record<string, unknown>,

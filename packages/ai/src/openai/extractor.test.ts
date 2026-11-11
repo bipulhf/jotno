@@ -84,4 +84,31 @@ describe('OpenAIExtractor (mocked HTTP)', () => {
     })
     expect('reasoning' in sent).toBe(false)
   })
+
+  test('second look sends the candidates and the pages; reads the picks', async () => {
+    let sent: Record<string, unknown> = {}
+    const fetchMock = (async (_url: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body))
+      return ok(JSON.stringify({ picks: [{ line: 1, choice: 2 }] }))
+    }) as unknown as typeof fetch
+    const r = await new OpenAIExtractor('k', 'gpt-x', fetchMock).pickMedicines({
+      pages: [page],
+      items: [{ rawText: 'Fexo 120', candidates: ['Fexo 180 mg', 'Fexo 120 mg'] }],
+    })
+    expect(r.picks).toEqual([1])
+    expect(sent.prompt_cache_key).toMatch(/^medicine-pick-[0-9a-f]{8}$/)
+    expect((sent.text as { format: { strict: boolean } }).format.strict).toBe(true)
+    expect(JSON.stringify(sent)).toContain('2. Fexo 120 mg')
+    expect(JSON.stringify(sent)).toContain('Page 1 of 1')
+    expect(sent.store).toBe(false)
+  })
+
+  test('second look with an unreadable answer leaves every line as it was', async () => {
+    const fetchMock = (async () => ok('not json')) as unknown as typeof fetch
+    const r = await new OpenAIExtractor('k', 'gpt-x', fetchMock).pickMedicines({
+      pages: [page],
+      items: [{ rawText: 'A', candidates: ['A 1'] }],
+    })
+    expect(r.picks).toEqual([null])
+  })
 })

@@ -10,6 +10,8 @@ export type DraftMedicine = NonNullable<RecordDetailsInput['medicines']>[number]
   closeMatch?: boolean
   /** Not in the list before: found on MedEx and added (unverified). */
   addedOnline?: boolean
+  /** Chosen from register candidates in the AI's second look at an unsure line: the user is asked to check it. */
+  secondLook?: boolean
   suggestions: DrugSuggestion[]
 }
 

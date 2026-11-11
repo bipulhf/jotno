@@ -1,7 +1,16 @@
 import { extractionJsonSchema } from '../extraction/json-schema'
+import { MedicinePicks, medicinePickJsonSchema, medicinePickText, readPicks } from '../extraction/medicine-pick'
 import { ExtractionResult } from '../extraction/schema'
 import { EXTRACTION_PROMPT_VERSION, EXTRACTION_PROMPT as PROMPT } from '../prompts/extraction'
-import { type DocumentExtractor, type ExtractInput, ExtractionFailed, type Usage } from '../types'
+import { MEDICINE_PICK_PROMPT, MEDICINE_PICK_PROMPT_VERSION } from '../prompts/medicine-pick'
+import {
+  type DocumentExtractor,
+  type ExtractInput,
+  ExtractionFailed,
+  type ExtractionPage,
+  type MedicinePickItem,
+  type Usage,
+} from '../types'
 
 const MAX_AI_PAGES = 10
 /** Reasoning on handwriting takes longer than the 90 s the spec first set (05 §1.2). */
@@ -26,37 +35,28 @@ export class OpenAIExtractor implements DocumentExtractor {
     private readonly effort: ExtractionEffort = 'medium',
   ) {}
 
-  private async call(input: ExtractInput, fixHint: string | null): Promise<{ text: string; usage: Usage }> {
-    const pages = input.pages.slice(0, MAX_AI_PAGES)
-    const user = `Patient profile selected by the user: ${input.memberName}. Type hint: ${input.typeHint ?? 'none'}. ${pages.length} page(s) follow.${fixHint ? `\n\nYour previous answer failed validation: ${fixHint}. Return valid JSON for the schema.` : ''}`
-    const body = {
-      model: this.model,
-      store: false,
-      // the system prompt and schema are the same for every document: one cache group for all
-      prompt_cache_key: `extraction-${EXTRACTION_PROMPT_VERSION}`,
-      ...(this.effort === 'none' ? {} : { reasoning: { effort: this.effort } }),
-      input: [
-        { role: 'system', content: [{ type: 'input_text', text: PROMPT }] },
-        {
-          role: 'user',
-          content: [
-            { type: 'input_text', text: user },
-            ...pages.flatMap((p, i) => [
-              { type: 'input_text', text: `Page ${i + 1} of ${pages.length}` },
-              { type: 'input_image', image_url: `data:${p.mime};base64,${toBase64(p.data)}`, detail: 'high' },
-            ]),
-          ],
-        },
-      ],
-      text: { format: { type: 'json_schema', name: 'medical_document', strict: true, schema: extractionJsonSchema() } },
-    }
+  /** Page images in order, each after a "Page i of N" label. */
+  private pageContent(pages: ExtractionPage[]) {
+    return pages.flatMap((p, i) => [
+      { type: 'input_text', text: `Page ${i + 1} of ${pages.length}` },
+      { type: 'input_image', image_url: `data:${p.mime};base64,${toBase64(p.data)}`, detail: 'high' },
+    ])
+  }
+
+  /** One Responses API request; returns the output text. Errors on 5xx/429 are marked retryable. */
+  private async send(body: Record<string, unknown>, promptVersion: string): Promise<{ text: string; usage: Usage }> {
     const ctrl = new AbortController()
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
     try {
       const res = await this.fetchImpl('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          model: this.model,
+          store: false,
+          ...(this.effort === 'none' ? {} : { reasoning: { effort: this.effort } }),
+          ...body,
+        }),
         signal: ctrl.signal,
       })
       const json = (await res.json()) as ResponsesApiResult
@@ -74,12 +74,56 @@ export class OpenAIExtractor implements DocumentExtractor {
           cachedTokens: json.usage?.input_tokens_details?.cached_tokens ?? 0,
           model: this.model,
           provider: 'openai',
-          promptVersion: EXTRACTION_PROMPT_VERSION,
+          promptVersion,
         },
       }
     } finally {
       clearTimeout(timer)
     }
+  }
+
+  private call(input: ExtractInput, fixHint: string | null): Promise<{ text: string; usage: Usage }> {
+    const pages = input.pages.slice(0, MAX_AI_PAGES)
+    const user = `Patient profile selected by the user: ${input.memberName}. Type hint: ${input.typeHint ?? 'none'}. ${pages.length} page(s) follow.${fixHint ? `\n\nYour previous answer failed validation: ${fixHint}. Return valid JSON for the schema.` : ''}`
+    return this.send(
+      {
+        // the system prompt and schema are the same for every document: one cache group for all
+        prompt_cache_key: `extraction-${EXTRACTION_PROMPT_VERSION}`,
+        input: [
+          { role: 'system', content: [{ type: 'input_text', text: PROMPT }] },
+          { role: 'user', content: [{ type: 'input_text', text: user }, ...this.pageContent(pages)] },
+        ],
+        text: {
+          format: { type: 'json_schema', name: 'medical_document', strict: true, schema: extractionJsonSchema() },
+        },
+      },
+      EXTRACTION_PROMPT_VERSION,
+    )
+  }
+
+  /** Second look at unsure medicine lines against register candidates (one request for all lines). */
+  async pickMedicines(input: { pages: ExtractionPage[]; items: MedicinePickItem[] }) {
+    const r = await this.send(
+      {
+        prompt_cache_key: `medicine-pick-${MEDICINE_PICK_PROMPT_VERSION}`,
+        input: [
+          { role: 'system', content: [{ type: 'input_text', text: MEDICINE_PICK_PROMPT }] },
+          {
+            role: 'user',
+            content: [
+              { type: 'input_text', text: medicinePickText(input.items) },
+              ...this.pageContent(input.pages.slice(0, MAX_AI_PAGES)),
+            ],
+          },
+        ],
+        text: {
+          format: { type: 'json_schema', name: 'medicine_picks', strict: true, schema: medicinePickJsonSchema() },
+        },
+      },
+      MEDICINE_PICK_PROMPT_VERSION,
+    )
+    const parsed = MedicinePicks.safeParse(safeJson(r.text))
+    return { picks: parsed.success ? readPicks(input.items, parsed.data) : input.items.map(() => null), usage: r.usage }
   }
 
   async extract(input: ExtractInput) {

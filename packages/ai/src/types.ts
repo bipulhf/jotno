@@ -19,8 +19,19 @@ export type ExtractInput = {
   locale: 'bn' | 'en'
 }
 
+/** One unsure medicine line and the register products it might be ("Napa 500 mg tablet (Paracetamol)"). */
+export type MedicinePickItem = { rawText: string; candidates: string[] }
+
 export interface DocumentExtractor {
   extract(input: ExtractInput): Promise<{ result: ExtractionResult; usage: Usage }>
+  /**
+   * Second look at unsure medicine lines: for each item, the 0-based index of the candidate written on the
+   * paper, or null when none is. Optional: providers without it skip the second look.
+   */
+  pickMedicines?(input: {
+    pages: ExtractionPage[]
+    items: MedicinePickItem[]
+  }): Promise<{ picks: (number | null)[]; usage: Usage }>
 }
 
 export interface Embedder {

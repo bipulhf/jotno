@@ -1,6 +1,9 @@
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { FakeExtractor } from '@jotno/ai/fake/extractor'
+import type { MedicinePickItem } from '@jotno/ai/types'
 import type { RecordDetailDto, UsageDto } from '@jotno/shared/types/records'
 import type { ConfirmResult, ReviewDto } from '@jotno/shared/types/review'
+import { fixturesDir, setExtractorForTests } from '../src/services/ai'
 import { Client, errCode, type FamilyBasic, fixture, loginAs, resetAll, runJobs, seed, uploadFiles } from './helpers'
 
 let fam: FamilyBasic
@@ -22,6 +25,7 @@ const upload = async (name: string, memberId = fam.members.bipul.memberId, typeH
   return id as string
 }
 const review = (id: string) => owner.get<ReviewDto>(`/api/v1/review/${id}`)
+afterEach(() => setExtractorForTests(null))
 
 describe('extraction & review', () => {
   test('handwritten Bangla prescription → needs_review with checks, matched drugs, unmatched flagged', async () => {
@@ -46,6 +50,28 @@ describe('extraction & review', () => {
     expect(d.warnings.nameMismatch).toBeNull()
     const usage = await owner.get<UsageDto>('/api/v1/family/usage')
     expect(usage.body.aiUploads).toBe(1)
+  })
+
+  test('second look: an unsure line picked from the register is filled in and still marked for checking', async () => {
+    const asked: MedicinePickItem[] = []
+    class SecondLookExtractor extends FakeExtractor {
+      async pickMedicines(input: { items: MedicinePickItem[] }) {
+        asked.push(...input.items)
+        // picks the first candidate for the Fexo line, nothing for the others
+        const picks = input.items.map((it) => (it.rawText.includes('Fexo') ? 0 : null))
+        return { picks, usage: { inputTokens: 0, outputTokens: 0, model: 'fake', provider: 'fake' as const } }
+      }
+    }
+    setExtractorForTests(new SecondLookExtractor(fixturesDir()))
+    const d = (await review(await upload('rx-handwritten-bn-01.jpg'))).body.draft!
+    // sure lines are not asked again
+    expect(asked.some((it) => it.rawText.includes('Seclo'))).toBe(false)
+    const fexo = asked.find((it) => it.rawText.includes('Fexo'))
+    expect(fexo?.candidates.length).toBeGreaterThan(0)
+    expect(d.medicines[2]).toMatchObject({ matched: true, closeMatch: true, secondLook: true })
+    expect(d.medicines[2]?.brand).toBe(fexo?.candidates[0]?.split(' ')[0])
+    expect(d.medicines[3]?.secondLook).toBeUndefined()
+    expect(d.checks.map((c) => c.path)).toContain('medicines.2')
   })
 
   test('penicillin-class medicine for Ammu raises an allergy warning; name mismatch shown', async () => {

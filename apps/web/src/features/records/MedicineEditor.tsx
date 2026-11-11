@@ -17,6 +17,7 @@ export type MedicineDraft = MedicineInput & {
   matched?: boolean | undefined
   closeMatch?: boolean | undefined
   addedOnline?: boolean | undefined
+  secondLook?: boolean | undefined
   suggestions?: DrugSuggestion[] | undefined
 }
 
@@ -60,9 +61,11 @@ export function MedicineEditor({
             ? t('review.reason.unmatched')
             : value.addedOnline
               ? t('review.reason.addedOnline')
-              : value.closeMatch
-                ? t('review.reason.close')
-                : t('review.reason.medicine')}
+              : value.secondLook
+                ? t('review.reason.secondLook')
+                : value.closeMatch
+                  ? t('review.reason.close')
+                  : t('review.reason.medicine')}
         </p>
       ) : null}
       <div className="flex items-end gap-2">
@@ -79,6 +82,7 @@ export function MedicineEditor({
                 generic: null,
                 closeMatch: false,
                 addedOnline: false,
+                secondLook: false,
               })
             }
             onPick={(d) =>
@@ -92,6 +96,7 @@ export function MedicineEditor({
                 form: d.form,
                 closeMatch: false,
                 addedOnline: false,
+                secondLook: false,
               })
             }
           />
