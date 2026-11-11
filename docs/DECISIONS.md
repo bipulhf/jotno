@@ -361,3 +361,11 @@ Format:
 
 ## 2026-11-11: No coloured left borders on cards (owner instruction)
 - The owner asked to remove left borders from every card ("seems like AI slop"). The 4-px member tab on record cards and family member cards is gone, along with the `MemberTab` component and the dashed variant for members 9–15. Whose record it is still shows through the member's coloured avatar on each card. 02 §1, §2.2 and §5 are updated to match.
+
+## 2026-11-11: AI quality improvements (owner request)
+- Request: make the AI better, except building a real evaluation set.
+- Measuring: every prompt has a version (hash of its text) saved with each AI call. Confirmed AI drafts are compared with what the AI read and the changes counted per part (`extraction_reviews`, migration 0022); chat answers can be rated thumbs up or down (`chat_answer_ratings`, migration 0023). Admin → AI shows correction rates and ratings per model and prompt version for 90 days. Counts only: no text, no record id, so 01 §14 still holds. A rating is kept when its thread is deleted (it holds nothing from the thread).
+- Reading documents: medium reasoning effort by default (`OPENAI_EXTRACTION_EFFORT`), timeout raised from 90 to 150 s for it. Unsure medicine lines get a second look against up to 8 register products each; a pick is still marked for checking. The AI's copy of each page is straightened when tilted 0.75°–10°. Alternatives: a crop on the server (rejected: the phone already crops gallery and camera pages to the paper), one request per unsure line (rejected: more cost for the same pages).
+- Search: an any-word keyword pass with question words dropped, possessives stripped and Bangla/romanised words mapped to how records are written, without an AI call (05 §4 keeps results mode free of LLM calls). Alternative: rewriting queries with the small model (rejected for results mode: cost and a second network round trip on slow phones).
+- Chat: search_records hits are reranked by the small model (top 20 → the few returned), multi-step questions run at least at medium effort, and prompt caching is improved (static prompt first, `prompt_cache_key` per family, hashed).
+- Not done: a larger `eval:chat` question set and a real-document extraction eval set (left to the owner, as asked).

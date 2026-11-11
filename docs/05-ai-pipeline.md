@@ -26,13 +26,17 @@ Implementations: `openai/*` (extractor, embedder, query parser), `anthropic/*` (
 ### 1.1 Pre-processing (worker)
 1. Load originals from storage. PDFs: `pdftoppm -r 150 -jpeg` per page (max 20 pages; only the first 10 are sent to AI, the rest stored — tell the user in the review screen).
 2. Normalize every page to JPEG, long edge 2000 px, auto-rotate, light contrast normalization (sharp `normalise()`).
+   The copy sent to the AI is also straightened: text-line tilt between −10° and 10° is measured (projection
+   profile) and tilts of 0.75° or more are turned level. The stored page is not changed. Cropping to the paper
+   happens on the phone before upload.
 3. Generate `preview` (WebP 1280 px) and `thumb` (WebP 320 px) variants and store them.
 4. Check quota (`ai_uploads`) and that `AI_PROVIDER` is configured. If not → status `file_only` with `extraction_meta.reason` (`quota_exhausted` | `ai_not_configured`).
 
 ### 1.2 Model call
 - Model: `OPENAI_EXTRACTION_MODEL` (current OpenAI flagship vision model — look it up in OpenAI docs at build time; record the choice in DECISIONS). Use the Responses API (or Chat Completions if more appropriate) with **strict JSON-schema structured output** generated from the zod schema below (`zod-to-json-schema` or the SDK's zod helper), `store: false`, temperature low/default as the model allows.
 - All pages of one record are sent in **one** request, in order, labelled "Page 1 of N".
-- Timeout 90 s; one automatic retry on 5xx/timeouts; schema-validation failure → one retry with the validation errors appended; then `failed`.
+- Reasoning effort `OPENAI_EXTRACTION_EFFORT` (default `medium`, `none` for models without reasoning).
+- Timeout 150 s; one automatic retry on 5xx/timeouts; schema-validation failure → one retry with the validation errors appended; then `failed`.
 
 ### 1.3 Output schema (zod, simplified — make it strict; every field nullable rather than optional)
 
@@ -123,6 +127,10 @@ User message: `"Patient profile selected by the user: {memberName}. Type hint: {
 6. **Lab normalization** (§5).
 7. **Patient name check**: normalized fuzzy compare (trigram) of `patient.name` vs member display name and the linked user's name → warning if similarity < 0.4 and name present. (Display names like "Ammu" will often not match — the banner is informational only.)
 8. **Doctor/facility**: fuzzy-match existing family directory entries (similarity ≥ 0.6) → propose link, else create on confirm.
+8a. **Second look at unsure medicines**: lines that are unmatched, a close match or below 0.75 confidence (at most
+   10) are sent again with the pages and up to 8 register products each (`prompts/medicine-pick.md`, one request).
+   A product the model picks is filled in with `secondLook: true` and stays marked for the user to check; a line it
+   can't place is left as it was. Failure leaves the first reading.
 9. **Low-confidence list**: every field/item with confidence < 0.75 plus every unmatched medicine → "Please check these".
 10. Save `records.extraction` (normalized draft), `extraction_meta`, status `needs_review`, push "{N} document(s) ready to check" to the uploader (coalesce within 60 s).
 
@@ -166,6 +174,9 @@ Endpoint `GET /search?q=&members=&types=&from=&to=&cursor=`.
 2. Filters from UI chips go straight into SQL. **Always** apply `visibleRecordsWhere` equivalent on `search_chunks` (`family_id`, `visibility`/`member_id`).
 3. Three candidate lists (top 50 each):
    - FTS: `tsv @@ websearch_to_tsquery('simple', unaccent(q))` ranked by `ts_rank_cd`.
+   - FTS, any word: the query's search words (`expandQuery`: question words such as koto/কত/what dropped, possessive
+     endings stripped, Bangla and romanised words for what records name in English added, e.g. oshudh → medicines)
+     joined with `or`. No AI call.
    - Trigram: `similarity(content, q)` for short queries (≤ 3 tokens) — catches "napa", misspellings.
    - Vector: cosine distance to `embed(q)` (embedding is cheap; not counted against quota; cache query embeddings for 10 min in-memory LRU).
 4. **Reciprocal rank fusion**: `score = Σ 1/(60 + rank_i)`; group by record (best chunk), return records with snippet (`ts_headline` or best-matching sentence) and matched terms for highlighting.
@@ -202,6 +213,14 @@ Endpoint `POST /chat/threads/:id/messages` (SSE). Flow:
 | `list_episodes` | member_id?, status? | episodes with dates, record counts |
 | `drug_lookup` | name | drug DB rows (brand → generic, strength, form); empty if unknown |
 | `show_lab_chart` | member_id, test | instructs the UI to render an inline chart; returns `{chart_id}` |
+
+`search_records` takes the hybrid search's top 20 and, when there are more hits than it returns, the small model
+(`OPENAI_SMALL_MODEL`, `prompts/rerank.md`) picks and orders the most relevant from each record's indexed text. The
+fused order stands when there is no small model, the call fails or nothing is judged relevant.
+
+Questions that take several steps (trends, comparisons, interactions, summaries, two or more members, several
+questions, two or more attached records) run at least at medium reasoning effort; the admin's setting is never
+lowered.
 
 Tool results are wrapped as JSON with a top-level note `"source": "family_records"` and never include free-text fields longer than 2,000 chars (truncate).
 
@@ -264,5 +283,18 @@ Input: member profile (age, sex, blood group, allergies, conditions), active med
 - Quotas (plans) checked before calls; per-user rate limits (`03-architecture.md` §5.1).
 - Image downscaling before sending; max 10 pages per extraction.
 - Embedding cache for repeated queries; chat history trimmed to last 10 turns + tool results summarised to ≤ 4k tokens.
-- Prompt caching where the provider supports it for the static system prompt.
+- Prompt caching: the chat prompt ends with the per-conversation context (date, user, members) so the static part
+  is a shared prefix; requests send `prompt_cache_key` (chat: per family, hashed; extraction, second look, rerank
+  and summary: per prompt version).
+- Every prompt has a version (8-character hash of its text) saved in `ai_usage_log.prompt_version`.
+
+## 11. Quality tracking (counts only)
+- When a person confirms an AI draft, the confirmed record is compared with the draft (`compareReview`): per part
+  (type, date, doctor, facility, complaints, diagnoses, follow-up, medicine name/strength/dose/timing/duration,
+  added/removed lines, second-look picks, test name/value/unit, added/removed tests, bill total and items) the
+  number the AI gave and the number changed. Rows are aligned by edit distance so an edited line stays paired.
+  Saved in `extraction_reviews` with model and prompt version; no content, no record id.
+- People can rate an answer thumbs up or down (`chat_answer_ratings`: rating, tool names, model, prompt version;
+  no text). The rating stays when the thread is deleted.
+- Admin → AI shows both for the last 90 days per model and prompt version.
 - `ai_usage_log` → admin cost dashboard with `ai_model_prices`.
