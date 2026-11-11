@@ -162,6 +162,13 @@
       "when": 1794391808814,
       "tag": "0022_extraction_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794393129592,
+      "tag": "0023_chat_answer_ratings",
+      "breakpoints": true
     }
   ]
 }

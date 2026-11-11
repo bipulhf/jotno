@@ -83,6 +83,26 @@ test.describe('@phase4 search & ask', () => {
     await expect(page.getByRole('dialog').getByRole('heading', { level: 2, name: /ECG/i })).toBeVisible()
   })
 
+  test('E2E-409 an answer can be rated helpful, taken back, and the rating stays after reload', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/app/ask?mode=chat')
+    await ask(page, "Show Abbu's last ECG report")
+    const up = () => lastAnswer(page).getByRole('button', { name: 'উত্তরটি কাজে লেগেছে' })
+    const down = () => lastAnswer(page).getByRole('button', { name: 'কাজে লাগেনি' })
+    await expect(up()).toHaveAttribute('aria-pressed', 'false')
+    await up().click()
+    await expect(up()).toHaveAttribute('aria-pressed', 'true')
+    await down().click()
+    await expect(down()).toHaveAttribute('aria-pressed', 'true')
+    await expect(up()).toHaveAttribute('aria-pressed', 'false')
+    await page.reload()
+    await expect(down()).toHaveAttribute('aria-pressed', 'true')
+    await down().click()
+    await expect(down()).toHaveAttribute('aria-pressed', 'false')
+  })
+
   test('E2E-404 Chat cost question returns the spending total with sources', async ({ page, visit }) => {
     await visit('/app/ask?mode=chat')
     await ask(page, 'How much did we spend in 2026?')

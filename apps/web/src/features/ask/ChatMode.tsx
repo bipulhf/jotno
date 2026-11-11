@@ -19,6 +19,7 @@ import { useFamily } from '~/lib/queries'
 import { rk, useUsage } from '~/lib/record-queries'
 import { RecordDetailPage } from '../records/RecordDetailPage'
 import { ActionCard } from './ActionCard'
+import { AnswerRating } from './AnswerRating'
 import { AssistantMessage } from './ChatMessage'
 import { ChatSteps } from './ChatSteps'
 import { streamAnswer } from './chat-stream'
@@ -136,6 +137,7 @@ export function ChatMode({
           steps: [],
           actions: [],
           refs: attached,
+          rating: null,
           createdAt: now,
         },
         {
@@ -147,6 +149,7 @@ export function ChatMode({
           steps: [],
           actions: [],
           refs: [],
+          rating: null,
           createdAt: now,
           streaming: true,
         },
@@ -301,6 +304,14 @@ export function ChatMode({
                       }
                     />
                   ))}
+                  {threadId && m.content && !m.streaming && !m.id.startsWith('a-') ? (
+                    <AnswerRating
+                      threadId={threadId}
+                      messageId={m.id}
+                      value={m.rating}
+                      onChange={(rating) => setMessages((ms) => ms.map((x) => (x.id === m.id ? { ...x, rating } : x)))}
+                    />
+                  ) : null}
                 </li>
               ),
             )}

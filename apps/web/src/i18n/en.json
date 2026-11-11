@@ -991,6 +991,11 @@
     }
   },
   "ask": {
+    "rate": {
+      "label": "Rate this answer",
+      "up": "Helpful answer",
+      "down": "Not helpful"
+    },
     "mode": "Ask mode",
     "chat": "Chat",
     "results": "Results",
@@ -1973,8 +1978,9 @@
       "chatSaved": "Chat model saved"
     },
     "quality": {
-      "title": "How often people correct the AI",
-      "body": "Last {days} days. Share of what the AI read that people changed before saving: lower is better. Each model and prompt version has its own row. Counts only, never content.",
+      "title": "AI quality",
+      "readingTitle": "Document reading: how often people correct it",
+      "body": "Last {days} days, counts only, never content. Each model and prompt version has its own row, so a change can be compared with the one before. For reading, lower is better: the share of what the AI read that people changed before saving.",
       "version": "Model · prompt",
       "noVersion": "no version",
       "documents": "Documents",
@@ -1984,7 +1990,13 @@
       "testValue": "Test values",
       "recordDate": "Dates",
       "secondLook": "Second-look picks",
-      "none": "No AI readings confirmed yet"
+      "none": "No AI readings confirmed yet",
+      "answersTitle": "Chat answers",
+      "rated": "Rated",
+      "helpful": "Helpful",
+      "notHelpful": "Not helpful",
+      "noRatings": "No answers rated yet",
+      "downTools": "Tools used in answers rated not helpful: {tools}"
     },
     "jobs": {
       "none": "No failed jobs",

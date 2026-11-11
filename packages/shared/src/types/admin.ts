@@ -219,7 +219,22 @@ export type AdminReadingQuality = {
   fields: Record<string, { total: number; changed: number }>
 }
 
-export type AdminAiQualityDto = { days: number; reading: AdminReadingQuality[] }
+/** Thumbs up and down on chat answers, for one model and prompt version. */
+export type AdminAnswerQuality = {
+  model: string | null
+  promptVersion: string | null
+  up: number
+  down: number
+  lastAt: string
+}
+
+export type AdminAiQualityDto = {
+  days: number
+  reading: AdminReadingQuality[]
+  answers: AdminAnswerQuality[]
+  /** Tools used by answers rated not helpful, most often first. */
+  downTools: { tool: string; count: number }[]
+}
 
 export type AdminModelPrice = { model: string; inputPerMtokUsd: number; outputPerMtokUsd: number }
 

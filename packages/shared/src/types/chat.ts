@@ -70,6 +70,8 @@ export type ChatMessageDto = {
   actions: ChatActionDto[]
   /** Records the user attached (user messages). */
   refs: ChatRefDto[]
+  /** The user's thumbs up or down on an answer (assistant messages). */
+  rating: 'up' | 'down' | null
   createdAt: string
 }
 

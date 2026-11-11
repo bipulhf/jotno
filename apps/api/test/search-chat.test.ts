@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import type { ChatModel } from '@jotno/ai/types'
+import type { AdminAiQualityDto } from '@jotno/shared/types/admin'
 import type { ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto, LabSeriesDto } from '@jotno/shared/types/chat'
 import type { SearchResultDto, UsageDto } from '@jotno/shared/types/records'
 import { loadActor } from '../src/authz/actor'
@@ -174,6 +175,32 @@ describe('chat', () => {
     expect(bn.text.trim().endsWith('এ বিষয়ে আপনার ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।')).toBe(true)
     const en = await ask(owner, t, 'Can Abbu take this together with his current medicines?')
     expect(en.text.trim().endsWith('Please confirm with your doctor or pharmacist.')).toBe(true)
+  })
+
+  test('answers can be rated by their user only; the admin sees counts and tools, not text', async () => {
+    const t = await newThread(owner)
+    await ask(owner, t, "Show Abbu's last ECG report")
+    const answer = (await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)).body.messages.at(-1)!
+    expect(answer.rating).toBeNull()
+    const url = `/api/v1/chat/threads/${t}/messages/${answer.id}/rating`
+    expect((await abbu.put(url, { rating: 'up' })).status).toBe(404)
+    const question = (await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)).body.messages[0]!
+    expect((await owner.put(`/api/v1/chat/threads/${t}/messages/${question.id}/rating`, { rating: 'up' })).status).toBe(
+      404,
+    )
+    expect((await owner.put(url, { rating: 'up' })).status).toBe(200)
+    expect((await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)).body.messages.at(-1)?.rating).toBe('up')
+    expect((await owner.put(url, { rating: null })).status).toBe(200)
+    expect((await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)).body.messages.at(-1)?.rating).toBeNull()
+    expect((await owner.put(url, { rating: 'down' })).status).toBe(200)
+    // the rating outlives the thread, as a count
+    await owner.delete(`/api/v1/chat/threads/${t}`)
+    await seed('platform_admin')
+    const admin = await loginAs('01999000000')
+    const q = await admin.get<AdminAiQualityDto>('/api/v1/admin/ai-quality')
+    expect(q.body.answers.reduce((n, a) => n + a.down, 0)).toBe(1)
+    expect(q.body.downTools.map((d) => d.tool)).toContain('search_records')
+    expect(JSON.stringify(q.body)).not.toMatch(/ECG|Abbu/)
   })
 
   test('threads are private to their user; tools never reach another family', async () => {

@@ -25,6 +25,9 @@ export type Fx = {
   ownerThread: string
   /** Reminder the assistant prepared for the owner (pending). */
   ownerAction: string
+  /** Thread holding that reminder's answer, and the answer itself (for ratings). */
+  answerThread: string
+  ownerAnswer: string
   fileId: string
   /** The owner's login account (admin users routes take user ids, not member ids). */
   ownerUserId: string
@@ -318,6 +321,13 @@ export const CASES: Case[] = [
   {
     route: 'DELETE /api/v1/chat/threads/:id',
     path: (f) => `/api/v1/chat/threads/${f.ownerThread}`,
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
+    route: 'PUT /api/v1/chat/threads/:id/messages/:messageId/rating',
+    path: (f) => `/api/v1/chat/threads/${f.answerThread}/messages/${f.ownerAnswer}/rating`,
+    body: () => ({ rating: 'up' }),
     expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
     mutates: true,
   },

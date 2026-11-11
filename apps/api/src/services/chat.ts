@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { CHAT_PROMPT_VERSION, CHAT_PROMPT as PROMPT } from '@jotno/ai/prompts/chat'
+import { chatAnswerRatings } from '@jotno/db/schema/ai'
 import { type ChatRef, chatMessages, chatThreads } from '@jotno/db/schema/chat'
 import { members, users } from '@jotno/db/schema/identity'
 import { clock } from '@jotno/shared/clock'
@@ -16,7 +17,7 @@ import type {
   ChatThreadDetailDto,
   ChatThreadDto,
 } from '@jotno/shared/types/chat'
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import { takeToken } from '../auth/rate-limit'
 import type { Actor } from '../authz/actor'
 import { db } from '../db'
@@ -38,7 +39,11 @@ function nextTime(after: Date | undefined): Date {
   return new Date(after && after.getTime() >= now ? after.getTime() + 1 : now)
 }
 
-const toDto = (m: typeof chatMessages.$inferSelect, actions: ChatActionDto[] = []): ChatMessageDto => ({
+const toDto = (
+  m: typeof chatMessages.$inferSelect,
+  actions: ChatActionDto[] = [],
+  rating: 'up' | 'down' | null = null,
+): ChatMessageDto => ({
   id: m.id,
   role: m.role,
   content: m.content,
@@ -47,6 +52,7 @@ const toDto = (m: typeof chatMessages.$inferSelect, actions: ChatActionDto[] = [
   steps: m.steps,
   actions,
   refs: m.refs,
+  rating,
   createdAt: m.createdAt.toISOString(),
 })
 
@@ -106,12 +112,56 @@ export async function getThread(actor: Actor, id: string): Promise<ChatThreadDet
     .where(eq(chatMessages.threadId, id))
     .orderBy(asc(chatMessages.createdAt))
   const actions = await actionsByMessage(actor, id)
+  const answers = msgs.filter((m) => m.role === 'assistant').map((m) => m.id)
+  const ratings = new Map(
+    answers.length
+      ? (
+          await db()
+            .select({ id: chatAnswerRatings.messageId, rating: chatAnswerRatings.rating })
+            .from(chatAnswerRatings)
+            .where(inArray(chatAnswerRatings.messageId, answers))
+        ).map((r) => [r.id, r.rating])
+      : [],
+  )
   return {
     id: t.id,
     title: t.title,
     updatedAt: t.updatedAt.toISOString(),
-    messages: msgs.map((m) => toDto(m, actions.get(m.id))),
+    messages: msgs.map((m) => toDto(m, actions.get(m.id), ratings.get(m.id) ?? null)),
   }
+}
+
+/**
+ * Thumbs up or down on one of the user's own answers (null takes it back). Kept for the admin's quality stats with
+ * the tools the answer used and its model and prompt version; never the question or the answer.
+ */
+export async function rateAnswer(
+  actor: Actor,
+  threadId: string,
+  messageId: string,
+  rating: 'up' | 'down' | null,
+): Promise<void> {
+  await ownThread(actor, threadId)
+  const [m] = await db()
+    .select()
+    .from(chatMessages)
+    .where(and(eq(chatMessages.id, messageId), eq(chatMessages.threadId, threadId), eq(chatMessages.role, 'assistant')))
+  if (!m) throw notFound()
+  if (!rating) {
+    await db().delete(chatAnswerRatings).where(eq(chatAnswerRatings.messageId, messageId))
+    return
+  }
+  const row = {
+    rating,
+    tools: [...new Set(m.steps.map((s) => s.tool))].sort(),
+    model: m.usage?.model ?? null,
+    promptVersion: m.usage?.promptVersion ?? null,
+    createdAt: clock.now(),
+  }
+  await db()
+    .insert(chatAnswerRatings)
+    .values({ messageId, userId: actor.userId, familyId: actor.familyId, ...row })
+    .onConflictDoUpdate({ target: chatAnswerRatings.messageId, set: row })
 }
 
 export async function deleteThread(actor: Actor, id: string): Promise<void> {
@@ -119,9 +169,7 @@ export async function deleteThread(actor: Actor, id: string): Promise<void> {
   await db().delete(chatThreads).where(eq(chatThreads.id, id))
 }
 
-async function systemPrompt(
-  actor: Actor,
-): Promise<{
+async function systemPrompt(actor: Actor): Promise<{
   prompt: string
   memberNames: Map<string, string>
   family: { id: string; name: string; relation: Relation }[]

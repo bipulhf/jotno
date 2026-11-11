@@ -129,6 +129,7 @@ projects: [
 - E2E-406 Quota at 29/30: meter visible; 31st question shows limit sheet.
 - E2E-407 Threads drawer: new chat, reopen old thread, history intact.
 - E2E-408 Interaction question ends with doctor/pharmacist line in the right language.
+- E2E-409 An answer can be rated helpful or not helpful, the rating can be taken back, and it stays after reload.
 
 **Phase 5 — tracking**
 - E2E-501 ★ Medicines tab: current vs past computed from durations and "continue"; mark as stopped.

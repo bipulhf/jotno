@@ -1,5 +1,5 @@
 import { formatNumber } from '@jotno/shared/format'
-import type { AdminAiQualityDto, AdminReadingQuality } from '@jotno/shared/types/admin'
+import type { AdminAiQualityDto, AdminAnswerQuality, AdminReadingQuality } from '@jotno/shared/types/admin'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { useI18n } from '~/i18n/context'
@@ -25,7 +25,7 @@ const sum = (fields: Record<string, Tally>): Tally =>
   })
 
 /**
- * How often people correct what the AI read, per model and prompt version (counts only, 01 §14). Lower is better;
+ * How often people correct what the AI read, and how they rate chat answers, per model and prompt version (counts only, 01 §14). Lower is better;
  * a new prompt or model shows up as its own row, so a change can be compared with the one before.
  */
 export function AiQualitySection() {
@@ -50,26 +50,57 @@ export function AiQualitySection() {
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (
-        <DataTable<AdminReadingQuality>
-          caption={t('admin.quality.title')}
-          rows={q.data.reading}
-          rowKey={(r) => `${r.model}|${r.promptVersion ?? ''}`}
-          empty={t('admin.quality.none')}
-          columns={[
-            {
-              key: 'version',
-              label: t('admin.quality.version'),
-              cell: (r) => `${r.model} · ${r.promptVersion ?? t('admin.quality.noVersion')}`,
-            },
-            { key: 'docs', label: t('admin.quality.documents'), cell: (r) => formatNumber(r.documents, locale) },
-            { key: 'all', label: t('admin.quality.overall'), cell: (r) => rate(sum(r.fields)) },
-            ...COLUMNS.map((c) => ({
-              key: c.key,
-              label: t(c.label),
-              cell: (r: AdminReadingQuality) => rate(r.fields[c.key]),
-            })),
-          ]}
-        />
+        <>
+          <h3 className="font-heading text-base font-semibold">{t('admin.quality.readingTitle')}</h3>
+          <DataTable<AdminReadingQuality>
+            caption={t('admin.quality.readingTitle')}
+            rows={q.data.reading}
+            rowKey={(r) => `${r.model}|${r.promptVersion ?? ''}`}
+            empty={t('admin.quality.none')}
+            columns={[
+              {
+                key: 'version',
+                label: t('admin.quality.version'),
+                cell: (r) => `${r.model} · ${r.promptVersion ?? t('admin.quality.noVersion')}`,
+              },
+              { key: 'docs', label: t('admin.quality.documents'), cell: (r) => formatNumber(r.documents, locale) },
+              { key: 'all', label: t('admin.quality.overall'), cell: (r) => rate(sum(r.fields)) },
+              ...COLUMNS.map((c) => ({
+                key: c.key,
+                label: t(c.label),
+                cell: (r: AdminReadingQuality) => rate(r.fields[c.key]),
+              })),
+            ]}
+          />
+          <h3 className="pt-2 font-heading text-base font-semibold">{t('admin.quality.answersTitle')}</h3>
+          <DataTable<AdminAnswerQuality>
+            caption={t('admin.quality.answersTitle')}
+            rows={q.data.answers}
+            rowKey={(r) => `${r.model ?? ''}|${r.promptVersion ?? ''}`}
+            empty={t('admin.quality.noRatings')}
+            columns={[
+              {
+                key: 'version',
+                label: t('admin.quality.version'),
+                cell: (r) => `${r.model ?? '–'} · ${r.promptVersion ?? t('admin.quality.noVersion')}`,
+              },
+              { key: 'rated', label: t('admin.quality.rated'), cell: (r) => formatNumber(r.up + r.down, locale) },
+              {
+                key: 'up',
+                label: t('admin.quality.helpful'),
+                cell: (r) => rate({ total: r.up + r.down, changed: r.up }),
+              },
+              { key: 'down', label: t('admin.quality.notHelpful'), cell: (r) => formatNumber(r.down, locale) },
+            ]}
+          />
+          {q.data.downTools.length ? (
+            <p className="text-sm text-ink-2">
+              {t('admin.quality.downTools', {
+                tools: q.data.downTools.map((d) => `${d.tool} (${formatNumber(d.count, locale)})`).join(', '),
+              })}
+            </p>
+          ) : null}
+        </>
       )}
     </section>
   )

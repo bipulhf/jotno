@@ -82,3 +82,25 @@ export const extractionReviews = pgTable(
   },
   (t) => [index('extraction_reviews_created_idx').on(t.createdAt)],
 )
+
+export const answerRating = pgEnum('answer_rating', ['up', 'down'])
+
+/**
+ * A person's thumbs up or down on a chat answer, with the tools the answer used and the model and prompt version.
+ * No text and no link to the thread is needed to read the stats, so the rating stays when the thread is deleted;
+ * `messageId` only lets the person change their rating.
+ */
+export const chatAnswerRatings = pgTable(
+  'chat_answer_ratings',
+  {
+    messageId: uuid('message_id').primaryKey(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    familyId: uuid('family_id').references(() => families.id, { onDelete: 'set null' }),
+    rating: answerRating('rating').notNull(),
+    tools: text('tools').array().notNull().default([]),
+    model: text('model'),
+    promptVersion: text('prompt_version'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('chat_answer_ratings_created_idx').on(t.createdAt)],
+)

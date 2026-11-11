@@ -1,3 +1,4 @@
+import { AnswerRatingInput } from '@jotno/shared/schemas/chat'
 import type { ChatStreamEvent } from '@jotno/shared/types/chat'
 import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
@@ -6,7 +7,15 @@ import { actorOf, requireAuth } from '../authz/guards'
 import { uuidParams } from '../http/params'
 import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
-import { answerQuestion, createThread, deleteThread, getThread, listThreads, prepareQuestion } from '../services/chat'
+import {
+  answerQuestion,
+  createThread,
+  deleteThread,
+  getThread,
+  listThreads,
+  prepareQuestion,
+  rateAnswer,
+} from '../services/chat'
 import { cancelAction, confirmAction } from '../services/chat-actions'
 import { chartSeries } from '../services/chat-tools'
 
@@ -40,6 +49,11 @@ export const chatRoutes = new Hono<AppEnv>()
       }
       await answerQuestion(actor, id, text, emit, ctrl.signal, recordIds ?? [])
     })
+  })
+  .put('/threads/:id/messages/:messageId/rating', uuidParams, v('json', AnswerRatingInput), async (c) => {
+    const p = c.req.param()
+    await rateAnswer(actorOf(c), p.id, p.messageId, c.req.valid('json').rating)
+    return c.json({ ok: true })
   })
   // things the assistant prepared happen only when the user who asked confirms them
   .post('/actions/:id/confirm', uuidParams, async (c) => c.json(await confirmAction(actorOf(c), c.req.param('id'))))
