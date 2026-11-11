@@ -2,7 +2,9 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import type { ChatModel } from '@jotno/ai/types'
 import type { ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto, LabSeriesDto } from '@jotno/shared/types/chat'
 import type { SearchResultDto, UsageDto } from '@jotno/shared/types/records'
-import { setChatModelForTests } from '../src/services/ai'
+import { loadActor } from '../src/authz/actor'
+import { setChatModelForTests, setRerankerForTests } from '../src/services/ai'
+import { searchForChat } from '../src/services/search'
 import { type Client, errCode, type FamilyBasic, loginAs, resetAll, runJobs, seed } from './helpers'
 
 type Fam = FamilyBasic & { records: { bipulNapa: string; abbuPrivate: string; abbuEcg: string } }
@@ -16,7 +18,10 @@ beforeAll(async () => {
   owner = await loginAs('01711000001')
   abbu = await loginAs('01711000003')
 })
-afterEach(() => setChatModelForTests(null))
+afterEach(() => {
+  setChatModelForTests(null)
+  setRerankerForTests(undefined)
+})
 
 const search = (c: Client, qs: string) => c.get<SearchResultDto>(`/api/v1/search?${qs}`)
 
@@ -90,6 +95,45 @@ describe('search (results mode)', () => {
     await runJobs()
     const r = await search(owner, 'q=zebracrossing')
     expect(r.body.items.map((i) => i.id)).toEqual([fam.records.bipulNapa])
+  })
+})
+
+describe('chat search reranking', () => {
+  const usage = { inputTokens: 1, outputTokens: 1, model: 'fake', provider: 'fake' as const }
+  const actor = async () => {
+    const a = await loadActor(fam.members.bipul.userId ?? '')
+    if (!a) throw new Error('no actor')
+    return a
+  }
+  const f = { q: 'hba1c napa ecg prescription report', members: [], types: [] }
+
+  test('more hits than asked for: the reranker picks and orders them, from record text', async () => {
+    let docs: string[] = []
+    setRerankerForTests({
+      rerank: async (input) => {
+        docs = input.docs
+        // the last hit first, then the first
+        return { order: [input.docs.length - 1, 0], usage }
+      },
+    })
+    const fused = await searchForChat(await actor(), f, 20)
+    expect(fused.length).toBeGreaterThan(2)
+    const hits = await searchForChat(await actor(), f, 2)
+    expect(docs.length).toBe(fused.length)
+    expect(docs.every((d) => d.length > 0)).toBe(true)
+    expect(hits.map((h) => h.id)).toEqual([fused.at(-1)?.id ?? '', fused[0]?.id ?? ''])
+  })
+
+  test('the fused order stands when the reranker fails or finds nothing relevant', async () => {
+    const fused = await searchForChat(await actor(), f, 2)
+    setRerankerForTests({
+      rerank: async () => {
+        throw new Error('down')
+      },
+    })
+    expect((await searchForChat(await actor(), f, 2)).map((h) => h.id)).toEqual(fused.map((h) => h.id))
+    setRerankerForTests({ rerank: async () => ({ order: [], usage }) })
+    expect((await searchForChat(await actor(), f, 2)).map((h) => h.id)).toEqual(fused.map((h) => h.id))
   })
 })
 

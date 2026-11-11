@@ -24,7 +24,7 @@ import { ACTION_TOOLS, isActionTool, proposeAction } from './chat-actions'
 import { drugLookup } from './drugs'
 import { labSeries as seriesFor } from './labs'
 import { getRecordDetail } from './record-queries'
-import { searchRecords } from './search'
+import { searchForChat } from './search'
 
 /** Per-turn state: ids the model may cite, charts it asked for, labels for citation chips, prepared actions. */
 export type ToolContext = {
@@ -163,22 +163,18 @@ const TOOLS = {
       limit: z.number().int().min(1).max(10).optional(),
     }),
     run: async (ctx, a) => {
-      const res = await searchRecords(ctx.actor, {
-        q: a.query,
-        members: a.member_ids ?? [],
-        types: a.types ?? [],
-        from: a.date_from,
-        to: a.date_to,
-        cursor: 0,
-        limit: a.limit ?? 5,
-      })
+      const items = await searchForChat(
+        ctx.actor,
+        { q: a.query, members: a.member_ids ?? [], types: a.types ?? [], from: a.date_from, to: a.date_to },
+        a.limit ?? 5,
+      )
       await remember(
         ctx,
-        res.items.map((i) => i.id),
+        items.map((i) => i.id),
       )
       const names = new Map((await familyMembers(ctx.actor)).map((m) => [m.id, m.name]))
       return {
-        hits: res.items.map((i) => ({
+        hits: items.map((i) => ({
           recordId: i.id,
           memberName: names.get(i.memberId) ?? '',
           type: i.type,

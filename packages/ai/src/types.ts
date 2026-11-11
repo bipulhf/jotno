@@ -67,6 +67,14 @@ export interface ChatModel {
   run(input: ChatRunInput): Promise<{ text: string; usage: Usage }>
 }
 
+/**
+ * Orders search hits by relevance to the query. `order` holds indexes into `docs`, best first, at most `top`
+ * of them; documents left out were judged not relevant.
+ */
+export interface Reranker {
+  rerank(input: { query: string; docs: string[]; top: number }): Promise<{ order: number[]; usage: Usage }>
+}
+
 /** ≤ 6-word thread title from the first exchange (05 §6.4). */
 export interface Titler {
   title(input: { question: string; answer: string; locale: 'bn' | 'en' }): Promise<string>

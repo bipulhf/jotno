@@ -9,7 +9,8 @@ import { and, desc, eq, gte, inArray, lte, or, type SQL, sql } from 'drizzle-orm
 import type { Actor } from '../authz/actor'
 import { VISIBLE_STATUSES, visibleRecordsWhere } from '../authz/records'
 import { db } from '../db'
-import { getEmbedder } from './ai'
+import { logger } from '../logger'
+import { getEmbedder, getReranker, logAiUsage } from './ai'
 import { summaryQuery, toSummary } from './record-queries'
 
 const CANDIDATES = 50
@@ -79,10 +80,50 @@ async function ranked(where: SQL, scoreExpr: SQL, limit = CANDIDATES): Promise<{
   return rows
 }
 
+type Hit = SearchHitDto & { content: string }
+
 /** Hybrid search (05 §4): FTS (all words, then any expanded word) + trigram + vector, fused with RRF. */
 export async function searchRecords(actor: Actor, f: SearchQuery): Promise<SearchResultDto> {
+  const r = await hybridSearch(actor, f)
+  return { ...r, items: r.items.map(({ content: _c, ...hit }) => hit) }
+}
+
+/** Hits looked at for a chat search before the best few are kept. */
+const RERANK_POOL = 20
+
+/**
+ * Search for the chat's search_records tool: the hybrid search's top 20, reordered by the small model when there
+ * are more hits than the tool returns (fused order kept when there is no reranker or it fails).
+ */
+export async function searchForChat(
+  actor: Actor,
+  f: Omit<SearchQuery, 'cursor' | 'limit'>,
+  limit: number,
+): Promise<SearchHitDto[]> {
+  const { items } = await hybridSearch(actor, { ...f, cursor: 0, limit: RERANK_POOL })
+  const hits = items.map(({ content: _c, ...hit }) => hit)
+  const reranker = getReranker()
+  if (!reranker || items.length <= limit) return hits.slice(0, limit)
+  try {
+    const { order, usage } = await reranker.rerank({ query: f.q, docs: items.map((i) => i.content), top: limit })
+    await logAiUsage(usage, 'rerank', { familyId: actor.familyId, userId: actor.userId })
+    // nothing judged relevant: keep the search's own best rather than answer from nothing
+    return order.length ? order.flatMap((i) => (hits[i] ? [hits[i]] : [])) : hits.slice(0, limit)
+  } catch (e) {
+    logger().warn('rerank failed', { err: e instanceof Error ? e.message : 'error' })
+    return hits.slice(0, limit)
+  }
+}
+
+async function hybridSearch(
+  actor: Actor,
+  f: SearchQuery,
+): Promise<{ items: Hit[]; terms: string[]; nextCursor: number | null }> {
   const q = normalizeQuery(f.q)
-  if (!q) return chronological(actor, f)
+  if (!q) {
+    const r = await chronological(actor, f)
+    return { ...r, items: r.items.map((i) => ({ ...i, content: '' })) }
+  }
   const words = expandQuery(q)
   const terms = [...new Set([...highlightTerms(q), ...words.filter((w) => w.length >= 3)])]
   const scope = chunkScope(actor, f)
@@ -114,9 +155,10 @@ export async function searchRecords(actor: Actor, f: SearchQuery): Promise<Searc
   // records are re-checked with the main authz rule (defence in depth)
   const rows = await summaryQuery(and(visibleRecordsWhere(actor), inArray(records.id, page)) as SQL)
   const byId = new Map(rows.map((r) => [r.r.id, toSummary(r)]))
-  const items: SearchHitDto[] = page.flatMap((id) => {
+  const items: Hit[] = page.flatMap((id) => {
     const s = byId.get(id)
-    return s ? [{ ...s, snippet: bestLine(content.get(id) ?? '', terms) }] : []
+    const text = content.get(id) ?? ''
+    return s ? [{ ...s, snippet: bestLine(text, terms), content: text }] : []
   })
   return { items, terms, nextCursor: f.cursor + f.limit < fused.length ? f.cursor + f.limit : null }
 }

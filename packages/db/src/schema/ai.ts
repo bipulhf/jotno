@@ -22,6 +22,7 @@ export const aiPurpose = pgEnum('ai_purpose', [
   'share_summary',
   'eval',
   'title',
+  'rerank',
 ])
 
 /** Token & cost accounting only — never content (05 intro, 03 §11). */

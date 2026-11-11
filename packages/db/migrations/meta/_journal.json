@@ -148,6 +148,13 @@
       "when": 1794390802665,
       "tag": "0020_ai_prompt_version",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794391460188,
+      "tag": "0021_ai_purpose_rerank",
+      "breakpoints": true
     }
   ]
 }

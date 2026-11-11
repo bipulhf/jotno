@@ -7,9 +7,10 @@ import { FakeTitler } from '@jotno/ai/fake/titler'
 import { OpenAIChatModel } from '@jotno/ai/openai/chat'
 import { OpenAIEmbedder } from '@jotno/ai/openai/embedder'
 import { OpenAIExtractor } from '@jotno/ai/openai/extractor'
+import { OpenAIReranker } from '@jotno/ai/openai/reranker'
 import { OpenAISummarizer } from '@jotno/ai/openai/summarizer'
 import { OpenAITitler } from '@jotno/ai/openai/titler'
-import type { ChatModel, DocumentExtractor, Embedder, Summarizer, Titler, Usage } from '@jotno/ai/types'
+import type { ChatModel, DocumentExtractor, Embedder, Reranker, Summarizer, Titler, Usage } from '@jotno/ai/types'
 import { aiModelPrices, aiUsageLog } from '@jotno/db/schema/ai'
 import { clock } from '@jotno/shared/clock'
 import { aiConfigured } from '@jotno/shared/env'
@@ -103,6 +104,24 @@ export function getTitler(): Titler {
         : new FakeTitler()
   }
   return titler
+}
+
+let reranker: Reranker | null | undefined
+
+/** Chat search reranking with the small model; null (fused order kept) when no small model is set or in tests. */
+export function getReranker(): Reranker | null {
+  if (reranker === undefined) {
+    const e = env()
+    reranker =
+      e.AI_PROVIDER === 'live' && e.OPENAI_API_KEY && e.OPENAI_SMALL_MODEL
+        ? new OpenAIReranker(e.OPENAI_API_KEY, e.OPENAI_SMALL_MODEL)
+        : null
+  }
+  return reranker
+}
+
+export function setRerankerForTests(r: Reranker | null | undefined): void {
+  reranker = r
 }
 
 let summarizer: Summarizer | null = null
