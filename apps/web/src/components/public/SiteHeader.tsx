@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import { buttonClass } from '~/components/ui/Button'
 import { IconButton } from '~/components/ui/IconButton'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
 import { Logo } from '~/components/ui/Logo'
 import { ThemeToggle } from '~/components/ui/ThemeToggle'
-import { useHideOnScroll } from '~/hooks/use-hide-on-scroll'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
+import { useNavMorph } from './use-nav-morph'
 
 export const SITE_LINKS = [
   { href: '/#features', key: 'features' },
@@ -17,53 +17,64 @@ export const SITE_LINKS = [
   { href: '/contact', key: 'contact' },
 ] as const
 
-/** Floating pill navigation for the public website (landing, pricing, contact, legal). */
+/**
+ * Public website navigation (landing, pricing, contact, legal). At the top of the page it is a full-width, see-through
+ * bar; once the page scrolls it glides into a centred frosted bar and stays there (`useNavMorph`).
+ */
 export function SiteHeader() {
   const t = useT()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const [focusInside, setFocusInside] = useState(false)
-  // out of the way while reading down the page, back as soon as the page scrolls up (never while its menu is open)
-  const hidden = useHideOnScroll(!open && !focusInside)
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
+  const nav = useRef<HTMLElement>(null)
+  const compact = useNavMorph(nav)
   return (
-    <header
-      className={cn(
-        'pt-safe sticky top-0 z-40 px-3 pt-3 transition-transform duration-300 ease-out motion-reduce:transition-none md:px-6',
-        hidden && '-translate-y-[calc(100%+12px)]',
-      )}
-      onFocusCapture={() => setFocusInside(true)}
-      onBlurCapture={() => setFocusInside(false)}
-    >
+    <header className="pt-safe sticky top-0 z-40 flex h-16 justify-center box-content">
       <nav
+        ref={nav}
         aria-label={t('site.nav.label')}
+        data-state={compact ? 'compact' : 'expanded'}
         className={cn(
-          'mx-auto flex max-w-7xl items-center gap-2 rounded-full border bg-surface/85 py-2 pr-2 pl-4 backdrop-blur-md transition-shadow duration-300',
-          scrolled ? 'border-line shadow-float' : 'border-line/60 shadow-soft',
+          'relative flex items-center justify-between gap-2',
+          compact
+            ? 'mt-3 h-13 w-[calc(100%-24px)] max-w-[1040px] pr-2 pl-4 md:w-[calc(100%-32px)] md:pr-2.5 md:pl-5'
+            : 'h-16 w-full max-w-7xl px-4 md:px-7',
         )}
       >
-        <Link to="/" aria-label={t('app.name')} className="flex min-h-11 items-center gap-2 rounded-full pr-2">
-          <Logo size="sm" />
-          <span className="font-heading text-lg font-bold text-heading">{t('app.name')}</span>
-        </Link>
-        <ul className="mx-auto hidden items-center gap-1 lg:flex">
-          {SITE_LINKS.map((l) => (
-            <li key={l.key}>
-              <a
-                href={l.href}
-                className="inline-flex min-h-11 items-center rounded-full px-4 text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
-              >
-                {t(`site.nav.${l.key}`)}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+        <div
+          aria-hidden
+          data-morph="surface"
+          className={cn(
+            'pointer-events-none absolute -inset-px origin-top-left rounded-input border border-line bg-surface/70 shadow-float backdrop-blur-xl backdrop-saturate-150',
+            compact ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+        <div data-morph="left" className="relative flex min-w-0 items-center gap-4 xl:gap-6">
+          <Link to="/" aria-label={t('app.name')} className="flex min-h-11 items-center rounded-input pr-2">
+            <span
+              className={cn(
+                'inline-flex origin-left items-center gap-2 transition-transform duration-(--jt-dur-morph) ease-glide motion-reduce:transition-none',
+                compact && 'scale-[0.875]',
+              )}
+            >
+              <Logo size="sm" />
+              <span className="font-heading text-lg font-bold text-heading">{t('app.name')}</span>
+            </span>
+          </Link>
+          <ul className="hidden items-center lg:flex">
+            {SITE_LINKS.map((l) => (
+              <li key={l.key}>
+                <a
+                  href={l.href}
+                  className="group/nl inline-flex min-h-11 items-center px-3 text-ink-2 transition-colors duration-200 hover:text-ink"
+                >
+                  <span className="relative after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-glide group-hover/nl:after:scale-x-100 motion-reduce:after:transition-none">
+                    {t(`site.nav.${l.key}`)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div data-morph="right" className="relative flex shrink-0 items-center gap-1">
           <div className="hidden items-center gap-1 md:flex">
             <LanguageToggle className="w-[136px]! shrink-0" />
             <ThemeToggle />
@@ -90,7 +101,7 @@ export function SiteHeader() {
       {open ? (
         <div
           id="site-menu"
-          className="animate-pop mx-auto mt-2 max-w-7xl rounded-sheet border border-line bg-surface p-3 shadow-float lg:hidden"
+          className="animate-pop absolute inset-x-3 top-full mx-auto mt-2 max-w-[1040px] rounded-sheet border border-line bg-surface p-3 shadow-float md:inset-x-4 lg:hidden"
         >
           <ul className="grid gap-1">
             {SITE_LINKS.map((l) => (

@@ -65,6 +65,7 @@
   --shadow-float: var(--jt-shadow-float);
   --shadow-soft: var(--jt-shadow-soft);
   --ease-jt: var(--jt-ease);
+  --ease-glide: var(--jt-ease-glide);
 }
 
 @layer base {

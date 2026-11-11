@@ -74,6 +74,9 @@
 
   /* motion */
   --jt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* long, soft landing: the site navigation's morph and link underlines */
+  --jt-ease-glide: cubic-bezier(0.23, 1, 0.32, 1);
+  --jt-dur-morph: 400ms;
   --jt-dur-press: 120ms;
   --jt-dur-sheet: 200ms;
   --jt-dur-page: 280ms;
