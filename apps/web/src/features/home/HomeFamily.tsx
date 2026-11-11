@@ -6,9 +6,18 @@ import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { AddMemberSheet } from '~/features/family/AddMemberSheet'
 import { relationLabel } from '~/features/family/member-meta'
 import { useT } from '~/i18n/context'
+import { cn } from '~/lib/cn'
 
 /** The family at a glance beside Home's main column: each member opens their profile. */
-export function HomeFamily({ members, canAdd }: { members: MemberDto[]; canAdd: boolean }) {
+export function HomeFamily({
+  members,
+  canAdd,
+  activeMemberId,
+}: {
+  members: MemberDto[]
+  canAdd: boolean
+  activeMemberId?: string | null
+}) {
   const t = useT()
   const [adding, setAdding] = useState(false)
   if (!members.length) return null
@@ -26,22 +35,28 @@ export function HomeFamily({ members, canAdd }: { members: MemberDto[]; canAdd: 
         </Link>
       </div>
       <ul className="mt-1 space-y-1">
-        {members.slice(0, 6).map((m, i) => (
-          <li key={m.id} className="animate-enter" style={{ '--i': i } as CSSProperties}>
-            <Link
-              to="/app/family/$memberId"
-              params={{ memberId: m.id }}
-              className="flex min-h-14 items-center gap-3 rounded-card px-2 transition-colors hover:bg-sunken"
-            >
-              <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-ink">{m.name}</span>
-                <span className="block truncate text-sm text-ink-2">{relationLabel(t, m)}</span>
-              </span>
-              <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-3" />
-            </Link>
-          </li>
-        ))}
+        {members.slice(0, 6).map((m, i) => {
+          const isSelected = activeMemberId === m.id
+          return (
+            <li key={m.id} className="animate-enter" style={{ '--i': i } as CSSProperties}>
+              <Link
+                to="/app/family/$memberId"
+                params={{ memberId: m.id }}
+                className={cn(
+                  'flex min-h-14 items-center gap-3 rounded-card px-2 transition-colors hover:bg-sunken',
+                  isSelected && 'bg-tint ring-1 ring-primary/25',
+                )}
+              >
+                <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{m.name}</span>
+                  <span className="block truncate text-sm text-ink-2">{relationLabel(t, m)}</span>
+                </span>
+                <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-3" />
+              </Link>
+            </li>
+          )
+        })}
       </ul>
       {canAdd ? (
         <>

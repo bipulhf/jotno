@@ -51,7 +51,7 @@ function CurrentMeds({ member }: { member: MemberDto }) {
 function ComingUp({ members }: { members: Map<string, MemberDto> }) {
   const { t, locale } = useI18n()
   const q = useComingUp()
-  const items = q.data?.items ?? []
+  const items = (q.data?.items ?? []).filter((i) => members.has(i.memberId))
   if (!items.length) return null
   return (
     <section aria-labelledby="home-coming" className="space-y-2">
@@ -108,9 +108,9 @@ function ComingUp({ members }: { members: Map<string, MemberDto> }) {
 }
 
 /** "Spent this month" link card (01 §7.3: the Spending page opens from Home and Family). */
-function SpendingCard() {
+export function SpendingCard({ memberId }: { memberId?: string | null }) {
   const { t, locale } = useI18n()
-  const q = useSpending({})
+  const q = useSpending(memberId ? { members: [memberId] } : {})
   if (!q.data || q.data.thisYear === 0) return null
   return (
     <Link
@@ -160,21 +160,24 @@ function TodayReminders({ members }: { members: Map<string, MemberDto> }) {
   )
 }
 
-/** Home (02 §6.2 item 6): current medicines when one member is picked, else "Coming up". */
-export function HomeHealth({ member, members }: { member: string | null; members: Map<string, MemberDto> }) {
+/** Home (02 §6.2 item 6): today's reminders, current medicines (when one member is picked), and coming up. */
+export function HomeHealth({
+  member,
+  members,
+  includeSpending = true,
+}: {
+  member: string | null
+  members: Map<string, MemberDto>
+  includeSpending?: boolean
+}) {
   const m = member ? members.get(member) : undefined
-  return m ? (
+  const scopedMembers = m ? new Map([[m.id, m]]) : members
+  return (
     <>
-      <TodayReminders members={new Map([[m.id, m]])} />
-      <CurrentMeds member={m} />
-    </>
-  ) : (
-    <>
-      <TodayReminders members={members} />
-      <>
-        <ComingUp members={members} />
-        <SpendingCard />
-      </>
+      <TodayReminders members={scopedMembers} />
+      {m ? <CurrentMeds member={m} /> : null}
+      <ComingUp members={scopedMembers} />
+      {includeSpending && !m ? <SpendingCard /> : null}
     </>
   )
 }

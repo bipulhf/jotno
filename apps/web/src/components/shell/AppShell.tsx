@@ -11,6 +11,7 @@ import { useI18n } from '~/i18n/context'
 import { identify } from '~/lib/analytics'
 import { setApiErrorHandler } from '~/lib/api'
 import { useLocked, watchLock } from '~/lib/app-lock'
+import { captureStore } from '~/lib/capture-store'
 import { startOutboxSync } from '~/lib/outbox-sync'
 import { familyQuery, meQuery } from '~/lib/queries'
 import { getQueryClient } from '~/lib/query-client'
@@ -61,6 +62,10 @@ function ShellInner() {
     if (o) setAddMounted(true)
     setAddOpenState(o)
   }
+  const openAdd = (memberId?: string | null | unknown) => {
+    if (typeof memberId === 'string' && memberId) captureStore.set({ memberId })
+    setAddOpen(true)
+  }
   // "Report a problem" opens from settings or any error box (loads on first use)
   const [bug, setBug] = useState<{ open: boolean; error: string | null } | null>(null)
   useEffect(() => registerBugReporter((error) => setBug({ open: true, error })), [])
@@ -94,7 +99,7 @@ function ShellInner() {
     return () => setApiErrorHandler(null)
   }, [navigate])
   return (
-    <AddSheetContext.Provider value={{ open: () => setAddOpen(true) }}>
+    <AddSheetContext.Provider value={{ open: openAdd }}>
       <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[80px] lg:pl-64'}>
         <OfflineBanner />
         <main id="main" className={hideNav ? '' : formScreen ? 'md:pb-8' : 'pb-nav md:pb-8'}>

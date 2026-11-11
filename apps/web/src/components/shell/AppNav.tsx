@@ -148,7 +148,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         <button
           type="button"
           onClick={onAdd}
-          className="press mb-4 inline-flex w-16 flex-col items-center justify-center gap-1 rounded-2xl bg-primary py-2 text-on-primary shadow-float hover:bg-primary-pressed"
+          className="press mb-4 inline-flex w-16 flex-col items-center justify-center gap-1 rounded-2xl bg-primary px-1 py-2 text-center text-on-primary shadow-float hover:bg-primary-pressed"
         >
           <Plus size={26} aria-hidden />
           <span className="nav-label font-semibold leading-tight">{t('nav.add')}</span>

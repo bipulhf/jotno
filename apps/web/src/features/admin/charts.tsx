@@ -66,22 +66,30 @@ export function BarChart({
             <span className="pointer-events-none absolute top-0 right-0 -translate-y-full pb-0.5 text-xs text-ink-3 tabular">
               {format(max)}
             </span>
-            {data.map((d) => (
-              <div key={d.key} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
-                <div
-                  className={cn(
-                    'w-full transition-colors',
-                    d.value > 0
-                      ? 'rounded-t-[4px] bg-primary group-hover:bg-primary-pressed'
-                      : 'h-0.5 rounded-sm bg-line',
-                  )}
-                  style={d.value > 0 ? { height: `${Math.max(3, (d.value / max) * 100)}%` } : undefined}
-                />
-                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-input bg-ink px-2 py-1 text-xs whitespace-nowrap text-surface shadow-float group-hover:block">
-                  {d.label}: <b className="tabular">{format(d.value)}</b>
-                </span>
-              </div>
-            ))}
+            {data.map((d, i) => {
+              const tipPos = i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+              return (
+                <div key={d.key} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
+                  <div
+                    className={cn(
+                      'w-full transition-colors',
+                      d.value > 0
+                        ? 'rounded-t-[4px] bg-primary group-hover:bg-primary-pressed'
+                        : 'h-0.5 rounded-sm bg-line',
+                    )}
+                    style={d.value > 0 ? { height: `${Math.max(3, (d.value / max) * 100)}%` } : undefined}
+                  />
+                  <span
+                    className={cn(
+                      'pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded-input bg-ink px-2 py-1 text-xs whitespace-nowrap text-surface shadow-float group-hover:block',
+                      tipPos,
+                    )}
+                  >
+                    {d.label}: <b className="tabular">{format(d.value)}</b>
+                  </span>
+                </div>
+              )
+            })}
           </div>
           <div className="mt-1 flex gap-0.5">
             {data.map((d, i) => (

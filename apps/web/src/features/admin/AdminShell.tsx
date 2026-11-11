@@ -17,7 +17,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { Sheet } from '~/components/ui/Sheet'
 import { useDocumentTitle } from '~/hooks/use-document-title'
@@ -48,26 +48,9 @@ function AdminNav() {
   const dash = useAdmin<AdminDashboardDto>('/dashboard')
   const pending = dash.data?.pendingPayments ?? 0
   const active = (to: string, exact?: boolean) => (exact ? path === to || path === `${to}/` : path.startsWith(to))
-  const ref = useRef<HTMLUListElement>(null)
-  // phones: the current section is scrolled into view in the tab row (again on every route change)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger, not a value read inside
-  useEffect(() => {
-    const center = () => {
-      const ul = ref.current
-      const el = ul?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement
-      if (!ul || !el || ul.scrollWidth <= ul.clientWidth) return
-      ul.scrollLeft = el.offsetLeft - (ul.clientWidth - el.offsetWidth) / 2
-    }
-    center()
-    const id = requestAnimationFrame(center)
-    return () => cancelAnimationFrame(id)
-  }, [path])
   return (
-    <nav aria-label={t('admin.navLabel')} className="relative">
-      <ul
-        ref={ref}
-        className="relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0"
-      >
+    <nav aria-label={t('admin.navLabel')}>
+      <ul className="flex flex-col gap-1 pb-1">
         {NAV.map((n) => {
           const on = active(n.to, 'exact' in n ? n.exact : false)
           const Icon = n.icon
@@ -77,40 +60,27 @@ function AdminNav() {
                 to={n.to}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'press flex min-h-11 items-center gap-2.5 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors md:rounded-2xl md:px-2.5',
-                  on
-                    ? 'bg-primary text-on-primary md:bg-surface md:text-ink md:shadow-soft'
-                    : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
+                  'press flex min-h-11 items-center gap-2.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap transition-colors',
+                  on ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
                 )}
               >
                 <span
                   className={cn(
-                    'inline-flex items-center justify-center md:size-8 md:rounded-xl',
-                    on && 'md:bg-lilac md:text-on-accent',
+                    'inline-flex size-8 items-center justify-center rounded-xl',
+                    on && 'bg-lilac text-on-accent',
                   )}
                 >
                   <Icon size={18} aria-hidden />
                 </span>
                 <span className="flex-1">{t(`admin.nav.${n.key}`)}</span>
                 {n.key === 'payments' && pending > 0 ? (
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 text-xs font-bold tabular',
-                      on ? 'bg-on-primary text-primary md:bg-high md:text-surface' : 'bg-high text-surface',
-                    )}
-                  >
-                    {pending}
-                  </span>
+                  <span className="rounded-full bg-high px-1.5 text-xs font-bold text-surface tabular">{pending}</span>
                 ) : null}
               </Link>
             </li>
           )
         })}
       </ul>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 -right-4 w-8 bg-gradient-to-l from-bg to-transparent md:hidden"
-      />
     </nav>
   )
 }
@@ -220,7 +190,7 @@ export function AdminShell() {
           </Link>
         </aside>
         <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/85 backdrop-blur-md md:hidden">
-          <div className="flex items-center gap-3 px-4 pt-2">
+          <div className="flex items-center gap-3 px-4 pt-1.5">
             <Logo size="sm" />
             <p className="flex-1 font-heading text-md font-semibold">{t('admin.title')}</p>
             <Link
@@ -231,7 +201,7 @@ export function AdminShell() {
               {t('admin.backToApp')}
             </Link>
           </div>
-          <div className="px-4 pt-1 pb-3">
+          <div className="px-4 pt-0.5 pb-2">
             <AdminMobileNav />
           </div>
         </header>

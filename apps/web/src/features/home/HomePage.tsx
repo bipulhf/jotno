@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Camera, Info, LogOut, Settings, X } from 'lucide-react'
-import { type CSSProperties, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { MemberStripSkeleton, RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
@@ -20,13 +20,29 @@ import { api } from '~/lib/api'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
-import { HomeHealth } from '../health/HomeHealth'
+import { HomeHealth, SpendingCard } from '../health/HomeHealth'
 import { greetingKey } from './greeting'
 import { HomeFamily } from './HomeFamily'
 import { HomeHero } from './HomeHero'
 import { HomeStats } from './HomeStats'
 import { InvitationCards } from './InvitationCards'
 import { ReviewCard } from './ReviewCard'
+
+function useIsXl() {
+  const [isXl, setIsXl] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 1280px)').matches
+      : false,
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mql = window.matchMedia('(min-width: 1280px)')
+    const onChange = (e: MediaQueryListEvent) => setIsXl(e.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+  return isXl
+}
 
 function NoticeCard() {
   const { t } = useI18n()
@@ -56,6 +72,7 @@ export function HomePage() {
   const family = useFamily()
   const navigate = useNavigate()
   const add = useAddSheet()
+  const isXl = useIsXl()
   const [member, setMember] = useState<string | null>(null)
   const recent = useRecordList({ member: member ?? undefined }, 5)
   const recentItems = recent.data?.pages[0]?.items ?? []
@@ -63,6 +80,55 @@ export function HomePage() {
   const meMember = family.data?.members.find((m) => m.id === me.data?.memberId)
   const firstName = (meMember?.name ?? me.data?.user.name ?? '').split(' ')[0] ?? ''
   const greeting = t(`home.greeting.${greetingKey(new Date())}`, { name: firstName })
+  const defaultMemberId = member ?? me.data?.memberId ?? family.data?.members[0]?.id ?? ''
+  const canAddMember = me.data?.role === 'owner' || me.data?.role === 'admin'
+
+  const recentSection = (
+    <section aria-labelledby="recent" className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 id="recent" className="text-md font-semibold lg:text-lg">
+          {t('home.recent')}
+        </h2>
+        {recentItems.length ? (
+          <Link
+            to="/app/records"
+            search={member ? { member } : {}}
+            className="inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-primary transition-colors hover:bg-sunken"
+          >
+            {t('action.seeAll')}
+          </Link>
+        ) : null}
+      </div>
+      {recent.isPending ? (
+        <RecordListSkeleton rows={4} grid />
+      ) : recentItems.length ? (
+        <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
+          {recentItems.map((r, i) => (
+            <Link
+              key={r.id}
+              to="/app/records/$recordId"
+              params={{ recordId: r.id }}
+              className="animate-enter hover-lift block rounded-card"
+              style={{ '--i': i } as CSSProperties}
+            >
+              <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} className="h-full" />
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon={<Camera size={28} aria-hidden />}
+          title={t('empty.recordsTitle')}
+          body={t('empty.recordsBody')}
+          action={
+            <Button block onClick={() => add.open(member)}>
+              {t('empty.recordsAction')}
+            </Button>
+          }
+        />
+      )}
+    </section>
+  )
 
   return (
     <>
@@ -119,7 +185,7 @@ export function HomePage() {
           />
         }
       />
-      <div className="space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
+      <div className="mx-auto max-w-[1400px] space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
         {family.isPending ? (
           <MemberStripSkeleton />
         ) : family.data ? (
@@ -135,66 +201,48 @@ export function HomePage() {
             onChange={setMember}
           />
         ) : null}
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-6">
+        {isXl ? (
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-6">
+            <div className="min-w-0 space-y-5">
+              <HomeHero
+                greeting={greeting}
+                familyName={family.data?.name ?? ''}
+                memberId={member}
+                defaultMemberId={defaultMemberId}
+                compact={recentItems.length > 0}
+              />
+              <NoticeCard />
+              <InvitationCards />
+              <ReviewCard memberId={member} />
+              <HomeStats />
+              {recentSection}
+            </div>
+            <aside className="min-w-0 space-y-5" aria-label={t('home.side')}>
+              <HomeHealth member={member} members={members} />
+              <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
+            </aside>
+          </div>
+        ) : (
           <div className="min-w-0 space-y-5">
-            <HomeHero greeting={greeting} familyName={family.data?.name ?? ''} />
+            <HomeHero
+              greeting={greeting}
+              familyName={family.data?.name ?? ''}
+              memberId={member}
+              defaultMemberId={defaultMemberId}
+              compact={recentItems.length > 0}
+            />
             <NoticeCard />
             <InvitationCards />
-            <ReviewCard />
+            <ReviewCard memberId={member} />
+            <aside className="min-w-0 space-y-5 empty:hidden" aria-label={t('home.side')}>
+              <HomeHealth member={member} members={members} includeSpending={false} />
+            </aside>
+            {recentSection}
             <HomeStats />
-            <section aria-labelledby="recent" className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 id="recent" className="text-md font-semibold lg:text-lg">
-                  {t('home.recent')}
-                </h2>
-                {recentItems.length ? (
-                  <Link
-                    to="/app/records"
-                    search={member ? { member } : {}}
-                    className="inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-primary transition-colors hover:bg-sunken"
-                  >
-                    {t('action.seeAll')}
-                  </Link>
-                ) : null}
-              </div>
-              {recent.isPending ? (
-                <RecordListSkeleton rows={4} grid />
-              ) : recentItems.length ? (
-                <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
-                  {recentItems.map((r, i) => (
-                    <Link
-                      key={r.id}
-                      to="/app/records/$recordId"
-                      params={{ recordId: r.id }}
-                      className="animate-enter hover-lift block rounded-card"
-                      style={{ '--i': i } as CSSProperties}
-                    >
-                      <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} className="h-full" />
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  icon={<Camera size={28} aria-hidden />}
-                  title={t('empty.recordsTitle')}
-                  body={t('empty.recordsBody')}
-                  action={
-                    <Button block onClick={add.open}>
-                      {t('empty.recordsAction')}
-                    </Button>
-                  }
-                />
-              )}
-            </section>
+            {!member ? <SpendingCard /> : null}
+            <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
           </div>
-          <aside className="min-w-0 space-y-5" aria-label={t('home.side')}>
-            <HomeHealth member={member} members={members} />
-            <HomeFamily
-              members={family.data?.members ?? []}
-              canAdd={me.data?.role === 'owner' || me.data?.role === 'admin'}
-            />
-          </aside>
-        </div>
+        )}
       </div>
     </>
   )

@@ -6,12 +6,20 @@ import { useT } from '~/i18n/context'
 import { fileSrc, useInbox } from '~/lib/record-queries'
 
 /** "3 documents to check" / "Reading 1 document…" card on Home, with a clear "Review now". */
-export function ReviewCard() {
+export function ReviewCard({ memberId }: { memberId?: string | null }) {
   const t = useT()
   const inbox = useInbox()
-  const c = inbox.data?.counts
+  const allItems = inbox.data?.items ?? []
+  const items = memberId ? allItems.filter((i) => i.memberId === memberId) : allItems
+  const c = memberId
+    ? {
+        ready: items.filter((i) => i.status === 'needs_review').length,
+        processing: items.filter((i) => i.status === 'processing').length,
+        failed: items.filter((i) => i.status === 'failed').length,
+      }
+    : inbox.data?.counts
   if (!c || c.ready + c.processing + c.failed === 0) return null
-  const thumbs = (inbox.data?.items ?? []).filter((i) => i.thumbFileId).slice(0, 3)
+  const thumbs = items.filter((i) => i.thumbFileId).slice(0, 3)
   return (
     <Card tone={c.ready ? 'warning' : 'tinted'} className="space-y-3 p-4">
       <div className="flex items-start gap-3">

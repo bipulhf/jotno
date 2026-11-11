@@ -27,11 +27,12 @@ const trend = (values: number[]) => (
 export function DashboardPage() {
   const { t, locale } = useI18n()
   const q = useAdmin<AdminDashboardDto>('/dashboard')
-  const n = (v: number) => formatNumber(v, locale)
   if (q.isPending) return <AdminTilesSkeleton />
   if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
   const d = q.data
+  const n = (v: number) => formatNumber(v, locale)
   const total = d.aiCostThisMonth.reduce((a, c) => a + c.costUsd, 0)
+  const totalCalls = d.aiCostThisMonth.reduce((a, c) => a + c.calls, 0)
   return (
     <>
       <AdminHeader
@@ -53,38 +54,47 @@ export function DashboardPage() {
         <StatTile
           label={t('admin.dash.trendSignups')}
           value={n(sum(d.trends.signupsDaily))}
+          hint={`${t('common.today')}: ${n(d.trends.signupsDaily.at(-1) ?? 0)}`}
           to="/admin/analytics"
           chart={trend(d.trends.signupsDaily)}
         />
         <StatTile
           label={t('admin.dash.trendQuestions')}
           value={n(sum(d.trends.questionsMonthly))}
-          to="/admin/analytics"
+          hint={`${t('health.spend.thisMonth')}: ${n(d.trends.questionsMonthly.at(-1) ?? 0)}`}
+          to="/admin/ai-usage"
           chart={trend(d.trends.questionsMonthly)}
         />
         <StatTile
           label={t('admin.dash.trendRevenue')}
           value={formatTaka(sum(d.trends.revenueMonthly), locale)}
-          to="/admin/analytics"
+          hint={`${t('health.spend.thisMonth')}: ${formatTaka(d.trends.revenueMonthly.at(-1) ?? 0, locale)}`}
+          to="/admin/payments"
           chart={trend(d.trends.revenueMonthly)}
         />
       </dl>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         <StatTile label={t('admin.dash.families')} value={n(d.families)} to="/admin/families" />
         <StatTile label={t('admin.dash.users')} value={n(d.users)} to="/admin/users" />
-        <StatTile label={t('admin.dash.paying')} value={n(d.trends.payingFamilies)} />
-        <StatTile label={t('admin.dash.active7')} value={n(d.active7d)} />
-        <StatTile label={t('admin.dash.active30')} value={n(d.active30d)} />
-        <StatTile label={t('admin.dash.uploads')} value={n(d.uploadsThisMonth)} />
-        <StatTile label={t('admin.dash.questions')} value={n(d.questionsThisMonth)} />
-        <StatTile label={t('admin.dash.storage')} value={formatBytes(d.storageBytes, locale)} />
+        <StatTile label={t('admin.dash.paying')} value={n(d.trends.payingFamilies)} to="/admin/analytics" />
+        <StatTile label={t('admin.dash.active7')} value={n(d.active7d)} to="/admin/analytics" />
+        <StatTile label={t('admin.dash.active30')} value={n(d.active30d)} to="/admin/analytics" />
+        <StatTile label={t('admin.dash.uploads')} value={n(d.uploadsThisMonth)} to="/admin/ai-usage" />
+        <StatTile label={t('admin.dash.questions')} value={n(d.questionsThisMonth)} to="/admin/ai-usage" />
+        <StatTile
+          label={t('admin.col.cost')}
+          value={usd(total)}
+          hint={`${t('admin.col.calls')}: ${n(totalCalls)}`}
+          to="/admin/ai-usage"
+        />
+        <StatTile label={t('admin.dash.storage')} value={formatBytes(d.storageBytes, locale)} to="/admin/analytics" />
         <StatTile
           label={t('admin.dash.pending')}
           value={n(d.pendingPayments)}
           to="/admin/payments"
           tone={d.pendingPayments ? 'warning' : 'plain'}
         />
-        <StatTile label={t('admin.dash.queued')} value={n(d.jobs.queued)} />
+        <StatTile label={t('admin.dash.queued')} value={n(d.jobs.queued)} to="/admin/jobs" />
         <StatTile
           label={t('admin.dash.failed')}
           value={n(d.jobs.failed)}
