@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { buttonClass } from '~/components/ui/Button'
 import { IconButton } from '~/components/ui/IconButton'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
@@ -19,21 +19,21 @@ export const SITE_LINKS = [
 
 /**
  * Public website navigation (landing, pricing, contact, legal). At the top of the page it is a full-width, see-through
- * bar; once the page scrolls it glides into a centred frosted bar and stays there (`useNavMorph`).
+ * bar; once the page scrolls it narrows into a centred frosted bar and stays there (`useNavMorph`). Width, height,
+ * inset and padding transition together while the frosted surface fades in, so the two states blend.
  */
 export function SiteHeader() {
   const t = useT()
   const [open, setOpen] = useState(false)
-  const nav = useRef<HTMLElement>(null)
-  const compact = useNavMorph(nav)
+  const compact = useNavMorph()
   return (
     <header className="pt-safe sticky top-0 z-40 flex h-16 justify-center box-content">
       <nav
-        ref={nav}
         aria-label={t('site.nav.label')}
         data-state={compact ? 'compact' : 'expanded'}
         className={cn(
-          'relative flex items-center justify-between gap-2',
+          // size, inset and padding glide together; the frosted surface fades in faster, so text behind never shows through
+          'relative flex items-center justify-between gap-2 transition-[width,max-width,height,margin,padding] duration-(--jt-dur-morph) ease-glide motion-reduce:transition-none',
           compact
             ? 'mt-3 h-13 w-[calc(100%-24px)] max-w-[1040px] pr-2 pl-4 md:w-[calc(100%-32px)] md:pr-2.5 md:pl-5'
             : 'h-16 w-full max-w-7xl px-4 md:px-7',
@@ -41,13 +41,12 @@ export function SiteHeader() {
       >
         <div
           aria-hidden
-          data-morph="surface"
           className={cn(
-            'pointer-events-none absolute -inset-px origin-top-left rounded-input border border-line bg-surface/70 shadow-float backdrop-blur-xl backdrop-saturate-150',
+            'pointer-events-none absolute -inset-px rounded-input border border-line bg-surface/70 shadow-float backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-250 ease-jt motion-reduce:transition-none',
             compact ? 'opacity-100' : 'opacity-0',
           )}
         />
-        <div data-morph="left" className="relative flex min-w-0 items-center gap-4 xl:gap-6">
+        <div className="relative flex min-w-0 items-center gap-4 xl:gap-6">
           <Link to="/" aria-label={t('app.name')} className="flex min-h-11 items-center rounded-input pr-2">
             <span
               className={cn(
@@ -74,7 +73,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </div>
-        <div data-morph="right" className="relative flex shrink-0 items-center gap-1">
+        <div className="relative flex shrink-0 items-center gap-1">
           <div className="hidden items-center gap-1 md:flex">
             <LanguageToggle className="w-[136px]! shrink-0" />
             <ThemeToggle />
