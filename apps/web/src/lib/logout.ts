@@ -1,4 +1,3 @@
-import { forgetUser } from './analytics'
 import { api } from './api'
 import { wipeOffline } from './offline-store'
 import { getQueryClient } from './query-client'
@@ -12,7 +11,6 @@ export async function logout(): Promise<void> {
   } catch {
     /* already signed out */
   }
-  forgetUser()
   getQueryClient().clear()
   window.dispatchEvent(new Event('jt:logout'))
   // other open tabs of the app leave too

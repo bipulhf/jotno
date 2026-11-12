@@ -49,7 +49,8 @@ async function request<T>(method: string, path: string, body?: unknown, opts: Op
     }
     throw new ApiError(res.status, 'INTERNAL', `HTTP ${res.status}`)
   }
-  trackApi(method, path)
+  // 202 = a step was accepted but the action is not done yet (e.g. sign-up waiting for the SMS code)
+  if (res.status !== 202) trackApi(method, path)
   return data as T
 }
 

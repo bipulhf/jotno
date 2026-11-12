@@ -4,6 +4,8 @@
  * What never leaves the device: names, phone numbers, emails, record contents, medicines, test values,
  * questions and answers, file names, share/emergency/reset tokens. Events carry only fixed names and
  * small enum/number parameters; page paths have ids and tokens replaced and query strings removed.
+ * Nobody is identified: no account id is ever sent, only a random id the browser makes for itself, so
+ * visits cannot be tied to a person or a family. Family size is not sent.
  * Public doctor-link and emergency pages (/s/…, /e/…) never load analytics. Ads features are off.
  * People can turn analytics off in Settings (kept on this device).
  */
@@ -122,30 +124,12 @@ export function trackPage(pathname: string): void {
   track('page_view', { page_path: path, page_location: `${location.origin}${path}`, page_title: path })
 }
 
-/** Signed-in context: an opaque id (no name/phone) and a few properties for grouping reports. */
-export function identify(u: {
-  userId: string
-  locale: string
-  theme: string
-  role: string
-  plan: string
-  familySize: number
-}): void {
+/** Signed-in context: a few general settings for grouping reports. Never an account id. */
+export function describeSession(u: { locale: string; theme: string; plan: string }): void {
   void startAnalytics().then(() => {
     if (!ga || !sdk) return
-    sdk.setUserId(ga, u.userId)
-    sdk.setUserProperties(ga, {
-      app_language: u.locale,
-      app_theme: u.theme,
-      family_role: u.role,
-      plan: u.plan,
-      family_size: u.familySize >= 6 ? '6+' : String(u.familySize),
-    })
+    sdk.setUserProperties(ga, { app_language: u.locale, app_theme: u.theme, plan: u.plan })
   })
-}
-
-export function forgetUser(): void {
-  if (ga && sdk) sdk.setUserId(ga, null)
 }
 
 async function webVitals(): Promise<void> {
@@ -172,6 +156,7 @@ const API_EVENTS: [RegExp, string, Params?][] = [
   [/^POST \/auth\/change-password$/, 'password_changed'],
   [/^POST \/auth\/forgot$/, 'password_reset_requested'],
   [/^POST \/auth\/reset$/, 'password_reset_done'],
+  [/^POST \/auth\/reset-sms$/, 'password_reset_done'],
   [/^POST \/auth\/verify-email$/, 'email_verified'],
   [/^POST \/uploads\/init$/, 'upload_started'],
   [/^POST \/uploads\/complete$/, 'upload_completed'],

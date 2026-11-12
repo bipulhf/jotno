@@ -8,7 +8,7 @@ import { LockScreen } from '~/features/lock/LockScreen'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
-import { identify } from '~/lib/analytics'
+import { describeSession } from '~/lib/analytics'
 import { setApiErrorHandler } from '~/lib/api'
 import { useLocked, watchLock } from '~/lib/app-lock'
 import { captureStore } from '~/lib/capture-store'
@@ -43,15 +43,12 @@ function usePrefsSync() {
     applyTextSize(user.textSize)
     if (user.locale !== locale) void setLocale(user.locale)
   }, [user, locale, setLocale])
-  const family = useQuery(familyQuery)
-  const role = me.data?.role
   const plan = me.data?.family.planCode
-  const size = family.data?.members.length
-  // opaque ids and a few properties for grouping usage statistics; never names or numbers
+  // a few general settings for grouping usage statistics; never an id, a name or a number
   useEffect(() => {
-    if (!user || !role || !plan || size === undefined) return
-    identify({ userId: user.id, locale: user.locale, theme: user.theme, role, plan, familySize: size })
-  }, [user, role, plan, size])
+    if (!user || !plan) return
+    describeSession({ locale: user.locale, theme: user.theme, plan })
+  }, [user, plan])
 }
 
 function ShellInner() {
