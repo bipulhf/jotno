@@ -5,13 +5,14 @@ import { families } from '@jotno/db/schema/identity'
 import { recordFiles, records } from '@jotno/db/schema/records'
 import { clock } from '@jotno/shared/clock'
 import { MAX_PAGES } from '@jotno/shared/schemas/records'
-import { asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, lt, sql } from 'drizzle-orm'
 import sharp, { type Sharp } from 'sharp'
 import { db } from '../db'
 import { logger } from '../logger'
 import { fileKey } from '../storage/keys'
 import { sniffMime } from '../storage/magic'
 import { deleteObjects, getObjectBytes, putObject } from '../storage/s3'
+import type { JobRow } from './queue'
 
 /** Owner instruction: originals and variants are JPEG; preview stays sharp for handwriting. */
 export const ORIGINAL_MAX = 2400
@@ -56,16 +57,40 @@ export async function normaliseOriginal(
   return jpeg(img, 82).toBuffer()
 }
 
-/** Rasterize a PDF to JPEG pages with poppler's pdftoppm (150 dpi). */
+const PDF_DPI = 150
+const PDF_TOOL_TIMEOUT_MS = 60_000
+
+/**
+ * Resolution that keeps the largest of the first pages within ORIGINAL_MAX pixels: a PDF may declare pages many
+ * metres wide, which at 150 dpi would need gigabytes of memory to draw.
+ */
+async function safePdfDpi(file: string, pages: number): Promise<number> {
+  const p = Bun.spawn(['pdfinfo', '-f', '1', '-l', String(pages), file], {
+    stdout: 'pipe',
+    stderr: 'ignore',
+    timeout: PDF_TOOL_TIMEOUT_MS,
+  })
+  const text = await new Response(p.stdout).text()
+  if ((await p.exited) !== 0) throw new BadFile('unreadable pdf')
+  let longest = 0
+  for (const m of text.matchAll(/^Page\s+\d+\s+size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts/gm)) {
+    longest = Math.max(longest, Number(m[1]), Number(m[2]))
+  }
+  if (!(longest > 0)) throw new BadFile('unreadable pdf')
+  return Math.max(4, Math.min(PDF_DPI, Math.floor((ORIGINAL_MAX * 72) / longest)))
+}
+
+/** Rasterize a PDF to JPEG pages with poppler's pdftoppm (150 dpi, less for oversized pages). */
 export async function rasterizePdf(pdf: Uint8Array, maxPages = MAX_PAGES): Promise<Uint8Array[]> {
   const dir = await mkdtemp(join(tmpdir(), 'jt-pdf-'))
   try {
     await writeFile(join(dir, 'in.pdf'), pdf)
+    const dpi = await safePdfDpi(join(dir, 'in.pdf'), maxPages + 1)
     const p = Bun.spawn(
       [
         'pdftoppm',
         '-r',
-        '150',
+        String(dpi),
         '-jpeg',
         '-jpegopt',
         'quality=85',
@@ -74,9 +99,10 @@ export async function rasterizePdf(pdf: Uint8Array, maxPages = MAX_PAGES): Promi
         join(dir, 'in.pdf'),
         join(dir, 'p'),
       ],
-      { stderr: 'pipe' },
+      // output is not read, so it must not be piped (a full pipe would block the tool); a stuck run is killed
+      { stdout: 'ignore', stderr: 'ignore', timeout: PDF_TOOL_TIMEOUT_MS },
     )
-    if ((await p.exited) !== 0) throw new Error('pdftoppm failed')
+    if ((await p.exited) !== 0) throw new BadFile('unreadable pdf')
     const pages = (await readdir(dir)).filter((f) => f.startsWith('p') && f.endsWith('.jpg')).sort()
     // read before `finally` removes the directory (a returned, un-awaited promise would race the cleanup)
     const out: Uint8Array[] = []
@@ -87,7 +113,63 @@ export async function rasterizePdf(pdf: Uint8Array, maxPages = MAX_PAGES): Promi
   }
 }
 
-class BadFile extends Error {}
+export class BadFile extends Error {}
+
+/** A file with the right signature can still be undecodable; that is the file's fault, not a reason to retry. */
+async function decoding<T>(work: Promise<T>): Promise<T> {
+  try {
+    return await work
+  } catch (e) {
+    if (e instanceof BadFile) throw e
+    throw new BadFile('undecodable image')
+  }
+}
+
+/**
+ * Processing gave up for a reason that is not the file's fault: the document stays (as failed, in the review
+ * inbox) and its uploaded bytes count towards the family's storage.
+ */
+export async function failUpload(recordId: string): Promise<void> {
+  await db().transaction(async (tx) => {
+    const [rec] = await tx.select().from(records).where(eq(records.id, recordId)).for('update')
+    if (rec?.status !== 'processing') return
+    const files = await tx
+      .select({ bytes: recordFiles.bytesTotal })
+      .from(recordFiles)
+      .where(eq(recordFiles.recordId, recordId))
+    const total = files.reduce((a, f) => a + (f.bytes ?? 0), 0)
+    await tx
+      .update(records)
+      .set({
+        status: 'failed',
+        fileBytes: total,
+        extractionMeta: sql`coalesce(${records.extractionMeta}, '{}'::jsonb) || '{"reason":"error"}'::jsonb`,
+        updatedAt: clock.now(),
+      })
+      .where(eq(records.id, recordId))
+    await tx
+      .update(families)
+      .set({ storageBytes: sql`${families.storageBytes} + ${total - rec.fileBytes}` })
+      .where(eq(families.id, rec.familyId))
+  })
+}
+
+/** Hourly: documents left in `processing` with no job to finish them (the job row failed or was lost). */
+export async function failStaleUploads(): Promise<number> {
+  const cutoff = new Date(clock.nowMs() - 3_600_000)
+  const stale = await db()
+    .select({ id: records.id })
+    .from(records)
+    .where(
+      and(
+        eq(records.status, 'processing'),
+        lt(records.updatedAt, cutoff),
+        sql`not exists (select 1 from jobs j where j.dedupe_key = 'process_upload:' || ${records.id}::text and j.status in ('queued', 'running'))`,
+      ),
+    )
+  for (const r of stale) await failUpload(r.id)
+  return stale.length
+}
 
 /** After variants exist: the AI step (phase 3). Until then documents are saved as files only. */
 export let afterFilesReady: (recordId: string) => Promise<void> = async (recordId) => {
@@ -104,7 +186,7 @@ export function setAfterFilesReady(fn: (recordId: string) => Promise<void>): voi
   afterFilesReady = fn
 }
 
-export async function processUpload(payload: Record<string, unknown>): Promise<void> {
+export async function processUpload(payload: Record<string, unknown>, job?: JobRow): Promise<void> {
   const recordId = String(payload.recordId)
   const [rec] = await db().select().from(records).where(eq(records.id, recordId))
   if (rec?.status !== 'processing') return
@@ -115,6 +197,9 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
     .orderBy(asc(recordFiles.pageIndex))
   const enhanced = (rec.extractionMeta as { enhanced?: boolean } | null)?.enhanced === true
   const newKeys: string[] = []
+  // originals replaced by a normalised copy under another key; removed only once the new rows are saved
+  const replaced: string[] = []
+  let saved = false
   try {
     const pages: {
       fileId: string
@@ -144,14 +229,14 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
           })
         }
       } else {
-        const normalised = await normaliseOriginal(bytes, { enhanced, isJpeg: sniffed === 'image/jpeg' })
+        const normalised = await decoding(normaliseOriginal(bytes, { enhanced, isJpeg: sniffed === 'image/jpeg' }))
         let key = f.originalKey
         let size = bytes.length
         if (normalised) {
           key = fileKey(rec.familyId, rec.id, f.id, 'original', 'jpg')
           await putObject(key, normalised, 'image/jpeg')
           newKeys.push(key)
-          if (key !== f.originalKey) await deleteObjects([f.originalKey])
+          if (key !== f.originalKey) replaced.push(f.originalKey)
           size = normalised.length
         }
         pages.push({
@@ -168,7 +253,7 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
     if (pages.length > MAX_PAGES) throw new BadFile('too many pages')
     const rows: (typeof recordFiles.$inferInsert)[] = []
     for (const [i, p] of pages.entries()) {
-      const v = await makeVariants(p.bytes)
+      const v = await decoding(makeVariants(p.bytes))
       const previewKey = fileKey(rec.familyId, rec.id, p.fileId, 'preview', 'jpg')
       const thumbKey = fileKey(rec.familyId, rec.id, p.fileId, 'thumb', 'jpg')
       await putObject(previewKey, v.preview, 'image/jpeg')
@@ -199,6 +284,8 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
         .set({ storageBytes: sql`${families.storageBytes} + ${totalBytes - rec.fileBytes}` })
         .where(eq(families.id, rec.familyId))
     })
+    saved = true
+    if (replaced.length) await deleteObjects(replaced).catch(() => {})
     // seeds that already hold confirmed data pass `skipAi` (test scenarios only)
     if (payload.skipAi !== true) await afterFilesReady(rec.id)
   } catch (e) {
@@ -213,6 +300,15 @@ export async function processUpload(payload: Record<string, unknown>): Promise<v
           updatedAt: clock.now(),
         })
         .where(eq(records.id, recordId))
+      return
+    }
+    // objects written by this attempt are not referenced yet (an original overwritten in place is kept)
+    if (!saved) {
+      const originals = new Set(files.map((f) => f.originalKey))
+      await deleteObjects(newKeys.filter((k) => !originals.has(k))).catch(() => {})
+    }
+    if (job && job.attempts >= job.maxAttempts) {
+      await failUpload(recordId)
       return
     }
     throw e

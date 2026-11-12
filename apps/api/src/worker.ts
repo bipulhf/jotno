@@ -1,7 +1,7 @@
 import { clock } from '@jotno/shared/clock'
 import { env } from './config'
 import { closeDb, sql } from './db'
-import { claimJobs, runJob } from './jobs/queue'
+import { claimJobs, requeueStuckJobs, runJob } from './jobs/queue'
 import { registerAllJobs } from './jobs/registry'
 import { schedulerTick } from './jobs/scheduler'
 import { logger } from './logger'
@@ -14,8 +14,12 @@ export async function startWorker(): Promise<() => Promise<void>> {
   registerAllJobs()
   let stopped = false
   const reserved = await sql().reserve()
-  const [lock] = await reserved<{ ok: boolean }[]>`select pg_try_advisory_lock(${SCHEDULER_LOCK_KEY}) as ok`
-  const isScheduler = lock?.ok === true
+  // a worker that starts while the previous one still holds the lock tries again on every tick
+  const tryLock = async () => {
+    const [lock] = await reserved<{ ok: boolean }[]>`select pg_try_advisory_lock(${SCHEDULER_LOCK_KEY}) as ok`
+    return lock?.ok === true
+  }
+  let isScheduler = await tryLock()
   logger().info('worker started', { workerId, scheduler: isScheduler })
 
   const loop = async () => {
@@ -32,8 +36,14 @@ export async function startWorker(): Promise<() => Promise<void>> {
     }
   }
   const tick = setInterval(async () => {
-    if (!isScheduler || stopped) return
+    if (stopped) return
     try {
+      await requeueStuckJobs()
+      if (!isScheduler) {
+        isScheduler = await tryLock()
+        if (isScheduler) logger().info('worker became scheduler', { workerId })
+      }
+      if (!isScheduler) return
       await schedulerTick(clock.now())
     } catch (e) {
       logger().error('scheduler error', { err: e instanceof Error ? e.message : String(e) })

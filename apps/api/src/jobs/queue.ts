@@ -113,6 +113,27 @@ export async function runJob(job: JobRow, timeoutMs = 120_000): Promise<'done' |
   }
 }
 
+/**
+ * Jobs still marked `running` long after any handler could be alive belong to a worker that was killed. They go
+ * back to the queue, or fail when their attempts are used up.
+ */
+export async function requeueStuckJobs(staleMs = 10 * 60_000): Promise<number> {
+  const now = clock.now().toISOString()
+  const cutoff = new Date(clock.nowMs() - staleMs).toISOString()
+  const rows = await sql()`
+    update jobs set
+      status = case when attempts >= max_attempts then 'failed'::job_status else 'queued'::job_status end,
+      finished_at = case when attempts >= max_attempts then ${now}::timestamptz else null end,
+      run_at = ${now}::timestamptz,
+      last_error = 'worker stopped',
+      locked_at = null,
+      locked_by = null
+    where status = 'running' and locked_at < ${cutoff}::timestamptz
+    returning id`
+  if (rows.length) logger().warn('stuck jobs requeued', { count: rows.length })
+  return rows.length
+}
+
 /** Run due jobs until none are left (tests: `/__test/run-jobs`). Retries are not waited for. */
 export async function drainQueue(
   workerId = 'drain',
