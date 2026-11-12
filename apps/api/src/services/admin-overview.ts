@@ -191,15 +191,6 @@ export async function setFamilyDisabled(id: string, disabled: boolean): Promise<
   }
 }
 
-/** A user of some family, for the admin password reset. */
-export async function userOfFamily(familyId: string, userId: string): Promise<void> {
-  const [m] = await db()
-    .select({ id: members.id })
-    .from(members)
-    .where(and(eq(members.familyId, familyId), eq(members.userId, userId)))
-  if (!m) throw notFound()
-}
-
 export async function paymentQueue(): Promise<AdminPaymentRow[]> {
   const rows = await db()
     .select({ p: paymentRequests, familyName: families.name })

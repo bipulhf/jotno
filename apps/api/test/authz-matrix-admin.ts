@@ -43,11 +43,6 @@ export const ADMIN_CASES: Case[] = [
     mutates: true,
   },
   {
-    route: 'POST /api/v1/admin/families/:id/users/:userId/reset-password',
-    path: (f) => `/api/v1/admin/families/${f.familyId}/users/00000000-0000-4000-8000-000000000000/reset-password`,
-    expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 404 },
-  },
-  {
     route: 'GET /api/v1/admin/payments',
     path: () => '/api/v1/admin/payments',
     expect: { owner: 403, admin: 403, member: 403, other: 403, platform: 200 },

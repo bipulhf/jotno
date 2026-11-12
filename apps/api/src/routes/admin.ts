@@ -3,14 +3,12 @@ import { adminAnalyticsQuerySchema, adminFamilyPlanSchema, adminUserListQuerySch
 import { BugListQuery, BugStatusInput } from '@jotno/shared/schemas/feedback'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { clientIp } from '../auth/session'
 import { actorOf, requireAuth, requirePlatformAdmin } from '../authz/guards'
 import { notFound } from '../http/errors'
 import { uuidParams } from '../http/params'
 import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
 import { retryJob } from '../jobs/queue'
-import { resetPasswordToPhone } from '../services/accounts'
 import { aiQuality } from '../services/admin-ai-quality'
 import { analytics } from '../services/admin-analytics'
 import {
@@ -44,7 +42,6 @@ import {
   setFamilyDisabled,
   setFamilyPlan,
   setModelPrice,
-  userOfFamily,
 } from '../services/admin-overview'
 import { searchUsers, userDetail } from '../services/admin-users'
 import { aiSettings } from '../services/ai'
@@ -89,14 +86,6 @@ export const adminRoutes = new Hono<AppEnv>()
   .put('/families/:id/disabled', uuidParams, v('json', z.object({ disabled: z.boolean() })), async (c) => {
     await setFamilyDisabled(c.req.param('id'), c.req.valid('json').disabled)
     return c.json(await familyDetail(c.req.param('id')))
-  })
-  .post('/families/:id/users/:userId/reset-password', uuidParams, async (c) => {
-    await userOfFamily(c.req.param('id'), c.req.param('userId'))
-    await resetPasswordToPhone(c.req.param('userId'), 'platform_admin', {
-      ip: clientIp(c),
-      userAgent: c.req.header('user-agent') ?? '',
-    })
-    return c.json({ ok: true })
   })
   .get('/users', v('query', adminUserListQuerySchema), async (c) => {
     const q = c.req.valid('query')

@@ -22,7 +22,7 @@ import { adminKey, useAdmin } from './queries'
 
 /**
  * One family (01 §14): plan, expiry, members, usage, storage, payments. Actions: change plan/expiry
- * (the plan sheet), reset a login's password, disable. Nothing about records, files or chats is shown or reachable.
+ * (the plan sheet), disable. Nothing about records, files or chats is shown or reachable.
  */
 export function FamilyDetailPage({ familyId }: { familyId: string }) {
   const { t, locale } = useI18n()
@@ -30,7 +30,6 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
   const path = `/families/${familyId}`
   const q = useAdmin<AdminFamilyDetail>(path)
   const [planOpen, setPlanOpen] = useState(false)
-  const [reset, setReset] = useState<{ userId: string; name: string } | null>(null)
   const [disable, setDisable] = useState(false)
   const save = async (fn: () => Promise<unknown>, done: string) => {
     try {
@@ -109,17 +108,6 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
                     r.phone ? <span className="whitespace-nowrap">{formatBdPhone(r.phone, locale)}</span> : '-',
                 },
               ]}
-              actions={(r) =>
-                r.userId ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setReset({ userId: r.userId as string, name: r.name })}
-                  >
-                    {t('admin.families.resetPassword')}
-                  </Button>
-                ) : null
-              }
             />
           </section>
 
@@ -159,21 +147,6 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
           </section>
 
           <PlanSheet family={q.data} open={planOpen} onOpenChange={setPlanOpen} />
-          <ConfirmSheet
-            open={reset !== null}
-            onOpenChange={(o) => !o && setReset(null)}
-            title={t('admin.families.resetTitle', { name: reset?.name ?? '' })}
-            body={t('admin.families.resetBody')}
-            confirmLabel={t('admin.families.resetPassword')}
-            onConfirm={async () => {
-              if (!reset) return
-              await save(
-                () => api.post(`/admin${path}/users/${reset.userId}/reset-password`),
-                t('admin.families.resetDone'),
-              )
-              setReset(null)
-            }}
-          />
           <ConfirmSheet
             open={disable}
             onOpenChange={setDisable}

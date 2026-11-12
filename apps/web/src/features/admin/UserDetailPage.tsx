@@ -45,14 +45,13 @@ function Panel({ title, id, children }: { title: string; id: string; children: R
 
 /**
  * One login account (admin): account facts, signed-in devices and the family it belongs to, with the
- * family actions (change plan, reset this login's password, disable). Never any health information.
+ * family actions (change plan, disable). Never any health information.
  */
 export function UserDetailPage({ userId }: { userId: string }) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const q = useAdmin<AdminUserDetail>(`/users/${userId}`)
   const [planOpen, setPlanOpen] = useState(false)
-  const [reset, setReset] = useState(false)
   const [disable, setDisable] = useState(false)
   const now = new Date()
 
@@ -80,33 +79,11 @@ export function UserDetailPage({ userId }: { userId: string }) {
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
       ) : (
-        <UserBody
-          u={q.data}
-          now={now}
-          onPlan={() => setPlanOpen(true)}
-          onReset={() => setReset(true)}
-          onDisable={() => setDisable(true)}
-        />
+        <UserBody u={q.data} now={now} onPlan={() => setPlanOpen(true)} onDisable={() => setDisable(true)} />
       )}
       {q.data?.family ? (
         <>
           <PlanSheet family={q.data.family} open={planOpen} onOpenChange={setPlanOpen} />
-          <ConfirmSheet
-            open={reset}
-            onOpenChange={setReset}
-            title={t('admin.families.resetTitle', { name: q.data.name })}
-            body={t('admin.families.resetBody')}
-            confirmLabel={t('admin.families.resetPassword')}
-            onConfirm={async () => {
-              const fam = q.data.family
-              if (!fam) return
-              await run(
-                () => api.post(`/admin/families/${fam.id}/users/${q.data.id}/reset-password`),
-                t('admin.families.resetDone'),
-              )
-              setReset(false)
-            }}
-          />
           <ConfirmSheet
             open={disable}
             onOpenChange={setDisable}
@@ -134,13 +111,11 @@ function UserBody({
   u,
   now,
   onPlan,
-  onReset,
   onDisable,
 }: {
   u: AdminUserDetail
   now: Date
   onPlan: () => void
-  onReset: () => void
   onDisable: () => void
 }) {
   const { t, locale } = useI18n()
@@ -237,9 +212,6 @@ function UserBody({
                   <ExternalLink size={16} aria-hidden />
                   {t('admin.users.openFamily')}
                 </Link>
-                <Button size="sm" variant="secondary" onClick={onReset}>
-                  {t('admin.families.resetPassword')}
-                </Button>
                 <Button size="sm" variant={f.disabled ? 'secondary' : 'destructiveOutline'} onClick={onDisable}>
                   {f.disabled ? t('admin.families.enable') : t('admin.families.disable')}
                 </Button>
