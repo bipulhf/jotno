@@ -1,3 +1,4 @@
+import { formatBdPhone } from '@jotno/shared/phone'
 import { passwordStrength, SignupInput } from '@jotno/shared/schemas/auth'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
@@ -29,6 +30,10 @@ export function SignupPage() {
   const [showEmail, setShowEmail] = useState(false)
   const [policy, setPolicy] = useState<null | 'terms' | 'privacy'>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  // set once the server has texted a code to this number: the form then asks only for the code
+  const [codeFor, setCodeFor] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [resending, setResending] = useState(false)
   const form = useZodForm(SignupForm, {
     defaultValues: { name: '', phone: '', password: '', email: '', consentTerms: false, consentAi: false, locale },
   })
@@ -40,15 +45,93 @@ export function SignupPage() {
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null)
+    setNotice(null)
     try {
-      await api.post('/auth/signup', { ...values, locale })
+      const r = await api.post<{ needsCode: boolean }>('/auth/signup', { ...values, locale })
+      if (r.needsCode) {
+        setCodeFor(values.phone)
+        return
+      }
       getQueryClient().clear()
       await navigate({ to: '/app/onboarding' })
     } catch (err) {
       if (!applyServerError(form, err)) setFormError(errorMessage(err, t))
       if (err instanceof ApiError && err.code === 'PHONE_TAKEN') form.setFocus('phone')
+      // a problem with any other field is fixed on the first step
+      if (err instanceof ApiError && err.field && err.field !== 'code') backToForm()
     }
   })
+
+  const backToForm = () => {
+    form.setValue('code', undefined)
+    setCodeFor(null)
+    setNotice(null)
+  }
+
+  const resend = async () => {
+    setFormError(null)
+    setNotice(null)
+    setResending(true)
+    try {
+      await api.post('/auth/signup', { ...form.getValues(), locale, code: undefined })
+      setNotice(t('auth.code.resent'))
+    } catch (err) {
+      setFormError(errorMessage(err, t))
+    } finally {
+      setResending(false)
+    }
+  }
+
+  if (codeFor)
+    return (
+      <PublicShell title={t('auth.code.title')}>
+        <form onSubmit={onSubmit} noValidate className="space-y-5">
+          <p className="text-ink-2">{t('auth.code.body', { phone: formatBdPhone(codeFor, locale) })}</p>
+          <TextField
+            label={t('auth.code.label')}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={8}
+            autoFocus
+            error={e('code')}
+            {...register('code')}
+          />
+          {notice ? (
+            <p role="status" className="font-medium text-success">
+              {notice}
+            </p>
+          ) : null}
+          {formError ? (
+            <p role="alert" className="font-medium text-high">
+              {formError}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-x-6">
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void resend()}
+              className="press inline-flex min-h-12 items-center font-semibold text-primary underline disabled:opacity-60"
+            >
+              {t('auth.code.resend')}
+            </button>
+            <button
+              type="button"
+              onClick={backToForm}
+              className="press inline-flex min-h-12 items-center font-semibold text-primary underline"
+            >
+              {t('auth.code.changeNumber')}
+            </button>
+          </div>
+          <StickyActionsSpacer />
+          <StickyActions>
+            <Button type="submit" block loading={formState.isSubmitting} loadingLabel={t('auth.signup.creating')}>
+              {t('auth.code.action')}
+            </Button>
+          </StickyActions>
+        </form>
+      </PublicShell>
+    )
 
   return (
     <PublicShell title={t('auth.signup.title')}>

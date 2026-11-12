@@ -1,5 +1,12 @@
 import { z } from 'zod'
+import { toLatinDigits } from '../digits'
 import { emailSchema, localeSchema, nameSchema, passwordSchema, phoneSchema } from './common'
+
+/** Six-digit SMS code; Bangla digits are accepted. */
+export const smsCodeSchema = z
+  .string()
+  .transform((v) => toLatinDigits(v).replace(/\s/g, ''))
+  .pipe(z.string().regex(/^\d{6}$/, 'CODE_INVALID'))
 
 export const SignupInput = z.object({
   name: nameSchema,
@@ -9,6 +16,8 @@ export const SignupInput = z.object({
   consentTerms: z.literal(true, { message: 'VALIDATION_FAILED' }),
   consentAi: z.literal(true, { message: 'VALIDATION_FAILED' }),
   locale: localeSchema.default('bn'),
+  /** Sent on the second step, when the server asked for the SMS code. */
+  code: smsCodeSchema.optional(),
 })
 export type SignupInput = z.input<typeof SignupInput>
 
@@ -29,7 +38,8 @@ export type ChangePasswordInput = z.input<typeof ChangePasswordInput>
 export const ForgotInput = z.object({ phone: phoneSchema })
 export const ResetInput = z.object({ token: z.string().min(10).max(200), password: passwordSchema })
 export const VerifyEmailInput = z.object({ token: z.string().min(10).max(200) })
-export const EmailInput = z.object({ email: emailSchema })
+export const ResetBySmsInput = z.object({ phone: phoneSchema, code: smsCodeSchema, password: passwordSchema })
+export const EmailInput = z.object({ email: emailSchema, password: z.string().min(1, 'VALIDATION_FAILED').max(200) })
 
 export const PreferencesInput = z
   .object({

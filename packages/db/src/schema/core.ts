@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  bigserial,
   boolean,
   index,
   integer,
@@ -56,4 +57,20 @@ export const plans = pgTable('plans', {
   priceMonthBdt: numeric('price_month_bdt', { precision: 12, scale: 2 }).notNull().default('0'),
   priceYearBdt: numeric('price_year_bdt', { precision: 12, scale: 2 }).notNull().default('0'),
   active: boolean('active').notNull().default(true),
+})
+
+/** Rate-limit hits (sliding window); shared by every API process and kept across restarts. */
+export const rateHits = pgTable(
+  'rate_hits',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    key: text('key').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('rate_hits_key_at_idx').on(t.key, t.at)],
+)
+
+export const rateLocks = pgTable('rate_locks', {
+  key: text('key').primaryKey(),
+  until: timestamp('until', { withTimezone: true }).notNull(),
 })

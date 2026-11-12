@@ -6,12 +6,14 @@ import { asc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { clearRateLimits } from '../auth/rate-limit'
+import { env, setEnvForTests } from '../config'
 import { db, sql } from '../db'
 import { AppError } from '../http/errors'
 import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
 import { drainQueue } from '../jobs/queue'
 import { schedulerTick } from '../jobs/scheduler'
+import { clearSinkOutbox, sinkOutbox } from '../services/sms'
 import { ensureBucket } from '../storage/s3'
 import { saveTestClock } from './clock-store'
 import { runScenario, SCENARIOS } from './scenarios'
@@ -25,7 +27,7 @@ export async function resetDatabase(): Promise<void> {
     await sql().unsafe(`truncate ${list} restart identity cascade`)
   }
   await seedReference(db())
-  clearRateLimits()
+  await clearRateLimits()
 }
 
 export const testRoutes = new Hono<AppEnv>()
@@ -75,6 +77,16 @@ export const testRoutes = new Hono<AppEnv>()
     const userId = c.req.query('userId') ?? ''
     const rows = await db().select().from(pushSink).where(eq(pushSink.userId, userId)).orderBy(asc(pushSink.createdAt))
     return c.json({ notifications: rows.map((r) => ({ payload: r.payload, createdAt: r.createdAt.toISOString() })) })
+  })
+  // SMS verification is off in most tests; a test that covers it switches the sink on and off again
+  .post('/sms-mode', v('json', z.object({ mode: z.enum(['off', 'sink']) })), async (c) => {
+    setEnvForTests({ ...env(), SMS_MODE: c.req.valid('json').mode })
+    clearSinkOutbox()
+    return c.json({ ok: true })
+  })
+  .get('/sms', async (c) => {
+    const to = c.req.query('to') ?? ''
+    return c.json({ messages: sinkOutbox().filter((m) => m.phone === to) })
   })
   .get('/emails', async (c) => {
     const to = c.req.query('to') ?? ''

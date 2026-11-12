@@ -17,7 +17,11 @@ type Report = z.output<typeof BugReportInput>
 
 /** Save a bug report from a signed-in person, then tell the team by email (best effort). */
 export async function submitBugReport(actor: Actor, input: Report, userAgent: string): Promise<{ id: string }> {
-  const wait = takeToken(`bug:user:${actor.userId}`, LIMITS.bugReportsPerUser.limit, LIMITS.bugReportsPerUser.windowMs)
+  const wait = await takeToken(
+    `bug:user:${actor.userId}`,
+    LIMITS.bugReportsPerUser.limit,
+    LIMITS.bugReportsPerUser.windowMs,
+  )
   if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many reports', { retryAfterSec: wait })
   const [row] = await db()
     .insert(bugReports)

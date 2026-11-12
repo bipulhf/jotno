@@ -98,6 +98,22 @@ describe('login & lockout', () => {
       (await new Client().post('/api/v1/auth/login', { phone: '01711000001', password: SEED_PASSWORD })).status,
     ).toBe(200)
   })
+  test('wrong guesses from another network do not lock the owner out', async () => {
+    await seed('family_basic')
+    const stranger = { 'x-forwarded-for': '10.7.7.7' }
+    for (let i = 0; i < 6; i++)
+      await new Client(stranger).post('/api/v1/auth/login', { phone: '01711000001', password: 'wrong-pass' })
+    const blocked = await new Client(stranger).post('/api/v1/auth/login', {
+      phone: '01711000001',
+      password: SEED_PASSWORD,
+    })
+    expect(errCode(blocked)).toBe('LOCKED_OUT')
+    const owner = await new Client({ 'x-forwarded-for': '10.1.1.1' }).post('/api/v1/auth/login', {
+      phone: '01711000001',
+      password: SEED_PASSWORD,
+    })
+    expect(owner.status).toBe(200)
+  })
   test('20 failures per IP block that IP', async () => {
     await seed('family_basic')
     const ip = { 'x-forwarded-for': '10.9.9.9' }
@@ -262,7 +278,12 @@ describe('email & reset', () => {
     await clearMail()
     await seed('family_basic')
     const n = await loginAs('01711000002')
-    expect((await n.post('/api/v1/me/email', { email: 'nusrat@example.com' })).status).toBe(200)
+    expect((await n.post('/api/v1/me/email', { email: 'nusrat@example.com' })).status).toBe(400)
+    const wrong = await n.post('/api/v1/me/email', { email: 'nusrat@example.com', password: 'not-my-password' })
+    expect(errCode(wrong)).toBe('WRONG_PASSWORD')
+    expect((await n.post('/api/v1/me/email', { email: 'nusrat@example.com', password: SEED_PASSWORD })).status).toBe(
+      200,
+    )
     const token = /token=([\w-]+)/.exec((await mailbox('nusrat@example.com'))[0] ?? '')?.[1] ?? ''
     await new Client().post('/api/v1/auth/verify-email', { token })
     const me = await n.get<{ user: { email: string; emailVerified: boolean } }>('/api/v1/me')

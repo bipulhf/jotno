@@ -151,6 +151,8 @@
     "WRONG_PASSWORD": "Your current password is wrong.",
     "TOKEN_INVALID": "This link isn't valid. Request a new one.",
     "TOKEN_EXPIRED": "This link has expired. Request a new one.",
+    "CODE_INVALID": "That code isn't right. Check it and try again.",
+    "CODE_EXPIRED": "This code has expired. Ask for a new one.",
     "FAMILY_DISABLED": "This family account is disabled. Contact support.",
     "MEMBER_LIMIT": "Your plan's member limit is reached.",
     "STORAGE_LIMIT": "Your storage is full.",
@@ -286,6 +288,15 @@
       "consentRequired": "Please tick this to continue.",
       "haveAccount": "Already have an account?"
     },
+    "code": {
+      "title": "Verify your number",
+      "body": "We sent a 6-digit code by SMS to {phone}. Enter it below.",
+      "label": "SMS code",
+      "resend": "Send the code again",
+      "resent": "We sent a new code.",
+      "changeNumber": "Change number",
+      "action": "Verify and create account"
+    },
     "login": {
       "title": "Log in",
       "action": "Log in",
@@ -308,10 +319,11 @@
     },
     "forgot": {
       "title": "Forgot password",
-      "body": "Enter your mobile number. If your account has a verified email, we'll send a reset link.",
-      "action": "Send reset link",
+      "body": "Enter your mobile number. We'll send a code by SMS, or a reset link to your verified email.",
+      "action": "Continue",
       "sending": "Sending…",
       "sent": "If this account has a verified email, we've sent a link. Check your inbox (and spam).",
+      "smsBody": "If this number has an account, we've sent a 6-digit code by SMS. Enter it and choose a new password.",
       "askAdmin": "Or ask your family admin to reset your password. Your new password will then be your mobile number until you change it."
     },
     "reset": {
@@ -382,7 +394,7 @@
       },
       "s8": {
         "title": "Cookies and this device",
-        "body": "One cookie keeps you signed in, one remembers your language. If you turn on offline use or app lock, some records and a PIN check are saved on this phone; logging out wipes them. To improve the app we use Google Analytics (through Firebase) for anonymous usage statistics: which screens are opened, which buttons are used, page speed and errors, with an internal account id. It never receives your records, files, names, phone number, medicines, test results or questions, and is not used for ads. You can turn it off in Settings → Privacy and your data. Doctor-link and emergency-card pages never use it."
+        "body": "One cookie keeps you signed in, one remembers your language. If you turn on offline use or app lock, some records and a PIN check are saved on this phone; logging out wipes them. To improve the app we use Google Analytics (through Firebase) for anonymous usage statistics: which screens are opened, which buttons are used, page speed and errors, with no account id attached. It never receives your records, files, names, phone number, medicines, test results or questions, and is not used for ads. You can turn it off in Settings → Privacy and your data. Doctor-link and emergency-card pages never use it."
       },
       "s9": {
         "title": "Children",
@@ -651,6 +663,8 @@
     "emailNone": "Add an email to reset your password yourself",
     "sendVerification": "Send verification link",
     "emailSent": "We sent a verification link to your email.",
+    "emailPassword": "Your password",
+    "emailPasswordHint": "Needed to change the email on your account.",
     "changePassword": "Change password",
     "passwordChanged": "Password changed",
     "signOutOthers": "Sign out all other devices",
@@ -1881,10 +1895,6 @@
       "usageValue": "Reads {up} · questions {q}",
       "planTitle": "Change plan",
       "until": "Ends on",
-      "resetPassword": "Reset password",
-      "resetTitle": "Reset {name}'s password?",
-      "resetBody": "The password becomes their mobile number; they'll choose a new one at login. They're signed out everywhere.",
-      "resetDone": "Password reset",
       "disable": "Disable family",
       "disableTitle": "Disable this family?",
       "disableBody": "No one in this family can log in, and everyone is signed out now. Nothing is deleted.",

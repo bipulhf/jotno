@@ -31,6 +31,7 @@ import { InstallPrompt } from '~/components/ui/InstallPrompt'
 import { LanguageToggle } from '~/components/ui/LanguageToggle'
 import { ListGroup, ListRowButton, ListRowInner, listRowClass } from '~/components/ui/ListRow'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
+import { PasswordField } from '~/components/ui/PasswordField'
 import { QuotaMeter } from '~/components/ui/QuotaMeter'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Sheet } from '~/components/ui/Sheet'
@@ -86,6 +87,7 @@ export function SettingsPage() {
   const family = useFamily()
   const [edit, setEdit] = useState<EditKind>(null)
   const [value, setValue] = useState('')
+  const [emailPassword, setEmailPassword] = useState('')
   const [error, setError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
   const sheets = useSettingsSheet()
@@ -104,6 +106,7 @@ export function SettingsPage() {
 
   const openEdit = (k: EditKind, initial: string) => {
     setValue(initial)
+    setEmailPassword('')
     setError(undefined)
     setEdit(k)
   }
@@ -113,7 +116,7 @@ export function SettingsPage() {
     setError(undefined)
     try {
       if (edit === 'name') await api.patch('/me', { name: value })
-      if (edit === 'email') await api.post('/me/email', { email: value })
+      if (edit === 'email') await api.post('/me/email', { email: value, password: emailPassword })
       if (edit === 'family') await api.patch('/family', { name: value })
       await qc.invalidateQueries({ queryKey: qk.me })
       await qc.invalidateQueries({ queryKey: qk.family })
@@ -380,6 +383,16 @@ export function SettingsPage() {
           error={error}
           onChange={(e) => setValue(e.target.value)}
         />
+        {edit === 'email' ? (
+          <PasswordField
+            className="mt-4"
+            label={t('settings.emailPassword')}
+            hint={t('settings.emailPasswordHint')}
+            autoComplete="current-password"
+            value={emailPassword}
+            onChange={(e) => setEmailPassword(e.target.value)}
+          />
+        ) : null}
       </Sheet>
     </>
   )

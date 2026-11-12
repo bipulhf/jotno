@@ -2,6 +2,7 @@ import {
   ChangePasswordInput,
   ForgotInput,
   LoginInput,
+  ResetBySmsInput,
   ResetInput,
   SignupInput,
   VerifyEmailInput,
@@ -16,6 +17,7 @@ import {
   checkResetToken,
   login,
   requestPasswordReset,
+  resetPasswordWithSmsCode,
   resetPasswordWithToken,
   signup,
   verifyEmail,
@@ -26,9 +28,10 @@ const reqCtx = (c: HasHeaders) => ({ ip: clientIp(c), userAgent: c.req.header('u
 
 export const authRoutes = new Hono<AppEnv>()
   .post('/signup', v('json', SignupInput), async (c) => {
-    const { token } = await signup(c.req.valid('json'), reqCtx(c))
-    setSessionCookie(c, token, true)
-    return c.json({ ok: true }, 201)
+    const r = await signup(c.req.valid('json'), reqCtx(c))
+    if (r.needsCode) return c.json({ ok: true, needsCode: true }, 202)
+    setSessionCookie(c, r.token, true)
+    return c.json({ ok: true, needsCode: false }, 201)
   })
   .post('/login', v('json', LoginInput), async (c) => {
     const input = c.req.valid('json')
@@ -48,11 +51,11 @@ export const authRoutes = new Hono<AppEnv>()
     return c.json({ ok: true })
   })
   .post('/forgot', v('json', ForgotInput), async (c) => {
-    await requestPasswordReset(c.req.valid('json').phone)
-    return c.json({ ok: true })
+    const { sms } = await requestPasswordReset(c.req.valid('json').phone, reqCtx(c))
+    return c.json({ ok: true, sms })
   })
   .get('/reset/:token', async (c) => {
-    await checkResetToken(c.req.param('token'))
+    await checkResetToken(c.req.param('token'), reqCtx(c))
     return c.json({ ok: true })
   })
   .post('/reset', v('json', ResetInput), async (c) => {
@@ -60,7 +63,12 @@ export const authRoutes = new Hono<AppEnv>()
     await resetPasswordWithToken(token, password, reqCtx(c))
     return c.json({ ok: true })
   })
+  .post('/reset-sms', v('json', ResetBySmsInput), async (c) => {
+    const { phone, code, password } = c.req.valid('json')
+    await resetPasswordWithSmsCode(phone, code, password, reqCtx(c))
+    return c.json({ ok: true })
+  })
   .post('/verify-email', v('json', VerifyEmailInput), async (c) => {
-    await verifyEmail(c.req.valid('json').token)
+    await verifyEmail(c.req.valid('json').token, reqCtx(c))
     return c.json({ ok: true })
   })

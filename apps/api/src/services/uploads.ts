@@ -4,7 +4,7 @@ import { clock } from '@jotno/shared/clock'
 import { quotaPeriod } from '@jotno/shared/plan-limits'
 import type { UploadInitInput } from '@jotno/shared/schemas/records'
 import type { UploadInitResult } from '@jotno/shared/types/records'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { z } from 'zod'
 import { LIMITS, takeToken } from '../auth/rate-limit'
 import type { Actor } from '../authz/actor'
@@ -21,8 +21,14 @@ type Init = z.output<typeof UploadInitInput>
 
 export async function assertStorageFor(familyId: string, extraBytes: number): Promise<void> {
   const [fam] = await db().select({ used: families.storageBytes }).from(families).where(eq(families.id, familyId))
+  // uploads still on their way count too, or many could be started at once past the limit
+  const [pending] = await db()
+    .select({ bytes: sql<number>`coalesce(sum(${recordFiles.bytesTotal}), 0)::float8` })
+    .from(recordFiles)
+    .innerJoin(records, eq(records.id, recordFiles.recordId))
+    .where(and(eq(records.familyId, familyId), inArray(records.status, ['uploading', 'processing'])))
   const plan = await familyPlan(familyId)
-  if ((fam?.used ?? 0) + extraBytes > plan.limits.storage_mb * 1024 * 1024) {
+  if ((fam?.used ?? 0) + (pending?.bytes ?? 0) + extraBytes > plan.limits.storage_mb * 1024 * 1024) {
     throw new AppError(409, 'STORAGE_LIMIT', 'Storage full')
   }
 }
@@ -40,7 +46,7 @@ export async function initUpload(actor: Actor, input: Init): Promise<UploadInitR
   const total = input.files.reduce((a, f) => a + f.size, 0)
   await assertStorageFor(actor.familyId, total)
   const docs = groupFiles(input.files, input.grouping)
-  const wait = takeToken(`uploads:${actor.userId}`, LIMITS.uploadsPerUser.limit, LIMITS.uploadsPerUser.windowMs)
+  const wait = await takeToken(`uploads:${actor.userId}`, LIMITS.uploadsPerUser.limit, LIMITS.uploadsPerUser.windowMs)
   if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many uploads', { retryAfterSec: wait })
   // a lifetime plan (Free) counts every uploaded document and stops uploads at its allowance; the document is
   // paid for here, so reading it later doesn't count again (`prepaid`)

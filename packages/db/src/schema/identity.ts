@@ -50,6 +50,7 @@ export const securityEventType = pgEnum('security_event_type', [
   'password_changed',
   'password_reset_by_admin',
   'password_reset_by_email',
+  'password_reset_by_sms',
   'sessions_revoked',
   'email_verified',
   'account_deleted',
@@ -202,6 +203,24 @@ const tokenTable = (name: string) =>
 
 export const passwordResets = tokenTable('password_resets')
 export const emailVerifications = tokenTable('email_verifications')
+
+export const phoneCodePurpose = pgEnum('phone_code_purpose', ['signup', 'reset'])
+
+/** One-time SMS codes that prove a phone number belongs to the person (sign-up, password reset). */
+export const phoneCodes = pgTable(
+  'phone_codes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    phone: text('phone').notNull(),
+    purpose: phoneCodePurpose('purpose').notNull(),
+    codeHash: text('code_hash').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    expiresAt: ts('expires_at').notNull(),
+    usedAt: ts('used_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('phone_codes_phone_purpose_idx').on(t.phone, t.purpose, t.createdAt)],
+)
 
 export const securityEvents = pgTable(
   'security_events',

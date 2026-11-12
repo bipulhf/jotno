@@ -38,6 +38,15 @@ export class TestApi {
     const r = await this.request.get(`/api/__test/notifications?userId=${userId}`)
     return (await r.json()) as { notifications: { payload: Record<string, unknown> }[] }
   }
+  async smsMode(mode: 'off' | 'sink') {
+    await this.post('sms-mode', { mode })
+  }
+  /** The six-digit code in the last SMS "sent" to this E.164 number (sink mode). */
+  async smsCode(to: string) {
+    const r = await this.request.get(`/api/__test/sms?to=${encodeURIComponent(to)}`)
+    const { messages } = (await r.json()) as { messages: { text: string }[] }
+    return /\d{6}/.exec(messages.at(-1)?.text ?? '')?.[0] ?? ''
+  }
   async emails(to: string) {
     const r = await this.request.get(`/api/__test/emails?to=${encodeURIComponent(to)}`)
     return (await r.json()) as { emails: { subject: string; text: string }[] }

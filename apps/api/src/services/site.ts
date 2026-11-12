@@ -35,7 +35,7 @@ export function contactRecipient(): string {
 /** Email a contact-form message to the team. Bots that fill the hidden field get a quiet success. */
 export async function sendContact(input: Contact, ctx: { ip: string }): Promise<void> {
   if (input.website) return
-  const wait = takeToken(`contact:ip:${ctx.ip}`, LIMITS.contactPerIp.limit, LIMITS.contactPerIp.windowMs)
+  const wait = await takeToken(`contact:ip:${ctx.ip}`, LIMITS.contactPerIp.limit, LIMITS.contactPerIp.windowMs)
   if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many messages', { retryAfterSec: wait })
   const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.reply) ? input.reply : undefined
   const text = [`Name: ${input.name}`, `Reply to: ${input.reply}`, '', input.message].join('\n')

@@ -188,7 +188,7 @@ async function systemPrompt(actor: Actor): Promise<{
 /** Checks done before the stream opens, so the client gets a normal JSON error (limit sheet). */
 export async function prepareQuestion(actor: Actor, threadId: string): Promise<void> {
   await ownThread(actor, threadId)
-  const wait = takeToken(`chat:${actor.userId}`, 30, 60_000)
+  const wait = await takeToken(`chat:${actor.userId}`, 30, 60_000)
   if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many questions', { retryAfterSec: wait })
   if (!isAiReady()) throw new AppError(503, 'AI_NOT_CONFIGURED')
   if (!(await takeQuota(actor.familyId, 'ai_questions'))) throw new AppError(429, 'AI_QUESTION_LIMIT')
@@ -328,8 +328,11 @@ export async function answerQuestion(
   }
 
   if (failed && !out.trim()) {
-    await refundQuota(actor.familyId, 'ai_questions')
-    if (failed !== 'ABORTED') await emit({ type: 'error', code: 'AI_ERROR' })
+    // a question stopped by the person is not given back: the model has already been working on it
+    if (failed !== 'ABORTED') {
+      await refundQuota(actor.familyId, 'ai_questions')
+      await emit({ type: 'error', code: 'AI_ERROR' })
+    }
     return
   }
   const [msg] = await db()

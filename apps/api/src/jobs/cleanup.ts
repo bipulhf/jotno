@@ -1,9 +1,12 @@
+import { phoneCodes } from '@jotno/db/schema/identity'
 import { recordFiles, records } from '@jotno/db/schema/records'
 import { clock } from '@jotno/shared/clock'
 import { and, eq, inArray, lt } from 'drizzle-orm'
+import { pruneRateLimits } from '../auth/rate-limit'
 import { db } from '../db'
 import { refundQuota } from '../services/quota'
 import { deleteObjects } from '../storage/s3'
+import { failStaleUploads } from './process-upload'
 
 export async function deleteObjectsJob(payload: Record<string, unknown>): Promise<void> {
   const keys = Array.isArray(payload.keys) ? payload.keys.filter((k): k is string => typeof k === 'string') : []
@@ -12,6 +15,11 @@ export async function deleteObjectsJob(payload: Record<string, unknown>): Promis
 
 /** Hourly: drafts stuck in `uploading` for > 24 h lose their objects and rows (03 §6). */
 export async function cleanupJob(): Promise<void> {
+  await pruneRateLimits()
+  await failStaleUploads()
+  await db()
+    .delete(phoneCodes)
+    .where(lt(phoneCodes.expiresAt, new Date(clock.nowMs() - 24 * 3_600_000)))
   const cutoff = new Date(clock.nowMs() - 24 * 3_600_000)
   const stale = await db()
     .select({ id: records.id, familyId: records.familyId, meta: records.extractionMeta })

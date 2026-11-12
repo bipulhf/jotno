@@ -3,6 +3,7 @@
  * Add every new route here; `authz.matrix.test.ts` fails when a route is missing.
  */
 import { ADMIN_CASES } from './authz-matrix-admin'
+import { SEED_PASSWORD } from './helpers'
 
 export type ActorKey = 'anon' | 'owner' | 'admin' | 'member' | 'mustChange' | 'other' | 'platform'
 
@@ -87,6 +88,12 @@ export const CASES: Case[] = [
     expect: { anon: 400, ...same(400), mustChange: 400 },
   },
   {
+    route: 'POST /api/v1/auth/reset-sms',
+    path: () => '/api/v1/auth/reset-sms',
+    body: () => ({ phone: '01899999999', code: '123456', password: 'long-enough-1' }),
+    expect: { anon: 400, ...same(400), mustChange: 400 },
+  },
+  {
     route: 'POST /api/v1/auth/verify-email',
     path: () => '/api/v1/auth/verify-email',
     body: () => ({ token: 'not-a-real-token-xyz' }),
@@ -110,7 +117,7 @@ export const CASES: Case[] = [
   {
     route: 'POST /api/v1/me/email',
     path: () => '/api/v1/me/email',
-    body: () => ({ email: 'matrix@example.com' }),
+    body: () => ({ email: 'matrix@example.com', password: SEED_PASSWORD }),
     expect: same(200),
     mutates: true,
   },
@@ -464,7 +471,10 @@ export const CASES: Case[] = [
   {
     route: 'POST /api/v1/push/subscribe',
     path: () => '/api/v1/push/subscribe',
-    body: () => ({ endpoint: `https://push.example/${crypto.randomUUID()}`, keys: { p256dh: 'x', auth: 'y' } }),
+    body: () => ({
+      endpoint: `https://fcm.googleapis.com/fcm/send/${crypto.randomUUID()}`,
+      keys: { p256dh: 'x', auth: 'y' },
+    }),
     expect: same(200),
     mutates: true,
   },

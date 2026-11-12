@@ -10,24 +10,29 @@ import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyAction
 import { useT } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { fieldError, useZodForm } from '~/lib/form'
+import { ForgotSmsForm } from './ForgotSmsForm'
 
 export function ForgotPage() {
   const t = useT()
   const [sent, setSent] = useState(false)
+  const [smsPhone, setSmsPhone] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const form = useZodForm(ForgotInput, { defaultValues: { phone: '' } })
   const onSubmit = form.handleSubmit(async (v) => {
     setFormError(null)
     try {
-      await api.post('/auth/forgot', v)
-      setSent(true)
+      const r = await api.post<{ sms: boolean }>('/auth/forgot', v)
+      if (r.sms) setSmsPhone(v.phone)
+      else setSent(true)
     } catch (err) {
       setFormError(errorMessage(err, t))
     }
   })
   return (
     <PublicShell title={t('auth.forgot.title')}>
-      {sent ? (
+      {smsPhone ? (
+        <ForgotSmsForm phone={smsPhone} />
+      ) : sent ? (
         <Card tone="tinted" className="flex gap-3 p-4" role="status">
           <CircleCheck size={24} aria-hidden className="shrink-0 text-success" />
           <p>{t('auth.forgot.sent')}</p>

@@ -57,7 +57,8 @@ export const meRoutes = new Hono<AppEnv>()
   })
   .post('/email', v('json', EmailInput), async (c) => {
     const a = actorOf(c)
-    await setEmail(a.userId, c.req.valid('json').email, a.locale)
+    const { email, password } = c.req.valid('json')
+    await setEmail(a.userId, email, password, a.locale)
     return c.json({ ok: true })
   })
   .post('/notice/dismiss', async (c) => {

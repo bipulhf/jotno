@@ -261,7 +261,7 @@ test.describe('@phase1 accounts & family', () => {
     await request.delete(`${process.env.MAILPIT_URL ?? 'http://localhost:58125'}/api/v1/messages`)
     await visit('/forgot')
     await page.getByLabel('মোবাইল নম্বর').fill(PHONES.bipul)
-    await page.getByRole('button', { name: 'লিংক পাঠান' }).click()
+    await page.getByRole('button', { name: 'এগিয়ে যান' }).click()
     await expect(page.getByRole('status')).toContainText('যাচাই করা ইমেইল থাকলে')
     const mails = await testApi.emails('bipul@example.com')
     const link = /http\S+reset-password\?token=[\w-]+/.exec(mails.emails[0]?.text ?? '')?.[0]
@@ -276,6 +276,51 @@ test.describe('@phase1 accounts & family', () => {
     await page.getByLabel('পাসওয়ার্ড', { exact: true }).fill('brand-new-pass')
     await page.getByRole('button', { name: 'লগইন করুন' }).click()
     await expect(page).toHaveURL(/\/app\/?$/)
+  })
+
+  test('E2E-111 SMS code at sign-up, and a forgotten password reset by SMS', async ({
+    page,
+    visit,
+    testApi,
+    checkPage,
+  }) => {
+    await testApi.smsMode('sink')
+    try {
+      await visit('/signup')
+      await page.getByLabel('আপনার নাম').fill('রিনা আক্তার')
+      await page.getByLabel('মোবাইল নম্বর').fill('01512345678')
+      await page.getByLabel('পাসওয়ার্ড', { exact: true }).fill('rina-strong-pass')
+      await page.getByRole('checkbox', { name: /আমি/ }).check()
+      await page.getByRole('checkbox', { name: /OpenAI/ }).check()
+      await page.getByRole('button', { name: 'অ্যাকাউন্ট খুলুন' }).click()
+      await expect(page.getByRole('heading', { name: 'নম্বর যাচাই করুন' })).toBeVisible()
+      await checkPage()
+      await page.getByLabel('SMS কোড').fill('000000')
+      await page.getByRole('button', { name: 'যাচাই করে অ্যাকাউন্ট খুলুন' }).click()
+      await expect(page.getByText('কোডটি ঠিক নয়।')).toBeVisible()
+      await page.getByLabel('SMS কোড').fill(await testApi.smsCode('+8801512345678'))
+      await page.getByRole('button', { name: 'যাচাই করে অ্যাকাউন্ট খুলুন' }).click()
+      await expect(page).toHaveURL(/\/app\/onboarding/)
+
+      await page.context().clearCookies()
+      await visit('/forgot')
+      await page.getByLabel('মোবাইল নম্বর').fill('01512345678')
+      await page.getByRole('button', { name: 'এগিয়ে যান' }).click()
+      await expect(page.getByText('SMS-এ ৬ সংখ্যার কোড পাঠিয়েছি')).toBeVisible()
+      await checkPage()
+      await page.getByLabel('SMS কোড').fill(await testApi.smsCode('+8801512345678'))
+      await page.getByLabel('নতুন পাসওয়ার্ড', { exact: true }).fill('brand-new-pass')
+      await page.getByLabel('নতুন পাসওয়ার্ডটি আবার লিখুন').fill('brand-new-pass')
+      await page.getByRole('button', { name: 'নতুন পাসওয়ার্ড সেভ করুন' }).click()
+      await expect(page.getByText('পাসওয়ার্ড বদলানো হয়েছে।')).toBeVisible()
+      await page.getByRole('link', { name: 'লগইন করুন' }).click()
+      await page.getByLabel('মোবাইল নম্বর').fill('01512345678')
+      await page.getByLabel('পাসওয়ার্ড', { exact: true }).fill('brand-new-pass')
+      await page.getByRole('button', { name: 'লগইন করুন' }).click()
+      await expect(page).toHaveURL(/\/app/)
+    } finally {
+      await testApi.smsMode('off')
+    }
   })
 
   test('E2E-109 language switch persists across reload and on the login page', async ({ page, visit, testApi }) => {

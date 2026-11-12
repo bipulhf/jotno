@@ -36,6 +36,15 @@ export const EnvSchema = z.object({
   OPENAI_EMBEDDING_MODEL: z.string().default('text-embedding-3-small'),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
   PUSH_MODE: z.enum(['webpush', 'sink']).default('sink'),
+  /**
+   * Phone verification by SMS (sign-up and forgotten password): off = no codes asked; sink = codes kept in
+   * memory (tests); live = OneCodeSoft. `live` without SMS_API_URL and SMS_API_KEY behaves as off.
+   */
+  SMS_MODE: z.enum(['off', 'sink', 'live']).default('off'),
+  /** Base address from the OneCodeSoft dashboard (API section), without the /v3/... path. */
+  SMS_API_URL: z.string().default(''),
+  SMS_API_KEY: z.string().default(''),
+  SMS_SENDER_ID: z.string().default(''),
   /** Look up medicines missing from the database on medex.com.bd (only the medicine name is sent). */
   MEDEX_LOOKUP: z.enum(['on', 'off']).default('off'),
   TEST_ROUTES: bool01,
@@ -68,6 +77,12 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
 /** Test routes are mounted only when both NODE_ENV=test and TEST_ROUTES=1. */
 export function testRoutesEnabled(env: Pick<Env, 'NODE_ENV' | 'TEST_ROUTES'>): boolean {
   return env.NODE_ENV === 'test' && env.TEST_ROUTES === true
+}
+
+/** SMS codes are asked for only when a sender is really available. */
+export function smsEnabled(env: Pick<Env, 'SMS_MODE' | 'SMS_API_URL' | 'SMS_API_KEY'>): boolean {
+  if (env.SMS_MODE === 'sink') return true
+  return env.SMS_MODE === 'live' && env.SMS_API_URL !== '' && env.SMS_API_KEY !== ''
 }
 
 /**
