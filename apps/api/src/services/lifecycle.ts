@@ -9,6 +9,7 @@ import { db, type Tx } from '../db'
 import { AppError, notFound } from '../http/errors'
 import { enqueue } from '../jobs/queue'
 import { moveMember } from './member-move'
+import { carryLifetimeUsage } from './quota'
 import { recomputeStorage } from './register-scoped'
 import { securityEvent } from './security-events'
 
@@ -47,6 +48,7 @@ async function moveOut(
       .values({ name: defaultFamilyName(u.name, u.locale), ownerUserId: userId, createdAt: now, updatedAt: now })
       .returning({ id: families.id })
     if (!fam) throw new Error('family insert failed')
+    await carryLifetimeUsage(tx, fromFamilyId, fam.id)
     // they stop receiving the old family's reminders about other people
     const others = await tx
       .select({ id: reminders.id })

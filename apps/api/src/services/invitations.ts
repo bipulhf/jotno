@@ -10,6 +10,7 @@ import { AppError, notFound } from '../http/errors'
 import { nextColorIndex } from './family'
 import { moveMember } from './member-move'
 import { assertMemberCapacity } from './plans'
+import { carryLifetimeUsage } from './quota'
 import { securityEvent } from './security-events'
 
 export const INVITE_TTL_MS = 7 * 86_400_000
@@ -131,6 +132,7 @@ export async function acceptInvitation(actor: Actor, id: string): Promise<void> 
       .update(invitations)
       .set({ status: 'cancelled' })
       .where(and(eq(invitations.inviteeUserId, actor.userId), eq(invitations.status, 'pending')))
+    await carryLifetimeUsage(tx, actor.familyId, inv.familyId)
     // The invitee's old (now empty) family is removed.
     await tx.delete(families).where(eq(families.id, actor.familyId))
     await securityEvent(actor.userId, 'joined_family', {}, tx)

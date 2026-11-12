@@ -1,6 +1,7 @@
 import { clock } from '@jotno/shared/clock'
-import { usagePeriod } from '@jotno/shared/plan-limits'
-import { sql } from '../db'
+import { LIFETIME_PERIOD, usagePeriod } from '@jotno/shared/plan-limits'
+import { sql as dsql } from 'drizzle-orm'
+import { sql, type Tx } from '../db'
 import { familyPlan } from './plans'
 import { setAiCounters } from './usage'
 
@@ -41,6 +42,20 @@ export async function refundQuota(familyId: string, counter: Counter, n = 1): Pr
   const { period } = await currentPeriod(familyId)
   const col = sql()(counter)
   await sql()`update usage_counters set ${col} = greatest(0, ${col} - ${n}) where family_id = ${familyId} and period = ${period}`
+}
+
+/**
+ * When a person moves between families, the lifetime allowance already used goes with them (added to what the
+ * destination has used). Otherwise leaving and joining would hand out a fresh free allowance each time.
+ */
+export async function carryLifetimeUsage(tx: Tx, fromFamilyId: string, toFamilyId: string): Promise<void> {
+  await tx.execute(dsql`
+    insert into usage_counters (family_id, period, ai_uploads, ai_questions)
+    select ${toFamilyId}::uuid, period, ai_uploads, ai_questions
+    from usage_counters where family_id = ${fromFamilyId}::uuid and period = ${LIFETIME_PERIOD}
+    on conflict (family_id, period) do update set
+      ai_uploads = usage_counters.ai_uploads + excluded.ai_uploads,
+      ai_questions = usage_counters.ai_questions + excluded.ai_questions`)
 }
 
 export async function readCounters(
