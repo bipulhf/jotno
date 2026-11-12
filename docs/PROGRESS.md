@@ -205,3 +205,4 @@ _(item · what was tried · next idea)_
 - [ ] Point nginx at the domain, get HTTPS, confirm HSTS and the CSP bucket origin (`S3_PUBLIC_ENDPOINT`) for R2
 - [ ] Set up the nightly backup (Part H) and practise one restore
 - [ ] Set real bKash number and prices in admin
+- [ ] SMS verification: put the OneCodeSoft base address and key in `SMS_API_URL` / `SMS_API_KEY` (and `SMS_SENDER_ID` if the account has one), restart `jotno-api`, then sign up with a real number to confirm the code arrives (the request format was not checked against the vendor's documentation)
