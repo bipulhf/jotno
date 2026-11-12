@@ -8,6 +8,30 @@ import { db } from '../db'
 import { logger } from '../logger'
 import { type PushPayload, setPushSender } from './notify'
 
+/** Hosts of the browsers' push services. The server sends requests to subscription endpoints, so nothing else is accepted. */
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,
+  /^android\.googleapis\.com$/,
+  /^[a-z0-9-]+\.push\.services\.mozilla\.com$/,
+  /^[a-z0-9-]+\.notify\.windows\.com$/,
+  /^[a-z0-9-]+\.push\.apple\.com$/,
+]
+
+export function isPushServiceUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw)
+    return (
+      u.protocol === 'https:' &&
+      u.port === '' &&
+      u.username === '' &&
+      u.password === '' &&
+      PUSH_HOSTS.some((re) => re.test(u.hostname))
+    )
+  } catch {
+    return false
+  }
+}
+
 /** Real Web Push (VAPID) sender; installed when PUSH_MODE=webpush and keys are set (03 §8). */
 export function installWebPush(): void {
   const e = env()
@@ -20,6 +44,8 @@ export function installWebPush(): void {
       snoozeToken: payload.data?.reminderId ? snoozeToken(String(payload.data.reminderId), userId) : undefined,
     })
     for (const s of subs) {
+      // rows saved before endpoints were checked
+      if (!isPushServiceUrl(s.endpoint)) continue
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, {
           TTL: 3600,
@@ -64,6 +90,9 @@ export async function saveSubscription(
     .onConflictDoUpdate({
       target: pushSubscriptions.endpoint,
       set: { userId, sessionId, p256dh: sub.keys.p256dh, auth: sub.keys.auth, failureCount: 0 },
+      // the same browser signing in as someone else sends the same keys; knowing only another person's endpoint
+      // is not enough to take their subscription over
+      setWhere: sql`${pushSubscriptions.userId} = ${userId} or (${pushSubscriptions.p256dh} = ${sub.keys.p256dh} and ${pushSubscriptions.auth} = ${sub.keys.auth})`,
     })
 }
 

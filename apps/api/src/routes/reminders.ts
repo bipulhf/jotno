@@ -6,9 +6,10 @@ import { isoDateSchema } from '@jotno/shared/schemas/common'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { LIMITS, takeToken } from '../auth/rate-limit'
 import { actorOf, requireAuth } from '../authz/guards'
 import { db } from '../db'
-import { notFound } from '../http/errors'
+import { AppError, notFound } from '../http/errors'
 import { uuidParams } from '../http/params'
 import type { AppEnv } from '../http/types'
 import { v } from '../http/validate'
@@ -23,7 +24,13 @@ import {
   updateReminder,
   vaccineReminder,
 } from '../services/reminders'
-import { readSnoozeToken, removeSubscription, saveSubscription, vapidPublicKey } from '../services/webpush'
+import {
+  isPushServiceUrl,
+  readSnoozeToken,
+  removeSubscription,
+  saveSubscription,
+  vapidPublicKey,
+} from '../services/webpush'
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const uuids = z.array(z.string().uuid()).max(15).optional()
@@ -140,7 +147,7 @@ export const reminderRoutes = new Hono<AppEnv>()
     v(
       'json',
       z.object({
-        endpoint: z.string().url().max(1000),
+        endpoint: z.string().url().max(1000).refine(isPushServiceUrl, 'VALIDATION_FAILED'),
         keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }),
       }),
     ),
@@ -160,6 +167,8 @@ export const reminderRoutes = new Hono<AppEnv>()
   })
   .post('/push/test', requireAuth, async (c) => {
     const a = actorOf(c)
+    const wait = await takeToken(`pushtest:${a.userId}`, LIMITS.pushTestPerUser.limit, LIMITS.pushTestPerUser.windowMs)
+    if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many test notifications', { retryAfterSec: wait })
     await notify(a.userId, {
       title: a.locale === 'bn' ? 'যত্ন: পরীক্ষামূলক নোটিফিকেশন' : 'Jotno: test notification',
       body: a.locale === 'bn' ? 'রিমাইন্ডার এভাবেই আসবে।' : 'This is how reminders will arrive.',
