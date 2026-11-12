@@ -35,6 +35,7 @@ export function AnalyticsPage() {
     <>
       <AdminHeader
         title={t('admin.nav.analytics')}
+        description={t('admin.analytics.intro')}
         action={
           q.data ? (
             <Button size="sm" variant="ghost" onClick={() => void q.refetch()} loading={q.isFetching}>
@@ -44,7 +45,6 @@ export function AnalyticsPage() {
           ) : null
         }
       />
-      <p className="max-w-3xl text-ink-2">{t('admin.analytics.intro')}</p>
       <div className="max-w-md">
         <SegmentedControl<Period>
           label={t('admin.analytics.period')}

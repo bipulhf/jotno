@@ -25,7 +25,7 @@ export function AiUsagePage() {
   const n = (v: number) => formatNumber(v, locale)
   return (
     <>
-      <AdminHeader title={t('admin.nav.ai')} />
+      <AdminHeader title={t('admin.nav.ai')} description={t('admin.desc.ai')} />
       <ChatModelSettings />
       <AiQualitySection />
       {q.isPending ? (

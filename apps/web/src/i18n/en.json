@@ -1890,7 +1890,13 @@
       "disableBody": "No one in this family can log in, and everyone is signed out now. Nothing is deleted.",
       "enable": "Enable family",
       "enableBody": "Members can log in again.",
-      "access": "Login access"
+      "access": "Login access",
+      "filter": "Which families to show",
+      "fAll": "All",
+      "fPaid": "Paid plan",
+      "fFree": "Free",
+      "fDisabled": "Disabled",
+      "count": "{count, plural, one {# family} other {# families}}"
     },
     "payments": {
       "empty": "No payments",
@@ -1906,7 +1912,9 @@
       "fApproved": "Approved",
       "fRejected": "Rejected",
       "fAll": "All",
-      "waitingSum": "{count, plural, one {# payment} other {# payments}} waiting · {amount}"
+      "waitingSum": "{count, plural, one {# payment} other {# payments}} waiting · {amount}",
+      "copy": "Copy TrxID {trx}",
+      "copied": "TrxID copied"
     },
     "plans": {
       "settings": "General settings",
@@ -2045,7 +2053,11 @@
       "error": "Error",
       "tries": "Tries",
       "retried": "Queued again",
-      "title": "Failed jobs"
+      "title": "Failed jobs",
+      "retryAll": "Try all again",
+      "retriedAll": "{count, plural, one {# job queued again} other {# jobs queued again}}",
+      "waitingNow": "Waiting now",
+      "failedNow": "Failed"
     },
     "open": "Open the admin panel",
     "users": {
@@ -2076,7 +2088,8 @@
       "familyFacts": "{members} members, {logins} with a login",
       "noFamilyBody": "This account isn't in a family, so its plan and password can't be changed from here.",
       "privacy": "Account details only. No one's health information is shown here.",
-      "ownerIs": "Owner: {name}"
+      "ownerIs": "Owner: {name}",
+      "activeRecently": "Active in the last 7 days"
     },
     "planSheet": {
       "change": "Change plan",
@@ -2190,6 +2203,24 @@
       "offline": "offline",
       "installed": "installed app",
       "deletedUser": "Deleted account"
+    },
+    "group": {
+      "overview": "Overview",
+      "people": "People",
+      "money": "Money",
+      "reference": "Reference data",
+      "system": "System"
+    },
+    "desc": {
+      "users": "Every login account. Open one to see its family, plan and signed-in devices.",
+      "families": "Each family's plan, size and storage. Open one to manage members and payments.",
+      "payments": "bKash payments families sent. Match the TrxID in your bKash app before approving.",
+      "plans": "Prices and limits for each plan, and the bKash number families pay to.",
+      "drugs": "The medicine list used to recognise brand names on prescriptions and pharmacy bills.",
+      "labTests": "Test names and units used to read lab reports and draw trends.",
+      "ai": "Which model answers questions, how often people correct the AI, and what it costs.",
+      "jobs": "Background work that failed after every retry. Fix the cause, then try it again.",
+      "bugs": "Problems people reported from inside the app, with the screen and device they were on."
     }
   },
   "site": {

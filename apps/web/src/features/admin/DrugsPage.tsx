@@ -11,6 +11,7 @@ import { Sheet } from '~/components/ui/Sheet'
 import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { SearchField } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
 import { DrugImportSheet } from './DrugImportSheet'
@@ -77,6 +78,7 @@ export function DrugsPage() {
     <>
       <AdminHeader
         title={t('admin.nav.drugs')}
+        description={t('admin.desc.drugs')}
         action={
           <div className="flex gap-2">
             <Button
@@ -93,7 +95,12 @@ export function DrugsPage() {
           </div>
         }
       />
-      <TextField label={t('admin.drugs.search')} type="search" value={text} onChange={(e) => setText(e.target.value)} />
+      <SearchField
+        label={t('admin.drugs.search')}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="max-w-xl"
+      />
       {merge.length === 2 ? (
         <div
           role="status"

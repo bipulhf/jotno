@@ -12,6 +12,7 @@ import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
+import { SearchField } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
 import { useAdmin } from './queries'
@@ -44,7 +45,7 @@ export function LabTestsPage() {
   )
   return (
     <>
-      <AdminHeader title={t('admin.nav.labTests')} />
+      <AdminHeader title={t('admin.nav.labTests')} description={t('admin.desc.labTests')} />
       {q.isPending ? (
         <AdminTableSkeleton />
       ) : q.isError ? (
@@ -92,11 +93,11 @@ export function LabTestsPage() {
             <h2 id="cat-h" className="font-heading text-md font-semibold">
               {t('admin.lab.catalog')}
             </h2>
-            <TextField
+            <SearchField
               label={t('admin.lab.filter')}
-              type="search"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
+              className="max-w-xl"
             />
             <DataTable
               caption={t('admin.lab.catalog')}

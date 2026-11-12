@@ -12,6 +12,7 @@ import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { EntityAvatar } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { Pill } from './Pill'
 import { PlanSheet } from './PlanSheet'
@@ -147,8 +148,12 @@ function UserBody({
   return (
     <>
       <div className="space-y-2">
-        <AdminHeader title={u.name} />
-        <div className="flex flex-wrap items-center gap-2">
+        <AdminHeader
+          title={u.name}
+          description={t('admin.users.privacy')}
+          icon={<EntityAvatar id={u.id} name={u.name} size={56} />}
+        />
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
           {u.isPlatformAdmin ? (
             <Pill>
               <ShieldCheck size={12} aria-hidden />
@@ -156,7 +161,6 @@ function UserBody({
             </Pill>
           ) : null}
           {u.disabled ? <Pill tone="danger">{t('admin.users.disabled')}</Pill> : null}
-          <p className="text-sm text-ink-2">{t('admin.users.privacy')}</p>
         </div>
       </div>
       {u.mustChangePassword ? (

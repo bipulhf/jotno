@@ -118,7 +118,7 @@ export function PlansPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] })
   return (
     <>
-      <AdminHeader title={t('admin.nav.plans')} />
+      <AdminHeader title={t('admin.nav.plans')} description={t('admin.desc.plans')} />
       {q.isPending || !s || !q.data ? (
         q.isError ? (
           <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
@@ -168,9 +168,11 @@ export function PlansPage() {
               {t('action.save')}
             </Button>
           </section>
-          {q.data.plans.map((p) => (
-            <PlanCard key={p.code} plan={p} onSaved={refresh} />
-          ))}
+          <div className="grid items-start gap-4 xl:grid-cols-2">
+            {q.data.plans.map((p) => (
+              <PlanCard key={p.code} plan={p} onSaved={refresh} />
+            ))}
+          </div>
         </>
       )}
     </>

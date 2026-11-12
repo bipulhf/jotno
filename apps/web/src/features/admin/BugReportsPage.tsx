@@ -25,7 +25,7 @@ export function BugReportsPage() {
   const q = useAdmin<{ reports: AdminBugReportDto[] }>(`/bug-reports?status=${filter}`)
   return (
     <>
-      <AdminHeader title={t('admin.bugs.title')} />
+      <AdminHeader title={t('admin.bugs.title')} description={t('admin.desc.bugs')} />
       <SegmentedControl
         label={t('admin.bugs.filter')}
         value={filter}

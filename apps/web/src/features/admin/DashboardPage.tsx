@@ -1,4 +1,4 @@
-import { formatBytes, formatNumber, formatRelative, formatTaka } from '@jotno/shared/format'
+import { formatBytes, formatDate, formatNumber, formatRelative, formatTaka } from '@jotno/shared/format'
 import type { AdminDashboardDto, AdminUserPage } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
 import { BarChart3, ChevronRight, UserRound } from 'lucide-react'
@@ -10,6 +10,7 @@ import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
+import { EntityAvatar } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { sum, usd } from './analytics-format'
 import { DashboardAttention } from './DashboardAttention'
@@ -91,6 +92,7 @@ function NewestUsers() {
                 params={{ userId: u.id }}
                 className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-sunken"
               >
+                <EntityAvatar id={u.id} name={u.name} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-ink">{u.name}</span>
                   <span className="block truncate text-xs text-ink-2">{u.familyName ?? t('admin.users.noFamily')}</span>
@@ -121,6 +123,7 @@ export function DashboardPage() {
     <>
       <AdminHeader
         title={t('admin.nav.dashboard')}
+        description={formatDate(new Date(), locale, 'long')}
         action={
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/users" className={buttonClass('secondary', 'sm')}>

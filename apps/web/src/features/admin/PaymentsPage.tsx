@@ -1,18 +1,19 @@
-import { formatDate, formatTaka, formatTime } from '@jotno/shared/format'
+import { formatDate, formatNumber, formatTaka, formatTime } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminPaymentRow } from '@jotno/shared/types/admin'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { Copy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Sheet } from '~/components/ui/Sheet'
 import { TextArea } from '~/components/ui/TextArea'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { EntityAvatar, FilterChips } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
 import { PaymentStatusPill } from './PaymentStatusPill'
@@ -55,23 +56,25 @@ export function PaymentsPage() {
 
   return (
     <>
-      <AdminHeader title={t('admin.nav.payments')} />
+      <AdminHeader title={t('admin.nav.payments')} description={t('admin.desc.payments')} />
       {all ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SegmentedControl
+          <FilterChips
             label={t('admin.payments.filter')}
             value={filter}
             onChange={setPicked}
-            size="sm"
-            className="max-w-md"
-            segments={(
+            options={(
               [
                 ['pending', t('admin.payments.fPending')],
                 ['approved', t('admin.payments.fApproved')],
                 ['rejected', t('admin.payments.fRejected')],
                 ['all', t('admin.payments.fAll')],
               ] as const
-            ).map(([value, label]) => ({ value, label }))}
+            ).map(([value, label]) => ({
+              value,
+              label,
+              count: formatNumber(value === 'all' ? all.length : all.filter((p) => p.status === value).length, locale),
+            }))}
           />
           {waiting.length ? (
             <p className="text-sm font-medium text-ink-2" aria-live="polite">
@@ -101,13 +104,16 @@ export function PaymentsPage() {
               key: 'family',
               label: t('admin.col.family'),
               cell: (r) => (
-                <Link
-                  to="/admin/families/$familyId"
-                  params={{ familyId: r.familyId }}
-                  className="font-semibold text-primary"
-                >
-                  {r.familyName}
-                </Link>
+                <span className="flex min-w-0 items-center gap-3">
+                  <EntityAvatar id={r.familyId} name={r.familyName} />
+                  <Link
+                    to="/admin/families/$familyId"
+                    params={{ familyId: r.familyId }}
+                    className="font-semibold text-primary underline-offset-2 hover:underline"
+                  >
+                    {r.familyName}
+                  </Link>
+                </span>
               ),
             },
             {
@@ -119,7 +125,26 @@ export function PaymentsPage() {
             {
               key: 'trx',
               label: 'TrxID',
-              cell: (r) => <span className="font-semibold whitespace-nowrap tabular">{r.trxId}</span>,
+              cell: (r) => (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="font-mono font-semibold tracking-wide">{r.trxId}</span>
+                  <button
+                    type="button"
+                    aria-label={t('admin.payments.copy', { trx: r.trxId })}
+                    className="press inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-sunken hover:text-ink lg:-my-2"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(r.trxId)
+                        toast.success(t('admin.payments.copied'))
+                      } catch (e) {
+                        toast.error(errorMessage(e, t))
+                      }
+                    }}
+                  >
+                    <Copy size={16} aria-hidden />
+                  </button>
+                </span>
+              ),
             },
             {
               key: 'sender',

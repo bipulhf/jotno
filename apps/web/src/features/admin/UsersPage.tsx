@@ -7,13 +7,13 @@ import { useEffect, useState } from 'react'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { TextField } from '~/components/ui/TextField'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
+import { cn } from '~/lib/cn'
+import { EntityAvatar, SearchField } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
 import { Pill } from './Pill'
-import { PlanSheet, type PlanTarget } from './PlanSheet'
 import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
 
@@ -22,7 +22,6 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
   const { t, locale } = useI18n()
   const navigate = useNavigate()
   const [text, setText] = useState(q)
-  const [planFor, setPlanFor] = useState<PlanTarget | null>(null)
   useEffect(() => {
     const id = setTimeout(() => {
       const next = text.trim()
@@ -37,13 +36,13 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
 
   return (
     <>
-      <AdminHeader title={t('admin.nav.users')} />
-      <TextField
+      <AdminHeader title={t('admin.nav.users')} description={t('admin.desc.users')} />
+      <SearchField
         label={t('admin.users.search')}
         hint={t('admin.users.searchHint')}
-        type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
+        className="max-w-xl"
       />
       {list.isPending ? (
         <AdminTableSkeleton />
@@ -70,28 +69,31 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
                 key: 'user',
                 label: t('admin.col.user'),
                 cell: (r) => (
-                  <span className="block min-w-0">
-                    <Link
-                      to="/admin/users/$userId"
-                      params={{ userId: r.id }}
-                      className="font-semibold text-primary underline-offset-2 hover:underline"
-                    >
-                      {r.name}
-                    </Link>
-                    <span className="block text-sm font-normal whitespace-nowrap text-ink-2">
-                      {formatBdPhone(r.phone, locale)}
-                    </span>
-                    {r.isPlatformAdmin || r.disabled ? (
-                      <span className="mt-1 flex flex-wrap gap-1">
-                        {r.isPlatformAdmin ? (
-                          <Pill>
-                            <ShieldCheck size={12} aria-hidden />
-                            {t('admin.users.platformAdmin')}
-                          </Pill>
-                        ) : null}
-                        {r.disabled ? <Pill tone="danger">{t('admin.users.disabled')}</Pill> : null}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <EntityAvatar id={r.id} name={r.name} size={40} />
+                    <span className="block min-w-0">
+                      <Link
+                        to="/admin/users/$userId"
+                        params={{ userId: r.id }}
+                        className="font-semibold text-primary underline-offset-2 hover:underline"
+                      >
+                        {r.name}
+                      </Link>
+                      <span className="block text-sm font-normal whitespace-nowrap text-ink-2">
+                        {formatBdPhone(r.phone, locale)}
                       </span>
-                    ) : null}
+                      {r.isPlatformAdmin || r.disabled ? (
+                        <span className="mt-1 flex flex-wrap gap-1">
+                          {r.isPlatformAdmin ? (
+                            <Pill>
+                              <ShieldCheck size={12} aria-hidden />
+                              {t('admin.users.platformAdmin')}
+                            </Pill>
+                          ) : null}
+                          {r.disabled ? <Pill tone="danger">{t('admin.users.disabled')}</Pill> : null}
+                        </span>
+                      ) : null}
+                    </span>
                   </span>
                 ),
               },
@@ -125,30 +127,23 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
               {
                 key: 'seen',
                 label: t('admin.col.lastSeen'),
-                cell: (r) =>
-                  r.lastSeenAt ? formatRelative(new Date(r.lastSeenAt), now, locale) : t('admin.users.never'),
+                cell: (r) => {
+                  if (!r.lastSeenAt) return <span className="text-ink-2">{t('admin.users.never')}</span>
+                  const recent = now.getTime() - new Date(r.lastSeenAt).getTime() < 7 * 86_400_000
+                  return (
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                      <span
+                        aria-hidden
+                        className={cn('size-2 shrink-0 rounded-full', recent ? 'bg-success' : 'bg-line-strong')}
+                      />
+                      {formatRelative(new Date(r.lastSeenAt), now, locale)}
+                      {recent ? <span className="sr-only">({t('admin.users.activeRecently')})</span> : null}
+                    </span>
+                  )
+                },
               },
               { key: 'joined', label: t('admin.col.joined'), cell: (r) => formatDate(r.createdAt, locale) },
             ]}
-            actions={(r) =>
-              r.familyId && r.planCode ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  aria-label={t('admin.planSheet.changeFor', { family: r.familyName ?? '' })}
-                  onClick={() =>
-                    setPlanFor({
-                      id: r.familyId as string,
-                      name: r.familyName ?? '',
-                      planCode: r.planCode as string,
-                      planExpiresAt: r.planExpiresAt,
-                    })
-                  }
-                >
-                  {t('admin.planSheet.change')}
-                </Button>
-              ) : null
-            }
           />
           {list.data.total > list.data.pageSize ? (
             <nav className="flex items-center justify-between gap-2" aria-label={t('admin.nav.users')}>
@@ -164,7 +159,6 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
           ) : null}
         </>
       )}
-      <PlanSheet family={planFor} open={planFor !== null} onOpenChange={(o) => !o && setPlanFor(null)} />
     </>
   )
 }

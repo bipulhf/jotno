@@ -12,6 +12,7 @@ import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
+import { EntityAvatar } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
 import { PaymentStatusPill } from './PaymentStatusPill'
@@ -59,6 +60,7 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
         <>
           <AdminHeader
             title={q.data.name}
+            icon={<EntityAvatar id={q.data.id} name={q.data.name} size={56} />}
             action={<Button onClick={() => setPlanOpen(true)}>{t('admin.planSheet.change')}</Button>}
           />
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">

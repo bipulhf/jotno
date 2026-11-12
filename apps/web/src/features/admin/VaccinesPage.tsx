@@ -21,8 +21,7 @@ export function VaccinesPage() {
   const [edit, setEdit] = useState<AdminVaccineItem | null>(null)
   return (
     <>
-      <AdminHeader title={t('admin.nav.vaccines')} />
-      <p className="text-ink-2">{t('admin.vax.hint')}</p>
+      <AdminHeader title={t('admin.nav.vaccines')} description={t('admin.vax.hint')} />
       {q.isPending ? (
         <AdminTableSkeleton />
       ) : q.isError ? (
