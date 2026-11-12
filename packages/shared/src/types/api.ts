@@ -38,7 +38,7 @@ export type PlanLimits = {
   ai_questions_month: number
   storage_mb: number
   /** How the two AI allowances are counted (plan-limits.ts); monthly when left out. */
-  quota_period?: 'month' | 'lifetime'
+  quota_period?: 'month' | 'lifetime' | undefined
 }
 
 export type FamilyDto = {
