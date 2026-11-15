@@ -15,7 +15,8 @@
       "!e2e/ux-shots",
       "!**/*.json",
       "!apps/web/public",
-      "!**/test/fixtures/**/*.html"
+      "!**/test/fixtures/**/*.html",
+      "!apps/web/src/features/site/kit"
     ]
   },
   "formatter": {
