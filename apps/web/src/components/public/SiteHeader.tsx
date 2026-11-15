@@ -42,8 +42,9 @@ export function SiteHeader() {
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none absolute -inset-px rounded-input border border-line bg-surface/70 shadow-float backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-250 ease-jt motion-reduce:transition-none',
-            compact ? 'opacity-100' : 'opacity-0',
+            'pointer-events-none absolute rounded-input border border-line bg-surface/70 shadow-float backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-250 ease-jt motion-reduce:transition-none',
+            // outset by a pixel only when floating: at full width it would stick out past the screen's edge
+            compact ? '-inset-px opacity-100' : 'inset-0 opacity-0',
           )}
         />
         <div className="relative flex min-w-0 items-center gap-4 xl:gap-6">
