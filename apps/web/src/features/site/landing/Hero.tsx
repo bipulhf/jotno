@@ -4,29 +4,20 @@ import type { CSSProperties } from 'react'
 import { buttonClass } from '~/components/ui/Button'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
-import { HeroDemo } from './HeroDemo'
+import { DemoSlot } from './DemoSlot'
 
 const TRUST = ['lang', 'private', 'offline'] as const
+const loadScan = () => import('./demos/ScanDemo')
 
-/** Landing hero: message and actions on the left, the live phone demo on the right. */
+/** Landing hero: the message and actions, beside a phone reading a prescription into the app. */
 export function Hero() {
   const t = useT()
   return (
-    <section className="relative overflow-hidden">
-      {/* slow colour shapes behind the hero */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
-        <span className="animate-drift absolute -top-32 right-[-10%] size-[520px] rounded-full bg-lilac/70 blur-3xl" />
-        <span
-          className="animate-drift absolute top-40 right-[22%] size-[340px] rounded-full bg-sun/60 blur-3xl"
-          style={{ '--i': 1 } as CSSProperties}
-        />
-        <span
-          className="animate-drift absolute bottom-[-120px] left-[-8%] size-[420px] rounded-full bg-peach/35 blur-3xl"
-          style={{ '--i': 2 } as CSSProperties}
-        />
-      </div>
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-10 pb-16 md:px-6 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pt-20 lg:pb-24">
-        <div className="space-y-7 text-center lg:text-left">
+    // The phone stands on the band's bottom edge: the stage's crop is the band's edge, not a line mid-page
+    // pulled up under the see-through site bar, so the band starts at the top of the screen
+    <section className="relative -mt-[calc(4rem+env(safe-area-inset-top))] overflow-hidden bg-tint pt-[calc(4rem+env(safe-area-inset-top))]">
+      <div className="mx-auto grid max-w-7xl items-end gap-10 px-4 pt-8 md:px-6 md:pt-14 lg:grid-cols-[minmax(0,1fr)_560px] lg:gap-12 lg:pt-12">
+        <div className="space-y-7 self-center text-center lg:pb-12 lg:text-left">
           <h1
             className="animate-enter text-[2.15rem] leading-[1.15] font-semibold tracking-tight text-heading md:text-[3rem] xl:text-[3.6rem]"
             style={{ '--i': 0 } as CSSProperties}
@@ -51,6 +42,15 @@ export function Hero() {
               {t('landing.seeHow')}
             </a>
           </div>
+          <p className="animate-enter text-sm text-ink-2 md:hidden" style={{ '--i': 3 } as CSSProperties}>
+            {t('auth.signup.haveAccount')}{' '}
+            <Link
+              to="/login"
+              className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4"
+            >
+              {t('site.nav.login')}
+            </Link>
+          </p>
           <ul
             className="animate-enter flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-2 lg:justify-start"
             style={{ '--i': 4 } as CSSProperties}
@@ -65,9 +65,10 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <div className="animate-enter relative" style={{ '--i': 2 } as CSSProperties}>
-          <HeroDemo />
-        </div>
+        <DemoSlot
+          load={loadScan}
+          className="aspect-[358/560] max-h-[560px] max-w-[560px] @min-[520px]:aspect-[560/600] @min-[520px]:max-h-[600px]"
+        />
       </div>
     </section>
   )

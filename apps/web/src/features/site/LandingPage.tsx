@@ -4,25 +4,13 @@ import { ArrowRight } from 'lucide-react'
 import { SiteShell } from '~/components/public/SiteShell'
 import { useT } from '~/i18n/context'
 import { Faq } from './Faq'
-import { Bento } from './landing/Bento'
+import { Chapters } from './landing/Chapters'
 import { Hero } from './landing/Hero'
 import { HowItWorks } from './landing/HowItWorks'
+import { MoreGrid } from './landing/MoreGrid'
 import { PrivacyBand } from './landing/PrivacyBand'
 import { PricingPreview } from './PricingCards'
 import { Eyebrow, SectionHead } from './SectionHead'
-
-const MARQUEE = [
-  'rx',
-  'lab',
-  'bill',
-  'pharmacy',
-  'vaccine',
-  'reminder',
-  'doctorLink',
-  'emergency',
-  'offline',
-  'lock',
-] as const
 
 export function LandingPage({ plans }: { plans: PublicPlanDto[] }) {
   const t = useT()
@@ -30,25 +18,8 @@ export function LandingPage({ plans }: { plans: PublicPlanDto[] }) {
     <SiteShell>
       <Hero />
 
-      {/* what Jotno keeps */}
-      <section className="border-y border-line bg-surface py-5" aria-label={t('site.marquee.label')}>
-        <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-          <ul className="animate-marquee flex shrink-0 gap-10 pr-10">
-            {[...MARQUEE, ...MARQUEE].map((k, i) => (
-              <li
-                key={`${k}-${i < MARQUEE.length ? 'a' : 'b'}`}
-                aria-hidden={i >= MARQUEE.length || undefined}
-                className="flex items-center gap-10 font-heading text-lg font-semibold whitespace-nowrap text-ink-2"
-              >
-                {t(`site.marquee.${k}`)}
-                <span aria-hidden className="size-1.5 rounded-full bg-line-strong" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <Bento />
+      <Chapters />
+      <MoreGrid />
       <HowItWorks />
       <PrivacyBand />
 

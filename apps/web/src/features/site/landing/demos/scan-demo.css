@@ -1,0 +1,281 @@
+/* Hero: a prescription read into the review screen. Phone content is laid out in iOS points (402 wide). */
+
+/* Corner bleed: the phone pinned a gutter from the top and right, off the bottom; the paper it
+   photographed lies behind its left edge */
+.sd .sd-phone {
+  position: absolute;
+  top: 28px;
+  left: 216px;
+  z-index: 1;
+}
+.sd .ss-stage[data-layout="compact"] .sd-phone {
+  top: 20px;
+  left: 24px;
+}
+
+.sd .sd-rest {
+  position: absolute;
+  left: 470px;
+  top: 560px;
+}
+.sd .ss-stage[data-layout="compact"] .sd-rest {
+  left: 300px;
+  top: 540px;
+}
+
+/* The paper */
+.sd .sd-paper {
+  position: absolute;
+  top: 132px;
+  left: 36px;
+  width: 236px;
+  height: 312px;
+  padding: 22px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 6px;
+  background: var(--jt-paper);
+  color: var(--jt-paper-ink);
+  box-shadow: var(--ss-shadow-ground);
+  rotate: -3deg;
+}
+/* A highlighter stroke drawn across a line once it has been read */
+.sd .sd-mark {
+  justify-self: start;
+  width: fit-content;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--jt-paper-mark), var(--jt-paper-mark)) no-repeat 0 50% / 0% 100%;
+  transition: background-size 0.55s cubic-bezier(0.45, 0, 0.1, 1);
+}
+.sd .sd-mark[data-on] {
+  background-size: 100% 100%;
+}
+.sd .sd-paper__head {
+  display: grid;
+  gap: 6px;
+}
+.sd .sd-paper__doctor {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--jt-paper-head);
+}
+.sd .sd-paper__rule {
+  height: 1px;
+  background: color-mix(in srgb, var(--jt-paper-ink) 18%, transparent);
+}
+.sd .sd-paper__rx {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+}
+.sd .sd-paper__body {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+  /* the phone covers the paper's right edge; the words stay clear of it */
+  padding-right: 34px;
+}
+.sd .sd-paper__body .sd-mark {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.sd .sd-paper__foot {
+  margin-top: auto;
+  font-size: 12px;
+}
+
+/* The app screen */
+.sd .sd-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--jt-bg);
+  color: var(--jt-ink);
+}
+.sd .sd-body {
+  display: block;
+}
+.sd .sd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px 14px;
+  font-size: 21px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--jt-line);
+}
+
+.sd .sd-photo {
+  position: relative;
+  margin: 16px 16px 0;
+  height: 128px;
+  border-radius: 20px;
+  /* a dark photo backdrop in both themes */
+  background: var(--jt-paper-ink);
+  overflow: hidden;
+}
+.sd .ss-stage[data-layout="compact"] .sd-photo {
+  height: 100px;
+}
+.sd .sd-thumb {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 140px;
+  height: 180px;
+  translate: -50% 0;
+  padding: 16px 14px;
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  border-radius: 4px;
+  background: var(--jt-paper);
+}
+.sd .sd-thumb__line {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--jt-paper-mark), var(--jt-paper-mark)) no-repeat 0 0 / 0% 100%,
+    color-mix(in srgb, var(--jt-paper-ink) 26%, transparent);
+  transition: background-size 0.55s cubic-bezier(0.45, 0, 0.1, 1);
+}
+.sd .sd-thumb__line[data-on] {
+  background-size:
+    100% 100%,
+    auto;
+}
+.sd .sd-thumb__line--faint {
+  background: color-mix(in srgb, var(--jt-paper-ink) 14%, transparent);
+}
+.sd .sd-thumb__rule {
+  height: 1px;
+  background: color-mix(in srgb, var(--jt-paper-ink) 18%, transparent);
+}
+
+.sd .sd-status {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--jt-surface);
+  color: var(--jt-ink);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.sd .sd-status[data-done] {
+  background: var(--jt-success-bg);
+  color: var(--jt-success-ink);
+}
+.sd .sd-status__in {
+  padding-inline: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd .sd-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px 10px;
+  font-size: 17px;
+}
+.sd .sd-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--jt-m3-bg);
+  color: var(--jt-m3-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.sd .sd-chip {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--jt-tint);
+  color: var(--jt-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sd .sd-card {
+  margin: 0 16px;
+  border: 1px solid var(--jt-line);
+  border-radius: 20px;
+  background: var(--jt-surface);
+}
+.sd .sd-field {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+}
+.sd .sd-field + .sd-field {
+  border-top: 1px solid var(--jt-line);
+}
+.sd .sd-field__label {
+  font-size: 14px;
+  color: var(--jt-ink-2);
+}
+.sd .sd-field__wait,
+.sd .sd-field__value {
+  display: grid;
+  gap: 4px;
+  min-height: 22px;
+  align-content: center;
+}
+.sd .sd-field__wait {
+  gap: 8px;
+  padding-block: 4px;
+}
+.sd .sd-field__value b {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sd .sd-field__value span {
+  font-size: 14px;
+  color: var(--jt-ink-2);
+}
+
+.sd .sd-actions {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 16px 16px 0;
+}
+.sd .sd-confirm {
+  --ss-button-height: 52px;
+  --ss-button-pad: 24px;
+  --ss-button-pad-icon: 20px;
+  --ss-button-gap: 8px;
+  width: 100%;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--jt-primary);
+  color: var(--jt-on-primary);
+  opacity: 0.45;
+  transition:
+    opacity 0.3s ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease;
+}
+.sd .sd-confirm[data-ready] {
+  opacity: 1;
+}
+.sd .sd-confirm[data-hover] {
+  background: var(--jt-primary-pressed);
+}

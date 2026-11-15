@@ -38,6 +38,8 @@
   --color-violet-soft: var(--jt-violet-soft);
   --color-coral: var(--jt-coral);
   --color-on-accent: var(--jt-on-accent);
+  --color-paper: var(--jt-paper);
+  --color-paper-ink: var(--jt-paper-ink);
 
   /* Latin glyphs come from Hanken Grotesk, Bangla from SolaimanLipi (each face is a unicode-range subset) */
   --font-heading: "Hanken Grotesk", "SolaimanLipi", system-ui, sans-serif;

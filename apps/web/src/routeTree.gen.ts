@@ -41,6 +41,7 @@ import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as AppRemindersRouteImport } from './routes/app/reminders'
 import { Route as AppShareRouteImport } from './routes/app/share'
 import { Route as AppSpendingRouteImport } from './routes/app/spending'
+import { Route as DevDemosRouteImport } from './routes/dev/demos'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as ETokenRouteImport } from './routes/e.$token'
 import { Route as STokenRouteImport } from './routes/s.$token'
@@ -233,6 +234,11 @@ const AppSpendingRoute = AppSpendingRouteImport.update({
   id: '/spending',
   path: '/spending',
   getParentRoute: () => AppRouteRoute,
+} as any)
+const DevDemosRoute = DevDemosRouteImport.update({
+  id: '/dev/demos',
+  path: '/dev/demos',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DevUiRoute = DevUiRouteImport.update({
   id: '/dev/ui',
@@ -430,6 +436,7 @@ export interface FileRoutesByFullPath {
   '/app/reminders': typeof AppRemindersRoute
   '/app/share': typeof AppShareRoute
   '/app/spending': typeof AppSpendingRoute
+  '/dev/demos': typeof DevDemosRoute
   '/dev/ui': typeof DevUiRoute
   '/e/$token': typeof ETokenRoute
   '/s/$token': typeof STokenRoute
@@ -493,6 +500,7 @@ export interface FileRoutesByTo {
   '/app/reminders': typeof AppRemindersRoute
   '/app/share': typeof AppShareRoute
   '/app/spending': typeof AppSpendingRoute
+  '/dev/demos': typeof DevDemosRoute
   '/dev/ui': typeof DevUiRoute
   '/e/$token': typeof ETokenRoute
   '/s/$token': typeof STokenRoute
@@ -560,6 +568,7 @@ export interface FileRoutesById {
   '/app/reminders': typeof AppRemindersRoute
   '/app/share': typeof AppShareRoute
   '/app/spending': typeof AppSpendingRoute
+  '/dev/demos': typeof DevDemosRoute
   '/dev/ui': typeof DevUiRoute
   '/e/$token': typeof ETokenRoute
   '/s/$token': typeof STokenRoute
@@ -628,6 +637,7 @@ export interface FileRouteTypes {
     | '/app/reminders'
     | '/app/share'
     | '/app/spending'
+    | '/dev/demos'
     | '/dev/ui'
     | '/e/$token'
     | '/s/$token'
@@ -691,6 +701,7 @@ export interface FileRouteTypes {
     | '/app/reminders'
     | '/app/share'
     | '/app/spending'
+    | '/dev/demos'
     | '/dev/ui'
     | '/e/$token'
     | '/s/$token'
@@ -757,6 +768,7 @@ export interface FileRouteTypes {
     | '/app/reminders'
     | '/app/share'
     | '/app/spending'
+    | '/dev/demos'
     | '/dev/ui'
     | '/e/$token'
     | '/s/$token'
@@ -807,6 +819,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  DevDemosRoute: typeof DevDemosRoute
   DevUiRoute: typeof DevUiRoute
   ETokenRoute: typeof ETokenRoute
   STokenRoute: typeof STokenRoute
@@ -1037,6 +1050,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/spending'
       preLoaderRoute: typeof AppSpendingRouteImport
       parentRoute: typeof AppRouteRoute
+    }
+    '/dev/demos': {
+      id: '/dev/demos'
+      path: '/dev/demos'
+      fullPath: '/dev/demos'
+      preLoaderRoute: typeof DevDemosRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dev/ui': {
       id: '/dev/ui'
@@ -1405,6 +1425,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  DevDemosRoute: DevDemosRoute,
   DevUiRoute: DevUiRoute,
   ETokenRoute: ETokenRoute,
   STokenRoute: STokenRoute,

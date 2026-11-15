@@ -1,4 +1,4 @@
-import { Bell, CalendarClock, FileText, Pill, Sparkles, TestTube } from 'lucide-react'
+import { Bell, FileText, Pill, TestTube } from 'lucide-react'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 
@@ -54,66 +54,6 @@ export function PhoneMock({ className }: { className?: string }) {
             </span>
           </div>
         ))}
-      </div>
-    </div>
-  )
-}
-
-export function ScanMock() {
-  const t = useT()
-  const rows = ['doctor', 'medicine', 'dose', 'followUp'] as const
-  return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md">
-      <div className="rounded-sheet bg-surface p-5 shadow-float">
-        <p className="flex items-center gap-2 text-sm text-ink-2">
-          <FileText size={16} /> {t('site.mock.scan.file')}
-        </p>
-        <p className="mt-1 font-heading text-lg font-semibold text-ink">{t('site.mock.scan.title')}</p>
-        <dl className="mt-4 space-y-2.5">
-          {rows.map((r, i) => (
-            <div
-              key={r}
-              className="animate-enter flex items-center justify-between gap-3 rounded-xl bg-sunken px-3 py-2"
-              style={{ '--i': i } as React.CSSProperties}
-            >
-              <dt className="text-sm text-ink-2">{t(`site.mock.scan.${r}.label`)}</dt>
-              <dd className="text-sm font-semibold text-ink">{t(`site.mock.scan.${r}.value`)}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-4 flex items-center gap-2 rounded-full bg-violet-soft px-3 py-2 text-sm font-medium text-violet">
-          <Sparkles size={16} /> {t('site.mock.scan.read')}
-        </p>
-      </div>
-      <div className="animate-float absolute -top-6 -right-3 rounded-card bg-sun px-4 py-3 text-on-accent shadow-float md:-right-8">
-        <p className="text-xs font-semibold">{t('site.mock.scan.badgeLabel')}</p>
-        <p className="font-heading text-2xl font-bold">{t('site.mock.scan.badgeValue')}</p>
-      </div>
-    </div>
-  )
-}
-
-export function AskMock() {
-  const t = useT()
-  return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md space-y-3">
-      <div className="animate-enter ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-primary px-4 py-3 text-on-primary shadow-soft">
-        {t('site.mock.ask.q')}
-      </div>
-      <div
-        className="animate-enter max-w-[90%] rounded-3xl rounded-bl-md bg-surface px-4 py-3 text-ink shadow-float"
-        style={{ '--i': 2 } as React.CSSProperties}
-      >
-        <p>{t('site.mock.ask.a')}</p>
-        <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-violet-soft px-2.5 py-1 text-xs font-semibold text-violet">
-          <FileText size={12} /> {t('site.mock.ask.source')}
-        </span>
-      </div>
-      <div
-        className="animate-enter ml-auto w-fit rounded-3xl rounded-br-md bg-primary px-4 py-3 text-on-primary shadow-soft"
-        style={{ '--i': 4 } as React.CSSProperties}
-      >
-        {t('site.mock.ask.q2')}
       </div>
     </div>
   )

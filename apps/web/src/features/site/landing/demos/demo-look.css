@@ -1,0 +1,57 @@
+/* Jotno's look for the landing demos: the stage kit's tokens mapped onto the app's own (tokens.css),
+   so every demo follows the site's theme and reads as the real app. Only var(--jt-*) here, no raw colours. */
+.jt-demo .ss-stage {
+  --ss-font: var(--font-body);
+  --ss-canvas: var(--jt-bg);
+  --ss-surface: var(--jt-surface);
+  --ss-chrome: var(--jt-surface);
+  --ss-raised: var(--jt-surface);
+  --ss-well: transparent;
+
+  --ss-ink-1: color-mix(in srgb, var(--jt-ink) 5%, transparent);
+  --ss-ink-2: color-mix(in srgb, var(--jt-ink) 7%, transparent);
+  --ss-ink-3: color-mix(in srgb, var(--jt-ink) 9%, transparent);
+  --ss-ink-4: color-mix(in srgb, var(--jt-ink) 12%, transparent);
+  --ss-ink-5: color-mix(in srgb, var(--jt-ink) 17%, transparent);
+  --ss-fill: var(--jt-surface-sunken);
+
+  --ss-line: var(--jt-line);
+  --ss-line-faint: color-mix(in srgb, var(--jt-line) 60%, transparent);
+  --ss-text-strong: var(--jt-ink);
+  --ss-text: var(--jt-ink-2);
+  --ss-text-faint: var(--jt-ink-3);
+  --ss-icon: var(--jt-ink-2);
+  --ss-icon-faint: var(--jt-line-strong);
+
+  --ss-accent: var(--jt-violet);
+  --ss-accent-2: var(--jt-violet);
+  --ss-accent-soft: var(--jt-violet-soft);
+  --ss-accent-text: var(--jt-violet);
+  --ss-success: var(--jt-success);
+  --ss-success-soft: var(--jt-success-bg);
+  --ss-success-text: var(--jt-success-ink);
+  --ss-danger: var(--jt-high);
+  --ss-danger-soft: var(--jt-high-bg);
+  --ss-danger-text: var(--jt-high);
+  --ss-warning-soft: var(--jt-amber-bg);
+  --ss-warning-text: var(--jt-amber);
+
+  --ss-radius-sm: 8px;
+  --ss-radius-md: 12px;
+  --ss-radius-lg: 20px;
+  --ss-radius-window: 16px;
+
+  --ss-shadow-hero: 0 0 0 1px color-mix(in srgb, var(--jt-ink) 6%, transparent), var(--jt-shadow-float);
+  --ss-shadow-window: 0 0 0 1px color-mix(in srgb, var(--jt-ink) 6%, transparent), var(--jt-shadow-soft);
+  --ss-shadow-satellite: 0 0 0 1px color-mix(in srgb, var(--jt-ink) 5%, transparent), var(--jt-shadow-float);
+  --ss-shadow-ground: 0 0 0 1px color-mix(in srgb, var(--jt-ink) 6%, transparent), var(--jt-shadow-soft);
+  --ss-shadow-card: var(--jt-shadow-soft);
+
+  color: var(--jt-ink);
+  overflow: hidden;
+}
+
+/* In Bangla the app sets a larger type rhythm; the demos keep their point sizes and only take the line height */
+:root:lang(bn) .jt-demo .ss-stage {
+  line-height: 1.45;
+}

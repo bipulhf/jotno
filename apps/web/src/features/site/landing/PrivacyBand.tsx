@@ -1,53 +1,40 @@
-import { EyeOff, KeyRound, Link2, QrCode } from 'lucide-react'
+import { Download, EyeOff, ShieldCheck } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useT } from '~/i18n/context'
 
 const ITEMS = [
   { key: 'private', icon: EyeOff },
-  { key: 'links', icon: Link2 },
-  { key: 'qr', icon: QrCode },
-  { key: 'lock', icon: KeyRound },
+  { key: 'admin', icon: ShieldCheck },
+  { key: 'export', icon: Download },
 ] as const
 
-/** A dark band: what keeps records private, in four short points. */
+/** A dark band: who can see the records, in three short points. */
 export function PrivacyBand() {
   const t = useT()
   return (
-    <section aria-labelledby="privacy-title" className="mx-auto max-w-7xl px-4 py-20 md:px-6 md:py-28">
-      <div className="reveal relative overflow-hidden rounded-panel bg-primary px-6 py-12 text-on-primary md:px-14 md:py-16">
-        <span
-          aria-hidden
-          className="animate-drift absolute -top-24 -right-20 size-72 rounded-full bg-violet/40 blur-3xl"
-        />
-        <div className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="space-y-4">
-            <span className="inline-flex min-h-8 items-center rounded-full border border-on-primary/25 px-3.5 text-sm font-semibold">
-              {t('site.privacy.eyebrow')}
-            </span>
-            <h2
-              id="privacy-title"
-              className="text-[2rem] leading-[1.15] font-semibold tracking-tight text-on-primary md:text-[2.75rem]"
-            >
-              {t('site.privacy.title')}
-            </h2>
-            <p className="text-md opacity-80">{t('landing.privacy')}</p>
-          </div>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {ITEMS.map(({ key, icon: Icon }, i) => (
-              <li
-                key={key}
-                className="reveal space-y-3 rounded-sheet border border-on-primary/15 bg-on-primary/5 p-5"
-                style={{ '--i': i } as CSSProperties}
-              >
-                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-on-primary/10">
-                  <Icon size={20} aria-hidden />
-                </span>
-                <p className="text-lg font-semibold">{t(`site.privacy.${key}.value`)}</p>
-                <p className="text-sm opacity-80">{t(`site.privacy.${key}.label`)}</p>
-              </li>
-            ))}
-          </ul>
+    <section aria-labelledby="privacy-title" className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-24">
+      <div className="reveal rounded-panel bg-primary px-6 py-12 text-on-primary md:px-14 md:py-16 dark:border dark:border-line dark:bg-surface dark:text-ink">
+        <div className="max-w-2xl space-y-4">
+          <span className="inline-flex min-h-8 items-center rounded-full border border-on-primary/25 px-3.5 text-sm font-semibold dark:border-line">
+            {t('site.privacy.eyebrow')}
+          </span>
+          <h2
+            id="privacy-title"
+            className="text-[2rem] leading-[1.15] font-semibold tracking-tight text-on-primary md:text-[2.75rem] dark:text-heading"
+          >
+            {t('site.privacy.title')}
+          </h2>
+          <p className="text-md opacity-80">{t('landing.privacy')}</p>
         </div>
+        <ul className="mt-10 grid gap-8 border-t border-on-primary/15 pt-10 dark:border-line md:grid-cols-3 md:gap-10">
+          {ITEMS.map(({ key, icon: Icon }, i) => (
+            <li key={key} className="reveal space-y-3" style={{ '--i': i } as CSSProperties}>
+              <Icon size={24} aria-hidden />
+              <p className="text-lg font-semibold">{t(`site.privacy.${key}.value`)}</p>
+              <p className="opacity-80">{t(`site.privacy.${key}.label`)}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

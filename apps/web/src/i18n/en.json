@@ -2287,69 +2287,13 @@
           "title": "Pharmacy medicine · Napa",
           "meta": "Ayaan · this month"
         }
-      },
-      "scan": {
-        "file": "prescription-photo.jpg",
-        "title": "Prescription",
-        "doctor": {
-          "label": "Doctor",
-          "value": "Dr. Rahman"
-        },
-        "medicine": {
-          "label": "Medicine",
-          "value": "Napa Extra"
-        },
-        "dose": {
-          "label": "Dose",
-          "value": "1+0+1, after meal"
-        },
-        "followUp": {
-          "label": "Follow-up",
-          "value": "After 1 month"
-        },
-        "read": "Read by AI. Check and save",
-        "badgeLabel": "Fields read",
-        "badgeValue": "4 of 4"
-      },
-      "ask": {
-        "q": "When was Abbu's last sugar test?",
-        "a": "On 12 October. The result was a little above the normal range.",
-        "source": "Test report · 12 Oct",
-        "q2": "Show me his medicines too"
-      },
-      "remind": {
-        "morning": {
-          "title": "Ammu: morning medicine",
-          "meta": "8:00 am · after breakfast"
-        },
-        "visit": {
-          "title": "Abbu: doctor visit",
-          "meta": "Thursday · Dr. Rahman"
-        }
       }
-    },
-    "marquee": {
-      "label": "What Jotno keeps",
-      "rx": "Prescriptions",
-      "lab": "Test reports",
-      "bill": "Bills",
-      "pharmacy": "Pharmacy medicines",
-      "vaccine": "Vaccines",
-      "reminder": "Reminders",
-      "doctorLink": "Doctor links",
-      "emergency": "Emergency QR card",
-      "offline": "Works offline",
-      "lock": "App lock"
     },
     "features": {
       "title": "Everything your family's health needs, in one app",
       "sub": "Built for the way families in Bangladesh actually keep their medical papers."
     },
     "panel": {
-      "scan": {
-        "title": "One photo, Jotno does the rest",
-        "body": "Take a photo of a prescription, test report or bill. AI reads the doctor, medicines, doses and results. You just check and save."
-      },
       "trend": {
         "title": "See how results change over time",
         "body": "Every result is filed under the right family member. See at a glance what is out of range and what is going up or down."
@@ -2370,17 +2314,17 @@
         "value": "Private",
         "label": "A private record is seen only by the person it belongs to."
       },
-      "links": {
-        "value": "Links",
-        "label": "Doctor links show only what you pick and turn themselves off."
-      },
-      "qr": {
-        "value": "QR",
-        "label": "The emergency card shows only emergency information."
-      },
       "lock": {
         "value": "PIN",
         "label": "Lock the app with a PIN, and keep using it offline."
+      },
+      "admin": {
+        "value": "Not even us",
+        "label": "Your records, files and chats are not visible even from Jotno's admin panel."
+      },
+      "export": {
+        "value": "Yours to keep",
+        "label": "Download every record whenever you like, or delete the whole account."
       }
     },
     "how": {
@@ -2401,8 +2345,7 @@
         "title": "Ask and share",
         "body": "Ask questions, get reminders, and send a link to the doctor when you need to.",
         "n": "3"
-      },
-      "familyTitle": "Your family"
+      }
     },
     "pricingPreview": {
       "title": "Simple pricing",
@@ -2553,24 +2496,77 @@
       "offline": "Works offline"
     },
     "demo": {
-      "tab": {
-        "scan": "Scan",
-        "ask": "Ask",
-        "remind": "Remind"
+      "member": {
+        "abbu": "Abbu",
+        "ammu": "Ammu",
+        "nusrat": "Nusrat",
+        "ayaan": "Ayaan"
       },
-      "now": "now",
-      "clock": "8:58",
-      "date": "Thursday, 13 November"
+      "scan": {
+        "type": "Prescription",
+        "read": "Read",
+        "doctorLabel": "Doctor",
+        "medLabel": "Medicine",
+        "med1Dose": "1+0+1 · after meals",
+        "med2Dose": "0+1+0 · after meals",
+        "followLabel": "Follow-up",
+        "follow": "In 1 month",
+        "saved": "Saved to Abbu's file"
+      },
+      "ask": {
+        "q": "How has Ammu's sugar been over the last two years?",
+        "a": "Ammu's HbA1c was 8.9% in February 2024 and has come down steadily to 7.0% in October 2026. Her fasting glucose has dropped too, though it is still a little above normal.",
+        "source1": "Ammu · 10 Feb 2024",
+        "source2": "Ammu · 28 Oct 2026"
+      },
+      "trend": {
+        "title": "Fasting blood glucose",
+        "latest": "Ammu · latest",
+        "high": "High",
+        "normal": "Normal",
+        "range": "Normal range on the report: 3.9–6.1"
+      },
+      "remind": {
+        "date": "Monday, 16 November",
+        "clock": "8:58",
+        "now": "now",
+        "abbu": {
+          "title": "💊 Abbu: {medicine}",
+          "body": "1 tablet · after meal · 9:00 PM"
+        },
+        "ammu": {
+          "title": "🩺 Ammu: doctor follow-up",
+          "body": "Tomorrow · Prof. Dr. Farhana Ahmed"
+        },
+        "ayaan": {
+          "title": "💉 Ayaan: Measles-Rubella (MR) — dose 2",
+          "body": "Vaccine due tomorrow"
+        },
+        "nusrat": {
+          "title": "💊 Nusrat: {medicine}",
+          "body": "1 tablet · after meal · 9:00 PM"
+        }
+      },
+      "initial": {
+        "ammu": "Am",
+        "abbu": "Ab",
+        "nusrat": "N",
+        "ayaan": "Ay"
+      }
     },
     "bento": {
       "family": {
         "title": "A profile for everyone",
-        "body": "Parents, children and grandparents each get their own records, medicines and vaccines."
+        "body": "Parents, children and grandparents each get their own records, medicines and vaccines.",
+        "add": "Add"
       },
       "share": {
         "title": "Show the doctor, then turn it off",
         "body": "Send a link with only the records you pick. It stops working when it expires, or whenever you turn it off.",
-        "expires": "7 days"
+        "copy": "Copy link",
+        "closes": "Closes in 7 days",
+        "lab": "Test report · HbA1c",
+        "rx": "Prescription · Abbu"
       },
       "qr": {
         "title": "An emergency card in the wallet",
@@ -2578,7 +2574,14 @@
         "blood": "Blood group B+",
         "allergy": "Allergy: penicillin"
       },
-      "cta": "Try everything free"
+      "offline": {
+        "title": "Works without internet",
+        "body": "Recently opened records and the emergency card open offline. Lock the app with a PIN if you like."
+      }
+    },
+    "more": {
+      "title": "Small things that take the worry away",
+      "label": "More in Jotno"
     }
   },
   "shell": {

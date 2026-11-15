@@ -1,0 +1,184 @@
+/* Ask: the chat page in a browser on a lilac tile. Pinned top and sides, the window runs off the bottom
+   just under the composer. */
+.ad .ss-stage {
+  background: var(--jt-lilac);
+  border-radius: 32px;
+}
+
+.ad .ad-win {
+  position: absolute;
+  top: 40px;
+  left: 60px;
+  width: 480px;
+  height: 480px;
+}
+.ad .ad-card {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 310px;
+  height: 420px;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: var(--ss-shadow-hero);
+}
+
+.ad .ad-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  height: 100%;
+  box-sizing: border-box;
+  /* the composer ends 32px above the stage edge; the window runs on 40px past it */
+  padding: 16px 24px 72px;
+  background: var(--jt-bg);
+  color: var(--jt-ink);
+}
+.ad .ss-stage[data-layout="compact"] .ad-body {
+  gap: 12px;
+  padding: 16px 16px 48px;
+}
+
+/* Chat / search, the chat side selected */
+.ad .ad-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--jt-surface-sunken);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ad .ad-tab {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--jt-ink-2);
+}
+.ad .ad-tab[data-on] {
+  background: var(--jt-primary);
+  color: var(--jt-on-primary);
+}
+
+/* The thread sits on the composer, as chat does; older turns go up out of view */
+.ad .ad-thread {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  /* older turns fade as they leave the top instead of being sliced by it */
+  mask-image: linear-gradient(transparent, black 28px);
+}
+.ad .ad-past {
+  display: grid;
+  gap: 8px;
+  flex: none;
+}
+.ad .ad-past__q {
+  justify-self: end;
+}
+
+.ad .ad-q {
+  display: flex;
+  justify-content: flex-end;
+}
+.ad .ad-q span {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--jt-tint);
+  color: var(--jt-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ad .ad-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--jt-ink-2);
+  font-size: 13px;
+}
+
+.ad .ad-a {
+  display: grid;
+  gap: 10px;
+}
+.ad .ad-stream {
+  color: var(--jt-ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ad .ss-stage[data-layout="compact"] .ad-stream,
+.ad .ss-stage[data-layout="compact"] .ad-q span {
+  font-size: 13px;
+}
+
+.ad .ad-sources {
+  will-change: transform;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.35s ease,
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ad .ad-sources[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+.ad .ad-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--jt-tint);
+  color: var(--jt-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The composer: the field and the round send button */
+.ad .ad-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ad .ad-field {
+  flex: 1;
+  min-width: 0;
+  --ss-control: 42px;
+  --ss-radius-md: 14px;
+}
+.ad .ad-field .ss-field__box {
+  padding: 0 14px;
+  font-size: 14px;
+}
+.ad .ad-send {
+  --ss-button-height: 42px;
+  --ss-button-pad: 12px;
+  --ss-button-pad-icon: 12px;
+  --ss-button-icon: 18px;
+  border-radius: 999px;
+  background: var(--jt-surface-sunken);
+  color: var(--jt-ink-3);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.ad .ad-send[data-ready] {
+  background: var(--jt-primary);
+  color: var(--jt-on-primary);
+}
+
+.ad .ss-stage[data-layout="compact"] .ad-sources {
+  flex-direction: column;
+  align-items: flex-start;
+}

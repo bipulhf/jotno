@@ -40,6 +40,11 @@
   --jt-shadow-soft: 0 1px 2px rgb(33 32 43 / 0.05), 0 6px 16px -4px rgb(33 32 43 / 0.08);
   --jt-scroll-thumb: #cfced6;
   --jt-scroll-thumb-hover: #8a8992;
+  /* a sheet of paper in the landing illustrations (stays paper in dark mode) */
+  --jt-paper: #fbfaf5;
+  --jt-paper-ink: #24313a;
+  --jt-paper-head: #0f6b6b;
+  --jt-paper-mark: #fbe584;
 
   /* member tab colours (tab / pale avatar background / initials ink) */
   --jt-m1-tab: #0f8585;
@@ -130,6 +135,10 @@
   --jt-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -4px rgb(0 0 0 / 0.4);
   --jt-scroll-thumb: #3d3c46;
   --jt-scroll-thumb-hover: #6e6d77;
+  --jt-paper: #e9e7df;
+  --jt-paper-ink: #24313a;
+  --jt-paper-head: #0f6060;
+  --jt-paper-mark: #f0d65e;
 
   --jt-m1-tab: #3fb3b0;
   --jt-m1-bg: #173c3c;

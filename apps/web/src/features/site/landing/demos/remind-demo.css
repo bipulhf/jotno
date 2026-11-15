@@ -1,0 +1,49 @@
+/* Reminders: a locked phone on a peach tile, Jotno's notifications arriving one after another.
+   Phone content is in iOS points (402 wide). */
+.rd .ss-stage {
+  background: var(--jt-peach);
+  border-radius: 32px;
+}
+
+/* Pinned from the top, centered on the tile, cropped by its bottom edge */
+.rd .rd-phone {
+  position: absolute;
+  top: 32px;
+  left: 108px;
+}
+.rd .ss-stage[data-layout="compact"] .rd-phone {
+  top: 24px;
+  left: 24px;
+}
+
+/* The stack: every notification sits at the top and is moved to its place, so the stack moves as one */
+.rd .rd-track {
+  position: relative;
+  height: 208px;
+}
+.rd .rd-item {
+  position: absolute;
+  inset: 0 0 auto;
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.75s cubic-bezier(0.45, 0, 0.1, 1),
+    opacity 0.5s ease;
+}
+/* Waiting above the stack, unseen; it drops in from there */
+.rd .rd-item[data-at="-1"] {
+  opacity: 0;
+}
+/* The oldest leaves into the crop, fading as it goes */
+.rd .rd-item[data-at="3"] {
+  opacity: 0;
+  transition:
+    transform 0.75s cubic-bezier(0.45, 0, 0.1, 1),
+    opacity 0.35s ease;
+}
+/* The newest arrives a touch later than the others start to move, so the room opens for it */
+.rd .rd-item[data-at="0"] {
+  transition:
+    transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) 0.12s,
+    opacity 0.45s ease 0.12s;
+}
