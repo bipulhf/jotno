@@ -5,6 +5,7 @@ import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useEmergencySync } from '~/features/emergency/queries'
 import { registerBugReporter } from '~/features/feedback/bug-report'
 import { LockScreen } from '~/features/lock/LockScreen'
+import { useAppSkin } from '~/hooks/use-app-skin'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
@@ -131,6 +132,7 @@ function ShellInner() {
 /** Authenticated app frame: navigation (bottom/rail/sidebar), offline banner, add sheet. */
 export function AppShell() {
   const locked = useLocked()
+  useAppSkin()
   useEffect(() => watchLock(), [])
   // locked: only the lock screen exists — the shell (and its queries) is not even mounted (03 §9)
   if (locked) return <LockScreen />

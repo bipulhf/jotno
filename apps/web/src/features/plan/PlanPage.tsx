@@ -34,7 +34,7 @@ export function PlanPage() {
         title={t('plan.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <PageContainer size="wide" className="py-5">
+      <PageContainer className="py-5">
         {q.isPending ? (
           <PlanSkeleton />
         ) : q.isError ? (
@@ -79,7 +79,7 @@ export function PlanPage() {
                   >
                     {name(q.data.plan)}
                   </h2>
-                  <p className={paid ? 'text-on-primary/75' : 'text-on-accent/80'}>
+                  <p className={paid ? 'text-on-primary/90' : 'text-on-accent/80'}>
                     {q.data.expiresAt
                       ? t(q.data.inGrace ? 'plan.ended' : 'plan.until', {
                           date: formatDate(q.data.expiresAt, locale),

@@ -83,7 +83,7 @@ function SidePanel({ step }: { step: number }) {
         <p className="font-heading text-[2.5rem] leading-[1.15] font-semibold tracking-tight">
           {t('onboarding.sideTitle')}
         </p>
-        <p className="text-md text-on-primary/70">{t('onboarding.sideBody')}</p>
+        <p className="text-md text-on-primary/90">{t('onboarding.sideBody')}</p>
       </div>
       <ol aria-hidden className="relative space-y-2">
         {STEP_IDS.map((id, i) => {
@@ -104,7 +104,7 @@ function SidePanel({ step }: { step: number }) {
               >
                 {i < step ? <Check size={18} /> : <Icon size={18} />}
               </span>
-              <span className={cn(i === step ? 'font-semibold' : 'text-on-primary/70')}>
+              <span className={cn(i === step ? 'font-semibold' : 'text-on-primary/90')}>
                 {t(`onboarding.step.${id}`)}
               </span>
             </li>

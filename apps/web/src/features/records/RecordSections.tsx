@@ -2,8 +2,9 @@ import { formatDate, formatNumber, formatTaka } from '@jotno/shared/format'
 import type { RecordDetailDto } from '@jotno/shared/types/records'
 import { Card } from '~/components/ui/Card'
 import { Chip } from '~/components/ui/Chip'
-import { FlagPill } from '~/components/ui/FlagPill'
+import { type Flag, FlagPill } from '~/components/ui/FlagPill'
 import { useI18n } from '~/i18n/context'
+import { cn } from '~/lib/cn'
 import { labTestLabel } from './record-display'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -12,6 +13,74 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-md font-semibold">{title}</h2>
       {children}
     </section>
+  )
+}
+
+const TILE_TONE: Record<Flag, string> = {
+  high: 'bg-high-bg',
+  abnormal: 'bg-high-bg',
+  low: 'bg-low-bg',
+  normal: 'bg-success-bg',
+  unknown: 'bg-sunken',
+}
+
+/**
+ * Test results as tiles, each tinted by its flag (the flag is also written, never colour alone).
+ * Imaging findings take the full row; with an odd count of values the first tile does, so the grid
+ * never leaves a hole.
+ */
+function ResultTiles({ tests }: { tests: RecordDetailDto['tests'] }) {
+  const { t, locale } = useI18n()
+  const values = tests.filter((x) => !x.imagingFindings)
+  const firstWide = values.length % 2 === 1 ? values[0]?.id : undefined
+  return (
+    <ul className="grid grid-cols-2 gap-2.5">
+      {tests.map((x) => {
+        const name = labTestLabel(x.testName, x.rawName, locale)
+        const range =
+          x.refLow !== null || x.refHigh !== null || x.refText
+            ? `${t('records.test.range')}: ${
+                x.refText ??
+                `${[x.refLow, x.refHigh].map((v) => (v === null ? '' : formatNumber(v, locale))).join(' – ')}${x.unitRaw ? ` ${x.unitRaw}` : ''}`
+              }`
+            : null
+        if (x.imagingFindings) {
+          return (
+            <li key={x.id} className="col-span-2 rounded-[20px] bg-sunken p-4">
+              <p className="font-semibold break-words">{name}</p>
+              <p className="mt-1 text-sm whitespace-pre-line">{x.imagingFindings}</p>
+              {range ? <p className="mt-1 text-sm text-ink-2">{range}</p> : null}
+            </li>
+          )
+        }
+        const wide = x.id === firstWide
+        return (
+          <li
+            key={x.id}
+            className={cn(
+              '@container flex min-w-0 flex-col gap-1 rounded-[20px] p-4 text-ink',
+              TILE_TONE[x.flag],
+              wide && 'col-span-2',
+            )}
+          >
+            <p className="text-sm font-semibold break-words">{name}</p>
+            <p
+              className={cn(
+                'font-heading leading-tight font-extrabold tracking-tight break-words tabular',
+                wide ? 'text-[2.25rem]' : 'text-[1.5rem] @[10rem]:text-[1.875rem]',
+              )}
+            >
+              {x.valueNum !== null ? formatNumber(x.valueNum, locale) : x.valueText}
+              {x.unitRaw ? <span className="ml-1 text-sm font-semibold tracking-normal">{x.unitRaw}</span> : null}
+            </p>
+            <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1">
+              {x.flag !== 'unknown' ? <FlagPill flag={x.flag} onTint /> : null}
+              {range ? <span className="text-sm text-ink-2">{range}</span> : null}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -94,31 +163,7 @@ export function RecordSections({ r }: { r: RecordDetailDto }) {
       ) : null}
       {r.tests.length ? (
         <Section title={t('records.tests')}>
-          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-            {r.tests.map((x) => (
-              <li key={x.id} className="flex items-start gap-3 p-4">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold break-words">{labTestLabel(x.testName, x.rawName, locale)}</p>
-                  {x.imagingFindings ? <p className="mt-1 text-sm whitespace-pre-line">{x.imagingFindings}</p> : null}
-                  {x.refLow !== null || x.refHigh !== null || x.refText ? (
-                    <p className="text-sm text-ink-2">
-                      {t('records.test.range')}:{' '}
-                      {x.refText ??
-                        `${[x.refLow, x.refHigh].map((v) => (v === null ? '' : formatNumber(v, locale))).join(' – ')}${x.unitRaw ? ` ${x.unitRaw}` : ''}`}
-                    </p>
-                  ) : null}
-                </div>
-                {x.imagingFindings ? null : (
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="tabular font-semibold">
-                      {x.valueNum !== null ? formatNumber(x.valueNum, locale) : x.valueText} {x.unitRaw ?? ''}
-                    </span>
-                    {x.flag !== 'unknown' ? <FlagPill flag={x.flag} /> : null}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <ResultTiles tests={r.tests} />
         </Section>
       ) : null}
       {r.bill ? (

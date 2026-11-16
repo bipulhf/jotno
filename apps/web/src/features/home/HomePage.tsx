@@ -21,13 +21,13 @@ import { api } from '~/lib/api'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
-import { HomeHealth, SpendingCard } from '../health/HomeHealth'
+import { HomeHealth } from '../health/HomeHealth'
 import { greetingKey } from './greeting'
 import { HomeFamily } from './HomeFamily'
 import { HomeHero } from './HomeHero'
 import { HomeStats } from './HomeStats'
+import { HomeTiles } from './HomeTiles'
 import { InvitationCards } from './InvitationCards'
-import { ReviewCard } from './ReviewCard'
 
 function NoticeCard() {
   const { t } = useI18n()
@@ -68,6 +68,8 @@ export function HomePage() {
   const defaultMemberId = member ?? me.data?.memberId ?? family.data?.members[0]?.id ?? ''
   const canAddMember = me.data?.role === 'owner' || me.data?.role === 'admin'
 
+  const tiles = <HomeTiles memberId={member} defaultMemberId={defaultMemberId} members={members} />
+
   const recentSection = (
     <section aria-labelledby="recent" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -87,7 +89,7 @@ export function HomePage() {
       {recent.isPending ? (
         <RecordListSkeleton rows={4} grid />
       ) : recentItems.length ? (
-        <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 xl:gap-3">
+        <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 xl:gap-3 2xl:grid-cols-3">
           {recentItems.map((r, i) => (
             <Link
               key={r.id}
@@ -170,7 +172,8 @@ export function HomePage() {
           />
         }
       />
-      <div className="mx-auto max-w-[1400px] space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
+      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
+        <HomeHero greeting={greeting} familyName={family.data?.name ?? ''} />
         {family.isPending ? (
           <MemberStripSkeleton />
         ) : family.data ? (
@@ -189,18 +192,11 @@ export function HomePage() {
         {isDesktop ? (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-5">
-              <HomeHero
-                greeting={greeting}
-                familyName={family.data?.name ?? ''}
-                memberId={member}
-                defaultMemberId={defaultMemberId}
-                compact={recentItems.length > 0}
-              />
               <NoticeCard />
               <InvitationCards />
-              <ReviewCard memberId={member} />
-              <HomeStats />
+              {tiles}
               {recentSection}
+              <HomeStats />
             </div>
             <aside className="min-w-0 space-y-5" aria-label={t('home.side')}>
               <HomeHealth member={member} members={members} />
@@ -209,22 +205,14 @@ export function HomePage() {
           </div>
         ) : (
           <div className="min-w-0 space-y-5">
-            <HomeHero
-              greeting={greeting}
-              familyName={family.data?.name ?? ''}
-              memberId={member}
-              defaultMemberId={defaultMemberId}
-              compact={recentItems.length > 0}
-            />
             <NoticeCard />
             <InvitationCards />
-            <ReviewCard memberId={member} />
+            {tiles}
             <aside className="min-w-0 space-y-5 empty:hidden" aria-label={t('home.side')}>
-              <HomeHealth member={member} members={members} includeSpending={false} />
+              <HomeHealth member={member} members={members} />
             </aside>
             {recentSection}
             <HomeStats />
-            {!member ? <SpendingCard /> : null}
             <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
           </div>
         )}

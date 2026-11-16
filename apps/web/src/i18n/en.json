@@ -523,7 +523,15 @@
       "storage": "used of {of}",
       "titleLifetime": "On your plan"
     },
-    "addMember": "Add a member"
+    "addMember": "Add a member",
+    "tiles": {
+      "title": "Today at a glance",
+      "add": "Add something",
+      "toCheck": "To check",
+      "moreToday": "{count, plural, one {# more today} other {# more today}}",
+      "spent": "Spent this month",
+      "spentYear": "This year: {amount}"
+    }
   },
   "family": {
     "members": "Family members",

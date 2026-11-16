@@ -523,7 +523,15 @@
       "storage": "ব্যবহৃত · সীমা {of}",
       "titleLifetime": "আপনার প্ল্যানে"
     },
-    "addMember": "সদস্য যোগ করুন"
+    "addMember": "সদস্য যোগ করুন",
+    "tiles": {
+      "title": "আজ এক নজরে",
+      "add": "নতুন কিছু যোগ করুন",
+      "toCheck": "মিলিয়ে দেখা বাকি",
+      "moreToday": "আজ আরও {count}টি",
+      "spent": "এ মাসের খরচ",
+      "spentYear": "এ বছরে: {amount}"
+    }
   },
   "family": {
     "members": "পরিবারের সদস্য",

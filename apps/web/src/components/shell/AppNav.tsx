@@ -93,7 +93,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
           rail
             ? 'nav-label min-h-16 w-16 flex-col justify-center gap-1 px-1 text-center'
             : 'min-h-12 gap-3 px-2.5 font-medium',
-          active ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
+          active ? 'bg-surface text-primary shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
         )}
       >
         <span
@@ -146,7 +146,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-[80px] flex-col items-center gap-2 overflow-y-auto border-r border-line bg-sunken py-4 md:flex lg:hidden'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-[80px] flex-col items-center gap-2 overflow-y-auto bg-sunken py-4 md:flex lg:hidden'
         }
       >
         <button
@@ -168,7 +168,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-64 flex-col gap-1 overflow-y-auto border-r border-line bg-sunken p-4 lg:flex'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-64 flex-col gap-1 overflow-y-auto bg-sunken p-4 lg:flex'
         }
       >
         <Link

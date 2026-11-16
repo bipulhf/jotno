@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { Sheet } from '~/components/ui/Sheet'
+import { useAppSkin } from '~/hooks/use-app-skin'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
@@ -179,11 +180,12 @@ function AdminMobileNav() {
 /** Platform admin frame (02 §6.17): compact rail on tablets, full sidebar on laptops, menu sheet on phones. */
 export function AdminShell() {
   useSignedInPage()
+  useAppSkin()
   const { t } = useI18n()
   return (
     <QueryClientProvider client={getQueryClient()}>
       <div className="min-h-dvh bg-bg md:pl-20 lg:pl-64">
-        <aside className="fixed inset-y-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto border-r border-line bg-sunken px-2 py-3 md:flex md:w-20 lg:w-64 lg:px-3">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto bg-sunken px-2 py-3 md:flex md:w-20 lg:w-64 lg:px-3">
           <Link
             to="/admin"
             title={t('admin.title')}
@@ -223,7 +225,7 @@ export function AdminShell() {
           </div>
         </header>
         <main id="main" className="min-w-0 px-4 py-5 md:px-6 md:py-6 lg:px-10 lg:py-7">
-          <div className="mx-auto max-w-[1400px] space-y-5">
+          <div className="w-full space-y-5">
             <Outlet />
           </div>
         </main>

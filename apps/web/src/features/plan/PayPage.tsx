@@ -64,7 +64,7 @@ export function PayPage({ planCode }: { planCode: string }) {
   return (
     <>
       <AppBar title={t('plan.pay.title')} onBack={back} />
-      <PageContainer size="default" className="py-5">
+      <PageContainer className="py-5">
         {q.isPending ? (
           <FormSkeleton fields={2} />
         ) : q.isError || !offer ? (
@@ -133,7 +133,7 @@ export function PayPage({ planCode }: { planCode: string }) {
                   <span aria-hidden className="absolute -top-16 -right-12 size-44 rounded-full bg-peach/30" />
                   <div className="relative flex flex-col gap-4 min-[400px]:flex-row min-[400px]:items-end min-[400px]:justify-between">
                     <div className="min-w-0">
-                      <p className="text-sm text-on-primary/75">{t('plan.pay.sendTo')}</p>
+                      <p className="text-sm text-on-primary/90">{t('plan.pay.sendTo')}</p>
                       <p
                         className="mt-1 font-heading text-[1.75rem] font-bold whitespace-nowrap tabular md:text-[2rem]"
                         data-testid="bkash-number"
