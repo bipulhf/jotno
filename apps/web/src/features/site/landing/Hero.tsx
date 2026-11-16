@@ -46,7 +46,7 @@ export function Hero() {
             {t('auth.signup.haveAccount')}{' '}
             <Link
               to="/login"
-              className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-ink underline underline-offset-4"
             >
               {t('site.nav.login')}
             </Link>

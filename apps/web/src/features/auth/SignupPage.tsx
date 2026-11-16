@@ -140,7 +140,10 @@ export function SignupPage() {
         <div>
           <PhoneField label={t('auth.phone')} placeholder="01XXX-XXXXXX" error={e('phone')} {...register('phone')} />
           {phoneTaken ? (
-            <Link to="/login" className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline">
+            <Link
+              to="/login"
+              className="mt-1 inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-primary underline"
+            >
               {t('auth.signup.loginInstead')}
             </Link>
           ) : null}

@@ -27,6 +27,9 @@ test.describe('@phase6 reminders & push', () => {
     testApi,
     checkPage,
   }) => {
+    // the sheet decides in the browser whether the 7-day course still runs; the API's test clock is
+    // frozen on the prescription's day, so the browser must agree (not drift with the real date)
+    await page.clock.setSystemTime(new Date('2026-11-09T10:00:00+06:00'))
     await page.goto('/app')
     await openAddSheet(page)
     await page.getByRole('dialog').getByRole('radio', { name: 'Abbu' }).click()

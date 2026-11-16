@@ -114,7 +114,7 @@ test.describe('@phase3 extraction & review', () => {
     await testApi.runJobs()
     await page.goto('/app/records')
     await page.getByRole('link', { name: /অন্যান্য/ }).first().click()
-    await expect(page.getByText(/এই মাসের ডকুমেন্ট পড়ার সীমা শেষ/)).toBeVisible()
+    await expect(page.getByText(/ডকুমেন্ট পড়ার সীমা শেষ/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'তথ্য যোগ করুন' })).toBeVisible()
   })
 

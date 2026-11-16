@@ -13,15 +13,16 @@ export async function logout(): Promise<void> {
   }
   getQueryClient().clear()
   window.dispatchEvent(new Event('jt:logout'))
-  // other open tabs of the app leave too
+  await wipeOffline()
+  const { removeLock } = await import('./app-lock')
+  await removeLock()
+  // other open tabs of the app leave too. Sent last: this tab's own listener (useSignedInPage)
+  // hears it as well and navigates, which would cancel the wipe's module loads above.
   try {
     new BroadcastChannel(AUTH_CHANNEL).postMessage('logout')
   } catch {
     /* old browser */
   }
-  await wipeOffline()
-  const { removeLock } = await import('./app-lock')
-  await removeLock()
   // replace, so Back doesn't land on the signed-in page that was just left
   window.location.replace('/login')
 }
