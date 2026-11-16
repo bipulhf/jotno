@@ -128,7 +128,7 @@ test.describe('@phase6 reminders & push', () => {
     await expect(page.locator('li', { hasText: 'Osartil 50 mg' })).toBeVisible()
     await chooseMenuItemIn(page, 'Osartil 50 mg', 'আবার চালু করুন')
     await expect(page.getByText('রিমাইন্ডার আবার চালু হলো')).toBeVisible()
-    await visit('/app/settings')
+    await visit('/app/settings?section=notifications')
     await page.getByLabel('সকাল', { exact: true }).fill('07:30')
     await page.getByRole('button', { name: 'সময় সেভ করুন' }).click()
     await expect(page.getByText('রিমাইন্ডারের সময় সেভ হয়েছে')).toBeVisible()

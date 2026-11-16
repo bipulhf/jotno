@@ -77,7 +77,7 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
                 ],
               ] as const
             ).map(([k, v]) => (
-              <div key={k} className="rounded-card border border-line bg-surface p-3.5 shadow-soft">
+              <div key={k} className="rounded-card border border-line bg-surface p-3.5">
                 <dt className="text-sm text-ink-2">{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
@@ -131,7 +131,7 @@ export function FamilyDetailPage({ familyId }: { familyId: string }) {
 
           <section
             aria-labelledby="access-h"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-soft"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4"
           >
             <div className="min-w-0 flex-1 basis-64">
               <h2 id="access-h" className="font-heading text-md font-semibold">

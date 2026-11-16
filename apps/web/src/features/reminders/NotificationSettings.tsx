@@ -18,7 +18,16 @@ const KINDS = ['medicine', 'follow_up', 'vaccine', 'custom', 'ready_to_check', '
 const SLOTS = ['morning', 'noon', 'evening', 'night'] as const
 
 /** Settings → Notifications (02 §6.15): permission, test notification, per-kind toggles, family reminder times. */
-export function NotificationSettings({ isAdmin, family }: { isAdmin: boolean; family: FamilyDto | undefined }) {
+export function NotificationSettings({
+  isAdmin,
+  family,
+  showTitle = true,
+}: {
+  isAdmin: boolean
+  family: FamilyDto | undefined
+  /** Off where the page already names the section (Settings › Notifications). */
+  showTitle?: boolean
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [push, setPush] = useState<PushState>('default')
@@ -54,10 +63,15 @@ export function NotificationSettings({ isAdmin, family }: { isAdmin: boolean; fa
   }
 
   return (
-    <section className="space-y-3" aria-labelledby="notif-h">
-      <h2 id="notif-h" className="px-1 font-heading text-md font-semibold text-ink-2">
-        {t('reminders.settings.title')}
-      </h2>
+    <section
+      className="space-y-3"
+      {...(showTitle ? { 'aria-labelledby': 'notif-h' } : { 'aria-label': t('reminders.settings.title') })}
+    >
+      {showTitle ? (
+        <h2 id="notif-h" className="px-1 font-heading text-md font-semibold text-ink">
+          {t('reminders.settings.title')}
+        </h2>
+      ) : null}
       <div className="space-y-4 rounded-card border border-line bg-surface p-4">
         {push === 'granted' || push === 'default' ? (
           <p className="flex items-center gap-2">

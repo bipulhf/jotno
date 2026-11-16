@@ -1,7 +1,7 @@
 import { formatDate, formatTaka } from '@jotno/shared/format'
 import type { RecordType } from '@jotno/shared/schemas/records'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Camera, FolderOpen, FolderPlus, Plus, Search } from 'lucide-react'
+import { Camera, FolderOpen, FolderPlus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { RecordRowsSkeleton, RowsSkeleton } from '~/components/skeletons/AppSkeletons'
@@ -80,6 +80,28 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
     />
   ) : null
   const filtered = Boolean(search.member || search.type)
+  const searchLink = (
+    <Link
+      to="/app/ask"
+      search={{ mode: 'results' }}
+      className="press flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface px-4 text-ink-2 transition-colors hover:border-line-strong/60 hover:text-ink lg:max-w-md"
+    >
+      <Search size={20} aria-hidden className="shrink-0" />
+      <span className="truncate">{t('records.searchHint')}</span>
+    </Link>
+  )
+  const viewSwitch = (
+    <SegmentedControl
+      label={t('records.view')}
+      value={view}
+      onChange={(v) => setSearch({ view: v })}
+      className="lg:w-auto"
+      segments={[
+        { value: 'timeline', label: t('records.timeline') },
+        { value: 'episodes', label: t('records.episodes') },
+      ]}
+    />
+  )
 
   const timeline = list.isPending ? (
     <RecordRowsSkeleton rows={6} />
@@ -106,7 +128,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
     <div className="space-y-1">
       {groupByMonth(items, locale, t('records.noDate')).map((g) => (
         <section key={g.key} aria-label={g.label}>
-          <h2 className="sticky top-14 z-10 -mx-1 bg-bg/95 px-2 pt-3 pb-2 text-sm font-bold text-ink-2 backdrop-blur-sm">
+          <h2 className="sticky top-14 z-10 -mx-1 bg-bg/95 px-2 pt-3 pb-2 text-sm font-semibold text-ink-2 backdrop-blur-sm lg:top-16">
             {g.label}
           </h2>
           <RecordRowList>
@@ -161,7 +183,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                 key={e.id}
                 to="/app/records/episodes/$episodeId"
                 params={{ episodeId: e.id }}
-                className="press flex items-start gap-3 rounded-[20px] bg-surface p-4 shadow-soft/40 hover:bg-sunken/60"
+                className="press flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 transition-colors hover:bg-sunken"
               >
                 {m ? <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} /> : null}
                 <span className="min-w-0 flex-1">
@@ -189,22 +211,15 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
 
   return (
     <>
-      <AppBar
-        title={t('nav.records')}
-        large
-        action={
-          isDesktop ? (
-            <Button icon={<Plus size={18} aria-hidden />} onClick={add.open}>
-              {t('shell.addRecord')}
-            </Button>
-          ) : undefined
-        }
-      />
+      <AppBar title={t('nav.records')} large />
       <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
-        <div className="w-full px-4 pt-3 pb-6 md:px-6 lg:space-y-6 lg:px-10 lg:pt-4">
+        <div className="w-full px-4 pt-3 pb-6 md:px-6 lg:space-y-5 lg:px-10 lg:pt-5">
           {isDesktop ? (
-            <div className="space-y-5 border-b border-line pb-5">
-              <p className="text-sm text-ink-2">{t('records.desktopSubtitle')}</p>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                {searchLink}
+                {viewSwitch}
+              </div>
               {family.data ? (
                 <MemberStrip
                   pills
@@ -227,23 +242,12 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
             )}
           >
             <div className="records-list-column min-w-0 space-y-3">
-              <Link
-                to="/app/ask"
-                search={{ mode: 'results' }}
-                className="press flex min-h-12 items-center gap-2.5 rounded-full bg-surface px-4 text-ink-2 shadow-soft/40 hover:text-ink lg:rounded-xl lg:border lg:border-line lg:shadow-none"
-              >
-                <Search size={20} aria-hidden className="shrink-0" />
-                <span className="truncate">{t('records.searchHint')}</span>
-              </Link>
-              <SegmentedControl
-                label={t('records.view')}
-                value={view}
-                onChange={(v) => setSearch({ view: v })}
-                segments={[
-                  { value: 'timeline', label: t('records.timeline') },
-                  { value: 'episodes', label: t('records.episodes') },
-                ]}
-              />
+              {isDesktop ? null : (
+                <>
+                  {searchLink}
+                  {viewSwitch}
+                </>
+              )}
               {isDesktop ? null : view === 'timeline' ? (
                 <TypeChips
                   lead={memberChip}
@@ -258,7 +262,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
             {twoPane ? (
               <aside
                 aria-label={t('records.detailPane')}
-                className="record-detail-pane sticky top-[88px] h-[calc(100dvh-104px)] overflow-y-auto rounded-[24px] bg-surface shadow-soft/50"
+                className="record-detail-pane sticky top-[80px] h-[calc(100dvh-96px)] overflow-y-auto rounded-2xl border border-line bg-surface"
               >
                 {shown ? (
                   <RecordDetailPage key={shown} recordId={shown} embedded />

@@ -180,7 +180,7 @@ test.describe('@phase8 lifecycle', () => {
     await context.clearCookies()
     await setLang(context, 'bn')
     await loginViaApi(page, PHONES.abbu)
-    await page.goto('/app/settings')
+    await page.goto('/app/settings?section=family')
     await page.getByRole('link', { name: 'পরিবার ছেড়ে যান' }).click()
     await page.getByRole('button', { name: 'পরিবার ছেড়ে যান' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'পরিবার ছেড়ে যান' }).click()

@@ -38,7 +38,7 @@ function ChartSlot({ children }: { children: ReactNode }) {
 
 function Box({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 space-y-3 rounded-card border border-line bg-surface p-3.5 shadow-soft">
+    <div className="min-w-0 space-y-3 rounded-card border border-line bg-surface p-3.5">
       <h3 className="font-semibold">{title}</h3>
       {children}
     </div>

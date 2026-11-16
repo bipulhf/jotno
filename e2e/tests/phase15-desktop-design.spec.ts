@@ -35,7 +35,8 @@ for (const variant of variants) {
       })
       await visit('/app')
       await expect(page.locator('.desktop-app-nav')).toBeVisible({ visible: desktop })
-      await expect(page.locator('.home-welcome')).toHaveCount(desktop ? 1 : 0)
+      // laptops: no app bar on Home; the greeting is the page heading
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       if (desktop) {
         const nav = page.locator('.desktop-app-nav')
         await nav.getByRole('link', { name: variant.locale === 'en' ? 'Records' : 'রেকর্ড', exact: true }).click()

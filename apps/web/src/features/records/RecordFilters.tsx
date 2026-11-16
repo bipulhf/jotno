@@ -23,7 +23,7 @@ function Who({ m, size = 32 }: { m: Members[number] | null; size?: 24 | 32 | 40 
   if (m) return <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={size} />
   const px = size === 24 ? 'size-6' : size === 32 ? 'size-8' : 'size-10'
   return (
-    <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-tint text-primary', px)}>
+    <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-sunken text-ink', px)}>
       <Users size={size === 24 ? 14 : 18} aria-hidden />
     </span>
   )
@@ -49,7 +49,7 @@ export function MemberFilterChip({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`${t('home.filterByMember')}: ${current?.name ?? t('member.everyone')}`}
-        className="press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface py-1 pr-3 pl-1.5 text-sm font-semibold text-ink shadow-soft/40"
+        className="press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface py-1 pr-3 pl-1.5 text-sm font-semibold text-ink border border-line"
       >
         <Who m={current} />
         <span className="max-w-[9rem] truncate">{current?.name ?? t('member.everyone')}</span>
@@ -91,7 +91,7 @@ function RadioRow({
       onClick={onClick}
       className={cn(
         'press flex min-h-12 w-full items-center gap-3 rounded-2xl px-2.5 text-left transition-colors',
-        selected ? 'bg-surface font-semibold text-ink shadow-soft/50' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
+        selected ? 'bg-ink/6 font-semibold text-ink' : 'text-ink-2 hover:bg-ink/5 hover:text-ink',
       )}
     >
       {icon}
@@ -190,11 +190,13 @@ export function TypeChips({
   const t = useT()
   const chip = (selected: boolean) =>
     cn(
-      'press inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors',
-      selected ? 'bg-ink text-bg' : 'bg-surface text-ink-2 shadow-soft/40 hover:text-ink',
+      'press inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors',
+      selected
+        ? 'border-ink bg-ink text-bg'
+        : 'border-line bg-surface text-ink-2 hover:border-line-strong/60 hover:text-ink',
     )
   return (
-    <div className="-mx-4 flex min-w-0 items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:px-0">
+    <div className="-mx-4 flex min-w-0 items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
       {lead}
       <fieldset className="flex shrink-0 gap-2">
         <legend className="sr-only">{t('records.filterType')}</legend>

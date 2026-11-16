@@ -39,10 +39,7 @@ export function ChatModelSettings() {
     }
   }
   return (
-    <section
-      aria-labelledby="chat-model"
-      className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft"
-    >
+    <section aria-labelledby="chat-model" className="space-y-3 rounded-card border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
         <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-lilac text-on-accent">
           <Bot size={20} aria-hidden />

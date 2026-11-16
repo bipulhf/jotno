@@ -34,7 +34,7 @@ function Facts({ rows }: { rows: [string, ReactNode][] }) {
 
 function Panel({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft">
+    <section aria-labelledby={id} className="space-y-3 rounded-card border border-line bg-surface p-4">
       <h2 id={id} className="font-heading text-md font-semibold">
         {title}
       </h2>

@@ -102,7 +102,7 @@ export function EmergencyQrPage({ memberId }: { memberId: string }) {
             {/* the card someone scans: name and blood group above the code */}
             <section
               aria-labelledby="qr-name"
-              className="overflow-hidden rounded-panel border border-line bg-surface shadow-soft md:sticky md:top-20"
+              className="overflow-hidden rounded-panel border border-line bg-surface md:sticky md:top-20"
             >
               <div className="flex items-center justify-between gap-3 border-b border-high/20 bg-high-bg px-5 py-4">
                 <div className="min-w-0">

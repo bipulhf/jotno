@@ -72,7 +72,7 @@ export function ActionCard({ action, onChange }: { action: ChatActionDto; onChan
       aria-label={t(`ask.action.kind.${action.kind}`)}
       className={cn(
         'animate-pop overflow-hidden rounded-sheet border bg-surface',
-        action.status === 'pending' ? 'border-line-strong/50 shadow-soft' : 'border-line',
+        action.status === 'pending' ? 'border-line-strong/50' : 'border-line',
       )}
     >
       <header className="flex items-center gap-3 border-b border-line/70 px-4 py-3">

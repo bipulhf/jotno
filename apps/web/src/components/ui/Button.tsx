@@ -7,10 +7,10 @@ export type ButtonSize = 'md' | 'sm'
 
 const VARIANT: Record<ButtonVariant, string> = {
   /** Marigold: the one action people use most on a screen (add, check, ask, approve). */
-  cta: 'bg-cta text-on-cta shadow-soft hover:bg-cta-pressed hover:shadow-float active:bg-cta-pressed',
-  primary:
-    'bg-primary text-on-primary shadow-soft hover:bg-primary-pressed hover:shadow-float active:bg-primary-pressed',
-  secondary: 'border border-line-strong text-primary bg-surface hover:border-primary hover:bg-sunken active:bg-sunken',
+  cta: 'bg-cta text-on-cta hover:bg-cta-pressed active:bg-cta-pressed',
+  primary: 'bg-primary text-on-primary hover:bg-primary-pressed active:bg-primary-pressed',
+  secondary:
+    'border border-line-strong/50 text-ink bg-surface hover:border-line-strong hover:bg-sunken active:bg-sunken',
   ghost: 'text-primary hover:bg-sunken active:bg-sunken',
   destructive: 'bg-high text-surface hover:opacity-90 active:opacity-90',
   destructiveOutline: 'border border-high text-high bg-surface hover:bg-high-bg active:bg-high-bg',

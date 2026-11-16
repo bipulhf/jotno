@@ -18,13 +18,13 @@ export function useSettingsSheet() {
   const pushed = useRef(false)
   const open = (s: SettingsSheet) => {
     pushed.current = true
-    void navigate({ to: '/app/settings', search: { sheet: s } })
+    void navigate({ to: '/app/settings', search: (prev) => ({ ...prev, sheet: s }) })
   }
   const close = () => {
     if (pushed.current) {
       pushed.current = false
       router.history.back()
-    } else void navigate({ to: '/app/settings', search: {}, replace: true })
+    } else void navigate({ to: '/app/settings', search: ({ sheet: _sheet, ...rest }) => rest, replace: true })
   }
   return { sheet, open, close }
 }

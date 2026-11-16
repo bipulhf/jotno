@@ -22,7 +22,11 @@ const GRID = 'grid gap-3 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:ga
 function InboxTabs({ tab, count, onChange }: { tab: InboxTab; count: number; onChange: (t: InboxTab) => void }) {
   const { t, locale } = useI18n()
   return (
-    <div role="radiogroup" aria-label={t('admin.inbox.show')} className="flex rounded-full bg-surface p-1 shadow-soft">
+    <div
+      role="radiogroup"
+      aria-label={t('admin.inbox.show')}
+      className="border border-line flex rounded-full bg-surface p-1"
+    >
       {(['needs', 'done'] as const).map((v) => {
         const on = v === tab
         return (
@@ -85,7 +89,7 @@ function rowParts(item: InboxItem, t: (k: string) => string, locale: 'bn' | 'en'
     chip:
       r.status === 'fixed'
         ? { cls: 'bg-success-bg text-success-ink', icon: <Check size={20} aria-hidden /> }
-        : { cls: 'bg-lilac text-on-accent', icon: <Bug size={20} aria-hidden /> },
+        : { cls: 'bg-sunken text-ink', icon: <Bug size={20} aria-hidden /> },
     title: r.user?.name ?? t('admin.bugs.deletedUser'),
     sub: r.message,
     amount: null,
@@ -102,7 +106,7 @@ function QueueRow({ item, selected, onPick }: { item: InboxItem; selected: boole
       aria-current={selected ? 'true' : undefined}
       className={cn(
         'press flex min-h-16 w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition-colors',
-        selected ? 'bg-tint' : 'hover:bg-sunken',
+        selected ? 'bg-ink/6' : 'hover:bg-sunken',
       )}
     >
       <span className={cn(CHIP, chip.cls)}>{chip.icon}</span>
@@ -136,7 +140,7 @@ function QueueList({
 }) {
   const { t, locale } = useI18n()
   return (
-    <div className="min-w-0 overflow-hidden rounded-card bg-surface shadow-soft">
+    <div className="border border-line min-w-0 overflow-hidden rounded-card bg-surface">
       {groups.map((g) => {
         const oldest = g.items[0]
         const waiting = g.kind === 'payment' && tab === 'needs' && oldest?.kind === 'payment'
@@ -177,7 +181,7 @@ function QueueList({
 function InboxSkeleton() {
   return (
     <SkeletonFrame className={GRID}>
-      <div className="space-y-1 rounded-card bg-surface p-1.5 shadow-soft">
+      <div className="border border-line space-y-1 rounded-card bg-surface p-1.5">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-3 px-2.5 py-2.5">
             <Skeleton className="size-10 rounded-xl" />
@@ -188,7 +192,7 @@ function InboxSkeleton() {
           </div>
         ))}
       </div>
-      <div className="hidden space-y-5 rounded-card bg-surface p-6 shadow-soft lg:block">
+      <div className="border border-line hidden space-y-5 rounded-card bg-surface p-6 lg:block">
         <Skeleton className="h-6 w-1/3" />
         <Skeleton className="h-10 w-1/4" />
         <div className="grid grid-cols-2 gap-2">
@@ -257,14 +261,14 @@ export function DashboardInbox() {
           icon={<CircleCheck size={26} aria-hidden />}
           title={t('admin.inbox.caughtUp')}
           body={t('admin.inbox.caughtUpBody')}
-          className="shadow-soft"
+          className="border border-line"
         />
       ) : (
         <EmptyState
           icon={<Inbox size={26} aria-hidden />}
           title={t('admin.inbox.doneEmpty')}
           body={t('admin.inbox.doneEmptyBody')}
-          className="shadow-soft"
+          className="border border-line"
         />
       )
   else
@@ -280,7 +284,7 @@ export function DashboardInbox() {
                 icon={<MousePointerClick size={26} aria-hidden />}
                 title={t('admin.inbox.pick')}
                 body={t('admin.inbox.pickBody')}
-                className="min-h-80 justify-center shadow-soft"
+                className="border border-line min-h-80 justify-center"
               />
             )}
           </div>
@@ -289,7 +293,7 @@ export function DashboardInbox() {
     )
 
   return (
-    <section aria-labelledby="inbox-h" className="space-y-3 rounded-[28px] bg-sunken p-2 sm:p-3 lg:p-4">
+    <section aria-labelledby="inbox-h" className="space-y-3">
       <h2 id="inbox-h" className="sr-only">
         {t('admin.inbox.queue')}
       </h2>

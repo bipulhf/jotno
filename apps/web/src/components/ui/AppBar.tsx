@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useT } from '~/i18n/context'
@@ -45,9 +45,13 @@ export function AppBar({
   const t = useT()
   useDocumentTitle(title)
   const [compact, setCompact] = useState(false)
+  // every bar shows its hairline only once the page has scrolled under it
+  const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    if (!collapseOnScroll && !large) return
-    const onScroll = () => setCompact(window.scrollY > (large ? 56 : 24))
+    const onScroll = () => {
+      setScrolled(window.scrollY > 4)
+      if (collapseOnScroll || large) setCompact(window.scrollY > (large ? 56 : 24))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -57,13 +61,13 @@ export function AppBar({
     <header
       className={cn(
         'app-bar pt-safe sticky top-0 z-40 border-b bg-bg/85 backdrop-blur-md transition-colors',
-        large && !compact ? 'border-transparent' : 'border-line/70',
+        scrolled && (!large || compact) ? 'border-line' : 'border-transparent',
       )}
     >
       <div
         className={cn(
           'app-bar-toolbar flex w-full items-center gap-1 px-2 transition-[height] duration-300 md:px-6 lg:px-10',
-          large ? 'h-14' : compact ? 'h-12' : 'h-14 lg:h-16',
+          large ? 'h-14 lg:h-12' : compact ? 'h-12' : 'h-14 lg:h-16',
         )}
       >
         {leading ??
@@ -77,13 +81,9 @@ export function AppBar({
             aria-hidden
             className={cn(
               'min-w-0 flex-1 truncate font-heading text-md font-semibold text-ink transition-opacity duration-200',
-              compact ? 'opacity-100' : 'opacity-0 lg:opacity-100',
+              compact ? 'opacity-100' : 'opacity-0',
             )}
           >
-            <span className="mr-3 hidden items-center gap-3 text-sm font-normal text-ink-2 lg:inline-flex">
-              {t('app.name')}
-              <ChevronRight size={15} aria-hidden />
-            </span>
             {title}
           </span>
         ) : (
@@ -108,9 +108,9 @@ export function AppBar({
   return (
     <>
       {bar}
-      <div className="app-page-title w-full px-4 pt-1 md:px-6 lg:px-10 lg:pt-7">
+      <div className="app-page-title w-full px-4 pt-1 md:px-6 lg:px-10 lg:pt-2">
         {kicker ? <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink-2">{kicker}</div> : null}
-        <h1 className="font-heading text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-heading lg:text-[2rem]">
+        <h1 className="font-heading text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-heading lg:text-[2.125rem]">
           {title}
         </h1>
       </div>

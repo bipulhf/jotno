@@ -64,7 +64,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         <span
           className={cn(
             'relative inline-flex h-8 w-12 max-w-full items-center justify-center rounded-full transition-colors duration-300 sm:w-14',
-            active ? 'bg-lilac text-on-accent' : 'bg-transparent',
+            active ? 'bg-ink/8 text-ink' : 'bg-transparent',
           )}
         >
           <Icon size={21} aria-hidden />
@@ -94,7 +94,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         <span
           className={cn(
             'relative inline-flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300',
-            active ? 'bg-tint text-primary' : 'group-hover:bg-sunken',
+            active ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(22_21_27/0.08)]' : 'group-hover:bg-ink/5',
           )}
         >
           <Icon size={21} aria-hidden />
@@ -118,7 +118,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
       <nav
         aria-label={t('nav.main')}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden',
+          'fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden',
           (hidden || phoneHidden) && 'hidden',
         )}
       >
@@ -130,7 +130,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
               type="button"
               onClick={onAdd}
               aria-label={t('nav.add')}
-              className="press inline-flex size-[52px] items-center justify-center rounded-[18px] bg-cta text-on-cta shadow-[0_10px_22px_-10px_rgb(160_110_0/0.7)] hover:bg-cta-pressed"
+              className="press inline-flex size-12 items-center justify-center rounded-2xl bg-cta text-on-cta ring-1 ring-ink/10 hover:bg-cta-pressed"
             >
               <Plus size={28} aria-hidden strokeWidth={2.4} />
             </button>
@@ -146,7 +146,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center gap-1 overflow-y-auto bg-surface py-3 [scrollbar-width:none] md:flex lg:hidden'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center gap-1 overflow-y-auto bg-sunken py-3 [scrollbar-width:none] md:flex lg:hidden'
         }
       >
         <Link
@@ -161,7 +161,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
           onClick={onAdd}
           className="press nav-label mb-3 inline-flex w-[76px] shrink-0 flex-col items-center gap-1 font-semibold text-ink"
         >
-          <span className="inline-flex size-[52px] items-center justify-center rounded-[18px] bg-cta text-on-cta shadow-[0_10px_22px_-12px_rgb(160_110_0/0.7)] hover:bg-cta-pressed">
+          <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-cta text-on-cta ring-1 ring-ink/10 hover:bg-cta-pressed">
             <Plus size={26} aria-hidden strokeWidth={2.4} />
           </span>
           {t('nav.add')}

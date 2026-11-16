@@ -215,7 +215,7 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
                 r.episode ||
                 r.visibility === 'private' ||
                 r.status === 'file_only' ? (
-                  <section className="space-y-3 rounded-[20px] bg-surface p-4 shadow-soft/40">
+                  <section className="border border-line space-y-3 rounded-[20px] bg-surface p-4">
                     {r.doctor?.name || r.facility?.name ? (
                       <dl className="grid gap-3 sm:grid-cols-2">
                         {r.doctor?.name ? (
@@ -260,7 +260,10 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
                       {t('records.addDetails')}
                     </Button>
                     {r.extractionMeta?.reason === 'quota_exhausted' ? (
-                      <Button variant="ghost" onClick={() => void navigate({ to: '/app/settings' })}>
+                      <Button
+                        variant="ghost"
+                        onClick={() => void navigate({ to: '/app/settings', search: { section: 'plan' } })}
+                      >
                         {t('limits.ai.upgrade')}
                       </Button>
                     ) : null}

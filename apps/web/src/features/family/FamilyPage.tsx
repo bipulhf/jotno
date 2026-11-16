@@ -55,13 +55,13 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Chip variant="episode">{locale === 'bn' ? family.data.planName.bn : family.data.planName.en}</Chip>
+              <Chip>{locale === 'bn' ? family.data.planName.bn : family.data.planName.en}</Chip>
               <span className="text-sm text-ink-2">
                 {t('family.memberCount', { n: family.data.members.length, max: family.data.limits.members })}
               </span>
               <span aria-hidden className="h-1.5 w-24 overflow-hidden rounded-full bg-sunken">
                 <span
-                  className="block h-full rounded-full bg-primary"
+                  className="block h-full rounded-full bg-ink"
                   style={{
                     width: `${Math.min(100, (family.data.members.length / Math.max(1, family.data.limits.members)) * 100)}%`,
                   }}
@@ -83,11 +83,9 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
                     <button
                       type="button"
                       onClick={() => setAddOpen(true)}
-                      className="press flex h-full min-h-24 w-full items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-line-strong/50 p-4 font-semibold text-primary hover:bg-surface"
+                      className="press flex h-full min-h-20 w-full items-center justify-center gap-2.5 rounded-card border border-dashed border-line-strong/60 p-4 font-semibold text-ink transition-colors hover:bg-sunken"
                     >
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-tint">
-                        <Plus size={24} aria-hidden />
-                      </span>
+                      <Plus size={20} aria-hidden />
                       {t('family.addMember')}
                     </button>
                   </li>

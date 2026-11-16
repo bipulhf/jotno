@@ -226,7 +226,7 @@ export function AddSheet({
             block
             onClick={() => {
               setStorageFull(false)
-              void navigate({ to: '/app/settings' })
+              void navigate({ to: '/app/settings', search: { section: 'plan' } })
             }}
           >
             {t('limits.storage.action')}

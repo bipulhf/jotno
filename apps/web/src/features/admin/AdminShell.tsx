@@ -2,17 +2,16 @@ import type { AdminDashboardDto } from '@jotno/shared/types/admin'
 import type { AdminBugReportDto } from '@jotno/shared/types/feedback'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { ArrowLeft, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { Sheet } from '~/components/ui/Sheet'
-import { useAppSkin } from '~/hooks/use-app-skin'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
 import { cn } from '~/lib/cn'
 import { getQueryClient } from '~/lib/query-client'
-import { isActive, NAV_GROUPS, type NavKey, sectionFor, TONE_CHIP } from './admin-sections'
+import { isActive, NAV_GROUPS, type NavKey, sectionFor } from './admin-sections'
 import { useAdmin } from './queries'
 
 /** Counts that want the admin: pending payments, failed jobs, open problem reports. */
@@ -52,7 +51,7 @@ function AdminNav() {
       {NAV_GROUPS.map((g, gi) => (
         <div key={g.key} className="space-y-0.5">
           {gi > 0 ? <div className="mx-2 my-1.5 border-t border-line/70 lg:hidden" aria-hidden /> : null}
-          <p className="admin-nav-group hidden px-2.5 text-xs font-semibold text-ink-2 lg:block">
+          <p className="admin-nav-group hidden px-3 pt-2 pb-1 text-xs font-medium text-ink-2 lg:block">
             {t(`admin.group.${g.key}`)}
           </p>
           <ul className="space-y-0.5">
@@ -69,17 +68,14 @@ function AdminNav() {
                     title={label}
                     aria-current={on ? 'page' : undefined}
                     className={cn(
-                      'admin-nav-link press relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] leading-tight font-medium transition-colors lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-2 lg:py-0 lg:text-sm',
-                      on ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
+                      'admin-nav-link press relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-xs leading-tight font-medium transition-colors lg:min-h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm',
+                      on
+                        ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(22_21_27/0.08)]'
+                        : 'text-ink-2 hover:bg-ink/5 hover:text-ink',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'inline-flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors',
-                        on ? TONE_CHIP[g.key] : 'text-ink-2',
-                      )}
-                    >
-                      <Icon size={18} aria-hidden />
+                    <span className="inline-flex size-8 shrink-0 items-center justify-center lg:size-5">
+                      <Icon size={19} aria-hidden />
                     </span>
                     <span className="max-w-full min-w-0 truncate lg:flex-1">{label}</span>
                     {badge ? (
@@ -104,7 +100,7 @@ function AdminMobileNav() {
   const path = useRouterState({ select: (s) => s.location.pathname })
   const badges = useBadges()
   const [open, setOpen] = useState(false)
-  const { item: current, tone } = sectionFor(path)
+  const { item: current } = sectionFor(path)
   const CurrentIcon = current.icon
   const waiting = Object.values(badges).reduce((a, b) => a + b.count, 0)
   // close the sheet once a section opens
@@ -116,11 +112,9 @@ function AdminMobileNav() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="press flex min-h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-2 text-left shadow-soft transition-colors hover:border-primary/40"
+        className="press flex min-h-12 w-full items-center gap-3 rounded-xl border border-line bg-surface px-3 text-left transition-colors hover:border-line-strong/60"
       >
-        <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-full', TONE_CHIP[tone])}>
-          <CurrentIcon size={18} aria-hidden />
-        </span>
+        <CurrentIcon size={20} aria-hidden className="shrink-0 text-ink-2" />
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-ink-2">{t('admin.navLabel')}</span>
           <span className="block truncate font-semibold text-ink">{t(`admin.nav.${current.key}`)}</span>
@@ -132,8 +126,8 @@ function AdminMobileNav() {
         <nav aria-label={t('admin.navLabel')} className="space-y-4 pb-2">
           {NAV_GROUPS.map((g) => (
             <div key={g.key}>
-              <p className="pb-1.5 text-sm font-semibold text-ink-2">{t(`admin.group.${g.key}`)}</p>
-              <ul className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-3">
+              <p className="px-3 pb-1 text-sm font-medium text-ink-3">{t(`admin.group.${g.key}`)}</p>
+              <ul className="space-y-0.5">
                 {g.items.map((n) => {
                   const on = isActive(n, path)
                   const Icon = n.icon
@@ -145,20 +139,11 @@ function AdminMobileNav() {
                         activeOptions={{ exact: Boolean(n.exact) }}
                         aria-current={on ? 'page' : undefined}
                         className={cn(
-                          'press flex min-h-14 min-w-0 items-center gap-2 rounded-card border p-2.5 text-sm font-semibold',
-                          on
-                            ? 'border-primary bg-surface text-ink ring-1 ring-primary'
-                            : 'border-line bg-surface text-ink hover:bg-sunken',
+                          'press flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3',
+                          on ? 'bg-ink/6 font-semibold text-ink' : 'text-ink hover:bg-ink/5',
                         )}
                       >
-                        <span
-                          className={cn(
-                            'inline-flex size-8 shrink-0 items-center justify-center rounded-xl',
-                            TONE_CHIP[g.key],
-                          )}
-                        >
-                          <Icon size={18} aria-hidden />
-                        </span>
+                        <Icon size={20} aria-hidden className="shrink-0 text-ink-2" />
                         <span className="min-w-0 flex-1 break-words">{t(`admin.nav.${n.key}`)}</span>
                         {badge ? <Badge {...badge} /> : null}
                       </Link>
@@ -170,7 +155,7 @@ function AdminMobileNav() {
           ))}
           <Link
             to="/app"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-line font-semibold text-ink hover:bg-sunken"
+            className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium text-ink-2 hover:bg-ink/5"
           >
             <ArrowLeft size={18} aria-hidden />
             {t('admin.backToApp')}
@@ -184,12 +169,11 @@ function AdminMobileNav() {
 /** Platform admin frame (02 §6.17): compact rail on tablets, full sidebar on laptops, menu sheet on phones. */
 export function AdminShell() {
   useSignedInPage()
-  useAppSkin()
   const { t } = useI18n()
   return (
     <QueryClientProvider client={getQueryClient()}>
       <div className="workspace-shell min-h-dvh bg-bg md:pl-20 lg:pl-60">
-        <aside className="admin-sidebar fixed inset-y-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto bg-sunken px-2 py-3 md:flex md:w-20 lg:w-60 lg:px-4 lg:py-6">
+        <aside className="admin-sidebar fixed inset-y-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto bg-sunken px-2 py-3 [scrollbar-width:none] md:flex md:w-20 lg:w-60 lg:px-3 lg:pt-5 lg:pb-3">
           <Link
             to="/admin"
             title={t('admin.title')}
@@ -197,7 +181,7 @@ export function AdminShell() {
           >
             <Logo />
             <span className="hidden min-w-0 lg:block">
-              <span className="block font-heading text-lg leading-tight font-bold text-heading lg:text-[1.75rem]">
+              <span className="block font-heading text-lg leading-tight font-bold tracking-tight text-heading">
                 {t('app.name')}
               </span>
               <span className="block text-xs text-ink-2">{t('admin.title')}</span>
@@ -208,13 +192,13 @@ export function AdminShell() {
             to="/app"
             title={t('admin.backToApp')}
             aria-label={t('admin.backToApp')}
-            className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-0 text-sm font-semibold text-ink transition-colors hover:border-primary lg:justify-start lg:px-4"
+            className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-0 text-sm font-medium text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink lg:justify-start lg:gap-3 lg:px-3"
           >
             <ArrowLeft size={18} aria-hidden />
             <span className="sr-only lg:not-sr-only">{t('admin.backToApp')}</span>
           </Link>
         </aside>
-        <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/85 backdrop-blur-md md:hidden">
+        <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-md md:hidden">
           <div className="flex items-center gap-2.5 px-4 pt-1.5">
             <Logo size="sm" />
             <p className="min-w-0 flex-1 truncate font-heading text-md font-semibold">{t('admin.title')}</p>
@@ -230,33 +214,16 @@ export function AdminShell() {
             <AdminMobileNav />
           </div>
         </header>
-        <AdminDesktopBar />
-        <main id="main" className="admin-content min-w-0 px-4 py-5 md:px-6 md:py-6 lg:px-10 lg:py-8">
+        <main
+          id="main"
+          className="admin-content min-w-0 px-4 py-5 md:px-6 md:py-6 lg:px-10 lg:py-9 min-[100rem]:mx-auto min-[100rem]:max-w-[100rem]"
+        >
           <div className="w-full space-y-5 lg:space-y-7">
             <Outlet />
           </div>
         </main>
       </div>
     </QueryClientProvider>
-  )
-}
-
-function AdminDesktopBar() {
-  const { t } = useI18n()
-  const path = useRouterState({ select: (s) => s.location.pathname })
-  const { item } = sectionFor(path)
-  return (
-    <div className="hidden min-h-18 items-center justify-between gap-4 border-b border-line px-10 lg:flex">
-      <p className="flex items-center gap-3 text-sm text-ink-2">
-        {t('admin.title')}
-        <ChevronRight size={15} aria-hidden />
-        <span className="font-medium text-ink">{t(`admin.nav.${item.key}`)}</span>
-      </p>
-      <p className="flex items-center gap-2 text-xs text-ink-2">
-        <ShieldCheck size={17} aria-hidden />
-        {t('admin.desktopWorkspace')}
-      </p>
-    </div>
   )
 }
 
@@ -278,26 +245,17 @@ export function AdminHeader({
   back?: ReactNode
 }) {
   useDocumentTitle(title)
-  const path = useRouterState({ select: (s) => s.location.pathname })
-  const { item, tone } = sectionFor(path)
-  const Icon = item.icon
   return (
     <div className="admin-page-header space-y-2">
       {back}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
-          {icon ?? (
-            <span
-              className={cn('inline-flex size-11 shrink-0 items-center justify-center rounded-2xl', TONE_CHIP[tone])}
-            >
-              <Icon size={22} aria-hidden />
-            </span>
-          )}
+          {icon}
           <div className="min-w-0">
-            <h1 className="font-heading text-xl leading-tight font-semibold break-words md:text-2xl lg:text-[2rem]">
+            <h1 className="font-heading text-[1.625rem] leading-tight font-bold tracking-[-0.02em] break-words lg:text-[2rem]">
               {title}
             </h1>
-            {description ? <p className="max-w-[70ch] text-sm text-ink-2 lg:mt-2">{description}</p> : null}
+            {description ? <p className="mt-1 max-w-[70ch] text-sm text-ink-2">{description}</p> : null}
           </div>
         </div>
         {action}

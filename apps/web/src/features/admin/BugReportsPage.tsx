@@ -62,7 +62,7 @@ function BugCard({ report: r }: { report: AdminBugReportDto }) {
   const facts = bugFacts(r, t)
 
   return (
-    <article className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft md:p-5">
+    <article className="space-y-3 rounded-card border border-line bg-surface p-4 md:p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-ink-2">
           {r.user ? (

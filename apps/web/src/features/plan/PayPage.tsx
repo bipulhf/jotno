@@ -209,7 +209,7 @@ export function PayPage({ planCode }: { planCode: string }) {
 
             <aside
               aria-labelledby="pay-summary"
-              className="space-y-4 rounded-panel border border-line bg-surface p-5 shadow-soft lg:sticky lg:top-24"
+              className="space-y-4 rounded-panel border border-line bg-surface p-5 lg:sticky lg:top-24"
             >
               <h2 id="pay-summary" className="font-heading text-md font-semibold">
                 {t('plan.pay.summary')}

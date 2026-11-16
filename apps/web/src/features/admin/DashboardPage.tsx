@@ -31,10 +31,7 @@ type Row = { key: string; label: string; value: string; hint?: string | undefine
 /** A titled card of label → number rows; every row opens the screen where that number lives. */
 function StatPanel({ id, title, rows }: { id: string; title: string; rows: Row[] }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-soft"
-    >
+    <section aria-labelledby={id} className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
       <h2 id={id} className="px-4 pt-3.5 pb-1 font-heading text-md font-semibold">
         {title}
       </h2>
@@ -72,10 +69,7 @@ function NewestUsers() {
   const q = useAdmin<AdminUserPage>('/users?q=&page=0')
   const now = new Date()
   return (
-    <section
-      aria-labelledby="newest-h"
-      className="min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-soft"
-    >
+    <section aria-labelledby="newest-h" className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
       <div className="flex items-center justify-between gap-2 px-4 pt-2.5 pb-1">
         <h2 id="newest-h" className="font-heading text-md font-semibold">
           {t('admin.dash.newest')}
@@ -215,7 +209,6 @@ function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
       </h2>
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <StatTile
-          accent="lilac"
           label={t('admin.dash.trendSignups')}
           value={n(sum(d.trends.signupsDaily))}
           hint={`${t('common.today')}: ${n(d.trends.signupsDaily.at(-1) ?? 0)}`}
@@ -223,7 +216,6 @@ function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
           chart={trend(d.trends.signupsDaily)}
         />
         <StatTile
-          accent="lime"
           label={t('admin.dash.trendQuestions')}
           value={n(sum(d.trends.questionsMonthly))}
           hint={`${t('health.spend.thisMonth')}: ${n(d.trends.questionsMonthly.at(-1) ?? 0)}`}
@@ -231,7 +223,6 @@ function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
           chart={trend(d.trends.questionsMonthly)}
         />
         <StatTile
-          accent="sun"
           label={t('admin.dash.trendRevenue')}
           value={formatTaka(sum(d.trends.revenueMonthly), locale)}
           hint={`${t('health.spend.thisMonth')}: ${formatTaka(d.trends.revenueMonthly.at(-1) ?? 0, locale)}`}

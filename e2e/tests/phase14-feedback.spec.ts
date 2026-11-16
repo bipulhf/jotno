@@ -28,7 +28,7 @@ test.describe('@phase14 bug reports', () => {
     page,
     browser,
   }) => {
-    await page.goto('/app/settings')
+    await page.goto('/app/settings?section=about')
     await page.getByRole('button', { name: 'সমস্যা জানান' }).click()
     const sheet = page.getByRole('dialog')
     await sheet.getByRole('button', { name: 'রিপোর্ট পাঠান' }).click()

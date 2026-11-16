@@ -16,10 +16,10 @@ export type ChipVariant =
 const VARIANT: Record<ChipVariant, string> = {
   neutral: 'bg-sunken text-ink-2 border-line',
   allergy: 'bg-high-bg text-high border-high/30',
-  condition: 'bg-tint text-heading border-tint-line',
+  condition: 'bg-sunken text-ink border-line',
   private: 'bg-sunken text-ink-2 border-line',
   needsCheck: 'bg-amber-bg text-amber border-amber/30',
-  episode: 'bg-tint text-primary border-tint-line',
+  episode: 'bg-surface text-ink border-line-strong/40',
   info: 'bg-low-bg text-low border-low/30',
   overdue: 'bg-high-bg text-high border-high/30',
   done: 'bg-success-bg text-success-ink border-success-ink/20',

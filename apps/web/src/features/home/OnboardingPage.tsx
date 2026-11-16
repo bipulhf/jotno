@@ -208,7 +208,7 @@ export function OnboardingPage() {
     t('onboarding.s4.title'),
   ]
   const bodies = [t('onboarding.s1.body'), t('onboarding.s2.body'), t('onboarding.s3.body'), t('onboarding.s4.body')]
-  const panel = 'rounded-panel border border-line bg-surface p-5 shadow-soft md:p-6'
+  const panel = 'rounded-panel border border-line bg-surface p-5 md:p-6'
   useDocumentTitle(titles[step])
 
   return (
@@ -242,7 +242,7 @@ export function OnboardingPage() {
           <div className="flex items-start gap-4">
             <span
               className={cn(
-                'inline-flex size-14 shrink-0 items-center justify-center rounded-2xl text-on-accent shadow-soft',
+                'border border-line inline-flex size-14 shrink-0 items-center justify-center rounded-2xl text-on-accent',
                 STEP_TONES[step],
               )}
             >

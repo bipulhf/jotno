@@ -243,7 +243,7 @@ test.describe('@phase1 accounts & family', () => {
     await expect(other.getByText(/^(সুপ্রভাত|শুভ বিকাল|শুভ সন্ধ্যা), /).first()).toBeVisible()
 
     await loginViaApi(page, PHONES.bipul)
-    await visit('/app/settings')
+    await visit('/app/settings?section=privacy')
     await page.getByRole('button', { name: 'লগইন করা ডিভাইস' }).click()
     const sheet = page.getByRole('dialog')
     await expect(sheet.getByText('এই ডিভাইস')).toBeVisible()
@@ -326,9 +326,10 @@ test.describe('@phase1 accounts & family', () => {
   test('E2E-109 language switch persists across reload and on the login page', async ({ page, visit, testApi }) => {
     await testApi.seed('family_basic')
     await loginViaApi(page, PHONES.bipul)
-    await visit('/app/settings')
+    await visit('/app/settings?section=appearance')
     await page.getByRole('radio', { name: 'English' }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await page.goto('/app/settings')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings')
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings')

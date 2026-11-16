@@ -463,7 +463,11 @@ export function ChatMode({
           >
             {t('ask.useResults')}
           </Button>
-          <Button block variant="ghost" onClick={() => void navigate({ to: '/app/settings' })}>
+          <Button
+            block
+            variant="ghost"
+            onClick={() => void navigate({ to: '/app/settings', search: { section: 'plan' } })}
+          >
             {t('limits.ai.upgrade')}
           </Button>
         </div>

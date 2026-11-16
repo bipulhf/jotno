@@ -142,7 +142,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('ask.searchPlaceholder')}
-            className="min-h-12 w-full rounded-input border border-line-strong/60 bg-surface pr-12 pl-10 text-base text-ink shadow-soft/40 placeholder:text-ink-3 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+            className="min-h-12 w-full rounded-input border border-line-strong/60 bg-surface pr-12 pl-10 text-base text-ink placeholder:text-ink-3 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
           {q ? (
             <button
@@ -281,7 +281,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
       {twoPane ? (
         <aside
           aria-label={t('records.detailPane')}
-          className="sticky top-20 flex h-[calc(100dvh-6rem)] flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-soft"
+          className="sticky top-20 flex h-[calc(100dvh-6rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface"
         >
           {shown && active && items.length ? (
             <>

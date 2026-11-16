@@ -68,14 +68,14 @@ export function MemberStrip({
               className={cn(
                 'press inline-flex min-h-11 items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm transition-colors',
                 selected
-                  ? 'border-primary bg-tint font-semibold text-ink'
+                  ? 'border-ink bg-ink font-semibold text-bg'
                   : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink',
               )}
             >
               {m ? (
                 <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl ?? null} size={32} />
               ) : (
-                <span className="inline-flex size-8 items-center justify-center rounded-full bg-tint text-primary">
+                <span className="inline-flex size-8 items-center justify-center rounded-full bg-sunken text-ink">
                   <Users size={16} aria-hidden />
                 </span>
               )}
@@ -93,15 +93,12 @@ export function MemberStrip({
             className="press flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-card py-1.5"
           >
             <span
-              className={cn(
-                'rounded-full p-0.5 ring-2 transition-shadow',
-                selected ? 'ring-primary' : 'ring-transparent',
-              )}
+              className={cn('rounded-full p-0.5 ring-2 transition-shadow', selected ? 'ring-ink' : 'ring-transparent')}
             >
               {m ? (
                 <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl ?? null} size={40} />
               ) : (
-                <span className="inline-flex size-10 items-center justify-center rounded-full bg-tint text-primary">
+                <span className="inline-flex size-10 items-center justify-center rounded-full bg-sunken text-ink">
                   <Users size={20} aria-hidden />
                 </span>
               )}

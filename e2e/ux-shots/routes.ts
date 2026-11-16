@@ -142,9 +142,10 @@ export const SHOTS: Shot[] = [
     },
   },
   { name: 'settings', path: '/app/settings', scenario: 'family_basic', loginAs: '01711000001', fullPage: true },
+  { name: 'settings', state: 'appearance', path: '/app/settings?section=appearance', scenario: 'family_basic', loginAs: '01711000001', widths: [320, 360, 1366] },
   {
     name: 'bug-report',
-    path: '/app/settings',
+    path: '/app/settings?section=about',
     scenario: 'family_basic',
     loginAs: '01711000001',
     widths: [320, 360, 768, 1366],
@@ -495,7 +496,7 @@ export const SHOTS: Shot[] = [
       await p.waitForTimeout(400)
     },
   },
-  { name: 'settings', state: 'notifications', path: '/app/settings', scenario: 'with_reminders', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
+  { name: 'settings', state: 'notifications', path: '/app/settings?section=notifications', scenario: 'with_reminders', loginAs: '01711000001', widths: [320, 360, 768], fullPage: true },
   { name: 'home', state: 'today', path: '/app', scenario: 'with_reminders', loginAs: '01711000001', widths: [320, 360, 768] },
   // ── phase 5 ──
   { name: 'member', state: 'overview', path: (s) => `/app/family/${s.members.ammu.memberId}`, scenario: 'family_with_records', loginAs: '01711000001', fullPage: true },
@@ -677,5 +678,5 @@ export const SHOTS: Shot[] = [
       await p.waitForTimeout(600)
     },
   },
-  { name: 'settings', state: 'usage', path: '/app/settings', scenario: 'family_with_records', loginAs: '01711000001', widths: [360] },
+  { name: 'settings', state: 'usage', path: '/app/settings?section=plan', scenario: 'family_with_records', loginAs: '01711000001', widths: [360] },
 ]

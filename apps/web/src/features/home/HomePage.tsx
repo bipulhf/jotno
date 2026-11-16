@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowRight, Camera, ChevronRight, Info, LogOut, MessageCircleQuestion, Settings, X } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Camera, Info, X } from 'lucide-react'
 import { useState } from 'react'
+import { useAccountMenuItems } from '~/components/shell/account-menu'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { MemberStripSkeleton, RecordRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
@@ -16,14 +17,13 @@ import { MemberStrip } from '~/components/ui/MemberStrip'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { RecordRow, RecordRowList, recordRowClass } from '~/components/ui/RecordRow'
 import { recordRowProps } from '~/features/records/record-display'
+import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
-import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
 import { HomeHealth } from '../health/HomeHealth'
-import { DesktopHomeWelcome } from './DesktopHomeWelcome'
 import { greetingKey } from './greeting'
 import { HomeFamily } from './HomeFamily'
 import { HomeHero } from './HomeHero'
@@ -54,12 +54,13 @@ function NoticeCard() {
 }
 
 export function HomePage() {
-  const { t, locale, setLocale } = useI18n()
+  const { t, locale } = useI18n()
   const me = useMe()
   const family = useFamily()
-  const navigate = useNavigate()
   const add = useAddSheet()
   const isDesktop = useIsDesktop()
+  const accountItems = useAccountMenuItems()
+  useDocumentTitle(t('nav.home'))
   const [member, setMember] = useState<string | null>(null)
   const recent = useRecordList({ member: member ?? undefined }, 5)
   const recentItems = recent.data?.pages[0]?.items ?? []
@@ -80,14 +81,14 @@ export function HomePage() {
   const recentSection = (
     <section aria-labelledby="recent" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="recent" className="font-heading text-md font-bold lg:text-lg">
+        <h2 id="recent" className="font-heading text-md font-semibold">
           {t('home.recent')}
         </h2>
         {recentItems.length ? (
           <Link
             to="/app/records"
             search={member ? { member } : {}}
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary transition-colors hover:bg-sunken"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
           >
             {t('action.seeAll')}
           </Link>
@@ -98,7 +99,7 @@ export function HomePage() {
       ) : recent.isError ? (
         <ErrorState message={errorMessage(recent.error, t)} onRetry={() => void recent.refetch()} />
       ) : recentItems.length ? (
-        <RecordRowList className="home-recent-list">
+        <RecordRowList>
           {recentItems.map((r) => (
             <li key={r.id}>
               <Link to="/app/records/$recordId" params={{ recordId: r.id }} className={recordRowClass()}>
@@ -124,65 +125,37 @@ export function HomePage() {
 
   return (
     <>
-      <AppBar
-        title={t('nav.home')}
-        titleHidden
-        leading={
-          <div className="flex min-w-0 flex-1 items-center gap-2 pl-2">
-            <span className="contents lg:hidden">
+      {/* laptops: the sidebar holds the account; the greeting is the page's heading */}
+      {isDesktop ? null : (
+        <AppBar
+          title={t('nav.home')}
+          titleHidden
+          leading={
+            <div className="flex min-w-0 flex-1 items-center gap-2 pl-2 ">
               <Logo size="sm" />
-            </span>
-            <p className="truncate font-heading text-lg font-semibold lg:text-sm lg:font-medium lg:text-ink-2">
-              {family.data?.name ?? t('app.name')}
-            </p>
-            <ChevronRight size={15} aria-hidden className="hidden shrink-0 text-ink-2 lg:block" />
-            <span className="hidden text-sm font-medium lg:block">{t('nav.home')}</span>
-          </div>
-        }
-        overflow={
-          <OverflowMenu
-            label={t('home.accountMenu')}
-            triggerIcon={
-              meMember ? (
-                <MemberAvatar
-                  name={meMember.name}
-                  colorIndex={meMember.colorIndex}
-                  photoUrl={meMember.photoUrl}
-                  size={32}
-                />
-              ) : undefined
-            }
-            items={[
-              {
-                key: 'settings',
-                label: t('nav.settings'),
-                icon: <Settings size={20} aria-hidden />,
-                onSelect: () => void navigate({ to: '/app/settings' }),
-              },
-              {
-                key: 'lang',
-                label: locale === 'bn' ? 'English' : 'বাংলা',
-                icon: (
-                  <span className="inline-flex w-5 justify-center font-semibold">{locale === 'bn' ? 'En' : 'বা'}</span>
-                ),
-                onSelect: async () => {
-                  const next = locale === 'bn' ? 'en' : 'bn'
-                  await setLocale(next)
-                  await api.patch('/me', { locale: next }).catch(() => {})
-                },
-              },
-              {
-                key: 'logout',
-                label: t('auth.logout'),
-                icon: <LogOut size={20} aria-hidden />,
-                onSelect: () => void logout(),
-              },
-            ]}
-          />
-        }
-      />
-      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:space-y-7 lg:px-10 lg:py-7">
-        <HomeHero greeting={greeting} familyName={family.data?.name ?? ''} />
+              <p className="truncate font-heading text-lg font-semibold">{family.data?.name ?? t('app.name')}</p>
+            </div>
+          }
+          overflow={
+            <OverflowMenu
+              label={t('home.accountMenu')}
+              triggerIcon={
+                meMember ? (
+                  <MemberAvatar
+                    name={meMember.name}
+                    colorIndex={meMember.colorIndex}
+                    photoUrl={meMember.photoUrl}
+                    size={32}
+                  />
+                ) : undefined
+              }
+              items={accountItems}
+            />
+          }
+        />
+      )}
+      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:space-y-6 lg:px-10 lg:pt-9 lg:pb-10">
+        <HomeHero greeting={greeting} heading={isDesktop ? 'h1' : 'h2'} />
         {family.isPending ? (
           <MemberStripSkeleton />
         ) : family.data ? (
@@ -200,33 +173,19 @@ export function HomePage() {
           />
         ) : null}
         {isDesktop ? (
-          <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="grid items-start gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-6">
               <NoticeCard />
               <InvitationCards />
-              <DesktopHomeWelcome members={family.data?.members ?? []} familyName={family.data?.name ?? ''} />
               <HomeNeeds memberId={member} members={members} />
               {recentSection}
-              <Card className="home-quick-question">
-                <MessageCircleQuestion size={26} aria-hidden className="shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-semibold">{t('home.desktop.askTitle')}</h2>
-                  <p className="mt-1 text-sm">{t('home.desktop.askBody')}</p>
-                </div>
-                <Link
-                  to="/app/ask"
-                  className="ui-button inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink"
-                >
-                  {t('nav.ask')}
-                  <ArrowRight size={17} aria-hidden />
-                </Link>
-              </Card>
-              <HomeStats />
-            </div>
-            <aside className="grid min-w-0 gap-6 lg:grid-cols-2 xl:grid-cols-1" aria-label={t('home.side')}>
-              <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
               <HomeHealth member={member} members={members} />
+            </div>
+            <aside className="grid min-w-0 items-start gap-6 lg:grid-cols-2 xl:grid-cols-1" aria-label={t('home.side')}>
+              <HomeQuickAdd memberId={member} defaultMemberId={defaultMemberId} />
               <HomeSpendRow memberId={member} />
+              <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
+              <HomeStats />
             </aside>
           </div>
         ) : (

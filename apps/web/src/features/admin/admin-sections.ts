@@ -14,16 +14,7 @@ import {
   Users,
 } from 'lucide-react'
 
-/** Each area of the panel has one brand pastel; its pages share the icon chip colour in the nav and header. */
 export type SectionTone = 'overview' | 'people' | 'money' | 'reference' | 'system'
-
-export const TONE_CHIP: Record<SectionTone, string> = {
-  overview: 'bg-tint text-violet',
-  people: 'bg-lilac text-on-accent',
-  money: 'bg-sun text-on-accent',
-  reference: 'bg-lime text-on-accent',
-  system: 'bg-peach text-on-accent',
-}
 
 export type NavKey =
   | 'dashboard'

@@ -15,7 +15,7 @@ export type CardTone =
 
 const TONE: Record<CardTone, string> = {
   plain: 'bg-surface border-line',
-  elevated: 'bg-surface border-line/80 shadow-soft',
+  elevated: 'bg-surface border-line/80',
   sunken: 'bg-sunken border-transparent',
   tinted: 'bg-tint border-tint-line',
   lilac: 'bg-lilac border-transparent text-on-accent',

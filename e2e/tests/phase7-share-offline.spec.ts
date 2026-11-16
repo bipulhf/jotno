@@ -256,7 +256,7 @@ test.describe('@phase7 offline & app lock', () => {
   test('E2E-707 app lock: set PIN → backgrounded → lock screen with nothing underneath → 5 wrong PINs sign out @critical', async ({
     page,
   }) => {
-    await page.goto('/app/settings')
+    await page.goto('/app/settings?section=privacy')
     await page.getByRole('button', { name: /অ্যাপ লক/ }).click()
     await page.getByRole('button', { name: 'অ্যাপ লক চালু করুন' }).click()
     await expect(page.getByRole('heading', { name: '৪ সংখ্যার PIN বেছে নিন' })).toBeVisible()

@@ -8,7 +8,7 @@ import { useI18n } from '~/i18n/context'
 function Tile({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <div className="flex items-start gap-3 rounded-card bg-sunken p-4">
-      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-ink shadow-soft">
+      <span className="border border-line inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-ink">
         {icon}
       </span>
       <div className="min-w-0 flex-1 pt-1">{children}</div>

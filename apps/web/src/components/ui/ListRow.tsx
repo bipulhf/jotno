@@ -60,7 +60,7 @@ export function ListGroup({
 }) {
   return (
     <section className={cn('space-y-2', className)}>
-      {title ? <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{title}</h2> : null}
+      {title ? <h2 className="px-1 font-heading text-md font-semibold text-ink">{title}</h2> : null}
       <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">{children}</div>
     </section>
   )

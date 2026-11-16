@@ -1,67 +1,59 @@
-import type { LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
+import type { SettingsSectionKey } from './settings-sections'
 
-export type SettingsSection = { id: string; label: string; icon: LucideIcon }
+export type SettingsSection = { key: SettingsSectionKey; label: string; icon: LucideIcon; value?: ReactNode }
 
-/** Desktop: sticky list of the settings sections; follows the scroll and jumps on click. */
-export function SettingsNav({ sections }: { sections: SettingsSection[] }) {
+/**
+ * The settings sections as links (`?section=`), so Back returns to where you were.
+ * `side`: laptop list beside the open section. `list`: phone and tablet, the first screen of Settings.
+ */
+export function SettingsNav({
+  sections,
+  current,
+  variant,
+}: {
+  sections: SettingsSection[]
+  current?: SettingsSectionKey | undefined
+  variant: 'side' | 'list'
+}) {
   const t = useT()
-  const [active, setActive] = useState(sections[0]?.id)
-  const ids = sections.map((s) => s.id).join(',')
-  useEffect(() => {
-    const els = ids
-      .split(',')
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null)
-    // the section nearest the top of the screen is the current one
-    const io = new IntersectionObserver(
-      (entries) => {
-        const top = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (top) setActive(top.target.id)
-      },
-      { rootMargin: '-80px 0px -60% 0px' },
-    )
-    for (const el of els) io.observe(el)
-    return () => io.disconnect()
-  }, [ids])
+  const side = variant === 'side'
   return (
-    <nav aria-label={t('settings.sections')} className="sticky top-24 hidden self-start lg:block">
-      <ul className="space-y-1">
+    <nav aria-label={t('settings.sections')}>
+      <ul
+        className={
+          side ? 'space-y-0.5' : 'divide-y divide-line overflow-hidden rounded-card border border-line bg-surface'
+        }
+      >
         {sections.map((s) => {
           const Icon = s.icon
-          const on = s.id === active
+          const on = side && s.key === current
           return (
-            <li key={s.id}>
-              <a
-                href={`#${s.id}`}
-                aria-current={on ? 'true' : undefined}
-                onClick={(e) => {
-                  e.preventDefault()
-                  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-                  document
-                    .getElementById(s.id)
-                    ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-                  setActive(s.id)
-                }}
+            <li key={s.key}>
+              <Link
+                to="/app/settings"
+                search={{ section: s.key }}
+                replace={side}
+                aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'press flex min-h-11 items-center gap-3 rounded-2xl px-3 font-medium transition-colors',
-                  on ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
+                  'press flex items-center gap-3 transition-colors',
+                  side
+                    ? cn(
+                        'min-h-11 rounded-xl px-3 text-sm',
+                        on ? 'bg-ink/6 font-semibold text-ink' : 'font-medium text-ink-2 hover:bg-ink/5 hover:text-ink',
+                      )
+                    : 'min-h-14 px-4 py-2 hover:bg-sunken',
                 )}
               >
-                <span
-                  className={cn(
-                    'inline-flex size-8 items-center justify-center rounded-xl',
-                    on ? 'bg-lilac text-on-accent' : '',
-                  )}
-                >
-                  <Icon size={18} aria-hidden />
-                </span>
-                {s.label}
-              </a>
+                <Icon size={side ? 18 : 22} aria-hidden className={cn('shrink-0', !side && 'text-ink-2')} />
+                <span className={cn('min-w-0 flex-1', !side && 'font-medium text-ink')}>{s.label}</span>
+                {!side && s.value ? <span className="max-w-[45%] shrink-0 truncate text-ink-2">{s.value}</span> : null}
+                {side ? null : <ChevronRight size={20} aria-hidden className="shrink-0 text-ink-3" />}
+              </Link>
             </li>
           )
         })}

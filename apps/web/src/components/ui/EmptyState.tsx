@@ -23,7 +23,7 @@ export function EmptyState({
       )}
     >
       {icon ? (
-        <span className="inline-flex size-14 items-center justify-center rounded-full bg-tint text-primary">
+        <span className="inline-flex size-12 items-center justify-center rounded-full bg-sunken text-ink-2">
           {icon}
         </span>
       ) : null}

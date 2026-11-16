@@ -38,7 +38,7 @@ export function InboxDetail(props: DetailProps) {
   return (
     <article
       aria-labelledby="inbox-detail-h"
-      className={cn('space-y-5', !props.inSheet && 'rounded-card bg-surface p-5 shadow-soft md:p-6')}
+      className={cn('space-y-5', !props.inSheet && 'border border-line rounded-card bg-surface p-5 md:p-6')}
     >
       {item.kind === 'payment' ? (
         <PaymentDetail {...props} row={item.payment} />

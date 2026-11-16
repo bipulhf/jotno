@@ -1,7 +1,7 @@
 import type { MemberDto } from '@jotno/shared/types/api'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight, UserPlus } from 'lucide-react'
-import { type CSSProperties, useState } from 'react'
+import { useState } from 'react'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { AddMemberSheet } from '~/features/family/AddMemberSheet'
 import { relationLabel } from '~/features/family/member-meta'
@@ -22,35 +22,32 @@ export function HomeFamily({
   const [adding, setAdding] = useState(false)
   if (!members.length) return null
   return (
-    <section
-      aria-labelledby="home-family"
-      className="home-family-panel animate-enter rounded-sheet border border-line bg-surface p-4"
-    >
+    <section aria-labelledby="home-family" className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="home-family" className="text-md font-semibold">
+        <h2 id="home-family" className="font-heading text-md font-semibold">
           {t('nav.family')}
         </h2>
         <Link
           to="/app/family"
-          className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary transition-colors hover:bg-sunken"
+          className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
         >
           {t('action.seeAll')}
         </Link>
       </div>
-      <ul className="mt-1 space-y-1">
-        {members.slice(0, 6).map((m, i) => {
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        {members.slice(0, 6).map((m) => {
           const isSelected = activeMemberId === m.id
           return (
-            <li key={m.id} className="animate-enter" style={{ '--i': i } as CSSProperties}>
+            <li key={m.id}>
               <Link
                 to="/app/family/$memberId"
                 params={{ memberId: m.id }}
                 className={cn(
-                  'flex min-h-14 items-center gap-3 rounded-card px-2 transition-colors hover:bg-sunken',
-                  isSelected && 'bg-tint ring-1 ring-primary/25',
+                  'press flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-sunken',
+                  isSelected && 'bg-ink/6',
                 )}
               >
-                <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
+                <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={32} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-ink">{m.name}</span>
                   <span className="block truncate text-sm text-ink-2">{relationLabel(t, m)}</span>
@@ -66,7 +63,7 @@ export function HomeFamily({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-line-strong text-sm font-semibold text-ink transition-colors hover:border-primary hover:bg-sunken"
+            className="press flex min-h-11 w-full items-center gap-2 rounded-full px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
           >
             <UserPlus size={18} aria-hidden />
             {t('home.addMember')}

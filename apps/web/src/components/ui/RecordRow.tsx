@@ -5,12 +5,12 @@ import { RECORD_ICON, type RecordKind } from './RecordCard'
 
 /** One soft colour per kind of paper, so a list can be scanned by shape and colour before reading. */
 export const RECORD_TONE: Record<RecordKind, string> = {
-  prescription: 'bg-tint text-primary',
-  test_report: 'bg-sky text-on-accent',
+  prescription: 'bg-lilac/70 text-on-accent',
+  test_report: 'bg-lime text-on-accent',
   imaging: 'bg-sky text-on-accent',
-  bill: 'bg-peach text-on-accent',
-  pharmacy_entry: 'bg-sun text-on-accent',
-  vaccination: 'bg-lime text-on-accent',
+  bill: 'bg-peach/30 text-on-accent',
+  pharmacy_entry: 'bg-sun/70 text-on-accent',
+  vaccination: 'bg-success-bg text-success-ink',
   other: 'bg-sunken text-ink-2',
 }
 
@@ -19,8 +19,8 @@ export function RecordRowList({ children, className }: { children: ReactNode; cl
   return (
     <ul
       className={cn(
-        'record-row-list overflow-hidden rounded-[20px] bg-surface shadow-soft/40 [&>li]:relative',
-        "[&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-[74px] [&>li+li]:before:h-px [&>li+li]:before:bg-line [&>li+li]:before:content-['']",
+        'record-row-list overflow-hidden rounded-2xl border border-line bg-surface [&>li]:relative',
+        "[&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-[68px] [&>li+li]:before:h-px [&>li+li]:before:bg-line [&>li+li]:before:content-['']",
         className,
       )}
     >
@@ -32,8 +32,8 @@ export function RecordRowList({ children, className }: { children: ReactNode; cl
 /** Class for the link or button that wraps a RecordRow inside a RecordRowList. */
 export function recordRowClass(selected = false): string {
   return cn(
-    'record-row-link press flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors',
-    selected ? 'bg-tint' : 'hover:bg-sunken/70',
+    'record-row-link press flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors',
+    selected ? 'bg-ink/6' : 'hover:bg-sunken',
   )
 }
 
@@ -56,11 +56,11 @@ export function RecordRow({ kind, title, sub, date, privateLabel, needsCheckLabe
       <span
         data-kind={kind}
         className={cn(
-          'record-type-icon inline-flex size-11 shrink-0 items-center justify-center rounded-[14px]',
+          'record-type-icon inline-flex size-10 shrink-0 items-center justify-center rounded-xl',
           RECORD_TONE[kind],
         )}
       >
-        <Icon size={21} aria-hidden />
+        <Icon size={20} aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-1.5">

@@ -122,7 +122,7 @@ export function EmergencyDownloads({ card, publicUrl }: { card: EmergencyCardDto
                   )}
                 </span>
               ) : (
-                <span className="flex aspect-[1011/638] w-[72px] items-center justify-center overflow-hidden rounded-[6px] bg-white shadow-soft ring-1 ring-line md:w-[84px]">
+                <span className="border border-line flex aspect-[1011/638] w-[72px] items-center justify-center overflow-hidden rounded-[6px] bg-white ring-1 ring-line md:w-[84px]">
                   {src ? (
                     <img src={src} alt="" className="size-full object-cover" />
                   ) : (

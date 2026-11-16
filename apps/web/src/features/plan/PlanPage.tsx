@@ -207,7 +207,7 @@ export function PlanPage() {
             ) : null}
 
             <section aria-labelledby="plan-usage" className="space-y-3 lg:col-start-1">
-              <h2 id="plan-usage" className="px-1 font-heading text-md font-semibold text-ink-2">
+              <h2 id="plan-usage" className="px-1 font-heading text-md font-semibold text-ink">
                 {t('plan.usageTitle')}
               </h2>
               <div className="rounded-panel border border-line bg-surface p-4 md:p-5">
@@ -217,7 +217,7 @@ export function PlanPage() {
 
             {q.data.history.length ? (
               <section className="space-y-2 lg:col-start-1" aria-labelledby="pay-hist">
-                <h2 id="pay-hist" className="px-1 font-heading text-md font-semibold text-ink-2">
+                <h2 id="pay-hist" className="px-1 font-heading text-md font-semibold text-ink">
                   {t('plan.history')}
                 </h2>
                 <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">

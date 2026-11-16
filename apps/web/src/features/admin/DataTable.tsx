@@ -40,7 +40,7 @@ export function DataTable<T>({
     <>
       <ul className="space-y-2.5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 lg:hidden" aria-label={caption}>
         {rows.map((r) => (
-          <li key={rowKey(r)} className="rounded-card border border-line bg-surface p-4 shadow-soft">
+          <li key={rowKey(r)} className="rounded-card border border-line bg-surface p-4">
             {head ? <div className="font-semibold break-words">{head.cell(r)}</div> : null}
             <dl className="mt-2.5 grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-x-3 gap-y-2 text-sm">
               {rest.map((c) => (
@@ -56,7 +56,7 @@ export function DataTable<T>({
           </li>
         ))}
       </ul>
-      <div className="admin-table hidden overflow-x-auto rounded-card border border-line bg-surface shadow-soft lg:block">
+      <div className="admin-table hidden overflow-x-auto rounded-card border border-line bg-surface lg:block">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

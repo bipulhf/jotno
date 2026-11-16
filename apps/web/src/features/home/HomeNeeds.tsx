@@ -24,14 +24,12 @@ import { useSpending } from '../health/queries'
 import { clockText } from '../reminders/clock-text'
 import { dhakaDay, useReminders } from '../reminders/queries'
 
-const CARD = 'flex min-w-0 items-center gap-3.5 rounded-[20px] bg-surface p-4 shadow-soft/40'
-const LINK_CARD = cn(CARD, 'press transition-colors hover:bg-sunken/60')
+const CARD = 'flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-4'
+const LINK_CARD = cn(CARD, 'press transition-colors hover:bg-sunken')
 
 function Chip({ tone, children }: { tone: string; children: ReactNode }) {
   return (
-    <span className={cn('inline-flex size-11 shrink-0 items-center justify-center rounded-[14px]', tone)}>
-      {children}
-    </span>
+    <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-xl', tone)}>{children}</span>
   )
 }
 
@@ -79,8 +77,8 @@ export function HomeNeeds({ memberId, members }: { memberId: string | null; memb
     ].filter((x): x is string => x !== null)
     cards.push(
       <div key="check" className={CARD}>
-        <Chip tone="bg-sun text-on-accent">
-          <FileSearch size={22} aria-hidden />
+        <Chip tone="bg-sun/70 text-on-accent">
+          <FileSearch size={20} aria-hidden />
         </Chip>
         <Text title={lines[0]} sub={lines.slice(1).join(' · ') || t('home.tiles.toCheck')} />
         <Link to="/app/review" className={cn(buttonClass(c.ready ? 'cta' : 'secondary', 'sm'), 'shrink-0 px-4')}>
@@ -93,8 +91,8 @@ export function HomeNeeds({ memberId, members }: { memberId: string | null; memb
     const who = members.get(next.memberId)?.name
     cards.push(
       <Link key="today" to="/app/reminders" className={LINK_CARD}>
-        <Chip tone="bg-lime text-on-accent">
-          <Bell size={22} aria-hidden />
+        <Chip tone="bg-sunken text-ink">
+          <Bell size={20} aria-hidden />
         </Chip>
         <Text
           title={`${t('reminders.today')}, ${clockText(new Date(next.next), locale)}`}
@@ -113,7 +111,7 @@ export function HomeNeeds({ memberId, members }: { memberId: string | null; memb
   const loading = inbox.isPending && reminders.isPending
   return (
     <section aria-labelledby="home-needs" className="space-y-2.5">
-      <h2 id="home-needs" className="flex items-center gap-2 font-heading text-md font-bold lg:text-lg">
+      <h2 id="home-needs" className="flex items-center gap-2 font-heading text-md font-semibold">
         {t('home.needs.title')}
         {cards.length ? (
           <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-ink px-2 text-sm text-bg tabular">
@@ -123,7 +121,7 @@ export function HomeNeeds({ memberId, members }: { memberId: string | null; memb
       </h2>
       {loading ? (
         <SkeletonFrame className={CARD}>
-          <Skeleton className="size-11 rounded-[14px]" />
+          <Skeleton className="size-10 rounded-xl" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-3/5" />
             <Skeleton className="h-3 w-2/5" />
@@ -136,7 +134,7 @@ export function HomeNeeds({ memberId, members }: { memberId: string | null; memb
       ) : (
         <div className={CARD} role="status">
           <Chip tone="bg-success-bg text-success-ink">
-            <CircleCheck size={22} aria-hidden />
+            <CircleCheck size={20} aria-hidden />
           </Chip>
           <Text title={t('home.needs.none')} sub={t('home.needs.noneBody')} />
         </div>
@@ -145,38 +143,64 @@ export function HomeNeeds({ memberId, members }: { memberId: string | null; memb
   )
 }
 
-/** Three ways in, as tiles: scan a paper, add a pharmacy medicine, ask. */
+/** Three ways in, as a short list (labels never break mid-word on a 320 px phone). */
 export function HomeQuickAdd({ memberId, defaultMemberId }: { memberId: string | null; defaultMemberId: string }) {
   const { t } = useI18n()
   const add = useAddSheet()
-  const tile =
-    'press flex min-h-[104px] min-w-0 flex-col items-start justify-between gap-2.5 rounded-[18px] bg-surface p-3.5 text-left text-sm leading-tight font-semibold text-ink shadow-soft/40 transition-colors hover:bg-sunken/60'
-  const icon = 'inline-flex size-10 items-center justify-center rounded-xl bg-tint text-primary'
+  const item =
+    'press flex min-h-12 w-full min-w-0 items-center gap-3 px-4 py-2.5 text-left font-medium text-ink transition-colors hover:bg-sunken'
+  const icon = 'shrink-0 text-ink-2'
+  const entries = [
+    {
+      key: 'scan',
+      icon: <Camera size={20} aria-hidden className={icon} />,
+      label: t('home.quick.scan'),
+      el: (cls: string, body: ReactNode) => (
+        <button type="button" onClick={() => add.open(memberId)} className={cls}>
+          {body}
+        </button>
+      ),
+    },
+    {
+      key: 'pharmacy',
+      icon: <ShoppingBag size={20} aria-hidden className={icon} />,
+      label: t('home.quick.pharmacy'),
+      el: (cls: string, body: ReactNode) => (
+        <Link to="/app/add/pharmacy" search={defaultMemberId ? { member: defaultMemberId } : {}} className={cls}>
+          {body}
+        </Link>
+      ),
+    },
+    {
+      key: 'ask',
+      icon: <MessageCircleQuestion size={20} aria-hidden className={icon} />,
+      label: t('home.quick.ask'),
+      el: (cls: string, body: ReactNode) => (
+        <Link to="/app/ask" className={cls}>
+          {body}
+        </Link>
+      ),
+    },
+  ]
   return (
     <section aria-labelledby="home-add" className="space-y-2.5">
-      <h2 id="home-add" className="font-heading text-md font-bold lg:text-lg">
+      <h2 id="home-add" className="font-heading text-md font-semibold">
         {t('home.tiles.add')}
       </h2>
-      <div className="grid grid-cols-3 gap-2.5">
-        <button type="button" onClick={() => add.open(memberId)} className={tile}>
-          <span className={icon}>
-            <Camera size={20} aria-hidden />
-          </span>
-          {t('home.quick.scan')}
-        </button>
-        <Link to="/app/add/pharmacy" search={defaultMemberId ? { member: defaultMemberId } : {}} className={tile}>
-          <span className={icon}>
-            <ShoppingBag size={20} aria-hidden />
-          </span>
-          {t('home.quick.pharmacy')}
-        </Link>
-        <Link to="/app/ask" className={tile}>
-          <span className={icon}>
-            <MessageCircleQuestion size={20} aria-hidden />
-          </span>
-          {t('home.quick.ask')}
-        </Link>
-      </div>
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        {entries.map((e) => (
+          <li key={e.key} className="min-w-0">
+            {e.el(
+              item,
+              <>
+                {e.icon}
+                <span className="min-w-0 flex-1">{e.label}</span>
+                <Chevron />
+              </>,
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -188,14 +212,14 @@ export function HomeSpendRow({ memberId }: { memberId: string | null }) {
   if (!q.data || q.data.thisYear === 0) return null
   return (
     <Link to="/app/spending" className={LINK_CARD}>
-      <Chip tone="bg-peach text-on-accent">
-        <Wallet size={22} aria-hidden />
+      <Chip tone="bg-sunken text-ink">
+        <Wallet size={20} aria-hidden />
       </Chip>
       <Text
         title={t('home.tiles.spent')}
         sub={t('home.tiles.spentYear', { amount: formatTaka(q.data.thisYear, locale) })}
       />
-      <span className="shrink-0 font-heading text-lg font-extrabold text-ink tabular">
+      <span className="shrink-0 font-heading text-lg font-semibold tracking-tight text-ink tabular">
         {formatTaka(q.data.thisMonth, locale)}
       </span>
       <Chevron />

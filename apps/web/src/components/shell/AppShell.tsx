@@ -5,7 +5,6 @@ import { OfflineBanner } from '~/components/ui/OfflineBanner'
 import { useEmergencySync } from '~/features/emergency/queries'
 import { registerBugReporter } from '~/features/feedback/bug-report'
 import { LockScreen } from '~/features/lock/LockScreen'
-import { useAppSkin } from '~/hooks/use-app-skin'
 import { useKeyboardInset } from '~/hooks/use-keyboard-inset'
 import { useSignedInPage } from '~/hooks/use-signed-in-page'
 import { useI18n } from '~/i18n/context'
@@ -104,7 +103,13 @@ function ShellInner() {
         <OfflineBanner />
         <main
           id="main"
-          className={hideNav ? '' : formScreen ? 'app-workspace md:pb-8' : 'app-workspace pb-nav md:pb-8'}
+          className={
+            hideNav
+              ? ''
+              : formScreen
+                ? 'app-workspace md:pb-8 min-[100rem]:mx-auto min-[100rem]:max-w-[100rem]'
+                : 'app-workspace pb-nav md:pb-8 min-[100rem]:mx-auto min-[100rem]:max-w-[100rem]'
+          }
         >
           <Outlet />
         </main>
@@ -137,7 +142,6 @@ function ShellInner() {
 /** Authenticated app frame: navigation (bottom/rail/sidebar), offline banner, add sheet. */
 export function AppShell() {
   const locked = useLocked()
-  useAppSkin()
   useEffect(() => watchLock(), [])
   // locked: only the lock screen exists — the shell (and its queries) is not even mounted (03 §9)
   if (locked) return <LockScreen />

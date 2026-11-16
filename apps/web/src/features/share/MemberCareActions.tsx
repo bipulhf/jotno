@@ -14,14 +14,18 @@ export function MemberCareActions({ memberId, canShare }: { memberId: string; ca
   const active = (shares.data ?? []).filter((s) => s.status === 'active').length
   const c = card.data
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col items-start gap-3 [&>section]:w-full [&>a:not(:first-child)]:w-full">
       {canShare ? (
-        <Link to="/app/share" search={{ member: memberId }} className={cn(buttonClass('primary', 'md', true), 'gap-2')}>
+        <Link
+          to="/app/share"
+          search={{ member: memberId }}
+          className={cn(buttonClass('primary', 'md'), 'w-full gap-2 md:w-auto')}
+        >
           <Share2 size={20} aria-hidden />
           {t('share.cta')}
         </Link>
       ) : null}
-      <section aria-labelledby="em-prev" className="overflow-hidden rounded-card border border-high/40 bg-surface">
+      <section aria-labelledby="em-prev" className="overflow-hidden rounded-card border border-line bg-surface">
         <Link
           to="/app/family/$memberId/emergency"
           params={{ memberId }}

@@ -48,23 +48,27 @@ function Hero({ m, compact }: { m: MemberDto; compact?: boolean }) {
       </section>
     )
   return (
-    <section className="flex flex-col items-center gap-2 text-center">
+    <section className="flex flex-col items-center gap-3 text-center md:flex-row md:gap-5 md:text-left">
       <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={88} />
-      <p className="font-heading text-xl font-semibold text-ink">{m.name}</p>
-      <p className="text-ink-2">
-        {relationLabel(t, m)}
-        {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        {m.bloodGroup !== 'unknown' ? (
-          <Chip variant="info">{t('family.bloodPill', { g: m.bloodGroup.replace('-', '−') })}</Chip>
-        ) : null}
-        {m.allergies.map((a) => (
-          <AllergyChip key={a.name} name={a.name} />
-        ))}
-        {m.conditions.map((c) => (
-          <ConditionChip key={c.name} name={c.name} />
-        ))}
+      <div className="min-w-0 space-y-1">
+        <p className="font-heading text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-ink lg:text-[2rem]">
+          {m.name}
+        </p>
+        <p className="text-ink-2">
+          {relationLabel(t, m)}
+          {age ? ` · ${t(`family.age.${age.key}`, { n: age.n })}` : ''}
+        </p>
+        <div className="flex flex-wrap justify-center gap-2 pt-1.5 empty:hidden md:justify-start">
+          {m.bloodGroup !== 'unknown' ? (
+            <Chip variant="info">{t('family.bloodPill', { g: m.bloodGroup.replace('-', '−') })}</Chip>
+          ) : null}
+          {m.allergies.map((a) => (
+            <AllergyChip key={a.name} name={a.name} />
+          ))}
+          {m.conditions.map((c) => (
+            <ConditionChip key={c.name} name={c.name} />
+          ))}
+        </div>
       </div>
     </section>
   )

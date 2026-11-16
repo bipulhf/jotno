@@ -8,7 +8,12 @@
   --jt-violet: #7e4ed7;
   --jt-violet-soft: #f1eaff;
   --jt-coral: #f56f57;
+  --jt-sky: #dcebfa;
   --jt-on-accent: #16151b;
+  /* sun: only the action people take most on a screen (add, review now, ask about this, approve) */
+  --jt-cta: #fbe584;
+  --jt-cta-pressed: #f5d95a;
+  --jt-on-cta: #16151b;
 
   /* semantic (light) */
   --jt-bg: #fdfdfe;
@@ -104,7 +109,11 @@
   --jt-violet: #b48cf0;
   --jt-violet-soft: #2b2440;
   --jt-coral: #fb8a74;
+  --jt-sky: #1d2b3d;
   --jt-on-accent: #f1f0f6;
+  --jt-cta: #f2d56b;
+  --jt-cta-pressed: #f8e08a;
+  --jt-on-cta: #16151b;
 
   --jt-bg: #141318;
   --jt-surface: #1f1e25;
@@ -166,86 +175,4 @@
   --jt-m8-ink: #f5c3d3;
 
   color-scheme: dark;
-}
-
-/* Desktop app/admin use the landing palette. The care palette stays intact on phones/tablets. */
-:root[data-skin="care"] {
-  --jt-cta: var(--jt-sun);
-  --jt-cta-pressed: color-mix(in srgb, var(--jt-sun) 88%, var(--jt-ink));
-  --jt-on-cta: var(--jt-on-accent);
-}
-
-@media (width < 64rem) {
-  :root[data-skin="care"] {
-    --jt-lilac: #dcefeb;
-    --jt-sun: #fbe7a1;
-    --jt-peach: #fcdccd;
-    --jt-lime: #e2f2d6;
-    --jt-violet: #0f6b6b;
-    --jt-violet-soft: #e3f1ef;
-    --jt-on-accent: #1d2422;
-    --jt-sky: #e1edf8;
-
-    --jt-bg: #f6f4f0;
-    --jt-surface: #ffffff;
-    --jt-surface-sunken: #eeebe5;
-    --jt-ink: #1d2422;
-    --jt-ink-2: #5d6663;
-    --jt-ink-3: #636b68;
-    --jt-line: #e7e4de;
-    --jt-line-strong: #8b918e;
-    --jt-primary: #0f6b6b;
-    --jt-primary-pressed: #0b5656;
-    --jt-on-primary: #ffffff;
-    --jt-heading: #1d2422;
-    --jt-focus: #0f6b6b;
-    --jt-tint: #e3f1ef;
-    --jt-tint-line: #c3e0db;
-    --jt-success-ink: #156c40;
-    --jt-success-bg: #e2f4e8;
-    --jt-high: #b42318;
-    --jt-high-bg: #fdebe7;
-    --jt-amber: #8a5a00;
-    --jt-amber-bg: #fdf1d6;
-    /* marigold: only the actions people use most (add, check, ask, approve) */
-    --jt-cta: #ffb703;
-    --jt-cta-pressed: #f0a800;
-    --jt-on-cta: #1d2422;
-  }
-
-  :root[data-skin="care"][data-theme="dark"] {
-    --jt-lilac: #1d3633;
-    --jt-sun: #4a4123;
-    --jt-peach: #4d2d23;
-    --jt-lime: #233220;
-    --jt-violet: #6cc9bd;
-    --jt-violet-soft: #18302d;
-    --jt-on-accent: #e8ecea;
-    --jt-sky: #1c2a38;
-
-    --jt-bg: #121615;
-    --jt-surface: #1b201f;
-    --jt-surface-sunken: #161a19;
-    --jt-ink: #e8ecea;
-    --jt-ink-2: #b1b9b6;
-    --jt-ink-3: #8f9895;
-    --jt-line: #2d3533;
-    --jt-line-strong: #66706d;
-    --jt-primary: #6cc9bd;
-    --jt-primary-pressed: #8fd8ce;
-    --jt-on-primary: #0b1f1d;
-    --jt-heading: #f2f5f4;
-    --jt-focus: #6cc9bd;
-    --jt-tint: #18302d;
-    --jt-tint-line: #24443f;
-    --jt-success-ink: #6ed7a0;
-    --jt-success-bg: #1a3326;
-    --jt-high: #f49a88;
-    --jt-high-bg: #3d211c;
-    --jt-amber: #f0c06e;
-    --jt-amber-bg: #3a2d16;
-    --jt-cta: #f6b73c;
-    --jt-cta-pressed: #ffc861;
-    --jt-on-cta: #1d2422;
-  }
 }

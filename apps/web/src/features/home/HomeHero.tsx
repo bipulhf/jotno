@@ -1,19 +1,18 @@
 import { formatDate } from '@jotno/shared/format'
 import { useI18n } from '~/i18n/context'
 
-/** Home's greeting: today's date, hello by name, and the family it is for. Plain on the page. */
-export function HomeHero({ greeting, familyName }: { greeting: string; familyName: string }) {
-  const { t, locale } = useI18n()
+/** Home's greeting: today's date and hello by name. Plain on the page. */
+export function HomeHero({ greeting, heading: H = 'h2' }: { greeting: string; heading?: 'h1' | 'h2' }) {
+  const { locale } = useI18n()
   return (
-    <section aria-labelledby="home-hero" className="animate-enter space-y-1">
+    <section aria-labelledby="home-hero" className="space-y-0.5">
       <p className="text-sm font-medium text-ink-2">{formatDate(new Date(), locale, 'long')}</p>
-      <h2
+      <H
         id="home-hero"
-        className="font-heading text-[1.6rem] leading-tight font-bold tracking-tight text-heading md:text-[2rem]"
+        className="font-heading text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-heading lg:text-[2.125rem]"
       >
         {greeting}
-      </h2>
-      <p className="text-ink-2">{t('home.hero.sub', { family: familyName })}</p>
+      </H>
     </section>
   )
 }
