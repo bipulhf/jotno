@@ -4,7 +4,9 @@ import type { AdminAiQualityDto } from '@jotno/shared/types/admin'
 import type { ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto, LabSeriesDto } from '@jotno/shared/types/chat'
 import type { SearchResultDto, UsageDto } from '@jotno/shared/types/records'
 import { loadActor } from '../src/authz/actor'
-import { setChatModelForTests, setRerankerForTests } from '../src/services/ai'
+import { sql } from '../src/db'
+import { setChatModelForTests, setEmbedderForTests, setRerankerForTests } from '../src/services/ai'
+import { reindexMissing } from '../src/services/indexing'
 import { searchForChat } from '../src/services/search'
 import { type Client, errCode, type FamilyBasic, loginAs, resetAll, runJobs, seed } from './helpers'
 
@@ -22,6 +24,7 @@ beforeAll(async () => {
 afterEach(() => {
   setChatModelForTests(null)
   setRerankerForTests(undefined)
+  setEmbedderForTests(null)
 })
 
 const search = (c: Client, qs: string) => c.get<SearchResultDto>(`/api/v1/search?${qs}`)
@@ -96,6 +99,44 @@ describe('search (results mode)', () => {
     await runJobs()
     const r = await search(owner, 'q=zebracrossing')
     expect(r.body.items.map((i) => i.id)).toEqual([fam.records.bipulNapa])
+  })
+})
+
+describe('search index when embeddings are down', () => {
+  const vectors = async (recordId: string) =>
+    (
+      await sql()<{ n: number; missing: number }[]>`
+        select count(*)::int as n, count(*) filter (where embedding is null)::int as missing
+        from search_chunks where record_id = ${recordId}`
+    )[0]
+
+  test('a record indexed meanwhile is found by its words at once and gets its vectors later', async () => {
+    setEmbedderForTests({
+      dimensions: 1536,
+      embed: async () => {
+        throw new Error('embeddings down')
+      },
+    })
+    await owner.patch(`/api/v1/records/${fam.records.bipulNapa}`, { notes: 'quokkaword fever' })
+    await runJobs()
+    const r = await search(owner, 'q=quokkaword')
+    expect(r.body.items.map((i) => i.id)).toEqual([fam.records.bipulNapa])
+    expect(await vectors(fam.records.bipulNapa)).toEqual({ n: 1, missing: 1 })
+    // the service is back: the hourly pass queues the record once, and its vectors are filled in
+    setEmbedderForTests(null)
+    expect(await reindexMissing()).toBe(1)
+    expect(await reindexMissing()).toBe(0)
+    await runJobs()
+    expect(await vectors(fam.records.bipulNapa)).toEqual({ n: 1, missing: 0 })
+  })
+
+  test('a record whose indexing was lost altogether is picked up again', async () => {
+    await sql()`delete from search_chunks where record_id = ${fam.records.abbuEcg}`
+    await sql()`delete from jobs`
+    expect((await search(owner, 'q=ECG')).body.items.some((i) => i.id === fam.records.abbuEcg)).toBe(false)
+    expect(await reindexMissing(new Date('2030-01-01T00:00:00Z'))).toBe(1)
+    await runJobs()
+    expect((await search(owner, 'q=ECG')).body.items.some((i) => i.id === fam.records.abbuEcg)).toBe(true)
   })
 })
 

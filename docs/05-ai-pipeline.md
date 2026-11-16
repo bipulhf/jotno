@@ -174,6 +174,9 @@ Notes: …
 - Include member name **and relation in both languages** (e.g. "Ammu (mother, মা)") so Bangla queries like "আম্মু", "মা" match.
 - Split at ~700 tokens if longer. Embed with `OPENAI_EMBEDDING_MODEL` (1536 dims). Re-index on edit, member change, visibility change (update denorm columns), and delete.
 - `file_only` records index title, date, type, member, notes only.
+- When the embedding call fails, the chunks are saved without vectors (keyword and trigram search find the record
+  at once) and the job fails so that it is tried again. The hourly `reindex_missing` pass queues every searchable
+  record that still has no vectors, or no chunks at all, at most once an hour each.
 
 ---
 

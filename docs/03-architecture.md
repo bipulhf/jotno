@@ -130,7 +130,8 @@ Job types:
 | Type | What it does |
 |---|---|
 | `process_upload` | rasterize PDFs, make previews/thumbs, then (if AI quota & consent) call extraction; set `needs_review`/`failed`/`file_only`; push "ready to check" |
-| `index_record` | build search chunk text + embedding for a confirmed record (re-run on edit/visibility change) |
+| `index_record` | build search chunk text + embedding for a confirmed record (re-run on edit/visibility change); the text is saved even when the embedding service is down |
+| `reindex_missing` | hourly: queue `index_record` for searchable records with no search text or no vectors |
 | `reminder_tick` | scheduled every minute by the worker's scheduler: find due reminder occurrences (idempotent via unique `(reminder_id, scheduled_for)`), send push to recipients' subscriptions |
 | `share_summary` | generate doctor summary (Claude) |
 | `build_export` | create ZIP, upload, notify |

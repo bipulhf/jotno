@@ -60,6 +60,10 @@ export function getEmbedder(): Embedder {
   return embedder
 }
 
+export function setEmbedderForTests(x: Embedder | null): void {
+  embedder = x
+}
+
 export type ChatEffort = 'low' | 'medium' | 'high'
 export type AiSettings = { chatModel: string; chatEffort: ChatEffort }
 

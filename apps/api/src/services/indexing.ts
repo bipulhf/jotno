@@ -2,8 +2,9 @@ import { members } from '@jotno/db/schema/identity'
 import { prescriptionItems, records } from '@jotno/db/schema/records'
 import { drugs } from '@jotno/db/schema/reference'
 import { searchChunks } from '@jotno/db/schema/search'
+import { clock } from '@jotno/shared/clock'
 import { buildChunkText, type ChunkRecord, splitChunks } from '@jotno/shared/search/chunk'
-import { eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import type { Actor } from '../authz/actor'
 import { VISIBLE_STATUSES } from '../authz/records'
 import { env } from '../config'
@@ -111,7 +112,13 @@ export async function chunkInput(recordId: string): Promise<ChunkRecord | null> 
   }
 }
 
-/** Rebuild a record's chunks; removes them when the record is no longer searchable. */
+/** The words were saved without their vectors: the job is tried again, and the hourly pass picks up what is left. */
+export class EmbeddingsPending extends Error {}
+
+/**
+ * Rebuild a record's chunks; removes them when the record is no longer searchable. The words are saved even when
+ * the embedding service is down, so the record is found by keyword at once; the vectors follow on a later try.
+ */
 export async function indexRecord(recordId: string): Promise<void> {
   const input = await chunkInput(recordId)
   if (!input) {
@@ -121,8 +128,16 @@ export async function indexRecord(recordId: string): Promise<void> {
   const [rec] = await db().select().from(records).where(eq(records.id, recordId))
   if (!rec) return
   const parts = splitChunks(buildChunkText(input))
-  const vectors = await getEmbedder().embed(parts)
-  if (env().AI_PROVIDER === 'live') {
+  let vectors: number[][] = []
+  let pending: string | null = null
+  try {
+    vectors = await getEmbedder().embed(parts)
+    if (vectors.length !== parts.length) throw new Error('embedding count mismatch')
+  } catch (e) {
+    vectors = []
+    pending = e instanceof Error ? e.message : 'embedding failed'
+  }
+  if (!pending && env().AI_PROVIDER === 'live') {
     const chars = parts.reduce((n, p) => n + p.length, 0)
     await logAiUsage(
       { inputTokens: Math.ceil(chars / 4), outputTokens: 0, model: env().OPENAI_EMBEDDING_MODEL, provider: 'openai' },
@@ -147,6 +162,38 @@ export async function indexRecord(recordId: string): Promise<void> {
       })),
     )
   })
+  if (pending) throw new EmbeddingsPending(pending)
+}
+
+/** Records looked at by one pass of `reindexMissing`. */
+const REINDEX_BATCH = 200
+
+/**
+ * Hourly: searchable records that have no search text at all (their indexing job failed for good) or whose text
+ * has no vectors yet (the embedding service was down) are indexed again. Returns how many were queued.
+ */
+export async function reindexMissing(now: Date = clock.now()): Promise<number> {
+  const rows = await db()
+    .select({ id: records.id })
+    .from(records)
+    .where(
+      and(
+        inArray(records.status, [...VISIBLE_STATUSES]),
+        or(
+          sql`not exists (select 1 from search_chunks c where c.record_id = ${records.id})`,
+          sql`exists (select 1 from search_chunks c where c.record_id = ${records.id} and c.embedding is null)`,
+        ),
+      ),
+    )
+    .limit(REINDEX_BATCH)
+  // once an hour for each record, however often the pass runs
+  const slot = now.toISOString().slice(0, 13)
+  let queued = 0
+  for (const r of rows) {
+    const id = await enqueue('index_record', { recordId: r.id }, { priority: 8, dedupeKey: `reindex:${r.id}:${slot}` })
+    if (id) queued++
+  }
+  return queued
 }
 
 /** Re-index every record of some members (rename, relation change). */

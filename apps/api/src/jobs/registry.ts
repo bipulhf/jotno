@@ -1,7 +1,7 @@
 import { planExpiryTick } from '../services/billing'
 import { buildExport, expireExports } from '../services/exports'
 import { READING_JOB_TIMEOUT_MS, runExtraction } from '../services/extraction'
-import { indexRecord, installIndexing } from '../services/indexing'
+import { indexRecord, installIndexing, reindexMissing } from '../services/indexing'
 import { installQuotaCounters } from '../services/quota'
 import { reminderTick } from '../services/reminders'
 import { runShareSummary } from '../services/shares'
@@ -42,5 +42,9 @@ export function registerAllJobs(): void {
   registerJob('remap_lab_name', async (p) => remapLabName(String(p.rawName)))
   registerJob('merge_drug', async (p) => mergeDrug(String(p.keepId), String(p.dropId)))
   installIndexing()
+  registerJob('reindex_missing', async () => {
+    await reindexMissing()
+  })
+  registerScheduledTask({ name: 'reindex_missing', jobType: 'reindex_missing', slot: every.hour })
   registerScheduledTask({ name: 'cleanup', jobType: 'cleanup', slot: every.hour })
 }
