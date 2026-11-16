@@ -20,7 +20,7 @@ export function MemberCard({ m }: { m: MemberDto }) {
   const allergies = m.allergies.map((a) => a.name)
   const conditions = m.conditions.map((c) => c.name)
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[20px] bg-surface shadow-soft/40">
       <Link
         to="/app/family/$memberId"
         params={{ memberId: m.id }}
@@ -68,12 +68,12 @@ export function MemberCard({ m }: { m: MemberDto }) {
         </ul>
       ) : null}
 
-      <div className="mt-auto grid grid-cols-2 divide-x divide-line border-t border-line text-sm font-medium">
+      <div className="mt-auto grid grid-cols-2 gap-2 px-3 pb-3 text-sm font-semibold">
         <Link
           to="/app/records"
           search={{ member: m.id }}
           aria-describedby={nameId}
-          className="press flex min-h-12 items-center justify-center gap-2 text-ink hover:bg-sunken"
+          className="press flex min-h-11 items-center justify-center gap-2 rounded-full bg-sunken px-2 text-ink hover:bg-tint"
         >
           <FileText size={18} aria-hidden className="text-ink-2" />
           {t('family.recordsLink')}
@@ -82,7 +82,7 @@ export function MemberCard({ m }: { m: MemberDto }) {
           to="/app/family/$memberId/emergency"
           params={{ memberId: m.id }}
           aria-describedby={nameId}
-          className="press flex min-h-12 items-center justify-center gap-2 text-ink hover:bg-sunken"
+          className="press flex min-h-11 items-center justify-center gap-2 rounded-full bg-sunken px-2 text-ink hover:bg-tint"
         >
           <HeartPulse size={18} aria-hidden className="text-high" />
           {t('family.emergencyLink')}

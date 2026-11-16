@@ -35,6 +35,7 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
   return (
     <>
       <AppBar
+        large
         title={family.data?.name ?? t('nav.family')}
         action={
           <Link
@@ -82,7 +83,7 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
                     <button
                       type="button"
                       onClick={() => setAddOpen(true)}
-                      className="press flex h-full min-h-24 w-full items-center justify-center gap-3 rounded-card border-2 border-dashed border-line-strong/50 p-4 font-semibold text-primary hover:bg-sunken"
+                      className="press flex h-full min-h-24 w-full items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-line-strong/50 p-4 font-semibold text-primary hover:bg-surface"
                     >
                       <span className="inline-flex size-12 items-center justify-center rounded-full bg-tint">
                         <Plus size={24} aria-hidden />
