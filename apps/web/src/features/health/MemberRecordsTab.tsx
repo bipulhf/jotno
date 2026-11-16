@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import { Camera } from 'lucide-react'
-import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
+import { RecordRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { RecordCard } from '~/components/ui/RecordCard'
+import { RecordRow, RecordRowList, recordRowClass } from '~/components/ui/RecordRow'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
-import { recordCardProps } from '../records/record-display'
+import { recordRowProps } from '../records/record-display'
 
 /** Records tab: this member's timeline (first page) with a link to the full, filtered Records tab. */
 export function MemberRecordsTab({ memberId }: { memberId: string }) {
@@ -17,7 +17,7 @@ export function MemberRecordsTab({ memberId }: { memberId: string }) {
   const list = useRecordList({ member: memberId, types: [] })
   const member = family.data?.members.find((m) => m.id === memberId)
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
-  if (list.isPending) return <RecordListSkeleton rows={3} />
+  if (list.isPending) return <RecordRowsSkeleton rows={3} />
   if (list.isError) return <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
   if (!items.length)
     return (
@@ -29,16 +29,15 @@ export function MemberRecordsTab({ memberId }: { memberId: string }) {
     )
   return (
     <div className="space-y-2">
-      {items.slice(0, 20).map((r) => (
-        <Link
-          key={r.id}
-          to="/app/records/$recordId"
-          params={{ recordId: r.id }}
-          className="hover-lift block rounded-card"
-        >
-          <RecordCard {...recordCardProps(r, member, t, locale)} />
-        </Link>
-      ))}
+      <RecordRowList>
+        {items.slice(0, 20).map((r) => (
+          <li key={r.id}>
+            <Link to="/app/records/$recordId" params={{ recordId: r.id }} className={recordRowClass()}>
+              <RecordRow {...recordRowProps(r, member, t, locale)} />
+            </Link>
+          </li>
+        ))}
+      </RecordRowList>
       <Link
         to="/app/records"
         search={{ member: memberId }}

@@ -79,7 +79,9 @@ function ShellInner() {
   // form screens keep the rail/sidebar on tablet and desktop; only the phone's bottom bar steps aside
   const formScreen =
     /\/(share|add\/)/.test(pathname) ||
-    /\/app\/(family\/[^/]+\/edit|settings\/password|settings\/plan\/pay|records\/[^/]+\/edit)$/.test(pathname)
+    /\/app\/(family\/[^/]+\/edit|settings\/password|settings\/plan\/pay|records\/[^/]+\/edit)$/.test(pathname) ||
+    // a record keeps its own action bar at the thumb instead of the tabs
+    /\/app\/records\/(?!episodes$)[^/]+$/.test(pathname)
   usePrefsSync()
   // offline: every emergency card on each start, and send whatever waited for internet (01 §11)
   useEmergencySync()
@@ -98,7 +100,7 @@ function ShellInner() {
   }, [navigate])
   return (
     <AddSheetContext.Provider value={{ open: openAdd }}>
-      <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[80px] lg:pl-64'}>
+      <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[88px]'}>
         <OfflineBanner />
         <main id="main" className={hideNav ? '' : formScreen ? 'md:pb-8' : 'pb-nav md:pb-8'}>
           <Outlet />

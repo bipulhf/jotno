@@ -2,6 +2,7 @@ import { formatDate, type Locale } from '@jotno/shared/format'
 import type { MemberDto } from '@jotno/shared/types/api'
 import type { RecordSummaryDto } from '@jotno/shared/types/records'
 import type { RecordCardProps, RecordKind } from '~/components/ui/RecordCard'
+import type { RecordRowProps } from '~/components/ui/RecordRow'
 import { fileSrc } from '~/lib/record-queries'
 
 /** "Prescription · Dr. Rahman · Medicine" — type word localised, stored title appended. */
@@ -27,6 +28,32 @@ export function recordCardProps(
     privateLabel: r.visibility === 'private' ? t('member.private') : null,
     needsCheckLabel: null,
     thumbnailUrl: r.thumbFileId ? fileSrc(r.thumbFileId, 'thumb') : null,
+  }
+}
+
+/** What a person calls the paper: its own title, else the doctor or place, else its kind. */
+export function recordName(
+  r: { type: string; title: string | null; doctor?: string | null | undefined; facility?: string | null | undefined },
+  t: (k: string) => string,
+): string {
+  return r.title || r.doctor || r.facility || t(`recordType.${r.type}`)
+}
+
+/** A compact list row: the paper's own title first, then who and what kind. */
+export function recordRowProps(
+  r: RecordSummaryDto,
+  member: MemberDto | undefined,
+  t: (k: string) => string,
+  locale: Locale,
+): RecordRowProps {
+  const type = t(`recordType.${r.type}`)
+  const name = recordName({ type: r.type, title: r.title, doctor: r.doctorName, facility: r.facilityName }, t)
+  return {
+    kind: (r.isImaging ? 'imaging' : r.type) as RecordKind,
+    title: name,
+    sub: [member?.name, name === type ? null : type, r.episode?.title].filter(Boolean).join(' · '),
+    date: r.recordDate ? formatDate(r.recordDate, locale, 'dayMonth') : t('records.noDate'),
+    privateLabel: r.visibility === 'private' ? t('member.private') : null,
   }
 }
 

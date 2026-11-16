@@ -112,7 +112,7 @@ test.describe('@phase2 records core', () => {
     await page.getByRole('button', { name: 'জ্বর' }).click()
     await checkPage()
     await page.getByRole('button', { name: 'ওষুধ সেভ করুন' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('ফার্মেসির ওষুধ · Napa 500 mg')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Napa 500 mg')
     await expect(page.getByText('Paracetamol')).toBeVisible()
     await page.goto('/app/records')
     const card = page.getByRole('link', { name: /Napa 500 mg/ })

@@ -4,7 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
+import { RecordRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Card } from '~/components/ui/Card'
 import { Chip } from '~/components/ui/Chip'
@@ -13,13 +13,13 @@ import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { PageContainer } from '~/components/ui/PageContainer'
-import { RecordCard } from '~/components/ui/RecordCard'
+import { RecordRow, RecordRowList, recordRowClass } from '~/components/ui/RecordRow'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { useFamily } from '~/lib/queries'
 import { useEpisode, useRecordList } from '~/lib/record-queries'
 import { EpisodeFormSheet } from './EpisodeFormSheet'
-import { recordCardProps } from './record-display'
+import { recordRowProps } from './record-display'
 
 export function EpisodePage({ episodeId }: { episodeId: string }) {
   const { t, locale } = useI18n()
@@ -62,7 +62,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
       />
       <PageContainer>
         {ep.isPending ? (
-          <RecordListSkeleton rows={3} />
+          <RecordRowsSkeleton rows={3} />
         ) : ep.isError || !e ? (
           <ErrorState message={errorMessage(ep.error, t)} onRetry={() => void ep.refetch()} />
         ) : (
@@ -87,20 +87,19 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
               </div>
             </Card>
             {list.isPending ? (
-              <RecordListSkeleton rows={2} />
+              <RecordRowsSkeleton rows={2} />
+            ) : list.isError ? (
+              <ErrorState message={errorMessage(list.error, t)} onRetry={() => void list.refetch()} />
             ) : items.length ? (
-              <div className="grid gap-2 xl:grid-cols-2">
+              <RecordRowList>
                 {items.map((r) => (
-                  <Link
-                    key={r.id}
-                    to="/app/records/$recordId"
-                    params={{ recordId: r.id }}
-                    className="hover-lift block rounded-card"
-                  >
-                    <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} episode={null} />
-                  </Link>
+                  <li key={r.id}>
+                    <Link to="/app/records/$recordId" params={{ recordId: r.id }} className={recordRowClass()}>
+                      <RecordRow {...recordRowProps({ ...r, episode: null }, members.get(r.memberId), t, locale)} />
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </RecordRowList>
             ) : (
               <EmptyState title={t('records.episode.noRecords')} body={t('records.episode.noRecordsBody')} />
             )}

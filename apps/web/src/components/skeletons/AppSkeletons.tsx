@@ -30,6 +30,24 @@ export function RecordListSkeleton({ rows = 4, grid = false }: { rows?: number; 
   )
 }
 
+/** Compact record rows in one rounded group (Records, a member's records, Home's recent). */
+export function RecordRowsSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <SkeletonFrame className="overflow-hidden rounded-[20px] bg-surface">
+      {range(rows).map((i) => (
+        <div key={i} className="flex items-center gap-3.5 px-4 py-3.5">
+          <Skeleton className="size-11 shrink-0 rounded-[14px]" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-2/5" />
+          </div>
+          <Skeleton className="h-3 w-10 shrink-0" />
+        </div>
+      ))}
+    </SkeletonFrame>
+  )
+}
+
 /** A record: the page image beside its details (stacked on phones). */
 export function RecordDetailSkeleton({ split = false }: { split?: boolean }) {
   return (
