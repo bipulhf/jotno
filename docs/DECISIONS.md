@@ -433,3 +433,10 @@ Format:
 - Page background in the care skin is a little warmer (`#f6f4f0`, sunken `#eeebe5`) so white cards and lists stand out without borders.
 - Admin: the dashboard opens as an inbox: a large title with one line of platform numbers, then "Needs you | Done" over a queue of pending payments, failed jobs and open problem reports (only existing data and endpoints), with the selected item's details beside it on laptops (a sheet on phones). Payments show the amount large, the TrxID with copy, and Approve (marigold) / Reject / Next; approving moves to the next item. The approve, reject, retry and mark-fixed actions are shared with the Payments, Jobs and Bug reports pages. The platform numbers and panels stay below under "Platform numbers".
 - Alternatives: keep the bento Home (rejected: the owner asked for a layout change and "Needs you" answers "what now" faster); a hamburger drawer on phones (rejected: hides the main places); per-filter counts (needs a new API).
+
+## 2026-11-16: The hero demo shows on load (owner request)
+
+- Request: the phone demo in the landing hero appeared 1–2 s after the page (it waited for the first scroll, touch or pointer move, or ~6 s idle).
+- Decision: the hero's demo (`DemoSlot eager`) starts downloading when the page hydrates and mounts on the frame after the `load` event, without waiting for the visitor. The demos further down keep the settle-and-near-screen gate.
+- Cost: landing Lighthouse mobile median of 5 is 0.97 (runs 0.80–0.99; before 0.96–0.99), above the 0.95 gate; the demo's mount is a ~200 ms task after load.
+- Alternatives: a static picture of the first frame (rejected: per theme and language images, and a visible swap when the animation takes over); keeping the gate (rejected by the request).

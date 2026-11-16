@@ -66,6 +66,7 @@ export function Hero() {
           </ul>
         </div>
         <DemoSlot
+          eager
           load={loadScan}
           className="aspect-[358/560] max-h-[560px] max-w-[560px] @min-[520px]:aspect-[560/600] @min-[520px]:max-h-[600px]"
         />

@@ -34,13 +34,32 @@ function pageSettled(): Promise<void> {
  * height), so nothing moves when it arrives. The demos are illustrations: inert and hidden from assistive
  * tech, the copy beside them says the same thing.
  */
-export function DemoSlot({ load, className }: { load: () => Promise<{ default: ComponentType }>; className: string }) {
+export function DemoSlot({
+  load,
+  className,
+  eager = false,
+}: {
+  load: () => Promise<{ default: ComponentType }>
+  className: string
+  /** Above the fold (the hero): download at once and show as soon as the page has loaded. */
+  eager?: boolean
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const [Demo, setDemo] = useState<ComponentType | null>(null)
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let live = true
+    if (eager) {
+      void load().then((m) => {
+        const show = () => requestAnimationFrame(() => live && setDemo(() => m.default))
+        if (document.readyState === 'complete') show()
+        else window.addEventListener('load', show, { once: true })
+      })
+      return () => {
+        live = false
+      }
+    }
     let io: IntersectionObserver | null = null
     void pageSettled().then(() => {
       if (!live) return
@@ -60,7 +79,7 @@ export function DemoSlot({ load, className }: { load: () => Promise<{ default: C
       live = false
       io?.disconnect()
     }
-  }, [load])
+  }, [load, eager])
   return (
     <div ref={ref} aria-hidden inert data-autoplay className="@container w-full">
       <div className={cn('relative mx-auto w-full', className)}>
