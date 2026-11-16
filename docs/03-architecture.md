@@ -124,7 +124,7 @@ worker ──► same DB/S3/AI; runs jobs + every-minute scheduler tick
 - Storage accounting: `families.storage_bytes` updated transactionally on complete/delete (original + variants).
 
 ## 7. Background jobs
-`jobs` table (`04-data-model.md`). Worker loop: every 1 s claim up to N=3 jobs `WHERE status='queued' AND run_at <= now() ORDER BY priority, run_at FOR UPDATE SKIP LOCKED`, run with timeout, on failure retry with exponential backoff (30 s, 2 min, 10 min) up to `max_attempts` (3), then `failed` (visible in admin → Jobs with Retry).
+`jobs` table (`04-data-model.md`). Worker loop: keeps up to N=3 jobs running, claiming more as slots free (`WHERE status='queued' AND run_at <= now() ORDER BY priority, run_at FOR UPDATE SKIP LOCKED`, looking again every 1 s when idle). Each job runs with a time limit (2 min by default, 8 min for the two jobs that read a document); past it the handler's `AbortSignal` fires so its work stops before the retry. Every limit stays below the 10 min after which a `running` job counts as lost with its worker. On failure retry with exponential backoff (30 s, 2 min, 10 min) up to `max_attempts` (3), then `failed` (visible in admin → Jobs with Retry).
 
 Job types:
 | Type | What it does |

@@ -9,6 +9,7 @@ import { and, asc, eq, lt, sql } from 'drizzle-orm'
 import sharp, { type Sharp } from 'sharp'
 import { db } from '../db'
 import { logger } from '../logger'
+import { refundQuota } from '../services/quota'
 import { fileKey } from '../storage/keys'
 import { sniffMime } from '../storage/magic'
 import { deleteObjects, getObjectBytes, putObject } from '../storage/s3'
@@ -130,6 +131,7 @@ async function decoding<T>(work: Promise<T>): Promise<T> {
  * inbox) and its uploaded bytes count towards the family's storage.
  */
 export async function failUpload(recordId: string): Promise<void> {
+  let charged: string | null = null
   await db().transaction(async (tx) => {
     const [rec] = await tx.select().from(records).where(eq(records.id, recordId)).for('update')
     if (rec?.status !== 'processing') return
@@ -138,12 +140,14 @@ export async function failUpload(recordId: string): Promise<void> {
       .from(recordFiles)
       .where(eq(recordFiles.recordId, recordId))
     const total = files.reduce((a, f) => a + (f.bytes ?? 0), 0)
+    // a reading that was counted and then lost with its worker is given back
+    charged = (rec.extractionMeta as { charged?: boolean } | null)?.charged === true ? rec.familyId : null
     await tx
       .update(records)
       .set({
         status: 'failed',
         fileBytes: total,
-        extractionMeta: sql`coalesce(${records.extractionMeta}, '{}'::jsonb) || '{"reason":"error"}'::jsonb`,
+        extractionMeta: sql`(coalesce(${records.extractionMeta}, '{}'::jsonb) - 'charged') || '{"reason":"error"}'::jsonb`,
         updatedAt: clock.now(),
       })
       .where(eq(records.id, recordId))
@@ -152,6 +156,7 @@ export async function failUpload(recordId: string): Promise<void> {
       .set({ storageBytes: sql`${families.storageBytes} + ${total - rec.fileBytes}` })
       .where(eq(families.id, rec.familyId))
   })
+  if (charged) await refundQuota(charged, 'ai_uploads')
 }
 
 /** Hourly: documents left in `processing` with no job to finish them (the job row failed or was lost). */
@@ -172,7 +177,7 @@ export async function failStaleUploads(): Promise<number> {
 }
 
 /** After variants exist: the AI step (phase 3). Until then documents are saved as files only. */
-export let afterFilesReady: (recordId: string) => Promise<void> = async (recordId) => {
+export let afterFilesReady: (recordId: string, signal?: AbortSignal) => Promise<void> = async (recordId) => {
   await db()
     .update(records)
     .set({
@@ -182,11 +187,15 @@ export let afterFilesReady: (recordId: string) => Promise<void> = async (recordI
     })
     .where(eq(records.id, recordId))
 }
-export function setAfterFilesReady(fn: (recordId: string) => Promise<void>): void {
+export function setAfterFilesReady(fn: (recordId: string, signal?: AbortSignal) => Promise<void>): void {
   afterFilesReady = fn
 }
 
-export async function processUpload(payload: Record<string, unknown>, job?: JobRow): Promise<void> {
+export async function processUpload(
+  payload: Record<string, unknown>,
+  job?: JobRow,
+  signal?: AbortSignal,
+): Promise<void> {
   const recordId = String(payload.recordId)
   const [rec] = await db().select().from(records).where(eq(records.id, recordId))
   if (rec?.status !== 'processing') return
@@ -287,7 +296,7 @@ export async function processUpload(payload: Record<string, unknown>, job?: JobR
     saved = true
     if (replaced.length) await deleteObjects(replaced).catch(() => {})
     // seeds that already hold confirmed data pass `skipAi` (test scenarios only)
-    if (payload.skipAi !== true) await afterFilesReady(rec.id)
+    if (payload.skipAi !== true) await afterFilesReady(rec.id, signal)
   } catch (e) {
     if (e instanceof BadFile) {
       logger().warn('upload rejected', { recordId, reason: e.message })

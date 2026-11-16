@@ -1,6 +1,6 @@
 import { planExpiryTick } from '../services/billing'
 import { buildExport, expireExports } from '../services/exports'
-import { runExtraction } from '../services/extraction'
+import { READING_JOB_TIMEOUT_MS, runExtraction } from '../services/extraction'
 import { indexRecord, installIndexing } from '../services/indexing'
 import { installQuotaCounters } from '../services/quota'
 import { reminderTick } from '../services/reminders'
@@ -15,11 +15,14 @@ import { every, registerScheduledTask } from './scheduler'
 /** Register every job handler and periodic task. Called by the worker and by test routes. */
 export function registerAllJobs(): void {
   registerJob('noop', async () => {})
-  registerJob('process_upload', processUpload)
+  // jobs that read a document get the reading's own time limit; everything else keeps the default
+  registerJob('process_upload', processUpload, { timeoutMs: READING_JOB_TIMEOUT_MS })
   registerJob('delete_objects', deleteObjectsJob)
   registerJob('cleanup', cleanupJob)
-  registerJob('extract_record', async (p) => runExtraction(String(p.recordId)))
-  setAfterFilesReady((id) => runExtraction(id))
+  registerJob('extract_record', async (p, _job, signal) => runExtraction(String(p.recordId), { signal }), {
+    timeoutMs: READING_JOB_TIMEOUT_MS,
+  })
+  setAfterFilesReady((id, signal) => runExtraction(id, { signal }))
   installQuotaCounters()
   registerJob('index_record', async (p) => indexRecord(String(p.recordId)))
   registerJob('reminder_tick', async () => {

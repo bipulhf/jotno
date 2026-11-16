@@ -26,7 +26,7 @@ type ResponsesApiResult = {
 
 const toBase64 = (b: Uint8Array) => Buffer.from(b).toString('base64')
 
-/** OpenAI Responses API with strict JSON-schema output, `store: false`, 150 s timeout, retries per 05 §1.2. */
+/** OpenAI Responses API with strict JSON-schema output, `store: false`, 150 s per call, retries per 05 §1.2. */
 export class OpenAIExtractor implements DocumentExtractor {
   constructor(
     private readonly apiKey: string,
@@ -43,12 +43,21 @@ export class OpenAIExtractor implements DocumentExtractor {
     ])
   }
 
-  /** One Responses API request; returns the output text. Errors on 5xx/429 are marked retryable. */
-  private async send(body: Record<string, unknown>, promptVersion: string): Promise<{ text: string; usage: Usage }> {
-    const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+  /**
+   * One Responses API request; returns the output text. Trouble that may pass on its own (5xx, 429, a dropped
+   * connection, the per-call time limit, a body that is not JSON) is marked `retryable`. An abort from `outer`
+   * (the job ran out of time) is never retried.
+   */
+  private async send(
+    body: Record<string, unknown>,
+    promptVersion: string,
+    outer?: AbortSignal,
+  ): Promise<{ text: string; usage: Usage }> {
+    const perCall = AbortSignal.timeout(TIMEOUT_MS)
+    let res: Response
+    let raw: string
     try {
-      const res = await this.fetchImpl('https://api.openai.com/v1/responses', {
+      res = await this.fetchImpl('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -57,28 +66,36 @@ export class OpenAIExtractor implements DocumentExtractor {
           ...(this.effort === 'none' ? {} : { reasoning: { effort: this.effort } }),
           ...body,
         }),
-        signal: ctrl.signal,
+        signal: outer ? AbortSignal.any([perCall, outer]) : perCall,
       })
-      const json = (await res.json()) as ResponsesApiResult
-      if (!res.ok) {
-        const err = new Error(`openai ${res.status}: ${json.error?.message ?? ''}`) as Error & { retryable?: boolean }
-        err.retryable = res.status >= 500 || res.status === 429
-        throw err
-      }
-      const text = json.output?.flatMap((o) => o.content ?? []).find((c) => c.type === 'output_text')?.text ?? ''
-      return {
-        text,
-        usage: {
-          inputTokens: json.usage?.input_tokens ?? 0,
-          outputTokens: json.usage?.output_tokens ?? 0,
-          cachedTokens: json.usage?.input_tokens_details?.cached_tokens ?? 0,
-          model: this.model,
-          provider: 'openai',
-          promptVersion,
-        },
-      }
-    } finally {
-      clearTimeout(timer)
+      raw = await res.text()
+    } catch (e) {
+      if (outer?.aborted) throw e
+      throw retryable(e instanceof Error ? e.message : 'request failed')
+    }
+    let json: ResponsesApiResult | null = null
+    try {
+      json = JSON.parse(raw) as ResponsesApiResult
+    } catch {
+      /* a gateway's error page, or a body cut short */
+    }
+    if (!res.ok) {
+      const err = new Error(`openai ${res.status}: ${json?.error?.message ?? ''}`) as RetryableError
+      err.retryable = res.status >= 500 || res.status === 429
+      throw err
+    }
+    if (!json) throw retryable('openai answer was not JSON')
+    const text = json.output?.flatMap((o) => o.content ?? []).find((c) => c.type === 'output_text')?.text ?? ''
+    return {
+      text,
+      usage: {
+        inputTokens: json.usage?.input_tokens ?? 0,
+        outputTokens: json.usage?.output_tokens ?? 0,
+        cachedTokens: json.usage?.input_tokens_details?.cached_tokens ?? 0,
+        model: this.model,
+        provider: 'openai',
+        promptVersion,
+      },
     }
   }
 
@@ -98,11 +115,22 @@ export class OpenAIExtractor implements DocumentExtractor {
         },
       },
       EXTRACTION_PROMPT_VERSION,
+      input.signal,
     )
   }
 
+  /** One reading request, tried once more when the first try failed in a way that may pass (05 §1.2). */
+  private async callWithRetry(input: ExtractInput, fixHint: string | null): Promise<{ text: string; usage: Usage }> {
+    try {
+      return await this.call(input, fixHint)
+    } catch (e) {
+      if (!(e as RetryableError).retryable || input.signal?.aborted) throw e
+      return this.call(input, fixHint)
+    }
+  }
+
   /** Second look at unsure medicine lines against register candidates (one request for all lines). */
-  async pickMedicines(input: { pages: ExtractionPage[]; items: MedicinePickItem[] }) {
+  async pickMedicines(input: { pages: ExtractionPage[]; items: MedicinePickItem[]; signal?: AbortSignal | undefined }) {
     const r = await this.send(
       {
         prompt_cache_key: `medicine-pick-${MEDICINE_PICK_PROMPT_VERSION}`,
@@ -121,6 +149,7 @@ export class OpenAIExtractor implements DocumentExtractor {
         },
       },
       MEDICINE_PICK_PROMPT_VERSION,
+      input.signal,
     )
     const parsed = MedicinePicks.safeParse(safeJson(r.text))
     return { picks: parsed.success ? readPicks(input.items, parsed.data) : input.items.map(() => null), usage: r.usage }
@@ -142,18 +171,11 @@ export class OpenAIExtractor implements DocumentExtractor {
         cachedTokens: (usage.cachedTokens ?? 0) + (u.cachedTokens ?? 0),
       }
     }
-    let attempt: { text: string; usage: Usage }
-    try {
-      attempt = await this.call(input, null)
-    } catch (e) {
-      const err = e as Error & { retryable?: boolean }
-      if (!(err.retryable || err.name === 'AbortError')) throw new ExtractionFailed(err.message)
-      attempt = await this.call(input, null) // one automatic retry on 5xx / timeout
-    }
+    const attempt = await this.callWithRetry(input, null)
     add(attempt.usage)
     let parsed = ExtractionResult.safeParse(safeJson(attempt.text))
     if (!parsed.success) {
-      const again = await this.call(
+      const again = await this.callWithRetry(
         input,
         parsed.error.issues
           .slice(0, 5)
@@ -166,6 +188,14 @@ export class OpenAIExtractor implements DocumentExtractor {
     }
     return { result: parsed.data, usage }
   }
+}
+
+type RetryableError = Error & { retryable?: boolean }
+
+function retryable(message: string): RetryableError {
+  const err = new Error(message) as RetryableError
+  err.retryable = true
+  return err
 }
 
 function safeJson(t: string): unknown {

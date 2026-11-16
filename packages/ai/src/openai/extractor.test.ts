@@ -58,15 +58,62 @@ describe('OpenAIExtractor (mocked HTTP)', () => {
     expect(r.result.documentType).toBe('other')
     expect(calls).toBe(2)
   })
-  test('4xx fails without retry', async () => {
+  test('4xx fails without retry, as trouble with the request and not an unreadable document', async () => {
     let calls = 0
     const fetchMock = (async () => {
       calls++
       return new Response('{}', { status: 400 })
     }) as unknown as typeof fetch
-    await expect(
-      new OpenAIExtractor('k', 'm', fetchMock).extract({ pages: [page], memberName: 'A', locale: 'en' }),
-    ).rejects.toBeInstanceOf(ExtractionFailed)
+    const err = await new OpenAIExtractor('k', 'm', fetchMock)
+      .extract({ pages: [page], memberName: 'A', locale: 'en' })
+      .catch((e) => e)
+    expect(err).toBeInstanceOf(Error)
+    expect(err).not.toBeInstanceOf(ExtractionFailed)
+    expect(calls).toBe(1)
+  })
+  test('a dropped connection or a gateway error page is tried once more', async () => {
+    for (const first of [
+      () => Promise.reject(new TypeError('fetch failed')),
+      () => Promise.resolve(new Response('<html>502 Bad Gateway</html>', { status: 502 })),
+      () => Promise.resolve(new Response('cut sho', { status: 200 })),
+    ]) {
+      let calls = 0
+      const fetchMock = (async () => {
+        calls++
+        return calls === 1 ? first() : ok(JSON.stringify(emptyExtraction()))
+      }) as unknown as typeof fetch
+      const r = await new OpenAIExtractor('k', 'm', fetchMock).extract({ pages: [page], memberName: 'A', locale: 'en' })
+      expect(r.result.documentType).toBe('other')
+      expect(calls).toBe(2)
+    }
+  })
+  test('the network down twice is an error, not an unreadable document', async () => {
+    let calls = 0
+    const fetchMock = (async () => {
+      calls++
+      throw new TypeError('fetch failed')
+    }) as unknown as typeof fetch
+    const err = await new OpenAIExtractor('k', 'm', fetchMock)
+      .extract({ pages: [page], memberName: 'A', locale: 'en' })
+      .catch((e) => e)
+    expect(err).not.toBeInstanceOf(ExtractionFailed)
+    expect(calls).toBe(2)
+  })
+  test('stopped from outside (the job ran out of time): the call ends at once and is not tried again', async () => {
+    let calls = 0
+    const fetchMock = ((_url: string, init: RequestInit) => {
+      calls++
+      return new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)))
+    }) as unknown as typeof fetch
+    const ctrl = new AbortController()
+    const run = new OpenAIExtractor('k', 'm', fetchMock).extract({
+      pages: [page],
+      memberName: 'A',
+      locale: 'en',
+      signal: ctrl.signal,
+    })
+    ctrl.abort(new Error('job timeout'))
+    await expect(run).rejects.toThrow('job timeout')
     expect(calls).toBe(1)
   })
 

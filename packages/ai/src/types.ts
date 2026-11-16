@@ -17,6 +17,8 @@ export type ExtractInput = {
   typeHint?: 'prescription' | 'test_report' | 'bill' | 'other' | null
   memberName: string
   locale: 'bn' | 'en'
+  /** Stops the reading when aborted (the job ran out of time); the call then throws at once, with no retry. */
+  signal?: AbortSignal | undefined
 }
 
 /** One unsure medicine line and the register products it might be ("Napa 500 mg tablet (Paracetamol)"). */
@@ -31,6 +33,7 @@ export interface DocumentExtractor {
   pickMedicines?(input: {
     pages: ExtractionPage[]
     items: MedicinePickItem[]
+    signal?: AbortSignal | undefined
   }): Promise<{ picks: (number | null)[]; usage: Usage }>
 }
 
@@ -39,6 +42,10 @@ export interface Embedder {
   readonly dimensions: number
 }
 
+/**
+ * The model answered but could not read the document (its answer did not fit the schema, twice). Trouble reaching
+ * the model (network, time limit, a refused request) is an ordinary error instead, so the two are told apart.
+ */
 export class ExtractionFailed extends Error {}
 
 /** A tool the chat model may call; executed server-side with the asking user's authz (05 §6). */

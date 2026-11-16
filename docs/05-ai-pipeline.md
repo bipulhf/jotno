@@ -36,7 +36,17 @@ Implementations: `openai/*` (extractor, embedder, query parser), `anthropic/*` (
 - Model: `OPENAI_EXTRACTION_MODEL` (current OpenAI flagship vision model — look it up in OpenAI docs at build time; record the choice in DECISIONS). Use the Responses API (or Chat Completions if more appropriate) with **strict JSON-schema structured output** generated from the zod schema below (`zod-to-json-schema` or the SDK's zod helper), `store: false`, temperature low/default as the model allows.
 - All pages of one record are sent in **one** request, in order, labelled "Page 1 of N".
 - Reasoning effort `OPENAI_EXTRACTION_EFFORT` (default `medium`, `none` for models without reasoning).
-- Timeout 150 s; one automatic retry on 5xx/timeouts; schema-validation failure → one retry with the validation errors appended; then `failed`.
+- Timeout 150 s per call; one automatic retry on trouble that may pass (5xx, 429, a dropped connection, the call's
+  time limit, a body that is not JSON); schema-validation failure → one retry with the validation errors appended;
+  then `failed`. `extraction_meta.reason` tells the cases apart: `unreadable` (the model answered but its answer did
+  not fit the schema twice), `timeout` (the time limit below), `error` (anything else, such as the network or a
+  refused request).
+- One document's reading, retries and second look included, gets 5 min in all (`READING_BUDGET_MS`); the job that
+  runs it gets 8 min (`READING_JOB_TIMEOUT_MS`). When either ends, the model call is aborted, the document becomes
+  `failed` and its quota is given back. A job run again for a document that is no longer `processing` does nothing.
+- A reading is counted once: while it is under way the record carries `extraction_meta.charged`, so a job run again
+  after its worker was killed does not take the quota a second time, and a reading that never finishes is given back
+  by the hourly clean-up.
 
 ### 1.3 Output schema (zod, simplified — make it strict; every field nullable rather than optional)
 

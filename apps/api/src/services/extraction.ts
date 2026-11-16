@@ -13,7 +13,7 @@ import { parseMedicineName } from '@jotno/shared/rx/tables'
 import { autoTitle } from '@jotno/shared/schemas/records'
 import { normalizeName } from '@jotno/shared/text/normalize'
 import type { DraftMedicine, DraftTest, DrugSuggestion, ReviewDraft } from '@jotno/shared/types/review'
-import { asc, eq } from 'drizzle-orm'
+import { asc, sql as dsql, eq } from 'drizzle-orm'
 import { db, sql } from '../db'
 import { logger } from '../logger'
 import { getObjectBytes } from '../storage/s3'
@@ -26,6 +26,12 @@ import { notifyReviewReady } from './notify'
 import { refundQuota, takeQuota } from './quota'
 
 const MAX_AI_PAGES = 10
+/**
+ * Longest one document's reading may take, retries and the second look included. The jobs that read
+ * (`READING_JOB_TIMEOUT_MS`) allow this plus the time to prepare the pages.
+ */
+export const READING_BUDGET_MS = 300_000
+export const READING_JOB_TIMEOUT_MS = 480_000
 /** Below this the AI wasn't sure it read the line right (05 §1.5.9). */
 const LOW_CONFIDENCE = 0.75
 
@@ -284,17 +290,43 @@ const setStatus = (
     .set({ status, extractionMeta: meta, updatedAt: clock.now(), ...extra })
     .where(eq(records.id, id))
 
-/** AI step of process_upload: quota → extract → post-process → needs_review (or file_only / failed). */
-export async function runExtraction(recordId: string, opts: { chargeQuota?: boolean } = {}): Promise<void> {
+/** While a reading that was counted is under way, the record says so: a second run of the job never counts it again. */
+const markCharged = (id: string) =>
+  db()
+    .update(records)
+    .set({ extractionMeta: dsql`coalesce(${records.extractionMeta}, '{}'::jsonb) || '{"charged":true}'::jsonb` })
+    .where(eq(records.id, id))
+
+/**
+ * AI step of process_upload: quota → extract → post-process → needs_review (or file_only / failed).
+ * `signal` (the job's time limit) and the reading budget stop the model calls; the reading then fails and the
+ * quota it took is given back.
+ */
+export async function runExtraction(
+  recordId: string,
+  opts: { chargeQuota?: boolean; signal?: AbortSignal | undefined } = {},
+): Promise<void> {
   const [rec] = await db().select().from(records).where(eq(records.id, recordId))
-  if (!rec) return
-  // an upload on a lifetime plan was counted when it started; a retry later is counted like any other reading
-  const { prepaid, ...baseMeta } = (rec.extractionMeta ?? {}) as Record<string, unknown>
+  // only a document waiting to be read: a job run again after its reading ended (or was confirmed by hand) does nothing
+  if (rec?.status !== 'processing') return
+  // an upload on a lifetime plan was counted when it started; a retry later is counted like any other reading.
+  // `charged` is left by a run that took the quota and was killed before it could finish or give it back.
+  const { prepaid, charged, ...baseMeta } = (rec.extractionMeta ?? {}) as Record<string, unknown>
   const charge = opts.chargeQuota !== false && prepaid !== true
-  if (!isAiReady()) return void (await setStatus(recordId, 'file_only', { ...baseMeta, reason: 'ai_not_configured' }))
-  if (charge && !(await takeQuota(rec.familyId, 'ai_uploads'))) {
-    return void (await setStatus(recordId, 'file_only', { ...baseMeta, reason: 'quota_exhausted' }))
+  let paid = charged === true
+  if (!isAiReady()) {
+    if (paid) await refundQuota(rec.familyId, 'ai_uploads')
+    return void (await setStatus(recordId, 'file_only', { ...baseMeta, reason: 'ai_not_configured' }))
   }
+  if (charge && !paid) {
+    if (!(await takeQuota(rec.familyId, 'ai_uploads'))) {
+      return void (await setStatus(recordId, 'file_only', { ...baseMeta, reason: 'quota_exhausted' }))
+    }
+    paid = true
+    await markCharged(recordId)
+  }
+  const budget = AbortSignal.timeout(READING_BUDGET_MS)
+  const signal = opts.signal ? AbortSignal.any([budget, opts.signal]) : budget
   const [m] = await db()
     .select({
       displayName: members.displayName,
@@ -330,6 +362,7 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
       typeHint: (rec.typeHint as never) ?? null,
       memberName: m?.displayName ?? '',
       locale: 'bn',
+      signal,
     })
     await logAiUsage(usage, 'extraction', { familyId: rec.familyId })
     let looked = 0
@@ -338,7 +371,7 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
       ? async (items) => {
           looked = items.length
           try {
-            const r = await pick({ pages, items })
+            const r = await pick({ pages, items, signal })
             await logAiUsage(r.usage, 'extraction', { familyId: rec.familyId })
             return r.picks
           } catch (e) {
@@ -380,8 +413,9 @@ export async function runExtraction(recordId: string, opts: { chargeQuota?: bool
     )
     if (rec.createdByUserId) await notifyReviewReady(rec.createdByUserId)
   } catch (e) {
-    if (charge) await refundQuota(rec.familyId, 'ai_uploads')
+    if (paid) await refundQuota(rec.familyId, 'ai_uploads')
     logger().warn('extraction failed', { recordId, err: e instanceof Error ? e.message : String(e) })
-    await setStatus(recordId, 'failed', { ...baseMeta, reason: e instanceof ExtractionFailed ? 'unreadable' : 'error' })
+    const reason = e instanceof ExtractionFailed ? 'unreadable' : signal.aborted ? 'timeout' : 'error'
+    await setStatus(recordId, 'failed', { ...baseMeta, reason })
   }
 }

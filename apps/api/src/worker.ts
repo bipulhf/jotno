@@ -9,6 +9,8 @@ import { loadTestClock } from './test-routes/clock-store'
 
 const SCHEDULER_LOCK_KEY = 7_242_001
 const workerId = `w-${process.pid}-${crypto.randomUUID().slice(0, 6)}`
+/** Jobs run side by side in one worker. */
+const CONCURRENCY = 3
 
 export async function startWorker(): Promise<() => Promise<void>> {
   registerAllJobs()
@@ -23,17 +25,26 @@ export async function startWorker(): Promise<() => Promise<void>> {
   logger().info('worker started', { workerId, scheduler: isScheduler })
 
   const loop = async () => {
+    // jobs in hand; a slot that frees is filled at once, so a slow reading never holds back a reminder tick
+    const active = new Set<Promise<unknown>>()
     while (!stopped) {
       try {
         if (env().NODE_ENV === 'test') await loadTestClock()
-        const jobs = await claimJobs(workerId, 3)
-        await Promise.all(jobs.map((j) => runJob(j)))
-        if (jobs.length === 0) await Bun.sleep(1000)
+        const free = CONCURRENCY - active.size
+        const jobs = free > 0 ? await claimJobs(workerId, free) : []
+        for (const j of jobs) {
+          const run: Promise<unknown> = runJob(j)
+            .catch((e) => logger().error('job run error', { err: e instanceof Error ? e.message : String(e) }))
+            .finally(() => active.delete(run))
+          active.add(run)
+        }
+        if (jobs.length === 0) await Promise.race([Bun.sleep(1000), ...active])
       } catch (e) {
         logger().error('worker loop error', { err: e instanceof Error ? e.message : String(e) })
         await Bun.sleep(2000)
       }
     }
+    await Promise.all(active)
   }
   const tick = setInterval(async () => {
     if (stopped) return

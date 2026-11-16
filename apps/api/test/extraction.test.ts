@@ -1,10 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { emptyExtraction } from '@jotno/ai/extraction/schema'
 import { FakeExtractor } from '@jotno/ai/fake/extractor'
 import type { MedicinePickItem } from '@jotno/ai/types'
 import type { AdminAiQualityDto } from '@jotno/shared/types/admin'
 import type { RecordDetailDto, UsageDto } from '@jotno/shared/types/records'
 import type { ConfirmResult, ReviewDto } from '@jotno/shared/types/review'
+import { sql } from '../src/db'
+import { failStaleUploads } from '../src/jobs/process-upload'
+import { claimJobs, runJob } from '../src/jobs/queue'
 import { fixturesDir, setExtractorForTests } from '../src/services/ai'
+import { takeQuota } from '../src/services/quota'
 import { Client, errCode, type FamilyBasic, fixture, loginAs, resetAll, runJobs, seed, uploadFiles } from './helpers'
 
 let fam: FamilyBasic
@@ -159,6 +164,73 @@ describe('extraction & review', () => {
       details: { summary: 'Blurry note' },
     })
     expect(c.status).toBe(200)
+  })
+
+  test('a reading past its time limit is stopped, fails and is not counted; the job run again does nothing', async () => {
+    const id = await upload('fail-blurry-01.jpg') // pages are ready, nothing counted yet
+    let calls = 0
+    let stopped = false
+    setExtractorForTests({
+      extract: (input) =>
+        new Promise((_, reject) => {
+          calls++
+          input.signal?.addEventListener('abort', () => {
+            stopped = true
+            reject(input.signal?.reason)
+          })
+        }),
+    })
+    await owner.post(`/api/v1/review/${id}/retry`)
+    const [job] = await claimJobs('slow-worker', 1)
+    expect(await runJob(job!, 150)).toBe('retry')
+    for (let i = 0; i < 40 && (await review(id)).body.status === 'processing'; i++) await Bun.sleep(25)
+    expect(stopped).toBe(true)
+    const r = await review(id)
+    expect(r.body).toMatchObject({ status: 'failed', failureReason: 'timeout' })
+    expect((await owner.get<UsageDto>('/api/v1/family/usage')).body.aiUploads).toBe(0)
+    await new Client().post('/api/__test/clock', { advanceMs: 31_000 })
+    await runJobs()
+    expect(calls).toBe(1)
+    expect((await review(id)).body.status).toBe('failed')
+    expect((await owner.get<UsageDto>('/api/v1/family/usage')).body.aiUploads).toBe(0)
+  })
+
+  test('a reading counted by a worker that died is counted once when the job runs again', async () => {
+    const usage = { inputTokens: 0, outputTokens: 0, model: 'fake', provider: 'fake' as const }
+    const aiUploads = async () => (await owner.get<UsageDto>('/api/v1/family/usage')).body.aiUploads
+    const killedAfterCounting = async () => {
+      setExtractorForTests(null)
+      const id = await upload('fail-blurry-01.jpg') // pages are ready, nothing counted yet
+      await owner.post(`/api/v1/review/${id}/retry`)
+      await takeQuota(fam.familyId, 'ai_uploads')
+      await sql()`update records set extraction_meta = extraction_meta || '{"charged":true}'::jsonb where id = ${id}`
+      return id
+    }
+    // the second run reads it: still one reading counted, and the mark is gone
+    const read = await killedAfterCounting()
+    setExtractorForTests({ extract: async () => ({ result: emptyExtraction('other'), usage }) })
+    expect(await aiUploads()).toBe(1)
+    await runJobs()
+    expect((await review(read)).body.status).toBe('needs_review')
+    expect(await aiUploads()).toBe(1)
+    const [meta] = await sql()<
+      { m: Record<string, unknown> }[]
+    >`select extraction_meta as m from records where id = ${read}`
+    expect(meta?.m.charged).toBeUndefined()
+    // the second run fails: the reading counted by the first is given back
+    const failed = await killedAfterCounting()
+    expect(await aiUploads()).toBe(2)
+    await runJobs()
+    expect((await review(failed)).body.status).toBe('failed')
+    expect(await aiUploads()).toBe(1)
+    // no run ever finishes it: the hourly clean-up gives it back
+    const lost = await killedAfterCounting()
+    await sql()`delete from jobs`
+    expect(await aiUploads()).toBe(2)
+    await new Client().post('/api/__test/clock', { advanceMs: 2 * 3_600_000 })
+    expect(await failStaleUploads()).toBe(1)
+    expect((await review(lost)).body.status).toBe('failed')
+    expect(await aiUploads()).toBe(1)
   })
 
   test('save without details → file_only', async () => {

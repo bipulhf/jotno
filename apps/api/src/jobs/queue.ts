@@ -5,12 +5,22 @@ import { type DbOrTx, db, sql } from '../db'
 import { logger } from '../logger'
 
 export type JobRow = typeof jobs.$inferSelect
-export type JobHandler = (payload: Record<string, unknown>, job: JobRow) => Promise<void>
+/** `signal` is aborted when the job runs past its time limit: a handler that passes it on stops its work then. */
+export type JobHandler = (payload: Record<string, unknown>, job: JobRow, signal: AbortSignal) => Promise<void>
 
-const handlers = new Map<string, JobHandler>()
+export const DEFAULT_JOB_TIMEOUT_MS = 120_000
+/**
+ * A job still marked `running` after this long belongs to a worker that was killed (`requeueStuckJobs`). Every
+ * job's time limit stays below it, so a job that is still alive is never handed to a second worker.
+ */
+export const STUCK_AFTER_MS = 10 * 60_000
 
-export function registerJob(type: string, handler: JobHandler): void {
-  handlers.set(type, handler)
+const handlers = new Map<string, { run: JobHandler; timeoutMs: number }>()
+
+export function registerJob(type: string, handler: JobHandler, opts: { timeoutMs?: number } = {}): void {
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_JOB_TIMEOUT_MS
+  if (timeoutMs >= STUCK_AFTER_MS) throw new Error(`job ${type}: time limit must be below ${STUCK_AFTER_MS} ms`)
+  handlers.set(type, { run: handler, timeoutMs })
 }
 
 export function registeredJobTypes(): string[] {
@@ -65,20 +75,32 @@ export async function claimJobs(workerId: string, limit = 3): Promise<JobRow[]> 
     )
 }
 
-export async function runJob(job: JobRow, timeoutMs = 120_000): Promise<'done' | 'retry' | 'failed'> {
+export async function runJob(job: JobRow, timeoutMs?: number): Promise<'done' | 'retry' | 'failed'> {
   const handler = handlers.get(job.type)
+  // past the time limit the handler is told to stop, so its work does not go on beside a retry
+  const ctrl = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
     if (!handler) throw new Error(`No handler for job type ${job.type}`)
+    const limit = timeoutMs ?? handler.timeoutMs
     await Promise.race([
-      handler(job.payload, job),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('job timeout')), timeoutMs)),
+      handler.run(job.payload, job, ctrl.signal),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          const late = new Error('job timeout')
+          ctrl.abort(late)
+          reject(late)
+        }, limit)
+      }),
     ])
+    clearTimeout(timer)
     await db()
       .update(jobs)
       .set({ status: 'done', finishedAt: clock.now(), lockedAt: null, lockedBy: null })
       .where(eq(jobs.id, job.id))
     return 'done'
   } catch (e) {
+    clearTimeout(timer)
     const message = e instanceof Error ? e.message : String(e)
     const finalFail = job.attempts >= job.maxAttempts
     logger().warn('job failed', {
@@ -117,7 +139,7 @@ export async function runJob(job: JobRow, timeoutMs = 120_000): Promise<'done' |
  * Jobs still marked `running` long after any handler could be alive belong to a worker that was killed. They go
  * back to the queue, or fail when their attempts are used up.
  */
-export async function requeueStuckJobs(staleMs = 10 * 60_000): Promise<number> {
+export async function requeueStuckJobs(staleMs = STUCK_AFTER_MS): Promise<number> {
   const now = clock.now().toISOString()
   const cutoff = new Date(clock.nowMs() - staleMs).toISOString()
   const rows = await sql()`

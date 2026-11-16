@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { clock } from '@jotno/shared/clock'
-import { drainQueue, enqueue, registerJob } from '../src/jobs/queue'
+import { drainQueue, enqueue, registerJob, STUCK_AFTER_MS } from '../src/jobs/queue'
 import { registerScheduledTask, schedulerTick } from '../src/jobs/scheduler'
 import { Client, resetAll } from './helpers'
 
@@ -60,6 +60,27 @@ describe('foundation', () => {
     clock.advance(31_000)
     const second = await drainQueue()
     expect(second.failed).toBe(1)
+  })
+
+  test('a job past its own time limit is told to stop and tried again later', async () => {
+    let stopped = false
+    registerJob(
+      't_slow',
+      (_p, _job, signal) =>
+        new Promise((_, reject) => {
+          signal.addEventListener('abort', () => {
+            stopped = true
+            reject(signal.reason)
+          })
+        }),
+      { timeoutMs: 40 },
+    )
+    await enqueue('t_slow', {})
+    const r = await drainQueue()
+    expect(r.retry).toBe(1)
+    expect(stopped).toBe(true)
+    // a limit at or past the stuck-job threshold would let a second worker take a job that is still alive
+    expect(() => registerJob('t_too_long', async () => {}, { timeoutMs: STUCK_AFTER_MS })).toThrow()
   })
 
   test('dedupe key makes enqueue idempotent', async () => {
