@@ -13,7 +13,7 @@ A phase is **not done** until every gate in §9 passes. Tests never call real AI
 | End-to-end | Playwright + `@axe-core/playwright` | `e2e/**` | user journeys on mobile & desktop browsers against the production build |
 | UX screenshot review | Playwright screenshot runner + Claude Code visual review | `scripts/ux-shots.ts` → `e2e/ux-shots/` | every screen, 4 widths, bn/en, light/dark |
 | Performance | Lighthouse CI (`@lhci/cli`) mobile preset | `lighthouserc.json` | budgets from `02-ux-design.md` §9 |
-| Live AI eval (optional) | `bun run eval:*` | `packages/ai/eval` | only with real keys; not in gates |
+| Live AI eval (optional) | `bun run eval:*` | `packages/ai/eval` (reading), `apps/api/src/eval` (chat) | only with real keys; not in gates |
 
 ## 2. Commands (define in root `package.json`)
 ```

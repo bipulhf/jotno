@@ -1,6 +1,5 @@
-/** `bun run eval:chat` — live only (05 §9). Implemented with the chat model in phase 4; skips without keys. */
-if (!process.env.OPENAI_API_KEY) {
-  console.log('eval:chat skipped: set OPENAI_API_KEY to run it.')
-  process.exit(0)
-}
-console.log('eval:chat: see phase 4 implementation')
+/**
+ * The chat evaluation needs the API's tools and database, so it lives there: `bun run eval:chat` at the repo root
+ * (scripts/eval-chat.ts → apps/api/src/eval). This file only points the way and can be deleted.
+ */
+console.log('The chat evaluation moved: run `bun run eval:chat` at the repo root.')

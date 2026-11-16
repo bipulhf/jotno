@@ -29,7 +29,7 @@
     "admin:ensure": "bun run --cwd apps/api admin:ensure",
     "build": "bun run --cwd apps/web build && bun run --cwd apps/api build",
     "eval:extraction": "bun run --cwd packages/ai eval:extraction",
-    "eval:chat": "bun run --cwd packages/ai eval:chat",
+    "eval:chat": "bun run scripts/eval-chat.ts",
     "db:import:drugs": "bun run --cwd packages/db import:drugs",
     "db:import:drugs:drugx": "bun run --cwd packages/db import:drugs:drugx",
     "audit": "bun audit --prod"
