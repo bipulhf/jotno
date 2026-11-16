@@ -1,23 +1,24 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Camera, Info, LogOut, Settings, X } from 'lucide-react'
-import { type CSSProperties, useState } from 'react'
+import { useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
-import { MemberStripSkeleton, RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
+import { MemberStripSkeleton, RecordRowsSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { Button } from '~/components/ui/Button'
 import { Card } from '~/components/ui/Card'
 import { EmptyState } from '~/components/ui/EmptyState'
+import { ErrorState } from '~/components/ui/ErrorState'
 import { IconButton } from '~/components/ui/IconButton'
 import { Logo } from '~/components/ui/Logo'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { MemberStrip } from '~/components/ui/MemberStrip'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
-import { RecordCard } from '~/components/ui/RecordCard'
-import { recordCardProps } from '~/features/records/record-display'
+import { RecordRow, RecordRowList, recordRowClass } from '~/components/ui/RecordRow'
+import { recordRowProps } from '~/features/records/record-display'
 import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
-import { api } from '~/lib/api'
+import { api, errorMessage } from '~/lib/api'
 import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
@@ -25,8 +26,8 @@ import { HomeHealth } from '../health/HomeHealth'
 import { greetingKey } from './greeting'
 import { HomeFamily } from './HomeFamily'
 import { HomeHero } from './HomeHero'
+import { HomeNeeds, HomeQuickAdd, HomeSpendRow } from './HomeNeeds'
 import { HomeStats } from './HomeStats'
-import { HomeTiles } from './HomeTiles'
 import { InvitationCards } from './InvitationCards'
 
 function NoticeCard() {
@@ -68,12 +69,17 @@ export function HomePage() {
   const defaultMemberId = member ?? me.data?.memberId ?? family.data?.members[0]?.id ?? ''
   const canAddMember = me.data?.role === 'owner' || me.data?.role === 'admin'
 
-  const tiles = <HomeTiles memberId={member} defaultMemberId={defaultMemberId} members={members} />
+  const needs = (
+    <>
+      <HomeNeeds memberId={member} members={members} />
+      <HomeQuickAdd memberId={member} defaultMemberId={defaultMemberId} />
+    </>
+  )
 
   const recentSection = (
     <section aria-labelledby="recent" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="recent" className="font-heading text-md font-semibold lg:text-lg">
+        <h2 id="recent" className="font-heading text-md font-bold lg:text-lg">
           {t('home.recent')}
         </h2>
         {recentItems.length ? (
@@ -87,28 +93,26 @@ export function HomePage() {
         ) : null}
       </div>
       {recent.isPending ? (
-        <RecordListSkeleton rows={4} grid />
+        <RecordRowsSkeleton rows={4} />
+      ) : recent.isError ? (
+        <ErrorState message={errorMessage(recent.error, t)} onRetry={() => void recent.refetch()} />
       ) : recentItems.length ? (
-        <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 xl:gap-3 2xl:grid-cols-3">
-          {recentItems.map((r, i) => (
-            <Link
-              key={r.id}
-              to="/app/records/$recordId"
-              params={{ recordId: r.id }}
-              className="animate-enter hover-lift block rounded-card"
-              style={{ '--i': i } as CSSProperties}
-            >
-              <RecordCard {...recordCardProps(r, members.get(r.memberId), t, locale)} className="h-full" />
-            </Link>
+        <RecordRowList>
+          {recentItems.map((r) => (
+            <li key={r.id}>
+              <Link to="/app/records/$recordId" params={{ recordId: r.id }} className={recordRowClass()}>
+                <RecordRow {...recordRowProps(r, members.get(r.memberId), t, locale)} />
+              </Link>
+            </li>
           ))}
-        </div>
+        </RecordRowList>
       ) : (
         <EmptyState
           icon={<Camera size={28} aria-hidden />}
           title={t('empty.recordsTitle')}
           body={t('empty.recordsBody')}
           action={
-            <Button block onClick={() => add.open(member)}>
+            <Button block variant="cta" onClick={() => add.open(member)}>
               {t('empty.recordsAction')}
             </Button>
           }
@@ -194,8 +198,9 @@ export function HomePage() {
             <div className="min-w-0 space-y-5">
               <NoticeCard />
               <InvitationCards />
-              {tiles}
+              {needs}
               {recentSection}
+              <HomeSpendRow memberId={member} />
               <HomeStats />
             </div>
             <aside className="min-w-0 space-y-5" aria-label={t('home.side')}>
@@ -207,11 +212,12 @@ export function HomePage() {
           <div className="min-w-0 space-y-5">
             <NoticeCard />
             <InvitationCards />
-            {tiles}
+            {needs}
+            {recentSection}
             <aside className="min-w-0 space-y-5 empty:hidden" aria-label={t('home.side')}>
               <HomeHealth member={member} members={members} />
             </aside>
-            {recentSection}
+            <HomeSpendRow memberId={member} />
             <HomeStats />
             <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
           </div>
