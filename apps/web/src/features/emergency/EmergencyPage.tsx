@@ -32,7 +32,7 @@ export function EmergencyPage({ memberId }: { memberId: string }) {
             : void navigate({ to: '/app/family/$memberId', params: { memberId } })
         }
       />
-      <PageContainer size="narrow" className="space-y-4">
+      <PageContainer className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6 lg:space-y-0">
         {q.isPending ? (
           <EmergencySkeleton />
         ) : q.isError ? (
@@ -43,7 +43,7 @@ export function EmergencyPage({ memberId }: { memberId: string }) {
         ) : (
           <>
             <EmergencyCard card={q.data} />
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2 lg:sticky lg:top-24 lg:grid-cols-1">
               <Link
                 to="/app/family/$memberId/emergency/qr"
                 params={{ memberId }}

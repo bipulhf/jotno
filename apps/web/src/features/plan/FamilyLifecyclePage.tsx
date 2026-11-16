@@ -50,7 +50,7 @@ export function FamilyLifecyclePage() {
         title={t('lifecycle.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <PageContainer size="narrow" className="space-y-4">
+      <PageContainer className="grid items-start gap-4 md:grid-cols-2">
         {isOwner ? (
           <>
             <section className="space-y-3 rounded-card border border-line bg-surface p-4">

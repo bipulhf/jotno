@@ -145,9 +145,9 @@ export function SettingsPage() {
   return (
     <>
       <AppBar title={t('nav.settings')} onBack={() => void navigate({ to: '/app/family' })} />
-      <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 lg:px-8">
+      <div className="w-full px-4 py-5 md:px-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8 lg:px-8">
         <SettingsNav sections={sections} />
-        <div className="min-w-0 max-w-3xl space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* who you are, at a glance */}
           <section
             aria-label={t('settings.account')}
@@ -157,8 +157,8 @@ export function SettingsPage() {
             {mine ? (
               <MemberAvatar name={mine.name} colorIndex={mine.colorIndex} photoUrl={mine.photoUrl} size={56} />
             ) : null}
-            <div className="relative min-w-0 flex-1">
-              <p className="truncate font-heading text-xl font-semibold">{user?.name}</p>
+            <div className="relative min-w-0 flex-1 basis-40">
+              <p className="font-heading text-xl font-semibold break-words">{user?.name}</p>
               <p className="text-on-accent/80">
                 {user ? formatBdPhone(user.phone, locale) : ''}
                 {family.data ? ` · ${family.data.name}` : ''}
@@ -173,191 +173,194 @@ export function SettingsPage() {
             </Link>
           </section>
 
-          <div id="set-account" className="scroll-mt-24">
-            <ListGroup title={t('settings.account')}>
-              <ListRowButton
-                icon={<User size={22} aria-hidden />}
-                label={t('settings.name')}
-                value={user?.name}
-                onClick={() => openEdit('name', user?.name ?? '')}
-              />
-              <ListRowButton
-                icon={<Mail size={22} aria-hidden />}
-                label={t('auth.email')}
-                description={
-                  user?.email
-                    ? `${user.email} · ${user.emailVerified ? t('settings.emailVerified') : t('settings.emailUnverified')}`
-                    : t('settings.emailNone')
-                }
-                onClick={() => openEdit('email', user?.email ?? '')}
-              />
-              <ListRowButton
-                icon={<KeyRound size={22} aria-hidden />}
-                label={t('settings.password')}
-                onClick={() => sheets.open('password')}
-              />
-            </ListGroup>
-          </div>
-          <div id="set-plan" className="scroll-mt-24">
-            <section className="space-y-2">
-              <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{t('settings.plan')}</h2>
-              <div className="space-y-4 rounded-card border border-line bg-surface p-4">
-                {usage.data ? (
-                  <>
-                    <QuotaMeter
-                      label={t('settings.storage')}
-                      used={Math.round(usage.data.storageBytes / (1024 * 1024))}
-                      limit={Math.round(usage.data.storageLimitBytes / (1024 * 1024))}
-                      valueLabel={t('settings.storageUsed', {
-                        used: formatBytes(usage.data.storageBytes, locale),
-                        limit: formatBytes(usage.data.storageLimitBytes, locale),
-                      })}
-                    />
-                    <QuotaMeter
-                      label={t('settings.membersQuota')}
-                      used={usage.data.members}
-                      limit={usage.data.membersLimit}
-                      valueLabel={t('family.memberCount', { n: usage.data.members, max: usage.data.membersLimit })}
-                    />
-                  </>
-                ) : (
-                  <div className="space-y-3">
-                    <Skeleton className="h-4 w-1/3" />
-                    <Skeleton className="h-2.5 w-full rounded-full" />
-                    <Skeleton className="h-4 w-1/4" />
-                    <Skeleton className="h-2.5 w-full rounded-full" />
-                  </div>
-                )}
-                <Link to="/app/settings/plan" className={cn(listRowClass, '-mx-4 -mb-4 border-t border-line')}>
-                  <ListRowInner icon={<Crown size={22} aria-hidden />} label={t('plan.title')} />
-                </Link>
-              </div>
-            </section>
-          </div>
-          <div id="set-appearance" className="scroll-mt-24">
-            <section className="space-y-2">
-              <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{t('settings.appearance')}</h2>
-              <div className="divide-y divide-line rounded-card border border-line bg-surface">
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <p className="font-medium">{t('language.label')}</p>
-                  <LanguageToggle className="w-[180px]!" onChanged={(l) => void savePref({ locale: l })} />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <p className="font-medium">{t('theme.label')}</p>
-                  <SegmentedControl<ThemePref>
-                    label={t('theme.label')}
-                    size="sm"
-                    className="w-full sm:w-[260px]"
-                    value={user?.theme ?? 'light'}
-                    onChange={(v) => {
-                      applyTheme(v)
-                      void savePref({ theme: v })
-                    }}
-                    segments={[
-                      { value: 'system', label: t('theme.system') },
-                      { value: 'light', label: t('theme.light') },
-                      { value: 'dark', label: t('theme.dark') },
-                    ]}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <p className="font-medium">{t('settings.textSize')}</p>
-                  <SegmentedControl<TextSize>
-                    label={t('settings.textSize')}
-                    size="sm"
-                    className="w-full sm:w-[200px]"
-                    value={user?.textSize ?? 'default'}
-                    onChange={(v) => {
-                      applyTextSize(v)
-                      void savePref({ textSize: v })
-                    }}
-                    segments={[
-                      { value: 'default', label: t('settings.textDefault') },
-                      { value: 'large', label: t('settings.textLarge') },
-                    ]}
-                  />
-                </div>
-              </div>
-            </section>
-          </div>
-          <div id="set-notifications" className="scroll-mt-24">
-            <NotificationSettings isAdmin={isAdmin} family={family.data} />
-          </div>
-          <div id="set-privacy" className="scroll-mt-24">
-            <ListGroup title={t('settings.privacyData')}>
-              <ListRowButton
-                icon={<LockKeyhole size={22} aria-hidden />}
-                label={t('lock.setup.title')}
-                value={isLockEnabled() ? t('lock.setup.stateOn') : t('lock.setup.stateOff')}
-                onClick={() => sheets.open('lock')}
-              />
-              <ListRowButton
-                icon={<MonitorSmartphone size={22} aria-hidden />}
-                label={t('settings.sessions')}
-                onClick={() => sheets.open('sessions')}
-              />
-              <Link to="/app/settings/data" className={listRowClass}>
-                <ListRowInner icon={<FileArchive size={22} aria-hidden />} label={t('data.rowLabel')} />
-              </Link>
-              <AnalyticsRow />
-            </ListGroup>
-          </div>
-          <div id="set-family" className="scroll-mt-24">
-            <ListGroup title={t('nav.family')}>
-              {isAdmin ? (
+          {/* laptops: the sections flow into two columns instead of one long, narrow strip */}
+          <div className="space-y-6 xl:columns-2 xl:gap-6 xl:space-y-0 xl:[&>*]:mb-6 xl:[&>*]:break-inside-avoid">
+            <div id="set-account" className="scroll-mt-24">
+              <ListGroup title={t('settings.account')}>
                 <ListRowButton
-                  icon={<Pencil size={22} aria-hidden />}
-                  label={t('settings.familyName')}
-                  value={family.data?.name}
-                  onClick={() => openEdit('family', family.data?.name ?? '')}
+                  icon={<User size={22} aria-hidden />}
+                  label={t('settings.name')}
+                  value={user?.name}
+                  onClick={() => openEdit('name', user?.name ?? '')}
                 />
-              ) : null}
-              <Link to="/app/family" className={listRowClass}>
-                <ListRowInner icon={<Users size={22} aria-hidden />} label={t('settings.membersRoles')} />
-              </Link>
-              <Link to="/app/settings/family" className={listRowClass}>
-                <ListRowInner
-                  icon={<DoorOpen size={22} aria-hidden />}
-                  label={me.data?.role === 'owner' ? t('lifecycle.ownerRow') : t('lifecycle.leaveTitle')}
+                <ListRowButton
+                  icon={<Mail size={22} aria-hidden />}
+                  label={t('auth.email')}
+                  description={
+                    user?.email
+                      ? `${user.email} · ${user.emailVerified ? t('settings.emailVerified') : t('settings.emailUnverified')}`
+                      : t('settings.emailNone')
+                  }
+                  onClick={() => openEdit('email', user?.email ?? '')}
                 />
-              </Link>
-            </ListGroup>
-          </div>
-          {user?.isPlatformAdmin ? (
-            <div id="set-admin" className="scroll-mt-24">
-              <ListGroup title={t('admin.title')}>
-                <Link to="/admin" className={listRowClass}>
-                  <ListRowInner icon={<Shield size={22} aria-hidden />} label={t('admin.open')} />
+                <ListRowButton
+                  icon={<KeyRound size={22} aria-hidden />}
+                  label={t('settings.password')}
+                  onClick={() => sheets.open('password')}
+                />
+              </ListGroup>
+            </div>
+            <div id="set-plan" className="scroll-mt-24">
+              <section className="space-y-2">
+                <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{t('settings.plan')}</h2>
+                <div className="space-y-4 rounded-card border border-line bg-surface p-4">
+                  {usage.data ? (
+                    <>
+                      <QuotaMeter
+                        label={t('settings.storage')}
+                        used={Math.round(usage.data.storageBytes / (1024 * 1024))}
+                        limit={Math.round(usage.data.storageLimitBytes / (1024 * 1024))}
+                        valueLabel={t('settings.storageUsed', {
+                          used: formatBytes(usage.data.storageBytes, locale),
+                          limit: formatBytes(usage.data.storageLimitBytes, locale),
+                        })}
+                      />
+                      <QuotaMeter
+                        label={t('settings.membersQuota')}
+                        used={usage.data.members}
+                        limit={usage.data.membersLimit}
+                        valueLabel={t('family.memberCount', { n: usage.data.members, max: usage.data.membersLimit })}
+                      />
+                    </>
+                  ) : (
+                    <div className="space-y-3">
+                      <Skeleton className="h-4 w-1/3" />
+                      <Skeleton className="h-2.5 w-full rounded-full" />
+                      <Skeleton className="h-4 w-1/4" />
+                      <Skeleton className="h-2.5 w-full rounded-full" />
+                    </div>
+                  )}
+                  <Link to="/app/settings/plan" className={cn(listRowClass, '-mx-4 -mb-4 border-t border-line')}>
+                    <ListRowInner icon={<Crown size={22} aria-hidden />} label={t('plan.title')} />
+                  </Link>
+                </div>
+              </section>
+            </div>
+            <div id="set-appearance" className="scroll-mt-24">
+              <section className="space-y-2">
+                <h2 className="px-1 font-heading text-md font-semibold text-ink-2">{t('settings.appearance')}</h2>
+                <div className="divide-y divide-line rounded-card border border-line bg-surface">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <p className="font-medium">{t('language.label')}</p>
+                    <LanguageToggle className="w-[180px]!" onChanged={(l) => void savePref({ locale: l })} />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <p className="font-medium">{t('theme.label')}</p>
+                    <SegmentedControl<ThemePref>
+                      label={t('theme.label')}
+                      size="sm"
+                      className="w-full sm:w-[260px]"
+                      value={user?.theme ?? 'light'}
+                      onChange={(v) => {
+                        applyTheme(v)
+                        void savePref({ theme: v })
+                      }}
+                      segments={[
+                        { value: 'system', label: t('theme.system') },
+                        { value: 'light', label: t('theme.light') },
+                        { value: 'dark', label: t('theme.dark') },
+                      ]}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <p className="font-medium">{t('settings.textSize')}</p>
+                    <SegmentedControl<TextSize>
+                      label={t('settings.textSize')}
+                      size="sm"
+                      className="w-full sm:w-[200px]"
+                      value={user?.textSize ?? 'default'}
+                      onChange={(v) => {
+                        applyTextSize(v)
+                        void savePref({ textSize: v })
+                      }}
+                      segments={[
+                        { value: 'default', label: t('settings.textDefault') },
+                        { value: 'large', label: t('settings.textLarge') },
+                      ]}
+                    />
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div id="set-notifications" className="scroll-mt-24">
+              <NotificationSettings isAdmin={isAdmin} family={family.data} />
+            </div>
+            <div id="set-privacy" className="scroll-mt-24">
+              <ListGroup title={t('settings.privacyData')}>
+                <ListRowButton
+                  icon={<LockKeyhole size={22} aria-hidden />}
+                  label={t('lock.setup.title')}
+                  value={isLockEnabled() ? t('lock.setup.stateOn') : t('lock.setup.stateOff')}
+                  onClick={() => sheets.open('lock')}
+                />
+                <ListRowButton
+                  icon={<MonitorSmartphone size={22} aria-hidden />}
+                  label={t('settings.sessions')}
+                  onClick={() => sheets.open('sessions')}
+                />
+                <Link to="/app/settings/data" className={listRowClass}>
+                  <ListRowInner icon={<FileArchive size={22} aria-hidden />} label={t('data.rowLabel')} />
+                </Link>
+                <AnalyticsRow />
+              </ListGroup>
+            </div>
+            <div id="set-family" className="scroll-mt-24">
+              <ListGroup title={t('nav.family')}>
+                {isAdmin ? (
+                  <ListRowButton
+                    icon={<Pencil size={22} aria-hidden />}
+                    label={t('settings.familyName')}
+                    value={family.data?.name}
+                    onClick={() => openEdit('family', family.data?.name ?? '')}
+                  />
+                ) : null}
+                <Link to="/app/family" className={listRowClass}>
+                  <ListRowInner icon={<Users size={22} aria-hidden />} label={t('settings.membersRoles')} />
+                </Link>
+                <Link to="/app/settings/family" className={listRowClass}>
+                  <ListRowInner
+                    icon={<DoorOpen size={22} aria-hidden />}
+                    label={me.data?.role === 'owner' ? t('lifecycle.ownerRow') : t('lifecycle.leaveTitle')}
+                  />
                 </Link>
               </ListGroup>
             </div>
-          ) : null}
-          <div id="set-about" className="scroll-mt-24 space-y-6">
-            <ListGroup title={t('settings.about')}>
-              <Link to="/privacy" className={listRowClass}>
-                <ListRowInner icon={<Shield size={22} aria-hidden />} label={t('legal.privacy')} />
-              </Link>
-              <Link to="/terms" className={listRowClass}>
-                <ListRowInner icon={<FileText size={22} aria-hidden />} label={t('legal.terms')} />
-              </Link>
-              <ListRowButton
-                icon={<Bug size={22} aria-hidden />}
-                label={t('bug.row')}
-                onClick={() => openBugReport()}
-              />
-            </ListGroup>
-            <InstallPrompt />
-            <Button
-              variant="destructiveOutline"
-              block
-              icon={<LogOut size={20} aria-hidden />}
-              onClick={() => void logout()}
-            >
-              {t('auth.logout')}
-            </Button>
-            <p className="text-center text-sm text-ink-2">
-              {t('settings.version')} {formatNumber(1, locale, { minimumFractionDigits: 1 })}
-            </p>
+            {user?.isPlatformAdmin ? (
+              <div id="set-admin" className="scroll-mt-24">
+                <ListGroup title={t('admin.title')}>
+                  <Link to="/admin" className={listRowClass}>
+                    <ListRowInner icon={<Shield size={22} aria-hidden />} label={t('admin.open')} />
+                  </Link>
+                </ListGroup>
+              </div>
+            ) : null}
+            <div id="set-about" className="scroll-mt-24 space-y-6">
+              <ListGroup title={t('settings.about')}>
+                <Link to="/privacy" className={listRowClass}>
+                  <ListRowInner icon={<Shield size={22} aria-hidden />} label={t('legal.privacy')} />
+                </Link>
+                <Link to="/terms" className={listRowClass}>
+                  <ListRowInner icon={<FileText size={22} aria-hidden />} label={t('legal.terms')} />
+                </Link>
+                <ListRowButton
+                  icon={<Bug size={22} aria-hidden />}
+                  label={t('bug.row')}
+                  onClick={() => openBugReport()}
+                />
+              </ListGroup>
+              <InstallPrompt />
+              <Button
+                variant="destructiveOutline"
+                block
+                icon={<LogOut size={20} aria-hidden />}
+                onClick={() => void logout()}
+              >
+                {t('auth.logout')}
+              </Button>
+              <p className="text-center text-sm text-ink-2">
+                {t('settings.version')} {formatNumber(1, locale, { minimumFractionDigits: 1 })}
+              </p>
+            </div>
           </div>
         </div>
       </div>

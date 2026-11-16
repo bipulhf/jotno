@@ -38,7 +38,7 @@ export function DataTable<T>({
   const [head, ...rest] = columns
   return (
     <>
-      <ul className="space-y-2.5 lg:hidden" aria-label={caption}>
+      <ul className="space-y-2.5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 lg:hidden" aria-label={caption}>
         {rows.map((r) => (
           <li key={rowKey(r)} className="rounded-card border border-line bg-surface p-4 shadow-soft">
             {head ? <div className="font-semibold break-words">{head.cell(r)}</div> : null}

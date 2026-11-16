@@ -154,12 +154,12 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
       )}
       <div
         className={cn(
-          'mx-auto px-4 py-4',
+          'w-full px-4 py-4',
           split
-            ? 'grid max-w-[1400px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6 lg:px-8'
+            ? 'grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6 lg:px-8'
             : embedded
               ? 'space-y-6'
-              : 'max-w-3xl space-y-6 md:px-6 lg:px-8',
+              : 'space-y-6 md:px-6 lg:px-8',
         )}
       >
         {rec.isPending ? (
@@ -178,99 +178,118 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
                 </Suspense>
               </div>
             ) : null}
-            <div className="min-w-0 space-y-6">
-              {/* the title is already the page heading: here only the facts, then the actions */}
-              <section className="space-y-4 rounded-card border border-line bg-surface p-4">
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:gap-x-6">
-                  <div className="flex items-center gap-3">
-                    {Icon ? (
-                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-input bg-tint text-primary">
-                        <Icon size={20} aria-hidden />
-                      </span>
-                    ) : null}
-                    <div className="min-w-0">
-                      <p className="text-sm text-ink-2">{t('records.type')}</p>
-                      <p className="font-medium">{t(`recordType.${r.type}`)}</p>
+            <div
+              className={cn(
+                'min-w-0 space-y-6',
+                // laptops without a file: the facts stay beside the details instead of one narrow column
+                !split &&
+                  !embedded &&
+                  'lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]',
+              )}
+            >
+              <div className={cn('min-w-0 space-y-6', !split && !embedded && 'lg:sticky lg:top-24')}>
+                {/* the title is already the page heading: here only the facts, then the actions */}
+                <section className="space-y-4 rounded-card border border-line bg-surface p-4">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:gap-x-6">
+                    <div className="flex items-center gap-3">
+                      {Icon ? (
+                        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-input bg-tint text-primary max-[399px]:hidden">
+                          <Icon size={20} aria-hidden />
+                        </span>
+                      ) : null}
+                      <div className="min-w-0">
+                        <p className="text-sm text-ink-2">{t('records.type')}</p>
+                        <p className="font-medium">{t(`recordType.${r.type}`)}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {member ? (
-                      <MemberAvatar
-                        name={member.name}
-                        colorIndex={member.colorIndex}
-                        photoUrl={member.photoUrl}
-                        size={40}
-                      />
-                    ) : null}
-                    <div className="min-w-0">
-                      <p className="text-sm text-ink-2">{t('records.forMember')}</p>
-                      <p className="truncate font-medium">{member?.name}</p>
+                    <div className="flex items-center gap-3">
+                      {member ? (
+                        <MemberAvatar
+                          name={member.name}
+                          colorIndex={member.colorIndex}
+                          photoUrl={member.photoUrl}
+                          size={40}
+                        />
+                      ) : null}
+                      <div className="min-w-0">
+                        <p className="text-sm text-ink-2">{t('records.forMember')}</p>
+                        <p className="truncate font-medium">{member?.name}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <p className="text-sm text-ink-2">{t('records.date')}</p>
-                    <p className="font-medium tabular">
-                      {r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate')}
-                    </p>
-                  </div>
-                  {r.doctor?.name ? (
-                    <div className="col-span-2 sm:col-span-1">
-                      <p className="text-sm text-ink-2">{t('records.doctor')}</p>
-                      <p className="font-medium break-words">
-                        {r.doctor.name}
-                        {r.doctor.specialty ? <span className="text-ink-2"> · {r.doctor.specialty}</span> : null}
+                    <div>
+                      <p className="text-sm text-ink-2">{t('records.date')}</p>
+                      <p className="font-medium tabular">
+                        {r.recordDate ? formatDate(r.recordDate, locale) : t('records.noDate')}
                       </p>
                     </div>
-                  ) : null}
-                  {r.facility?.name ? (
-                    <div className="col-span-2">
-                      <p className="text-sm text-ink-2">{t('records.facility')}</p>
-                      <p className="font-medium break-words">{r.facility.name}</p>
+                    {r.doctor?.name ? (
+                      <div className="col-span-2 sm:col-span-1">
+                        <p className="text-sm text-ink-2">{t('records.doctor')}</p>
+                        <p className="font-medium break-words">
+                          {r.doctor.name}
+                          {r.doctor.specialty ? <span className="text-ink-2"> · {r.doctor.specialty}</span> : null}
+                        </p>
+                      </div>
+                    ) : null}
+                    {r.facility?.name ? (
+                      <div className="col-span-2">
+                        <p className="text-sm text-ink-2">{t('records.facility')}</p>
+                        <p className="font-medium break-words">{r.facility.name}</p>
+                      </div>
+                    ) : null}
+                  </div>
+                  {r.episode || r.visibility === 'private' || r.status === 'file_only' ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {r.episode ? <Chip variant="episode">{r.episode.title}</Chip> : null}
+                      {r.visibility === 'private' ? <Chip variant="private">{t('member.private')}</Chip> : null}
+                      {r.status === 'file_only' ? <Chip>{t('records.fileOnly')}</Chip> : null}
                     </div>
                   ) : null}
-                </div>
-                {r.episode || r.visibility === 'private' || r.status === 'file_only' ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {r.episode ? <Chip variant="episode">{r.episode.title}</Chip> : null}
-                    {r.visibility === 'private' ? <Chip variant="private">{t('member.private')}</Chip> : null}
-                    {r.status === 'file_only' ? <Chip>{t('records.fileOnly')}</Chip> : null}
-                  </div>
-                ) : null}
-                {/* tablet and up: the main actions in view (phones keep them in the ⋮ menu) */}
-                {quick.length ? (
-                  <div className="hidden flex-wrap gap-2 border-t border-line pt-4 md:flex">
-                    {quick.map((a) => (
-                      <Button key={a.key} variant="secondary" size="sm" icon={a.icon} onClick={a.onSelect}>
-                        {a.label}
-                      </Button>
-                    ))}
-                  </div>
-                ) : null}
-              </section>
-              {r.status === 'file_only' && r.canEdit && !r.medicines.length && !r.tests.length && !r.bill ? (
-                <Card tone="tinted" className="space-y-3 p-4">
-                  {r.extractionMeta?.reason === 'quota_exhausted' ? (
-                    <p className="font-semibold">{t('errors.AI_UPLOAD_LIMIT')}</p>
+                  {/* the main actions stay in view on every screen; the rest live in the ⋮ menu */}
+                  {quick.length ? (
+                    <div className="-mx-4 flex gap-2 overflow-x-auto border-t border-line px-4 pt-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+                      {quick.map((a) => (
+                        <Button
+                          key={a.key}
+                          variant="secondary"
+                          size="sm"
+                          className="shrink-0"
+                          icon={a.icon}
+                          onClick={a.onSelect}
+                        >
+                          {a.label}
+                        </Button>
+                      ))}
+                    </div>
                   ) : null}
-                  {r.extractionMeta?.reason === 'ai_not_configured' ? (
-                    <p className="font-semibold">{t('errors.AI_NOT_CONFIGURED')}</p>
-                  ) : null}
-                  <p>{t('records.fileOnlyBody')}</p>
-                  <Button
-                    variant="secondary"
-                    onClick={() => void navigate({ to: '/app/records/$recordId/edit', params: { recordId } })}
-                  >
-                    {t('records.addDetails')}
-                  </Button>
-                  {r.extractionMeta?.reason === 'quota_exhausted' ? (
-                    <Button variant="ghost" onClick={() => void navigate({ to: '/app/settings' })}>
-                      {t('limits.ai.upgrade')}
+                </section>
+                {r.status === 'file_only' && r.canEdit && !r.medicines.length && !r.tests.length && !r.bill ? (
+                  <Card tone="tinted" className="space-y-3 p-4">
+                    {r.extractionMeta?.reason === 'quota_exhausted' ? (
+                      <p className="font-semibold">{t('errors.AI_UPLOAD_LIMIT')}</p>
+                    ) : null}
+                    {r.extractionMeta?.reason === 'ai_not_configured' ? (
+                      <p className="font-semibold">{t('errors.AI_NOT_CONFIGURED')}</p>
+                    ) : null}
+                    <p>{t('records.fileOnlyBody')}</p>
+                    <Button
+                      variant="secondary"
+                      onClick={() => void navigate({ to: '/app/records/$recordId/edit', params: { recordId } })}
+                    >
+                      {t('records.addDetails')}
                     </Button>
-                  ) : null}
-                </Card>
-              ) : null}
-              <RecordSections r={r} />
-              <RecordReminderButton r={r} />
+                    {r.extractionMeta?.reason === 'quota_exhausted' ? (
+                      <Button variant="ghost" onClick={() => void navigate({ to: '/app/settings' })}>
+                        {t('limits.ai.upgrade')}
+                      </Button>
+                    ) : null}
+                  </Card>
+                ) : null}
+              </div>
+              <div className="min-w-0 space-y-6">
+                <RecordSections r={r} />
+                <RecordReminderButton r={r} />
+              </div>
             </div>
           </>
         )}

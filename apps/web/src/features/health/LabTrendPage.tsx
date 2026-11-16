@@ -67,7 +67,7 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
             : void navigate({ to: '/app/family/$memberId', params: { memberId }, search: { tab: 'tests' } })
         }
       />
-      <PageContainer size="default" className="space-y-4">
+      <PageContainer className="space-y-4">
         {q.isPending ? (
           <ChartSkeleton />
         ) : q.isError || !s ? (
@@ -99,23 +99,26 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
                 </p>
               </section>
             ) : null}
-            <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
-              <legend className="sr-only">{t('health.tests.range')}</legend>
-              {PRESETS.map((p) => (
-                <ChoiceChip key={p} selected={preset === p} onClick={() => setPreset(p)}>
-                  {t(`health.tests.preset.${p}`)}
-                </ChoiceChip>
-              ))}
-            </fieldset>
-            <SegmentedControl
-              label={t('health.tests.view')}
-              value={view}
-              onChange={setView}
-              segments={[
-                { value: 'chart', label: t('health.tests.chart') },
-                { value: 'table', label: t('health.tests.table') },
-              ]}
-            />
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
+                <legend className="sr-only">{t('health.tests.range')}</legend>
+                {PRESETS.map((p) => (
+                  <ChoiceChip key={p} selected={preset === p} onClick={() => setPreset(p)}>
+                    {t(`health.tests.preset.${p}`)}
+                  </ChoiceChip>
+                ))}
+              </fieldset>
+              <SegmentedControl
+                label={t('health.tests.view')}
+                className="lg:w-[280px] lg:shrink-0"
+                value={view}
+                onChange={setView}
+                segments={[
+                  { value: 'chart', label: t('health.tests.chart') },
+                  { value: 'table', label: t('health.tests.table') },
+                ]}
+              />
+            </div>
             {!pts.length ? (
               <p className="py-6 text-center text-ink-2">{t('health.tests.noneInRange')}</p>
             ) : view === 'chart' ? (

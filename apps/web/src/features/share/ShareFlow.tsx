@@ -112,7 +112,7 @@ export function ShareFlow({
     <>
       <AppBar title={t('share.title', { name: member.data?.name ?? '' })} onBack={step === 3 ? undefined : back} />
       {/* phone: full width; tablet and laptop: one centred card so rows and buttons don't stretch */}
-      <div className="w-full space-y-5 px-4 py-4 md:mx-auto md:my-8 md:max-w-3xl md:space-y-6 md:rounded-panel md:border md:border-line md:bg-surface md:p-8">
+      <div className="w-full space-y-5 px-4 py-4 md:mx-6 md:my-6 md:w-auto md:space-y-6 md:rounded-panel md:border md:border-line md:bg-surface md:p-8 lg:mx-8">
         <StepIndicator step={step} labels={[t('share.step.records'), t('share.step.summary'), t('share.step.link')]} />
         {step === 1 ? (
           list.isPending ? (

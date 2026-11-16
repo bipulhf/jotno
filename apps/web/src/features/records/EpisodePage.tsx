@@ -60,14 +60,14 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
           ) : null
         }
       />
-      <PageContainer size="narrow" className="space-y-5">
+      <PageContainer>
         {ep.isPending ? (
           <RecordListSkeleton rows={3} />
         ) : ep.isError || !e ? (
           <ErrorState message={errorMessage(ep.error, t)} onRetry={() => void ep.refetch()} />
         ) : (
-          <>
-            <Card tone="tinted" className="grid grid-cols-2 gap-3 p-4 sm:p-5">
+          <div className="space-y-5 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
+            <Card tone="tinted" className="grid grid-cols-2 gap-3 p-4 sm:p-5 lg:sticky lg:top-24">
               <p className="col-span-2 text-ink-2">
                 {members.get(e.memberId)?.name} · {formatDate(e.startDate, locale)}
                 {e.endDate ? ` – ${formatDate(e.endDate, locale)}` : ''}
@@ -89,7 +89,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
             {list.isPending ? (
               <RecordListSkeleton rows={2} />
             ) : items.length ? (
-              <div className="space-y-2">
+              <div className="grid gap-2 xl:grid-cols-2">
                 {items.map((r) => (
                   <Link
                     key={r.id}
@@ -104,7 +104,7 @@ export function EpisodePage({ episodeId }: { episodeId: string }) {
             ) : (
               <EmptyState title={t('records.episode.noRecords')} body={t('records.episode.noRecordsBody')} />
             )}
-          </>
+          </div>
         )}
       </PageContainer>
       {e && family.data ? (

@@ -15,7 +15,7 @@ export function SpendingPage() {
         title={t('health.spend.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
       />
-      <PageContainer size="default">
+      <PageContainer>
         <SpendingView />
       </PageContainer>
     </>

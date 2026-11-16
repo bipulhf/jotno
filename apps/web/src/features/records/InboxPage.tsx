@@ -45,7 +45,7 @@ export function InboxPage() {
     <>
       <AppBar title={t('review.title')} onBack={() => void navigate({ to: '/app' })} />
       <PullToRefresh onRefresh={() => inbox.refetch()}>
-        <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-4 md:px-6 lg:px-8">
+        <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
           {inbox.isPending ? (
             <RecordListSkeleton rows={3} />
           ) : inbox.isError ? (
@@ -68,7 +68,7 @@ export function InboxPage() {
               return (
                 <section key={g.key} className="space-y-2">
                   <h2 className="text-md font-semibold">{t(`review.group.${g.key}`)}</h2>
-                  <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+                  <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
                     {list.map((r) => {
                       const m = members.get(r.memberId)
                       const body = (
@@ -98,7 +98,10 @@ export function InboxPage() {
                         </>
                       )
                       return (
-                        <li key={r.id} className="flex items-center gap-1 pr-1">
+                        <li
+                          key={r.id}
+                          className="flex items-center gap-1 rounded-card border border-line bg-surface pr-1 transition-shadow hover:shadow-soft"
+                        >
                           {g.key !== 'reading' ? (
                             <Link
                               to="/app/review/$recordId"

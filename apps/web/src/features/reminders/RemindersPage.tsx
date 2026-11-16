@@ -116,7 +116,7 @@ export function RemindersPage() {
         title={t('reminders.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
       />
-      <PageContainer size="default" className="space-y-4">
+      <PageContainer className="space-y-4">
         {push === 'default' ? (
           <Card tone="tinted" className="flex flex-wrap items-center gap-3 p-4">
             <BellRing size={22} aria-hidden className="shrink-0 text-primary" />
@@ -129,16 +129,21 @@ export function RemindersPage() {
           <PushNotice state={push} />
         )}
         {all.length ? (
-          <SegmentedControl
-            label={t('reminders.show')}
-            value={seg}
-            onChange={setSeg}
-            segments={[
-              { value: 'today', label: t('reminders.today') },
-              { value: 'upcoming', label: t('reminders.upcoming') },
-              { value: 'paused', label: t('reminders.paused') },
-            ]}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <SegmentedControl
+              label={t('reminders.show')}
+              className="w-full md:w-[420px]"
+              value={seg}
+              onChange={setSeg}
+              segments={[
+                { value: 'today', label: t('reminders.today') },
+                { value: 'upcoming', label: t('reminders.upcoming') },
+                { value: 'paused', label: t('reminders.paused') },
+              ]}
+            />
+            {/* tablets and laptops: the action sits beside the filter instead of after a long list */}
+            <div className="hidden md:ml-auto md:block">{newButton}</div>
+          </div>
         ) : null}
         {q.isPending ? (
           <RowsSkeleton rows={3} heading trailing />
@@ -158,23 +163,25 @@ export function RemindersPage() {
             body={seg === 'paused' ? undefined : t('reminders.emptyBody')}
           />
         ) : (
-          groups.map(([day, rows]) => (
-            <section key={day ?? 'all'} aria-label={day ? dayLabel(day) : undefined} className="space-y-2">
-              {day ? <h2 className="px-1 text-sm font-semibold text-ink-2">{dayLabel(day)}</h2> : null}
-              <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-                {rows.map((r) => (
-                  <ReminderRow
-                    key={r.id}
-                    reminder={r}
-                    member={members.get(r.memberId)}
-                    trailing={menuFor(r).length ? <OverflowMenu items={menuFor(r)} title={r.title} /> : null}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))
+          <div className="grid items-start gap-4 xl:grid-cols-2">
+            {groups.map(([day, rows]) => (
+              <section key={day ?? 'all'} aria-label={day ? dayLabel(day) : undefined} className="space-y-2">
+                {day ? <h2 className="px-1 text-sm font-semibold text-ink-2">{dayLabel(day)}</h2> : null}
+                <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+                  {rows.map((r) => (
+                    <ReminderRow
+                      key={r.id}
+                      reminder={r}
+                      member={members.get(r.memberId)}
+                      trailing={menuFor(r).length ? <OverflowMenu items={menuFor(r)} title={r.title} /> : null}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
-        {all.length && !q.isPending ? newButton : null}
+        {all.length && !q.isPending ? <div className="md:hidden">{newButton}</div> : null}
       </PageContainer>
       {family.data ? (
         <NewReminderSheet

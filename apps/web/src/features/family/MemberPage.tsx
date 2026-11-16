@@ -148,7 +148,7 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
         overflow={items.length ? <OverflowMenu items={items} title={m?.name} /> : null}
       />
-      <PageContainer size="wide" className="space-y-6 py-5">
+      <PageContainer className="space-y-6 py-5">
         {member.isPending ? (
           <MemberHeaderSkeleton />
         ) : member.isError || !m ? (

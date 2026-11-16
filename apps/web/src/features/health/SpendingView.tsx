@@ -152,33 +152,35 @@ export function SpendingView({ memberId }: { memberId?: string | undefined }) {
               )
             ) : null}
           </section>
-          {!memberId ? (
+          <div className="grid items-start gap-5 lg:grid-cols-2 2xl:grid-cols-3">
+            {!memberId ? (
+              <Breakdown
+                title={t('health.spend.byMember')}
+                rows={q.data.byMember.map((m) => ({
+                  key: m.memberId,
+                  label: (
+                    <span className="inline-flex items-center gap-2">
+                      <MemberAvatar name={m.name} colorIndex={m.colorIndex} size={24} />
+                      {m.name}
+                    </span>
+                  ),
+                  total: m.total,
+                }))}
+              />
+            ) : null}
             <Breakdown
-              title={t('health.spend.byMember')}
-              rows={q.data.byMember.map((m) => ({
-                key: m.memberId,
-                label: (
-                  <span className="inline-flex items-center gap-2">
-                    <MemberAvatar name={m.name} colorIndex={m.colorIndex} size={24} />
-                    {m.name}
-                  </span>
-                ),
-                total: m.total,
+              title={t('health.spend.byCategory')}
+              rows={q.data.byCategory.map((c) => ({
+                key: c.category,
+                label: t(`records.billCategory.${c.category}`),
+                total: c.total,
               }))}
             />
-          ) : null}
-          <Breakdown
-            title={t('health.spend.byCategory')}
-            rows={q.data.byCategory.map((c) => ({
-              key: c.category,
-              label: t(`records.billCategory.${c.category}`),
-              total: c.total,
-            }))}
-          />
-          <Breakdown
-            title={t('health.spend.byEpisode')}
-            rows={q.data.byEpisode.map((e) => ({ key: e.episodeId, label: e.title, total: e.total }))}
-          />
+            <Breakdown
+              title={t('health.spend.byEpisode')}
+              rows={q.data.byEpisode.map((e) => ({ key: e.episodeId, label: e.title, total: e.total }))}
+            />
+          </div>
           {q.data.reimbursed > 0 ? (
             <p className="text-sm text-ink-2">
               {t('health.spend.reimbursed', { amount: formatTaka(q.data.reimbursed, locale) })}

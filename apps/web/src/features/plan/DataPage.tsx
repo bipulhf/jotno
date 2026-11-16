@@ -50,13 +50,13 @@ export function DataPage() {
         title={t('data.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <PageContainer size="narrow" className="space-y-6">
+      <PageContainer className="space-y-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6 lg:space-y-0">
         <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-labelledby="exp-h">
           <h2 id="exp-h" className="font-heading text-md font-semibold">
             {t('data.exportTitle')}
           </h2>
           <p className="text-ink-2">{t('data.exportBody')}</p>
-          <div className="grid gap-2">
+          <div className="grid gap-2 xl:grid-cols-2">
             <OnlineButton
               block
               icon={<FileArchive size={20} aria-hidden />}

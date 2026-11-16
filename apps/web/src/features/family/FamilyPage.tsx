@@ -46,7 +46,7 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
           </Link>
         }
       />
-      <PageContainer size="wide" className="space-y-6">
+      <PageContainer className="space-y-6">
         {family.isPending ? (
           <FamilyGridSkeleton />
         ) : family.isError ? (

@@ -151,7 +151,7 @@ export function RecordForm({
 
   return (
     // two columns once the form has room (container query, so it also works inside narrower panes)
-    <div className="@container mx-auto w-full max-w-5xl px-4 py-5 md:px-6 lg:px-8">
+    <div className="@container w-full px-4 py-5 md:px-6 lg:px-8">
       <div className="grid gap-6 @3xl:grid-cols-2 @3xl:gap-x-8">
         {lockMember ? null : (
           <div className="min-w-0 @3xl:col-span-2">

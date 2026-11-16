@@ -89,8 +89,8 @@ export function CapturePage() {
           void navigate({ to: '/app' })
         }}
       />
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-4 md:px-6 lg:px-8">
-        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
+      <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
+        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 md:max-w-md">
           {member ? (
             <MemberAvatar name={member.name} colorIndex={member.colorIndex} photoUrl={member.photoUrl} size={40} />
           ) : null}
@@ -111,6 +111,7 @@ export function CapturePage() {
         <Button
           variant="secondary"
           block
+          className="md:w-auto md:px-6"
           icon={<Camera size={20} aria-hidden />}
           onClick={() => cameraRef.current?.click()}
         >
@@ -127,7 +128,7 @@ export function CapturePage() {
           }))}
         />
         <StickyActionsSpacer />
-        <StickyActions>
+        <StickyActions className="md:max-w-sm">
           <Button
             block
             disabled={!ready.length || !memberId}

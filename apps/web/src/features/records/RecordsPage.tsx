@@ -134,7 +134,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
       <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
         {isDesktop ? (
           // laptop: every filter in one bar above the list and the record, so the list starts at the top
-          <div className="mx-auto max-w-[1400px] px-4 pt-4 lg:px-8">
+          <div className="w-full px-4 pt-4 lg:px-8">
             <div className="space-y-3 rounded-panel border border-line bg-surface p-3.5 shadow-soft/50">
               {memberFilter}
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
@@ -146,7 +146,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
         ) : null}
         <div
           className={cn(
-            'mx-auto max-w-[1400px] px-4 py-4',
+            'w-full px-4 py-4',
             twoPane
               ? 'grid grid-cols-[minmax(0,330px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)]'
               : 'md:px-6 lg:px-8',
@@ -228,36 +228,38 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                 ) : !episodes.data?.length ? (
                   <EmptyState title={t('records.episode.emptyTitle')} body={t('records.episode.emptyBody')} />
                 ) : (
-                  episodes.data.map((e) => {
-                    const m = members.get(e.memberId)
-                    return (
-                      <Link
-                        key={e.id}
-                        to="/app/records/episodes/$episodeId"
-                        params={{ episodeId: e.id }}
-                        className="press flex items-start gap-3 rounded-card border border-line bg-surface p-4"
-                      >
-                        {m ? (
-                          <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
-                        ) : null}
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">{e.title}</span>
-                          <span className="block text-sm text-ink-2">
-                            {m ? `${m.name} · ` : ''}
-                            {formatDate(e.startDate, locale)}
-                            {e.endDate ? ` – ${formatDate(e.endDate, locale)}` : ''}
+                  <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                    {episodes.data.map((e) => {
+                      const m = members.get(e.memberId)
+                      return (
+                        <Link
+                          key={e.id}
+                          to="/app/records/episodes/$episodeId"
+                          params={{ episodeId: e.id }}
+                          className="press flex items-start gap-3 rounded-card border border-line bg-surface p-4"
+                        >
+                          {m ? (
+                            <MemberAvatar name={m.name} colorIndex={m.colorIndex} photoUrl={m.photoUrl} size={40} />
+                          ) : null}
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold">{e.title}</span>
+                            <span className="block text-sm text-ink-2">
+                              {m ? `${m.name} · ` : ''}
+                              {formatDate(e.startDate, locale)}
+                              {e.endDate ? ` – ${formatDate(e.endDate, locale)}` : ''}
+                            </span>
+                            <span className="mt-1.5 flex flex-wrap gap-1.5">
+                              <Chip variant={e.status === 'ongoing' ? 'needsCheck' : 'neutral'}>
+                                {t(`records.episode.status.${e.status}`)}
+                              </Chip>
+                              <Chip>{t('records.episode.count', { n: e.recordCount })}</Chip>
+                              {e.totalCost > 0 ? <Chip>{formatTaka(e.totalCost, locale)}</Chip> : null}
+                            </span>
                           </span>
-                          <span className="mt-1.5 flex flex-wrap gap-1.5">
-                            <Chip variant={e.status === 'ongoing' ? 'needsCheck' : 'neutral'}>
-                              {t(`records.episode.status.${e.status}`)}
-                            </Chip>
-                            <Chip>{t('records.episode.count', { n: e.recordCount })}</Chip>
-                            {e.totalCost > 0 ? <Chip>{formatTaka(e.totalCost, locale)}</Chip> : null}
-                          </span>
-                        </span>
-                      </Link>
-                    )
-                  })
+                        </Link>
+                      )
+                    })}
+                  </div>
                 )}
               </section>
             )}

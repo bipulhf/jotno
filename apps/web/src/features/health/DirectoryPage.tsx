@@ -117,7 +117,7 @@ export function DirectoryPage() {
           ) : null
         }
       />
-      <PageContainer size="wide" className="space-y-4">
+      <PageContainer className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2 md:items-end">
           <SegmentedControl
             label={t('health.dir.kind')}

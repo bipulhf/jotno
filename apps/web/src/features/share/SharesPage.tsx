@@ -50,7 +50,7 @@ export function SharesPage({ memberId }: { memberId: string }) {
             : void navigate({ to: '/app/family/$memberId', params: { memberId } })
         }
       />
-      <PageContainer size="narrow" className="space-y-4">
+      <PageContainer className="space-y-4">
         {member.data ? <p className="text-ink-2">{t('share.listHint', { name: member.data.name })}</p> : null}
         {q.isPending ? (
           <RowsSkeleton rows={3} trailing />
@@ -70,9 +70,9 @@ export function SharesPage({ memberId }: { memberId: string }) {
             }
           />
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {q.data.map((s) => (
-              <li key={s.id} className="space-y-2 px-4 py-3">
+              <li key={s.id} className="flex flex-col gap-2 rounded-card border border-line bg-surface px-4 py-3">
                 <div className="flex items-start gap-2">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{t('share.records', { n: s.recordCount })}</span>
@@ -98,7 +98,12 @@ export function SharesPage({ memberId }: { memberId: string }) {
                     .join(' · ')}
                 </p>
                 {s.status === 'active' && s.canRevoke ? (
-                  <Button size="sm" variant="destructiveOutline" onClick={() => setRevoke(s)}>
+                  <Button
+                    size="sm"
+                    variant="destructiveOutline"
+                    className="mt-auto self-start"
+                    onClick={() => setRevoke(s)}
+                  >
                     {t('share.revoke')}
                   </Button>
                 ) : null}
@@ -110,7 +115,7 @@ export function SharesPage({ memberId }: { memberId: string }) {
           <Link
             to="/app/share"
             search={{ member: memberId }}
-            className={cn(buttonClass('secondary', 'md', true), 'gap-2')}
+            className={cn(buttonClass('secondary', 'md', true), 'gap-2 md:w-auto md:px-6')}
           >
             <Share2 size={20} aria-hidden />
             {t('share.cta')}
