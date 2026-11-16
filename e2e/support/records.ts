@@ -2,10 +2,10 @@ import type { Page } from '@playwright/test'
 
 export const DOCS = `${process.cwd()}/e2e/fixtures/docs`
 
-/** Open the ＋ sheet (bottom nav on phones, sidebar/rail on larger screens). */
+/** Open the ＋ sheet (bottom nav on phones, rail on tablets; the laptop sidebar's button says "Add a record"). */
 export async function openAddSheet(page: Page): Promise<void> {
   await page
-    .getByRole('button', { name: /^(যোগ করুন|Add)$/ })
+    .getByRole('button', { name: /^(যোগ করুন|রেকর্ড যোগ করুন|Add|Add a record)$/ })
     .first()
     .click()
   await page.getByRole('dialog').waitFor()

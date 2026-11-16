@@ -47,7 +47,9 @@ test.describe('@phase2 records core', () => {
       .click()
     await page.getByRole('button', { name: '২টি পাতা আপলোড করুন' }).click()
     await expect(page).toHaveURL(/\/app\/?$/)
-    await expect(page.getByText(/পড়া হচ্ছে/).first()).toBeVisible({ timeout: 15_000 })
+    // the toast at the start says "being read" too; the pill's link appears only once the pages have arrived,
+    // and loading another page before that would cut the upload short
+    await expect(page.getByRole('link', { name: /পড়া হচ্ছে… দেখতে চাপুন/ })).toBeVisible({ timeout: 15_000 })
     await page.goto('/app/review')
     await expect(page.getByRole('heading', { name: 'পড়া হচ্ছে' })).toBeVisible()
     await expect(page.getByText('Ammu').first()).toBeVisible()
