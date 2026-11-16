@@ -1,7 +1,7 @@
 import { formatDate, formatTaka } from '@jotno/shared/format'
 import type { RecordType } from '@jotno/shared/schemas/records'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Camera, FolderOpen, FolderPlus, Search } from 'lucide-react'
+import { Camera, FolderOpen, FolderPlus, Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { RecordRowsSkeleton, RowsSkeleton } from '~/components/skeletons/AppSkeletons'
@@ -11,11 +11,12 @@ import { Chip } from '~/components/ui/Chip'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
+import { MemberStrip } from '~/components/ui/MemberStrip'
 import { PullToRefresh } from '~/components/ui/PullToRefresh'
 import { RecordRow, RecordRowList, recordRowClass } from '~/components/ui/RecordRow'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Skeleton } from '~/components/ui/Skeleton'
-import { useIsDesktop, useMediaQuery } from '~/hooks/use-media-query'
+import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -24,7 +25,7 @@ import { useEpisodes, useRecordList } from '~/lib/record-queries'
 import { clean } from '~/lib/search-params'
 import { EpisodeFormSheet } from './EpisodeFormSheet'
 import { RecordDetailPage } from './RecordDetailPage'
-import { MemberFilterChip, MemberRadioList, TypeChips, TypeRadioList } from './RecordFilters'
+import { MemberFilterChip, TypeChips } from './RecordFilters'
 import { groupByMonth, recordRowProps } from './record-display'
 
 export type RecordsSearch = {
@@ -50,7 +51,6 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
   const members = new Map((family.data?.members ?? []).map((m) => [m.id, m]))
   const isDesktop = useIsDesktop()
-  const filterColumn = useMediaQuery('(min-width: 1280px)')
   // laptop: list | open record, side by side (not when there is nothing to open)
   const twoPane = isDesktop && view === 'timeline' && !list.isError && (list.isPending || items.length > 0)
   // desktop: the newest record is open on the right until another one is picked
@@ -189,46 +189,48 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
 
   return (
     <>
-      <AppBar title={t('nav.records')} large />
+      <AppBar
+        title={t('nav.records')}
+        large
+        action={
+          isDesktop ? (
+            <Button icon={<Plus size={18} aria-hidden />} onClick={add.open}>
+              {t('shell.addRecord')}
+            </Button>
+          ) : undefined
+        }
+      />
       <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
-        <div
-          className={cn(
-            'w-full px-4 pt-3 pb-6 md:px-6 lg:px-8',
-            filterColumn && 'grid grid-cols-[220px_minmax(0,1fr)] items-start gap-6',
-          )}
-        >
-          {filterColumn && family.data ? (
-            // laptop: who and what on the left, always in view
-            <nav aria-label={t('records.filters')} className="sticky top-[72px] space-y-5">
-              <div className="space-y-1.5">
-                <h2 className="px-2.5 text-sm font-bold text-ink-2">{t('records.people')}</h2>
-                <MemberRadioList
-                  inSheet={false}
+        <div className="w-full px-4 pt-3 pb-6 md:px-6 lg:space-y-6 lg:px-10 lg:pt-4">
+          {isDesktop ? (
+            <div className="space-y-5 border-b border-line pb-5">
+              <p className="text-sm text-ink-2">{t('records.desktopSubtitle')}</p>
+              {family.data ? (
+                <MemberStrip
+                  pills
+                  label={t('home.filterByMember')}
                   members={memberList}
                   value={search.member ?? null}
                   onChange={(id) => setSearch({ member: id ?? undefined, selected: undefined })}
                 />
-              </div>
-              {view === 'timeline' ? (
-                <div className="space-y-1.5">
-                  <h2 className="px-2.5 text-sm font-bold text-ink-2">{t('records.type')}</h2>
-                  <TypeRadioList value={search.type} onChange={(ty) => setSearch({ type: ty, selected: undefined })} />
-                </div>
               ) : null}
-            </nav>
+              {view === 'timeline' ? (
+                <TypeChips value={search.type} onChange={(ty) => setSearch({ type: ty, selected: undefined })} />
+              ) : null}
+            </div>
           ) : null}
           <div
             className={cn(
               'min-w-0',
               twoPane &&
-                'grid grid-cols-[minmax(0,340px)_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]',
+                'grid grid-cols-[minmax(260px,0.8fr)_minmax(0,1.2fr)] items-start gap-6 xl:grid-cols-[minmax(300px,0.75fr)_minmax(0,1.25fr)]',
             )}
           >
-            <div className="min-w-0 space-y-3">
+            <div className="records-list-column min-w-0 space-y-3">
               <Link
                 to="/app/ask"
                 search={{ mode: 'results' }}
-                className="press flex min-h-12 items-center gap-2.5 rounded-full bg-surface px-4 text-ink-2 shadow-soft/40 hover:text-ink"
+                className="press flex min-h-12 items-center gap-2.5 rounded-full bg-surface px-4 text-ink-2 shadow-soft/40 hover:text-ink lg:rounded-xl lg:border lg:border-line lg:shadow-none"
               >
                 <Search size={20} aria-hidden className="shrink-0" />
                 <span className="truncate">{t('records.searchHint')}</span>
@@ -242,7 +244,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
                   { value: 'episodes', label: t('records.episodes') },
                 ]}
               />
-              {filterColumn ? null : view === 'timeline' ? (
+              {isDesktop ? null : view === 'timeline' ? (
                 <TypeChips
                   lead={memberChip}
                   value={search.type}
@@ -256,7 +258,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
             {twoPane ? (
               <aside
                 aria-label={t('records.detailPane')}
-                className="sticky top-[72px] h-[calc(100dvh-88px)] overflow-y-auto rounded-[24px] bg-surface shadow-soft/50"
+                className="record-detail-pane sticky top-[88px] h-[calc(100dvh-104px)] overflow-y-auto rounded-[24px] bg-surface shadow-soft/50"
               >
                 {shown ? (
                   <RecordDetailPage key={shown} recordId={shown} embedded />

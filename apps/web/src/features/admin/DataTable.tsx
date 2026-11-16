@@ -56,7 +56,7 @@ export function DataTable<T>({
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-soft lg:block">
+      <div className="admin-table hidden overflow-x-auto rounded-card border border-line bg-surface shadow-soft lg:block">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

@@ -536,6 +536,13 @@
       "title": "Needs you",
       "none": "Nothing needs you right now",
       "noneBody": "Every paper is checked and nothing is due today."
+    },
+    "desktop": {
+      "label": "Your family, together",
+      "title": "Less searching. More looking after.",
+      "body": "Keep a prescription, check a reminder, or find the report you need.",
+      "askTitle": "Can’t find something?",
+      "askBody": "Ask a question about your family’s records."
     }
   },
   "family": {
@@ -1013,7 +1020,8 @@
     "referredBy": "Referred by (doctor)",
     "followUpHint": "Number of days, e.g. 7",
     "type": "Type",
-    "forMember": "For"
+    "forMember": "For",
+    "desktopSubtitle": "Prescriptions, reports, and the little details worth keeping."
   },
   "limits": {
     "storage": {
@@ -2283,7 +2291,8 @@
       "ai": "Which model answers questions, how often people correct the AI, and what it costs.",
       "jobs": "Background work that failed after every retry. Fix the cause, then try it again.",
       "bugs": "Problems people reported from inside the app, with the screen and device they were on."
-    }
+    },
+    "desktopWorkspace": "Platform administration"
   },
   "site": {
     "nav": {
@@ -2638,7 +2647,11 @@
   },
   "shell": {
     "planFree": "Free plan",
-    "planPlus": "Jotno Plus"
+    "planPlus": "Jotno Plus",
+    "workspace": "Family workspace",
+    "addRecord": "Add a record",
+    "careTools": "Care tools",
+    "privacy": "Your family’s records. Private by default."
   },
   "tags": {
     "remove": "Remove {name}",

@@ -100,9 +100,12 @@ function ShellInner() {
   }, [navigate])
   return (
     <AddSheetContext.Provider value={{ open: openAdd }}>
-      <div className={hideNav ? 'min-h-dvh' : 'min-h-dvh md:pl-[88px]'}>
+      <div className={hideNav ? 'workspace-shell min-h-dvh' : 'workspace-shell min-h-dvh md:pl-[88px] lg:pl-60'}>
         <OfflineBanner />
-        <main id="main" className={hideNav ? '' : formScreen ? 'md:pb-8' : 'pb-nav md:pb-8'}>
+        <main
+          id="main"
+          className={hideNav ? '' : formScreen ? 'app-workspace md:pb-8' : 'app-workspace pb-nav md:pb-8'}
+        >
           <Outlet />
         </main>
       </div>

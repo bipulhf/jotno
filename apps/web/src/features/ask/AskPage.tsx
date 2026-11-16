@@ -79,15 +79,15 @@ export function AskPage({ search }: { search: AskSearch }) {
           'w-full',
           chat &&
             isDesktop &&
-            'grid grid-cols-[260px_minmax(0,1fr)] gap-6 px-6 lg:px-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-8',
+            'grid grid-cols-[220px_minmax(0,1fr)] gap-6 px-6 lg:px-10 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-8',
         )}
       >
         {chat && isDesktop ? (
-          <aside aria-label={t('ask.threads')} className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col py-4">
+          <aside aria-label={t('ask.threads')} className="sticky top-18 flex h-[calc(100dvh-4.5rem)] flex-col py-4">
             <ThreadList current={search.thread} onPick={pick} onNew={fresh} className="h-full" />
           </aside>
         ) : null}
-        <div className={cn('mx-auto w-full space-y-4 px-4 pt-3', chat ? 'max-w-[900px] lg:px-0' : 'md:px-6 lg:px-8')}>
+        <div className={cn('mx-auto w-full space-y-4 px-4 pt-3', chat ? 'max-w-[900px] lg:px-0' : 'md:px-6 lg:px-10')}>
           {isDesktop ? null : modeSwitch}
           {chat ? (
             <ChatMode threadId={search.thread} attachRecord={search.ref} onAttached={() => go({ ref: undefined })} />

@@ -14,6 +14,7 @@ export function StatTile({
   to,
   chart,
   tone = 'plain',
+  accent,
 }: {
   label: string
   value: string
@@ -21,11 +22,13 @@ export function StatTile({
   to?: string | undefined
   chart?: ReactNode
   tone?: 'plain' | 'warning'
+  accent?: 'lilac' | 'lime' | 'sun'
 }) {
   return (
     <div
+      data-accent={tone === 'warning' ? undefined : accent}
       className={cn(
-        'relative flex min-w-0 flex-col gap-0.5 rounded-card border p-3.5 shadow-soft transition-colors',
+        'admin-stat relative flex min-w-0 flex-col gap-0.5 rounded-card border p-3.5 shadow-soft transition-colors',
         tone === 'warning' ? 'border-amber/40 bg-amber-bg' : 'border-line bg-surface',
         to && 'hover-lift hover:border-primary/50 hover:bg-tint',
       )}

@@ -24,7 +24,7 @@ const SIZE: Record<ButtonSize, string> = {
 /** Button look for links that act as buttons (e.g. "Review now"). */
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', block = false): string {
   return cn(
-    'press inline-flex items-center justify-center gap-2 rounded-full font-semibold',
+    'ui-button press inline-flex items-center justify-center gap-2 rounded-full font-semibold',
     VARIANT[variant],
     SIZE[size],
     block && 'w-full',
@@ -61,7 +61,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'press inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none',
+        'ui-button press inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none',
         'disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-3',
         VARIANT[variant],
         SIZE[size],

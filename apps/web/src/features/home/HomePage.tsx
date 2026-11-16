@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Camera, Info, LogOut, Settings, X } from 'lucide-react'
+import { ArrowRight, Camera, ChevronRight, Info, LogOut, MessageCircleQuestion, Settings, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { MemberStripSkeleton, RecordRowsSkeleton } from '~/components/skeletons/AppSkeletons'
@@ -23,6 +23,7 @@ import { logout } from '~/lib/logout'
 import { qk, useFamily, useMe } from '~/lib/queries'
 import { useRecordList } from '~/lib/record-queries'
 import { HomeHealth } from '../health/HomeHealth'
+import { DesktopHomeWelcome } from './DesktopHomeWelcome'
 import { greetingKey } from './greeting'
 import { HomeFamily } from './HomeFamily'
 import { HomeHero } from './HomeHero'
@@ -97,7 +98,7 @@ export function HomePage() {
       ) : recent.isError ? (
         <ErrorState message={errorMessage(recent.error, t)} onRetry={() => void recent.refetch()} />
       ) : recentItems.length ? (
-        <RecordRowList>
+        <RecordRowList className="home-recent-list">
           {recentItems.map((r) => (
             <li key={r.id}>
               <Link to="/app/records/$recordId" params={{ recordId: r.id }} className={recordRowClass()}>
@@ -131,7 +132,11 @@ export function HomePage() {
             <span className="contents lg:hidden">
               <Logo size="sm" />
             </span>
-            <p className="truncate font-heading text-lg font-semibold">{family.data?.name ?? t('app.name')}</p>
+            <p className="truncate font-heading text-lg font-semibold lg:text-sm lg:font-medium lg:text-ink-2">
+              {family.data?.name ?? t('app.name')}
+            </p>
+            <ChevronRight size={15} aria-hidden className="hidden shrink-0 text-ink-2 lg:block" />
+            <span className="hidden text-sm font-medium lg:block">{t('nav.home')}</span>
           </div>
         }
         overflow={
@@ -176,7 +181,7 @@ export function HomePage() {
           />
         }
       />
-      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:px-8 lg:py-6">
+      <div className="w-full space-y-5 px-4 py-4 md:px-6 lg:space-y-7 lg:px-10 lg:py-7">
         <HomeHero greeting={greeting} familyName={family.data?.name ?? ''} />
         {family.isPending ? (
           <MemberStripSkeleton />
@@ -191,21 +196,37 @@ export function HomePage() {
             }))}
             value={member}
             onChange={setMember}
+            pills={isDesktop}
           />
         ) : null}
         {isDesktop ? (
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="min-w-0 space-y-5">
+          <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="min-w-0 space-y-6">
               <NoticeCard />
               <InvitationCards />
-              {needs}
+              <DesktopHomeWelcome members={family.data?.members ?? []} familyName={family.data?.name ?? ''} />
+              <HomeNeeds memberId={member} members={members} />
               {recentSection}
-              <HomeSpendRow memberId={member} />
+              <Card className="home-quick-question">
+                <MessageCircleQuestion size={26} aria-hidden className="shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-base font-semibold">{t('home.desktop.askTitle')}</h2>
+                  <p className="mt-1 text-sm">{t('home.desktop.askBody')}</p>
+                </div>
+                <Link
+                  to="/app/ask"
+                  className="ui-button inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink"
+                >
+                  {t('nav.ask')}
+                  <ArrowRight size={17} aria-hidden />
+                </Link>
+              </Card>
               <HomeStats />
             </div>
-            <aside className="min-w-0 space-y-5" aria-label={t('home.side')}>
-              <HomeHealth member={member} members={members} />
+            <aside className="grid min-w-0 gap-6 lg:grid-cols-2 xl:grid-cols-1" aria-label={t('home.side')}>
               <HomeFamily members={family.data?.members ?? []} canAdd={canAddMember} activeMemberId={member} />
+              <HomeHealth member={member} members={members} />
+              <HomeSpendRow memberId={member} />
             </aside>
           </div>
         ) : (

@@ -25,7 +25,7 @@ export function UploadPill() {
   const pct = total ? Math.round((sent / total) * 100) : 0
   const files = active.reduce((a, j) => a + j.files.length, 0)
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+62px)] z-40 flex justify-center px-4 md:left-[88px]">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+62px)] z-40 flex justify-center px-4 md:left-[88px] lg:top-20 lg:left-60">
       <div
         role="status"
         aria-live="polite"

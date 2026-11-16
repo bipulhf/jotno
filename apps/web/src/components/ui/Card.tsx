@@ -32,5 +32,5 @@ export function Card({
   ref,
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { tone?: CardTone; ref?: Ref<HTMLDivElement> | undefined }) {
-  return <div ref={ref} className={cn('rounded-card border', TONE[tone], className)} {...rest} />
+  return <div ref={ref} className={cn('ui-card rounded-card border', TONE[tone], className)} {...rest} />
 }

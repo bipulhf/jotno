@@ -46,7 +46,9 @@ export function MemberStrip({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        pills ? 'flex flex-wrap gap-2' : 'relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]',
+        pills
+          ? 'member-pills flex flex-wrap gap-2'
+          : 'relative -mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]',
         className,
       )}
     >

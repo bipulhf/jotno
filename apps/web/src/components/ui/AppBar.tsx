@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useT } from '~/i18n/context'
@@ -56,13 +56,13 @@ export function AppBar({
   const bar = (
     <header
       className={cn(
-        'pt-safe sticky top-0 z-40 border-b bg-bg/85 backdrop-blur-md transition-colors',
+        'app-bar pt-safe sticky top-0 z-40 border-b bg-bg/85 backdrop-blur-md transition-colors',
         large && !compact ? 'border-transparent' : 'border-line/70',
       )}
     >
       <div
         className={cn(
-          'flex w-full items-center gap-1 px-2 transition-[height] duration-300 md:px-6 lg:px-8',
+          'app-bar-toolbar flex w-full items-center gap-1 px-2 transition-[height] duration-300 md:px-6 lg:px-10',
           large ? 'h-14' : compact ? 'h-12' : 'h-14 lg:h-16',
         )}
       >
@@ -77,9 +77,13 @@ export function AppBar({
             aria-hidden
             className={cn(
               'min-w-0 flex-1 truncate font-heading text-md font-semibold text-ink transition-opacity duration-200',
-              compact ? 'opacity-100' : 'opacity-0',
+              compact ? 'opacity-100' : 'opacity-0 lg:opacity-100',
             )}
           >
+            <span className="mr-3 hidden items-center gap-3 text-sm font-normal text-ink-2 lg:inline-flex">
+              {t('app.name')}
+              <ChevronRight size={15} aria-hidden />
+            </span>
             {title}
           </span>
         ) : (
@@ -104,7 +108,7 @@ export function AppBar({
   return (
     <>
       {bar}
-      <div className="w-full px-4 pt-1 md:px-6 lg:px-8">
+      <div className="app-page-title w-full px-4 pt-1 md:px-6 lg:px-10 lg:pt-7">
         {kicker ? <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink-2">{kicker}</div> : null}
         <h1 className="font-heading text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-heading lg:text-[2rem]">
           {title}

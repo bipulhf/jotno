@@ -22,7 +22,10 @@ export function HomeFamily({
   const [adding, setAdding] = useState(false)
   if (!members.length) return null
   return (
-    <section aria-labelledby="home-family" className="animate-enter rounded-sheet border border-line bg-surface p-4">
+    <section
+      aria-labelledby="home-family"
+      className="home-family-panel animate-enter rounded-sheet border border-line bg-surface p-4"
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 id="home-family" className="text-md font-semibold">
           {t('nav.family')}

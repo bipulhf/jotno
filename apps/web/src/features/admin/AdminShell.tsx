@@ -2,7 +2,7 @@ import type { AdminDashboardDto } from '@jotno/shared/types/admin'
 import type { AdminBugReportDto } from '@jotno/shared/types/feedback'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { ArrowLeft, ChevronDown } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Logo } from '~/components/ui/Logo'
 import { Sheet } from '~/components/ui/Sheet'
@@ -52,7 +52,9 @@ function AdminNav() {
       {NAV_GROUPS.map((g, gi) => (
         <div key={g.key} className="space-y-0.5">
           {gi > 0 ? <div className="mx-2 my-1.5 border-t border-line/70 lg:hidden" aria-hidden /> : null}
-          <p className="hidden px-2.5 text-xs font-semibold text-ink-2 lg:block">{t(`admin.group.${g.key}`)}</p>
+          <p className="admin-nav-group hidden px-2.5 text-xs font-semibold text-ink-2 lg:block">
+            {t(`admin.group.${g.key}`)}
+          </p>
           <ul className="space-y-0.5">
             {g.items.map((n) => {
               const on = isActive(n, path)
@@ -63,10 +65,11 @@ function AdminNav() {
                 <li key={n.to}>
                   <Link
                     to={n.to}
+                    activeOptions={{ exact: Boolean(n.exact) }}
                     title={label}
                     aria-current={on ? 'page' : undefined}
                     className={cn(
-                      'press relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] leading-tight font-medium transition-colors lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-2 lg:py-0 lg:text-sm',
+                      'admin-nav-link press relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] leading-tight font-medium transition-colors lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-2 lg:py-0 lg:text-sm',
                       on ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
                     )}
                   >
@@ -139,6 +142,7 @@ function AdminMobileNav() {
                     <li key={n.to} className="min-w-0">
                       <Link
                         to={n.to}
+                        activeOptions={{ exact: Boolean(n.exact) }}
                         aria-current={on ? 'page' : undefined}
                         className={cn(
                           'press flex min-h-14 min-w-0 items-center gap-2 rounded-card border p-2.5 text-sm font-semibold',
@@ -184,8 +188,8 @@ export function AdminShell() {
   const { t } = useI18n()
   return (
     <QueryClientProvider client={getQueryClient()}>
-      <div className="min-h-dvh bg-bg md:pl-20 lg:pl-64">
-        <aside className="fixed inset-y-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto bg-sunken px-2 py-3 md:flex md:w-20 lg:w-64 lg:px-3">
+      <div className="workspace-shell min-h-dvh bg-bg md:pl-20 lg:pl-60">
+        <aside className="admin-sidebar fixed inset-y-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto bg-sunken px-2 py-3 md:flex md:w-20 lg:w-60 lg:px-4 lg:py-6">
           <Link
             to="/admin"
             title={t('admin.title')}
@@ -193,7 +197,9 @@ export function AdminShell() {
           >
             <Logo />
             <span className="hidden min-w-0 lg:block">
-              <span className="block font-heading text-lg leading-tight font-bold text-heading">{t('app.name')}</span>
+              <span className="block font-heading text-lg leading-tight font-bold text-heading lg:text-[1.75rem]">
+                {t('app.name')}
+              </span>
               <span className="block text-xs text-ink-2">{t('admin.title')}</span>
             </span>
           </Link>
@@ -224,13 +230,33 @@ export function AdminShell() {
             <AdminMobileNav />
           </div>
         </header>
-        <main id="main" className="min-w-0 px-4 py-5 md:px-6 md:py-6 lg:px-10 lg:py-7">
-          <div className="w-full space-y-5">
+        <AdminDesktopBar />
+        <main id="main" className="admin-content min-w-0 px-4 py-5 md:px-6 md:py-6 lg:px-10 lg:py-8">
+          <div className="w-full space-y-5 lg:space-y-7">
             <Outlet />
           </div>
         </main>
       </div>
     </QueryClientProvider>
+  )
+}
+
+function AdminDesktopBar() {
+  const { t } = useI18n()
+  const path = useRouterState({ select: (s) => s.location.pathname })
+  const { item } = sectionFor(path)
+  return (
+    <div className="hidden min-h-18 items-center justify-between gap-4 border-b border-line px-10 lg:flex">
+      <p className="flex items-center gap-3 text-sm text-ink-2">
+        {t('admin.title')}
+        <ChevronRight size={15} aria-hidden />
+        <span className="font-medium text-ink">{t(`admin.nav.${item.key}`)}</span>
+      </p>
+      <p className="flex items-center gap-2 text-xs text-ink-2">
+        <ShieldCheck size={17} aria-hidden />
+        {t('admin.desktopWorkspace')}
+      </p>
+    </div>
   )
 }
 
@@ -256,7 +282,7 @@ export function AdminHeader({
   const { item, tone } = sectionFor(path)
   const Icon = item.icon
   return (
-    <div className="space-y-2">
+    <div className="admin-page-header space-y-2">
       {back}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
@@ -268,8 +294,10 @@ export function AdminHeader({
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="font-heading text-xl leading-tight font-semibold break-words md:text-2xl">{title}</h1>
-            {description ? <p className="max-w-[70ch] text-sm text-ink-2">{description}</p> : null}
+            <h1 className="font-heading text-xl leading-tight font-semibold break-words md:text-2xl lg:text-[2rem]">
+              {title}
+            </h1>
+            {description ? <p className="max-w-[70ch] text-sm text-ink-2 lg:mt-2">{description}</p> : null}
           </div>
         </div>
         {action}

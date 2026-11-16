@@ -3,6 +3,7 @@ import { Plus, Settings } from 'lucide-react'
 import { Logo } from '~/components/ui/Logo'
 import { useT } from '~/i18n/context'
 import { cn } from '~/lib/cn'
+import { DesktopAppNav } from './DesktopAppNav'
 import { NAV_ITEMS, type NavItem, SIDE_ITEMS } from './nav-items'
 import { SidebarAccount } from './SidebarAccount'
 
@@ -145,7 +146,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center gap-1 overflow-y-auto bg-surface py-3 [scrollbar-width:none] md:flex'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center gap-1 overflow-y-auto bg-surface py-3 [scrollbar-width:none] md:flex lg:hidden'
         }
       >
         <Link
@@ -173,6 +174,7 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
           <SidebarAccount />
         </div>
       </nav>
+      {hidden ? null : <DesktopAppNav onAdd={onAdd} reviewCount={reviewCount} />}
     </>
   )
 }

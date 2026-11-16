@@ -171,7 +171,7 @@ export function DashboardPage() {
   const q = useAdmin<AdminDashboardDto>('/dashboard')
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <header className="admin-page-header flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-64 space-y-1">
           <p className="text-sm text-ink-2">{formatDate(new Date(), locale, 'long')}</p>
           <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight text-heading md:text-[2.5rem]">
@@ -215,6 +215,7 @@ function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
       </h2>
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <StatTile
+          accent="lilac"
           label={t('admin.dash.trendSignups')}
           value={n(sum(d.trends.signupsDaily))}
           hint={`${t('common.today')}: ${n(d.trends.signupsDaily.at(-1) ?? 0)}`}
@@ -222,6 +223,7 @@ function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
           chart={trend(d.trends.signupsDaily)}
         />
         <StatTile
+          accent="lime"
           label={t('admin.dash.trendQuestions')}
           value={n(sum(d.trends.questionsMonthly))}
           hint={`${t('health.spend.thisMonth')}: ${n(d.trends.questionsMonthly.at(-1) ?? 0)}`}
@@ -229,6 +231,7 @@ function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
           chart={trend(d.trends.questionsMonthly)}
         />
         <StatTile
+          accent="sun"
           label={t('admin.dash.trendRevenue')}
           value={formatTaka(sum(d.trends.revenueMonthly), locale)}
           hint={`${t('health.spend.thisMonth')}: ${formatTaka(d.trends.revenueMonthly.at(-1) ?? 0, locale)}`}

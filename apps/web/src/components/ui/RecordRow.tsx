@@ -19,7 +19,7 @@ export function RecordRowList({ children, className }: { children: ReactNode; cl
   return (
     <ul
       className={cn(
-        'overflow-hidden rounded-[20px] bg-surface shadow-soft/40 [&>li]:relative',
+        'record-row-list overflow-hidden rounded-[20px] bg-surface shadow-soft/40 [&>li]:relative',
         "[&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-[74px] [&>li+li]:before:h-px [&>li+li]:before:bg-line [&>li+li]:before:content-['']",
         className,
       )}
@@ -32,7 +32,7 @@ export function RecordRowList({ children, className }: { children: ReactNode; cl
 /** Class for the link or button that wraps a RecordRow inside a RecordRowList. */
 export function recordRowClass(selected = false): string {
   return cn(
-    'press flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors',
+    'record-row-link press flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors',
     selected ? 'bg-tint' : 'hover:bg-sunken/70',
   )
 }
@@ -54,7 +54,11 @@ export function RecordRow({ kind, title, sub, date, privateLabel, needsCheckLabe
   return (
     <>
       <span
-        className={cn('inline-flex size-11 shrink-0 items-center justify-center rounded-[14px]', RECORD_TONE[kind])}
+        data-kind={kind}
+        className={cn(
+          'record-type-icon inline-flex size-11 shrink-0 items-center justify-center rounded-[14px]',
+          RECORD_TONE[kind],
+        )}
       >
         <Icon size={21} aria-hidden />
       </span>
