@@ -16,6 +16,9 @@
   --color-primary: var(--jt-primary);
   --color-primary-pressed: var(--jt-primary-pressed);
   --color-on-primary: var(--jt-on-primary);
+  --color-cta: var(--jt-cta, #ffb703);
+  --color-cta-pressed: var(--jt-cta-pressed, #f0a800);
+  --color-on-cta: var(--jt-on-cta, #1d2422);
   --color-heading: var(--jt-heading);
   --color-focus: var(--jt-focus);
   --color-tint: var(--jt-tint);
@@ -34,6 +37,7 @@
   --color-sun: var(--jt-sun);
   --color-peach: var(--jt-peach);
   --color-lime: var(--jt-lime);
+  --color-sky: var(--jt-sky, #e1edf8);
   --color-violet: var(--jt-violet);
   --color-violet-soft: var(--jt-violet-soft);
   --color-coral: var(--jt-coral);

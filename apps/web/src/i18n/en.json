@@ -531,6 +531,11 @@
       "moreToday": "{count, plural, one {# more today} other {# more today}}",
       "spent": "Spent this month",
       "spentYear": "This year: {amount}"
+    },
+    "needs": {
+      "title": "Needs you",
+      "none": "Nothing needs you right now",
+      "noneBody": "Every paper is checked and nothing is due today."
     }
   },
   "family": {
@@ -998,6 +1003,12 @@
       "deleteBody": "The records stay in your family file; only the grouping is removed."
     },
     "detailPane": "Selected record",
+    "searchHint": "Search medicines, doctors, tests",
+    "clearFilters": "Show all records",
+    "resultCount": "{n, plural, one {# result} other {# results}}",
+    "flaggedCount": "{n} out of range",
+    "filters": "Filter records",
+    "people": "People",
     "pickOne": "Choose a record on the left to see it here.",
     "referredBy": "Referred by (doctor)",
     "followUpHint": "Number of days, e.g. 7",
@@ -1893,6 +1904,39 @@
       "groupAi": "AI this month",
       "groupOps": "Operations",
       "newest": "Newest users"
+    },
+    "inbox": {
+      "title": "Inbox",
+      "kpiFamilies": "{count, plural, one {# family} other {# families}}",
+      "kpiUsers": "{count, plural, one {# user} other {# users}}",
+      "kpiPaying": "{count} paying",
+      "kpiQuestions": "{count, plural, one {# AI question} other {# AI questions}} this month",
+      "queue": "Items for you",
+      "show": "Which items to show",
+      "needs": "Needs you",
+      "done": "Done",
+      "groupPayments": "Payments to check",
+      "groupJobs": "Failed jobs",
+      "groupBugs": "Problem reports",
+      "groupPaymentsDone": "Checked payments",
+      "groupBugsDone": "Fixed problems",
+      "kindPayment": "Payment",
+      "kindJob": "Failed job",
+      "kindBug": "Problem report",
+      "caughtUp": "All caught up",
+      "caughtUpBody": "No payments to check, failed jobs or open problem reports.",
+      "doneEmpty": "Nothing handled yet",
+      "doneEmptyBody": "Checked payments and fixed problem reports show up here.",
+      "pick": "Pick an item",
+      "pickBody": "Choose one from the list to see the details and act on it.",
+      "next": "Next",
+      "sentFrom": "Sent from",
+      "sentAt": "Sent at",
+      "checkedAt": "Checked at",
+      "noError": "No error message",
+      "openJobs": "Open jobs",
+      "openBugs": "All reports",
+      "overview": "Platform numbers"
     },
     "families": {
       "search": "Search",

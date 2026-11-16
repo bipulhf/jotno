@@ -34,7 +34,7 @@ export type AppNavProps = {
   sidebarExtra?: React.ReactNode
 }
 
-/** Bottom nav (< 768 px), navigation rail (768–1023 px), sidebar (≥ 1024 px). */
+/** Bottom tab bar with a marigold add button (< 768 px); an app rail from 768 px up. */
 export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = false, sidebarExtra }: AppNavProps) {
   const t = useT()
   const isActive = useIsActive()
@@ -76,38 +76,37 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
     )
   }
 
-  const sideItem = (
-    item: Pick<NavItem, 'to' | 'icon' | 'exact'> & { key: string },
-    rail: boolean,
-    label = t(`nav.${item.key}`),
-  ) => {
+  const railItem = (item: Pick<NavItem, 'to' | 'icon' | 'exact'> & { key: string }, short?: string) => {
     const active = isActive(item) || (item.key === 'family' && underFamilySide())
     const Icon = item.icon
+    const label = t(`nav.${item.key}`)
     return (
       <Link
         key={item.key}
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'press relative flex items-center rounded-2xl transition-colors',
-          rail
-            ? 'nav-label min-h-16 w-16 flex-col justify-center gap-1 px-1 text-center'
-            : 'min-h-12 gap-3 px-2.5 font-medium',
-          active ? 'bg-surface text-primary shadow-soft' : 'text-ink-2 hover:bg-surface/70 hover:text-ink',
+          'group press nav-label flex min-h-16 w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1 text-center leading-tight transition-colors',
+          active ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink',
         )}
       >
         <span
           className={cn(
-            'relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
-            active ? 'bg-lilac text-on-accent' : '',
+            'relative inline-flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300',
+            active ? 'bg-tint text-primary' : 'group-hover:bg-sunken',
           )}
         >
-          <Icon size={22} aria-hidden />
+          <Icon size={21} aria-hidden />
           {item.key === 'home' ? <Badge count={reviewCount} label={badgeLabel} /> : null}
         </span>
-        <span className={cn(rail ? 'max-w-full truncate' : 'min-w-0 flex-1 truncate', active && 'font-semibold')}>
-          {label}
-        </span>
+        {short ? (
+          <>
+            <span className="max-w-full truncate lg:hidden">{short}</span>
+            <span className="hidden max-w-full lg:line-clamp-2">{label}</span>
+          </>
+        ) : (
+          <span className="max-w-full lg:line-clamp-2 max-lg:truncate">{label}</span>
+        )}
       </Link>
     )
   }
@@ -118,79 +117,59 @@ export function AppNav({ onAdd, reviewCount = 0, hidden = false, phoneHidden = f
       <nav
         aria-label={t('nav.main')}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 rounded-t-[24px] border-t border-line/70 bg-surface/92 pb-[env(safe-area-inset-bottom)] shadow-float backdrop-blur-md md:hidden',
+          'fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden',
           (hidden || phoneHidden) && 'hidden',
         )}
       >
         <div className="mx-auto flex h-16 max-w-xl items-stretch">
           {bottomItem(home)}
           {bottomItem(records)}
-          <button
-            type="button"
-            onClick={onAdd}
-            className="press flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5 px-0.5 pb-1.5 text-primary"
-          >
-            <span className="-mt-6 inline-flex size-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-float ring-4 ring-surface">
-              <Plus size={28} aria-hidden strokeWidth={2.25} />
-            </span>
-            <span className="nav-label max-w-full truncate leading-tight font-medium text-ink-2">{t('nav.add')}</span>
-          </button>
+          <div className="flex min-w-0 flex-1 items-center justify-center">
+            <button
+              type="button"
+              onClick={onAdd}
+              aria-label={t('nav.add')}
+              className="press inline-flex size-[52px] items-center justify-center rounded-[18px] bg-cta text-on-cta shadow-[0_10px_22px_-10px_rgb(160_110_0/0.7)] hover:bg-cta-pressed"
+            >
+              <Plus size={28} aria-hidden strokeWidth={2.4} />
+            </button>
+          </div>
           {bottomItem(ask)}
           {bottomItem(family)}
         </div>
       </nav>
 
-      {/* Tablet: rail */}
+      {/* Tablet and laptop: one app rail, the add button on top */}
       <nav
         aria-label={t('nav.main')}
         className={
           hidden
             ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-[80px] flex-col items-center gap-2 overflow-y-auto bg-sunken py-4 md:flex lg:hidden'
-        }
-      >
-        <button
-          type="button"
-          onClick={onAdd}
-          className="press mb-3 inline-flex w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl bg-primary px-1 py-2 text-center text-on-primary shadow-float hover:bg-primary-pressed"
-        >
-          <Plus size={26} aria-hidden />
-          <span className="nav-label leading-tight font-semibold">{t('nav.add')}</span>
-        </button>
-        {NAV_ITEMS.map((i) => sideItem(i, true))}
-        {SIDE_ITEMS.map((i) => sideItem(i, true, t(`nav.${i.key}Short`)))}
-        <div className="mt-auto pt-2">{sideItem({ key: 'settings', to: '/app/settings', icon: Settings }, true)}</div>
-      </nav>
-
-      {/* Desktop: sidebar */}
-      <nav
-        aria-label={t('nav.main')}
-        className={
-          hidden
-            ? 'hidden'
-            : 'fixed inset-y-0 left-0 z-40 hidden w-64 flex-col gap-1 overflow-y-auto bg-sunken p-4 lg:flex'
+            : 'fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center gap-1 overflow-y-auto bg-surface py-3 [scrollbar-width:none] md:flex'
         }
       >
         <Link
           to="/app"
-          className="mb-4 flex min-h-12 shrink-0 items-center gap-2.5 rounded-full px-2 transition-opacity hover:opacity-80"
+          aria-label={t('app.name')}
+          className="mb-1 hidden size-12 shrink-0 items-center justify-center rounded-2xl transition-opacity hover:opacity-80 lg:inline-flex"
         >
-          <Logo />
-          <span className="font-heading text-xl font-bold text-heading">{t('app.name')}</span>
+          <Logo size="sm" />
         </Link>
         <button
           type="button"
           onClick={onAdd}
-          className="press mb-4 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-4 font-semibold text-on-primary shadow-soft hover:bg-primary-pressed hover:shadow-float"
+          className="press nav-label mb-3 inline-flex w-[76px] shrink-0 flex-col items-center gap-1 font-semibold text-ink"
         >
-          <Plus size={22} aria-hidden />
+          <span className="inline-flex size-[52px] items-center justify-center rounded-[18px] bg-cta text-on-cta shadow-[0_10px_22px_-12px_rgb(160_110_0/0.7)] hover:bg-cta-pressed">
+            <Plus size={26} aria-hidden strokeWidth={2.4} />
+          </span>
           {t('nav.add')}
         </button>
-        {NAV_ITEMS.map((i) => sideItem(i, false))}
-        {SIDE_ITEMS.map((i) => sideItem(i, false))}
+        {NAV_ITEMS.map((i) => railItem(i))}
+        {SIDE_ITEMS.map((i) => railItem(i, t(`nav.${i.key}Short`)))}
         {sidebarExtra}
-        <div className="mt-auto space-y-2 pt-3">
-          {sideItem({ key: 'settings', to: '/app/settings', icon: Settings }, false)}
+        <div className="mt-auto flex flex-col items-center gap-1 pt-2">
+          {railItem({ key: 'settings', to: '/app/settings', icon: Settings })}
           <SidebarAccount />
         </div>
       </nav>

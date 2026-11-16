@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { useT } from '~/i18n/context'
 import { useFamily, useMe } from '~/lib/queries'
 
-/** Who is signed in and which plan the family is on, at the foot of the laptop sidebar. */
+/** Who is signed in, at the foot of the app rail; opens the family's plan. */
 export function SidebarAccount() {
   const t = useT()
   const me = useMe()
@@ -15,14 +14,13 @@ export function SidebarAccount() {
   return (
     <Link
       to="/app/settings/plan"
-      className="hover-lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-2.5"
+      title={`${me.data.user.name} · ${plus ? t('shell.planPlus') : t('shell.planFree')}`}
+      className="press mt-1 inline-flex size-12 items-center justify-center rounded-full hover:bg-sunken"
     >
       <MemberAvatar name={mine.name} colorIndex={mine.colorIndex} photoUrl={mine.photoUrl} size={40} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-ink">{me.data.user.name}</span>
-        <span className="block truncate text-xs text-ink-2">{plus ? t('shell.planPlus') : t('shell.planFree')}</span>
+      <span className="sr-only">
+        {me.data.user.name} · {plus ? t('shell.planPlus') : t('shell.planFree')}
       </span>
-      <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-3" />
     </Link>
   )
 }

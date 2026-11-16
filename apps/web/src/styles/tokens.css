@@ -178,10 +178,11 @@
   --jt-violet: #0f6b6b;
   --jt-violet-soft: #e3f1ef;
   --jt-on-accent: #1d2422;
+  --jt-sky: #e1edf8;
 
-  --jt-bg: #fdfcfa;
+  --jt-bg: #f6f4f0;
   --jt-surface: #ffffff;
-  --jt-surface-sunken: #f4f2ee;
+  --jt-surface-sunken: #eeebe5;
   --jt-ink: #1d2422;
   --jt-ink-2: #5d6663;
   --jt-ink-3: #636b68;
@@ -200,6 +201,10 @@
   --jt-high-bg: #fdebe7;
   --jt-amber: #8a5a00;
   --jt-amber-bg: #fdf1d6;
+  /* marigold: only the actions people use most (add, check, ask, approve) */
+  --jt-cta: #ffb703;
+  --jt-cta-pressed: #f0a800;
+  --jt-on-cta: #1d2422;
 }
 
 :root[data-skin="care"][data-theme="dark"] {
@@ -210,6 +215,7 @@
   --jt-violet: #6cc9bd;
   --jt-violet-soft: #18302d;
   --jt-on-accent: #e8ecea;
+  --jt-sky: #1c2a38;
 
   --jt-bg: #121615;
   --jt-surface: #1b201f;
@@ -232,4 +238,7 @@
   --jt-high-bg: #3d211c;
   --jt-amber: #f0c06e;
   --jt-amber-bg: #3a2d16;
+  --jt-cta: #f6b73c;
+  --jt-cta-pressed: #ffc861;
+  --jt-on-cta: #1d2422;
 }
