@@ -210,6 +210,8 @@ Endpoint `POST /chat/threads/:id/messages` (SSE). Flow:
    given back when no answer comes out: the model failed before writing, wrote nothing, or ran out of time.
 2. Build context: family members list (id, name, relation, age, sex), today's date (Asia/Dhaka), user's language preference, the last 10 turns of the thread.
 3. Call `ChatModel.run` (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`; max 8 tool rounds; max output 1,500 tokens; stream deltas).
+   A round that fails in a way that may pass (429, 5xx, a dropped connection, a stream that breaks) before any of
+   its text was shown is sent again, twice at most (after 0.5 s and 1.5 s).
 4. Tools execute **server-side with the requesting user's authz context** — the model can only ever see what `visibleRecordsWhere` allows.
 5. Post-process citations, persist the assistant message, emit `done`.
 

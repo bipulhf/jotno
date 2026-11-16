@@ -11,6 +11,30 @@ type Completed = {
 type StreamEvent = { type: string; delta?: string; response?: Completed; message?: string }
 
 const EFFORTS = ['low', 'medium', 'high'] as const
+/** Waits before a failed round is sent again (so two more tries). */
+const RETRY_WAITS_MS = [500, 1500]
+
+/** One round of the tool loop failed. `retryable`: it may pass on its own and none of its text was shown yet. */
+class RoundFailed extends Error {
+  constructor(
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message)
+  }
+}
+
+/** Resolves after `ms`, or rejects at once when `signal` aborts. */
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason)
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    })
+  })
+}
 
 const REFUSED = {
   bn: 'দুঃখিত, এই প্রশ্নের উত্তর দিতে পারছি না।',
@@ -44,7 +68,8 @@ async function* sse(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamEven
 /**
  * Chat on the OpenAI Responses API (05 §6): streamed answer, function tools run on our server with the
  * asking user's access, nothing stored at OpenAI (`store: false`). Reasoning comes back encrypted and is
- * passed back unchanged, in order, with each round's tool results.
+ * passed back unchanged, in order, with each round's tool results. A round that fails in a way that may pass
+ * (429, 5xx, a dropped connection) before any of its text was shown is sent again.
  */
 export class OpenAIChatModel implements ChatModel {
   constructor(
@@ -52,7 +77,51 @@ export class OpenAIChatModel implements ChatModel {
     private readonly model: string,
     private readonly effort: 'low' | 'medium' | 'high' = 'low',
     private readonly fetchImpl: typeof fetch = fetch,
+    private readonly retryWaitsMs: readonly number[] = RETRY_WAITS_MS,
   ) {}
+
+  /** One request of the tool loop: streams its text to `onText` and returns the finished response. */
+  private async round(body: Record<string, unknown>, input: ChatRunInput, onText: (t: string) => void) {
+    let wrote = false
+    // text already shown can't be taken back, so a round that wrote some is not sent again
+    const failed = (message: string, transient: boolean) => new RoundFailed(message, transient && !wrote)
+    let res: Response
+    try {
+      res = await this.fetchImpl('https://api.openai.com/v1/responses', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: input.signal ?? null,
+      })
+    } catch (e) {
+      if (input.signal?.aborted) throw e
+      throw failed(e instanceof Error ? e.message : 'request failed', true)
+    }
+    if (!res.ok || !res.body) {
+      const detail = await res.text().catch(() => '')
+      throw failed(`openai ${res.status}: ${detail.slice(0, 200)}`, res.status === 429 || res.status >= 500)
+    }
+    let done: Completed | null = null
+    try {
+      for await (const ev of sse(res.body)) {
+        if (ev.type === 'response.output_text.delta' && ev.delta) {
+          wrote = true
+          onText(ev.delta)
+        } else if (ev.type === 'response.completed' || ev.type === 'response.incomplete') {
+          done = ev.response ?? null
+        } else if (ev.type === 'response.failed') {
+          throw failed(`openai failed: ${ev.response?.error?.message ?? 'unknown'}`, true)
+        } else if (ev.type === 'error') {
+          throw failed(`openai error: ${ev.message ?? 'unknown'}`, true)
+        }
+      }
+    } catch (e) {
+      if (e instanceof RoundFailed || input.signal?.aborted) throw e
+      throw failed(e instanceof Error ? e.message : 'stream broke', true)
+    }
+    if (!done) throw failed('openai stream ended without a response', true)
+    return done
+  }
 
   async run(input: ChatRunInput): Promise<{ text: string; usage: Usage }> {
     const tools = input.tools.map((t) => ({
@@ -80,41 +149,33 @@ export class OpenAIChatModel implements ChatModel {
     for (let round = 0; round <= maxRounds; round++) {
       // the last round may not call tools, so the model has to answer
       const lastRound = round === maxRounds
-      const res = await this.fetchImpl('https://api.openai.com/v1/responses', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          model: this.model,
-          instructions: input.system,
-          input: items,
-          ...(lastRound ? {} : { tools, parallel_tool_calls: true }),
-          reasoning: { effort },
-          max_output_tokens: Math.max(8000, (input.maxTokens ?? 1500) * 6),
-          store: false,
-          ...(input.cacheKey ? { prompt_cache_key: input.cacheKey } : {}),
-          include: ['reasoning.encrypted_content'],
-          stream: true,
-        }),
-        signal: input.signal ?? null,
-      })
-      if (!res.ok || !res.body) {
-        const detail = await res.text().catch(() => '')
-        throw new Error(`openai ${res.status}: ${detail.slice(0, 200)}`)
+      const body = {
+        model: this.model,
+        instructions: input.system,
+        input: items,
+        ...(lastRound ? {} : { tools, parallel_tool_calls: true }),
+        reasoning: { effort },
+        max_output_tokens: Math.max(8000, (input.maxTokens ?? 1500) * 6),
+        store: false,
+        ...(input.cacheKey ? { prompt_cache_key: input.cacheKey } : {}),
+        include: ['reasoning.encrypted_content'],
+        stream: true,
       }
-      let done: Completed | null = null
-      for await (const ev of sse(res.body)) {
-        if (ev.type === 'response.output_text.delta' && ev.delta) {
-          text += ev.delta
-          input.onText(ev.delta)
-        } else if (ev.type === 'response.completed' || ev.type === 'response.incomplete') {
-          done = ev.response ?? null
-        } else if (ev.type === 'response.failed') {
-          throw new Error(`openai failed: ${ev.response?.error?.message ?? 'unknown'}`)
-        } else if (ev.type === 'error') {
-          throw new Error(`openai error: ${ev.message ?? 'unknown'}`)
+      let done: Completed
+      for (let attempt = 0; ; attempt++) {
+        try {
+          done = await this.round(body, input, (delta) => {
+            text += delta
+            input.onText(delta)
+          })
+          break
+        } catch (e) {
+          const again = e instanceof RoundFailed && e.retryable && !input.signal?.aborted
+          const pause = this.retryWaitsMs[attempt]
+          if (!again || pause === undefined) throw e
+          await wait(pause, input.signal)
         }
       }
-      if (!done) throw new Error('openai stream ended without a response')
       usage.inputTokens += done.usage?.input_tokens ?? 0
       usage.outputTokens += done.usage?.output_tokens ?? 0
       usage.cachedTokens = (usage.cachedTokens ?? 0) + (done.usage?.input_tokens_details?.cached_tokens ?? 0)
