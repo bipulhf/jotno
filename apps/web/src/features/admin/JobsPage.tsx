@@ -1,41 +1,25 @@
 import { formatDate, formatNumber, formatRelative, formatTime } from '@jotno/shared/format'
 import type { AdminDashboardDto, AdminJob } from '@jotno/shared/types/admin'
-import { useQueryClient } from '@tanstack/react-query'
 import { RotateCcw } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { useI18n } from '~/i18n/context'
-import { api, errorMessage } from '~/lib/api'
+import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
+import { useRetryJobs } from './job-actions'
 import { useAdmin } from './queries'
 
 /** Failed jobs (01 §14): the queue at a glance, each failure's error, and retry one or all. */
 export function JobsPage() {
   const { t, locale } = useI18n()
-  const qc = useQueryClient()
   const q = useAdmin<{ jobs: AdminJob[] }>('/jobs')
   const dash = useAdmin<AdminDashboardDto>('/dashboard')
-  const [busy, setBusy] = useState<string | null>(null)
+  const { busy, retry } = useRetryJobs()
   const n = (v: number) => formatNumber(v, locale)
   const now = new Date()
-
-  const retry = async (ids: string[], key: string) => {
-    setBusy(key)
-    try {
-      for (const id of ids) await api.post(`/admin/jobs/${id}/retry`)
-      await qc.invalidateQueries({ queryKey: ['admin'] })
-      toast.success(ids.length > 1 ? t('admin.jobs.retriedAll', { count: ids.length }) : t('admin.jobs.retried'))
-    } catch (e) {
-      toast.error(errorMessage(e, t))
-    } finally {
-      setBusy(null)
-    }
-  }
 
   const jobs = q.data?.jobs ?? []
   return (

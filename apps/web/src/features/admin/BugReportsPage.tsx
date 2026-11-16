@@ -1,18 +1,17 @@
 import { formatDate, formatTime } from '@jotno/shared/format'
 import type { AdminBugReportDto, BugStatus } from '@jotno/shared/types/feedback'
-import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Check, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { useI18n } from '~/i18n/context'
-import { api, errorMessage } from '~/lib/api'
+import { errorMessage } from '~/lib/api'
 import { AdminHeader } from './AdminShell'
+import { bugFacts, useBugStatus } from './bug-report-actions'
 import { Pill } from './Pill'
 import { useAdmin } from './queries'
 
@@ -58,40 +57,9 @@ export function BugReportsPage() {
 
 function BugCard({ report: r }: { report: AdminBugReportDto }) {
   const { t, locale } = useI18n()
-  const qc = useQueryClient()
-  const [busy, setBusy] = useState(false)
+  const { busy, setStatus } = useBugStatus(r.id)
   const when = (iso: string) => `${formatDate(iso, locale, 'dayMonth')}, ${formatTime(new Date(iso), locale)}`
-  const c = r.context
-  const facts: [string, string][] = [
-    [t('admin.bugs.screen'), c.path],
-    [
-      t('admin.bugs.device'),
-      [
-        c.viewport,
-        c.locale,
-        c.theme,
-        c.online ? null : t('admin.bugs.offline'),
-        c.standalone ? t('admin.bugs.installed') : null,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-    ],
-    ...(c.error ? [[t('admin.bugs.error'), c.error] as [string, string]] : []),
-    [t('admin.bugs.browser'), c.userAgent],
-  ]
-
-  const setStatus = async (status: BugStatus) => {
-    setBusy(true)
-    try {
-      await api.put(`/admin/bug-reports/${r.id}`, { status })
-      await qc.invalidateQueries({ queryKey: ['admin'] })
-      toast.success(t(status === 'fixed' ? 'admin.bugs.markedFixed' : 'admin.bugs.reopened'))
-    } catch (e) {
-      toast.error(errorMessage(e, t))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const facts = bugFacts(r, t)
 
   return (
     <article className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft md:p-5">

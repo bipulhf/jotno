@@ -2,18 +2,18 @@ import { formatBytes, formatDate, formatNumber, formatRelative, formatTaka } fro
 import type { AdminDashboardDto, AdminUserPage } from '@jotno/shared/types/admin'
 import { Link } from '@tanstack/react-router'
 import { BarChart3, ChevronRight, UserRound } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import { Fragment, lazy, Suspense } from 'react'
 import { AdminTilesSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { Skeleton } from '~/components/ui/Skeleton'
+import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
 import { EntityAvatar } from './AdminBits'
-import { AdminHeader } from './AdminShell'
 import { sum, usd } from './analytics-format'
-import { DashboardAttention } from './DashboardAttention'
+import { DashboardInbox } from './DashboardInbox'
 import { useAdmin } from './queries'
 import { StatTile } from './StatTile'
 
@@ -121,35 +121,98 @@ function NewestUsers() {
   )
 }
 
-/** Admin dashboard (01 §14): what needs attention, headline trends, then the platform's numbers by area. */
+/** Families · users · paying · AI questions this month, each number in bold. */
+function KpiLine({ d }: { d: AdminDashboardDto }) {
+  const { t, locale } = useI18n()
+  const parts = (
+    [
+      ['families', 'admin.inbox.kpiFamilies', d.families],
+      ['users', 'admin.inbox.kpiUsers', d.users],
+      ['paying', 'admin.inbox.kpiPaying', d.trends.payingFamilies],
+      ['questions', 'admin.inbox.kpiQuestions', d.questionsThisMonth],
+    ] as const
+  ).map(([key, msg, count]) => {
+    const text = t(msg, { count })
+    const num = formatNumber(count, locale)
+    const at = text.indexOf(num)
+    return {
+      key,
+      node:
+        at < 0 ? (
+          text
+        ) : (
+          <>
+            {text.slice(0, at)}
+            <strong className="font-semibold text-ink tabular">{num}</strong>
+            {text.slice(at + num.length)}
+          </>
+        ),
+    }
+  })
+  return (
+    <p className="flex flex-wrap gap-x-2 text-ink-2">
+      {parts.map((p, i) => (
+        <Fragment key={p.key}>
+          {i > 0 ? <span aria-hidden>·</span> : null}
+          <span className="whitespace-nowrap">{p.node}</span>
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
+/**
+ * Admin dashboard (01 §14) as an inbox: the title and one line of headline numbers, then what is waiting on
+ * the admin, then the platform's trends and numbers by area.
+ */
 export function DashboardPage() {
   const { t, locale } = useI18n()
+  useDocumentTitle(t('admin.inbox.title'))
   const q = useAdmin<AdminDashboardDto>('/dashboard')
-  if (q.isPending) return <AdminTilesSkeleton />
-  if (q.isError) return <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
-  const d = q.data
+  return (
+    <>
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-64 space-y-1">
+          <p className="text-sm text-ink-2">{formatDate(new Date(), locale, 'long')}</p>
+          <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight text-heading md:text-[2.5rem]">
+            {t('admin.inbox.title')}
+          </h1>
+          {q.data ? <KpiLine d={q.data} /> : q.isPending ? <Skeleton className="h-5 w-72 max-w-full" /> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/admin/users" className={buttonClass('secondary', 'sm')}>
+            <UserRound size={16} aria-hidden />
+            {t('admin.dash.seeUsers')}
+          </Link>
+          <Link to="/admin/analytics" className={buttonClass('secondary', 'sm')}>
+            <BarChart3 size={16} aria-hidden />
+            {t('admin.dash.seeAnalytics')}
+          </Link>
+        </div>
+      </header>
+      <DashboardInbox />
+      {q.isPending ? (
+        <AdminTilesSkeleton />
+      ) : q.isError ? (
+        <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
+      ) : (
+        <DashboardNumbers d={q.data} />
+      )}
+    </>
+  )
+}
+
+/** The platform's trends and numbers by area, below the inbox. */
+function DashboardNumbers({ d }: { d: AdminDashboardDto }) {
+  const { t, locale } = useI18n()
   const n = (v: number) => formatNumber(v, locale)
   const total = d.aiCostThisMonth.reduce((a, c) => a + c.costUsd, 0)
   const totalCalls = d.aiCostThisMonth.reduce((a, c) => a + c.calls, 0)
   return (
-    <>
-      <AdminHeader
-        title={t('admin.nav.dashboard')}
-        description={formatDate(new Date(), locale, 'long')}
-        action={
-          <div className="flex flex-wrap gap-2">
-            <Link to="/admin/users" className={buttonClass('secondary', 'sm')}>
-              <UserRound size={16} aria-hidden />
-              {t('admin.dash.seeUsers')}
-            </Link>
-            <Link to="/admin/analytics" className={buttonClass('primary', 'sm')}>
-              <BarChart3 size={16} aria-hidden />
-              {t('admin.dash.seeAnalytics')}
-            </Link>
-          </div>
-        }
-      />
-      <DashboardAttention dash={d} />
+    <section aria-labelledby="dash-numbers-h" className="space-y-3">
+      <h2 id="dash-numbers-h" className="font-heading text-md font-semibold">
+        {t('admin.inbox.overview')}
+      </h2>
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <StatTile
           label={t('admin.dash.trendSignups')}
@@ -249,6 +312,6 @@ export function DashboardPage() {
         />
         <NewestUsers />
       </div>
-    </>
+    </section>
   )
 }

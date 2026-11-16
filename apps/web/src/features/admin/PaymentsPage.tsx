@@ -1,22 +1,18 @@
 import { formatDate, formatNumber, formatTaka, formatTime } from '@jotno/shared/format'
 import { formatBdPhone } from '@jotno/shared/phone'
 import type { AdminPaymentRow } from '@jotno/shared/types/admin'
-import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Copy } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
 import { AdminTableSkeleton } from '~/components/skeletons/AdminSkeletons'
 import { Button } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
-import { Sheet } from '~/components/ui/Sheet'
-import { TextArea } from '~/components/ui/TextArea'
 import { useI18n } from '~/i18n/context'
-import { api, errorMessage } from '~/lib/api'
+import { errorMessage } from '~/lib/api'
 import { EntityAvatar, FilterChips } from './AdminBits'
 import { AdminHeader } from './AdminShell'
 import { DataTable } from './DataTable'
 import { PaymentStatusPill } from './PaymentStatusPill'
+import { CopyTrxButton, usePaymentReview } from './payment-actions'
 import { planLabel } from './plan-label'
 import { useAdmin } from './queries'
 
@@ -28,31 +24,13 @@ type Filter = AdminPaymentRow['status'] | 'all'
  */
 export function PaymentsPage() {
   const { t, locale } = useI18n()
-  const qc = useQueryClient()
   const q = useAdmin<{ payments: AdminPaymentRow[] }>('/payments')
-  const [reject, setReject] = useState<AdminPaymentRow | null>(null)
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState<string | null>(null)
+  const { busy, approve, startReject, rejectSheet } = usePaymentReview()
   const [picked, setPicked] = useState<Filter | null>(null)
   const all = q.data?.payments
   const waiting = useMemo(() => (all ?? []).filter((p) => p.status === 'pending'), [all])
   const filter: Filter = picked ?? (waiting.length ? 'pending' : 'all')
   const rows = filter === 'all' ? (all ?? []) : (all ?? []).filter((p) => p.status === filter)
-
-  const act = async (id: string, fn: () => Promise<unknown>, done: string) => {
-    setBusy(id)
-    try {
-      await fn()
-      await qc.invalidateQueries({ queryKey: ['admin'] })
-      toast.success(done)
-      return true
-    } catch (e) {
-      toast.error(errorMessage(e, t))
-      return false
-    } finally {
-      setBusy(null)
-    }
-  }
 
   return (
     <>
@@ -128,21 +106,7 @@ export function PaymentsPage() {
               cell: (r) => (
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
                   <span className="font-mono font-semibold tracking-wide">{r.trxId}</span>
-                  <button
-                    type="button"
-                    aria-label={t('admin.payments.copy', { trx: r.trxId })}
-                    className="press inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-sunken hover:text-ink lg:-my-2"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(r.trxId)
-                        toast.success(t('admin.payments.copied'))
-                      } catch (e) {
-                        toast.error(errorMessage(e, t))
-                      }
-                    }}
-                  >
-                    <Copy size={16} aria-hidden />
-                  </button>
+                  <CopyTrxButton trx={r.trxId} className="lg:-my-2" />
                 </span>
               ),
             },
@@ -166,23 +130,10 @@ export function PaymentsPage() {
           actions={(r) =>
             r.status === 'pending' ? (
               <>
-                <Button
-                  size="sm"
-                  loading={busy === r.id}
-                  onClick={() =>
-                    void act(r.id, () => api.post(`/admin/payments/${r.id}/approve`), t('admin.payments.approved'))
-                  }
-                >
+                <Button size="sm" loading={busy === r.id} onClick={() => void approve(r)}>
                   {t('admin.payments.approve')}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="destructiveOutline"
-                  onClick={() => {
-                    setReason('')
-                    setReject(r)
-                  }}
-                >
+                <Button size="sm" variant="destructiveOutline" onClick={() => startReject(r)}>
                   {t('admin.payments.reject')}
                 </Button>
               </>
@@ -190,38 +141,7 @@ export function PaymentsPage() {
           }
         />
       )}
-      <Sheet
-        open={reject !== null}
-        onOpenChange={(o) => !o && setReject(null)}
-        title={t('admin.payments.rejectTitle', { trx: reject?.trxId ?? '' })}
-        footer={
-          <Button
-            block
-            variant="destructive"
-            disabled={!reason.trim()}
-            loading={busy === reject?.id}
-            onClick={async () => {
-              if (!reject) return
-              const ok = await act(
-                reject.id,
-                () => api.post(`/admin/payments/${reject.id}/reject`, { reason: reason.trim() }),
-                t('admin.payments.rejected'),
-              )
-              if (ok) setReject(null)
-            }}
-          >
-            {t('admin.payments.reject')}
-          </Button>
-        }
-      >
-        <TextArea
-          label={t('admin.payments.reason')}
-          hint={t('admin.payments.reasonHint')}
-          value={reason}
-          maxLength={300}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </Sheet>
+      {rejectSheet}
     </>
   )
 }
