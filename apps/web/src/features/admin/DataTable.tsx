@@ -38,11 +38,11 @@ export function DataTable<T>({
   const [head, ...rest] = columns
   return (
     <>
-      <ul className="space-y-2 lg:hidden" aria-label={caption}>
+      <ul className="space-y-2.5 lg:hidden" aria-label={caption}>
         {rows.map((r) => (
-          <li key={rowKey(r)} className="rounded-card border border-line bg-surface p-3.5">
+          <li key={rowKey(r)} className="rounded-card border border-line bg-surface p-4 shadow-soft">
             {head ? <div className="font-semibold break-words">{head.cell(r)}</div> : null}
-            <dl className="mt-2.5 grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-3 gap-y-1.5 text-sm">
+            <dl className="mt-2.5 grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-x-3 gap-y-2 text-sm">
               {rest.map((c) => (
                 <div key={c.key} className="contents">
                   <dt className="text-ink-2">{c.label}</dt>
@@ -50,21 +50,23 @@ export function DataTable<T>({
                 </div>
               ))}
             </dl>
-            {actions ? <div className="mt-3 flex flex-wrap gap-2">{actions(r)}</div> : null}
+            {actions ? (
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-line/60 pt-3">{actions(r)}</div>
+            ) : null}
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-card border border-line bg-surface lg:block">
+      <div className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-soft lg:block">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-line bg-sunken/70 text-left">
+            <tr className="border-b border-line bg-sunken/80 text-left">
               {columns.map((c) => (
                 <th
                   key={c.key}
                   scope="col"
                   className={cn(
-                    'px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-ink-2',
+                    'px-4 py-3 text-xs font-semibold whitespace-nowrap text-ink-2',
                     c.align === 'end' && 'text-right',
                   )}
                 >
@@ -72,7 +74,7 @@ export function DataTable<T>({
                 </th>
               ))}
               {actions ? (
-                <th scope="col" className="px-4 py-2.5">
+                <th scope="col" className="px-4 py-3">
                   <span className="sr-only">{caption}</span>
                 </th>
               ) : null}
@@ -80,7 +82,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={rowKey(r)} className="border-b border-line transition-colors last:border-0 hover:bg-sunken/50">
+              <tr key={rowKey(r)} className="border-b border-line transition-colors last:border-0 hover:bg-sunken/60">
                 {columns.map((c) => (
                   <td
                     key={c.key}

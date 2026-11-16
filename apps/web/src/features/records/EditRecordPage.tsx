@@ -39,7 +39,7 @@ export function EditRecordPage({ recordId }: { recordId: string }) {
       ) : (
         <>
           {r.type !== 'pharmacy_entry' && r.type !== 'vaccination' ? (
-            <div className="w-full px-4 pt-5 md:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-5xl px-4 pt-5 md:px-6 lg:px-8">
               <ChipGroup
                 label={t('records.whatIsThis')}
                 value={formType}

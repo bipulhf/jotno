@@ -11,6 +11,7 @@ import { Button, buttonClass } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -49,7 +50,7 @@ export function SharesPage({ memberId }: { memberId: string }) {
             : void navigate({ to: '/app/family/$memberId', params: { memberId } })
         }
       />
-      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="narrow" className="space-y-4">
         {member.data ? <p className="text-ink-2">{t('share.listHint', { name: member.data.name })}</p> : null}
         {q.isPending ? (
           <RowsSkeleton rows={3} trailing />
@@ -115,7 +116,7 @@ export function SharesPage({ memberId }: { memberId: string }) {
             {t('share.cta')}
           </Link>
         ) : null}
-      </div>
+      </PageContainer>
       <ConfirmSheet
         open={revoke !== null}
         onOpenChange={(o) => !o && setRevoke(null)}

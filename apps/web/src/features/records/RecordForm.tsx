@@ -3,17 +3,15 @@ import { toLatinDigits } from '@jotno/shared/digits'
 import type { CLAIM_STATUSES, LabResultInput, RecordDetailsInput } from '@jotno/shared/schemas/records'
 import type { FamilyDto } from '@jotno/shared/types/api'
 import type { RecordDetailDto } from '@jotno/shared/types/records'
-import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '~/components/ui/Button'
-import { ChipGroup } from '~/components/ui/ChipGroup'
 import { DateField } from '~/components/ui/DateField'
 import { MemberStrip } from '~/components/ui/MemberStrip'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextArea } from '~/components/ui/TextArea'
 import { TextField } from '~/components/ui/TextField'
 import { useT } from '~/i18n/context'
-import { type MedicineDraft, MedicineEditor } from './MedicineEditor'
+import type { MedicineDraft } from './MedicineEditor'
 import { RecordFields } from './RecordFields'
 import type { BillItemDraft } from './RowEditors'
 
@@ -153,10 +151,10 @@ export function RecordForm({
 
   return (
     // two columns once the form has room (container query, so it also works inside narrower panes)
-    <div className="@container w-full px-4 py-5 md:px-6 lg:px-8">
+    <div className="@container mx-auto w-full max-w-5xl px-4 py-5 md:px-6 lg:px-8">
       <div className="grid gap-6 @3xl:grid-cols-2 @3xl:gap-x-8">
         {lockMember ? null : (
-          <div className="@3xl:col-span-2">
+          <div className="min-w-0 @3xl:col-span-2">
             <p className="mb-1 font-medium">{t('add.forWhom')}</p>
             <MemberStrip
               label={t('add.forWhom')}

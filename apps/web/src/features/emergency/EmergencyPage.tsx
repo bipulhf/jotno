@@ -6,6 +6,7 @@ import { AppBar } from '~/components/ui/AppBar'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OnlineButton } from '~/components/ui/OnlineButton'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -31,7 +32,7 @@ export function EmergencyPage({ memberId }: { memberId: string }) {
             : void navigate({ to: '/app/family/$memberId', params: { memberId } })
         }
       />
-      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="narrow" className="space-y-4">
         {q.isPending ? (
           <EmergencySkeleton />
         ) : q.isError ? (
@@ -65,7 +66,7 @@ export function EmergencyPage({ memberId }: { memberId: string }) {
             {q.data.canEdit ? <EmergencyEditor card={q.data} open={edit} onOpenChange={setEdit} /> : null}
           </>
         )}
-      </div>
+      </PageContainer>
     </>
   )
 }

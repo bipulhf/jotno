@@ -35,7 +35,7 @@ function Progress({ step }: { step: number }) {
       <p className="sr-only">{t('onboarding.progress', { step: step + 1, total: STEPS })}</p>
       <ol aria-hidden className="grid grid-cols-4 gap-2">
         {STEP_IDS.map((id, i) => (
-          <li key={id} className="space-y-1.5">
+          <li key={id} className="min-w-0 space-y-1.5">
             <span className="block h-1.5 overflow-hidden rounded-full bg-line-strong/30">
               <span
                 className={cn(
@@ -44,7 +44,12 @@ function Progress({ step }: { step: number }) {
                 )}
               />
             </span>
-            <span className={cn('block text-sm', i === step ? 'font-semibold text-ink' : 'text-ink-2')}>
+            <span
+              className={cn(
+                'block text-[0.8125rem] leading-snug sm:text-sm',
+                i === step ? 'font-semibold text-ink' : 'text-ink-2',
+              )}
+            >
               {t(`onboarding.step.${id}`)}
             </span>
           </li>

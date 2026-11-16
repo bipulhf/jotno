@@ -80,7 +80,7 @@ export function DrugsPage() {
         title={t('admin.nav.drugs')}
         description={t('admin.desc.drugs')}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               variant="secondary"

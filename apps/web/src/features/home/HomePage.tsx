@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Camera, Info, LogOut, Settings, X } from 'lucide-react'
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { useAddSheet } from '~/components/shell/add-sheet-context'
 import { MemberStripSkeleton, RecordListSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
@@ -15,6 +15,7 @@ import { MemberStrip } from '~/components/ui/MemberStrip'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
 import { RecordCard } from '~/components/ui/RecordCard'
 import { recordCardProps } from '~/features/records/record-display'
+import { useIsDesktop } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n/context'
 import { api } from '~/lib/api'
 import { logout } from '~/lib/logout'
@@ -27,22 +28,6 @@ import { HomeHero } from './HomeHero'
 import { HomeStats } from './HomeStats'
 import { InvitationCards } from './InvitationCards'
 import { ReviewCard } from './ReviewCard'
-
-function useIsXl() {
-  const [isXl, setIsXl] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(min-width: 1280px)').matches
-      : false,
-  )
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mql = window.matchMedia('(min-width: 1280px)')
-    const onChange = (e: MediaQueryListEvent) => setIsXl(e.matches)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [])
-  return isXl
-}
 
 function NoticeCard() {
   const { t } = useI18n()
@@ -72,7 +57,7 @@ export function HomePage() {
   const family = useFamily()
   const navigate = useNavigate()
   const add = useAddSheet()
-  const isXl = useIsXl()
+  const isDesktop = useIsDesktop()
   const [member, setMember] = useState<string | null>(null)
   const recent = useRecordList({ member: member ?? undefined }, 5)
   const recentItems = recent.data?.pages[0]?.items ?? []
@@ -85,15 +70,15 @@ export function HomePage() {
 
   const recentSection = (
     <section aria-labelledby="recent" className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 id="recent" className="text-md font-semibold lg:text-lg">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="recent" className="font-heading text-md font-semibold lg:text-lg">
           {t('home.recent')}
         </h2>
         {recentItems.length ? (
           <Link
             to="/app/records"
             search={member ? { member } : {}}
-            className="inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-primary transition-colors hover:bg-sunken"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary transition-colors hover:bg-sunken"
           >
             {t('action.seeAll')}
           </Link>
@@ -102,7 +87,7 @@ export function HomePage() {
       {recent.isPending ? (
         <RecordListSkeleton rows={4} grid />
       ) : recentItems.length ? (
-        <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
+        <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 xl:gap-3">
           {recentItems.map((r, i) => (
             <Link
               key={r.id}
@@ -201,8 +186,8 @@ export function HomePage() {
             onChange={setMember}
           />
         ) : null}
-        {isXl ? (
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-6">
+        {isDesktop ? (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-5">
               <HomeHero
                 greeting={greeting}

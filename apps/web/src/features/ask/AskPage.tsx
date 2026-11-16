@@ -76,7 +76,10 @@ export function AskPage({ search }: { search: AskSearch }) {
       />
       <div
         className={cn(
-          chat && isDesktop && 'grid grid-cols-[280px_minmax(0,1fr)] gap-8 px-8 xl:grid-cols-[300px_minmax(0,1fr)]',
+          'mx-auto max-w-[1400px]',
+          chat &&
+            isDesktop &&
+            'grid grid-cols-[260px_minmax(0,1fr)] gap-6 px-6 lg:px-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-8',
         )}
       >
         {chat && isDesktop ? (

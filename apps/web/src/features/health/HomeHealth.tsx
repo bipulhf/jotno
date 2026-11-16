@@ -115,16 +115,18 @@ export function SpendingCard({ memberId }: { memberId?: string | null }) {
   return (
     <Link
       to="/app/spending"
-      className="press flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 hover:bg-sunken"
+      className="press hover-lift flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface px-4 py-3"
     >
-      <Wallet size={22} aria-hidden className="shrink-0 text-primary" />
+      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime text-on-accent">
+        <Wallet size={20} aria-hidden />
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-medium">{t('health.spend.title')}</span>
+        <span className="block font-semibold text-ink">{t('health.spend.title')}</span>
         <span className="block text-sm text-ink-2">
           {t('health.family.thisMonth', { amount: formatTaka(q.data.thisMonth, locale) })}
         </span>
       </span>
-      <ChevronRight size={20} aria-hidden className="shrink-0 text-ink-2" />
+      <ChevronRight size={20} aria-hidden className="shrink-0 text-ink-3" />
     </Link>
   )
 }

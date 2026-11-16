@@ -9,6 +9,7 @@ import { Chip } from '~/components/ui/Chip'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { IconButton } from '~/components/ui/IconButton'
 import { ListGroup, ListRowStatic } from '~/components/ui/ListRow'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { qk, useFamily, useFamilyInvitations, useMe } from '~/lib/queries'
@@ -45,7 +46,7 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
           </Link>
         }
       />
-      <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="wide" className="space-y-6">
         {family.isPending ? (
           <FamilyGridSkeleton />
         ) : family.isError ? (
@@ -70,7 +71,7 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
               <h2 id="members-h" className="sr-only">
                 {t('family.members')}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
                 {family.data.members.map((m) => (
                   <li key={m.id}>
                     <MemberCard m={m} />
@@ -121,7 +122,7 @@ export function FamilyPage({ adding = false }: { adding?: boolean }) {
             <FamilyHealthLinks />
           </>
         )}
-      </div>
+      </PageContainer>
       <AddMemberSheet open={addOpen} onOpenChange={closeAdd} />
     </>
   )

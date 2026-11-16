@@ -8,6 +8,7 @@ import { AppBar } from '~/components/ui/AppBar'
 import { buttonClass } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { OnlineButton } from '~/components/ui/OnlineButton'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -49,7 +50,7 @@ export function DataPage() {
         title={t('data.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <div className="w-full space-y-6 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="narrow" className="space-y-6">
         <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-labelledby="exp-h">
           <h2 id="exp-h" className="font-heading text-md font-semibold">
             {t('data.exportTitle')}
@@ -129,7 +130,7 @@ export function DataPage() {
             </OnlineButton>
           )}
         </section>
-      </div>
+      </PageContainer>
       <ConfirmSheet
         open={del}
         onOpenChange={setDel}

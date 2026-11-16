@@ -75,7 +75,7 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
                       <Link
                         to="/admin/users/$userId"
                         params={{ userId: r.id }}
-                        className="font-semibold text-primary underline-offset-2 hover:underline"
+                        className="inline-flex min-h-11 min-w-11 items-center font-semibold text-primary underline-offset-2 hover:underline lg:-my-2"
                       >
                         {r.name}
                       </Link>
@@ -106,7 +106,7 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
                       <Link
                         to="/admin/families/$familyId"
                         params={{ familyId: r.familyId }}
-                        className="text-primary underline-offset-2 hover:underline"
+                        className="inline-flex min-h-11 min-w-11 items-center text-primary underline-offset-2 hover:underline lg:-my-2"
                       >
                         {r.familyName}
                       </Link>
@@ -146,7 +146,7 @@ export function UsersPage({ q, page }: { q: string; page: number }) {
             ]}
           />
           {list.data.total > list.data.pageSize ? (
-            <nav className="flex items-center justify-between gap-2" aria-label={t('admin.nav.users')}>
+            <nav className="flex items-center justify-between gap-2 pt-1" aria-label={t('admin.nav.users')}>
               <Button size="sm" variant="ghost" disabled={page === 0} onClick={() => go(page - 1)}>
                 <ChevronLeft size={18} aria-hidden />
                 {t('admin.prev')}

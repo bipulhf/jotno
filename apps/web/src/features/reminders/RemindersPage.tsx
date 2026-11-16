@@ -14,6 +14,7 @@ import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -115,7 +116,7 @@ export function RemindersPage() {
         title={t('reminders.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
       />
-      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="default" className="space-y-4">
         {push === 'default' ? (
           <Card tone="tinted" className="flex flex-wrap items-center gap-3 p-4">
             <BellRing size={22} aria-hidden className="shrink-0 text-primary" />
@@ -174,7 +175,7 @@ export function RemindersPage() {
           ))
         )}
         {all.length && !q.isPending ? newButton : null}
-      </div>
+      </PageContainer>
       {family.data ? (
         <NewReminderSheet
           open={create}

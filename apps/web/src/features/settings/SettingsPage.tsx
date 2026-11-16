@@ -145,9 +145,9 @@ export function SettingsPage() {
   return (
     <>
       <AppBar title={t('nav.settings')} onBack={() => void navigate({ to: '/app/family' })} />
-      <div className="w-full px-4 py-5 md:px-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 lg:px-8">
         <SettingsNav sections={sections} />
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 max-w-3xl space-y-6">
           {/* who you are, at a glance */}
           <section
             aria-label={t('settings.account')}

@@ -23,7 +23,7 @@ function PlanCard({ plan, onSaved }: { plan: AdminPlan; onSaved: () => Promise<v
   useEffect(() => setP(plan), [plan])
   const num = (v: string) => (v === '' ? 0 : Number(v))
   return (
-    <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-label={plan.code}>
+    <section className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft" aria-label={plan.code}>
       <h2 className="font-heading text-md font-semibold">{locale === 'bn' ? plan.nameBn : plan.nameEn}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
@@ -127,7 +127,10 @@ export function PlansPage() {
         )
       ) : (
         <>
-          <section className="space-y-3 rounded-card border border-line bg-surface p-4" aria-labelledby="set-h">
+          <section
+            className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft"
+            aria-labelledby="set-h"
+          >
             <h2 id="set-h" className="font-heading text-md font-semibold">
               {t('admin.plans.settings')}
             </h2>

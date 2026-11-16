@@ -25,9 +25,9 @@ export function StatTile({
   return (
     <div
       className={cn(
-        'relative flex min-w-0 flex-col gap-0.5 rounded-card border p-3 transition-colors',
+        'relative flex min-w-0 flex-col gap-0.5 rounded-card border p-3.5 shadow-soft transition-colors',
         tone === 'warning' ? 'border-amber/40 bg-amber-bg' : 'border-line bg-surface',
-        to && 'hover:border-primary/50 hover:bg-tint',
+        to && 'hover-lift hover:border-primary/50 hover:bg-tint',
       )}
     >
       <dt className="flex items-start gap-1 text-sm text-ink-2">
@@ -42,7 +42,7 @@ export function StatTile({
           label
         )}
       </dt>
-      <dd className="font-heading text-xl font-semibold break-words tabular">{value}</dd>
+      <dd className="font-heading text-xl font-semibold break-words tabular md:text-2xl">{value}</dd>
       {hint ? <dd className="text-xs text-ink-2">{hint}</dd> : null}
       {chart ? <dd className="mt-1 text-primary">{chart}</dd> : null}
     </div>

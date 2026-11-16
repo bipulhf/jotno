@@ -47,7 +47,7 @@ export function BarChart({
   return (
     <figure
       aria-labelledby={`${id}-t`}
-      className="min-w-0 space-y-2 overflow-hidden rounded-card border border-line bg-surface p-3"
+      className="min-w-0 space-y-2 overflow-hidden rounded-card border border-line bg-surface p-3.5 shadow-soft"
     >
       <figcaption className="space-y-0.5">
         <span id={`${id}-t`} className="block font-semibold">

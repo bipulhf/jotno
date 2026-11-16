@@ -1,10 +1,22 @@
 import type { HTMLAttributes, Ref } from 'react'
 import { cn } from '~/lib/cn'
 
-export type CardTone = 'plain' | 'tinted' | 'warning' | 'danger' | 'lilac' | 'sun' | 'peach' | 'lime'
+export type CardTone =
+  | 'plain'
+  | 'elevated'
+  | 'sunken'
+  | 'tinted'
+  | 'warning'
+  | 'danger'
+  | 'lilac'
+  | 'sun'
+  | 'peach'
+  | 'lime'
 
 const TONE: Record<CardTone, string> = {
   plain: 'bg-surface border-line',
+  elevated: 'bg-surface border-line/80 shadow-soft',
+  sunken: 'bg-sunken border-transparent',
   tinted: 'bg-tint border-tint-line',
   lilac: 'bg-lilac border-transparent text-on-accent',
   sun: 'bg-sun border-transparent text-on-accent',

@@ -10,6 +10,7 @@ import { FormSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { OnlineButton } from '~/components/ui/OnlineButton'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { PhoneField } from '~/components/ui/PhoneField'
 import { StickyActions, StickyActionsSpacer } from '~/components/ui/StickyActions'
 import { TextField } from '~/components/ui/TextField'
@@ -63,7 +64,7 @@ export function PayPage({ planCode }: { planCode: string }) {
   return (
     <>
       <AppBar title={t('plan.pay.title')} onBack={back} />
-      <div className="w-full px-4 py-5 md:px-6 lg:px-8">
+      <PageContainer size="default" className="py-5">
         {q.isPending ? (
           <FormSkeleton fields={2} />
         ) : q.isError || !offer ? (
@@ -246,7 +247,7 @@ export function PayPage({ planCode }: { planCode: string }) {
             <StickyActionsSpacer />
           </div>
         )}
-      </div>
+      </PageContainer>
     </>
   )
 }

@@ -96,7 +96,7 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
       className={
         isDesktop
           ? 'flex min-w-0 flex-wrap gap-2'
-          : '-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]'
+          : '-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:px-6'
       }
     >
       <legend className="sr-only">{t('records.filterType')}</legend>
@@ -134,8 +134,8 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
       <PullToRefresh onRefresh={() => Promise.all([list.refetch(), episodes.refetch()])}>
         {isDesktop ? (
           // laptop: every filter in one bar above the list and the record, so the list starts at the top
-          <div className="px-4 pt-3 lg:px-8">
-            <div className="space-y-3 rounded-panel border border-line bg-surface p-3">
+          <div className="mx-auto max-w-[1400px] px-4 pt-4 lg:px-8">
+            <div className="space-y-3 rounded-panel border border-line bg-surface p-3.5 shadow-soft/50">
               {memberFilter}
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
                 <div className="min-w-0 flex-1">{view === 'timeline' ? typeFilter : null}</div>
@@ -146,9 +146,9 @@ export function RecordsPage({ search }: { search: RecordsSearch }) {
         ) : null}
         <div
           className={cn(
-            'mx-auto px-4 py-3',
+            'mx-auto max-w-[1400px] px-4 py-4',
             twoPane
-              ? 'grid grid-cols-[minmax(0,400px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]'
+              ? 'grid grid-cols-[minmax(0,330px)_minmax(0,1fr)] items-start gap-6 lg:px-8 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)]'
               : 'md:px-6 lg:px-8',
           )}
         >

@@ -15,6 +15,7 @@ import { ErrorState } from '~/components/ui/ErrorState'
 import { ListGroup, ListRowStatic } from '~/components/ui/ListRow'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { type MenuItem, OverflowMenu } from '~/components/ui/OverflowMenu'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { PhoneField } from '~/components/ui/PhoneField'
 import { Sheet } from '~/components/ui/Sheet'
 import { useI18n } from '~/i18n/context'
@@ -147,7 +148,7 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
         overflow={items.length ? <OverflowMenu items={items} title={m?.name} /> : null}
       />
-      <div className="w-full space-y-6 px-4 py-5 md:px-6 lg:px-8">
+      <PageContainer size="wide" className="space-y-6 py-5">
         {member.isPending ? (
           <MemberHeaderSkeleton />
         ) : member.isError || !m ? (
@@ -227,7 +228,7 @@ export function MemberPage({ memberId, tab = 'overview' }: { memberId: string; t
             ) : null}
           </>
         )}
-      </div>
+      </PageContainer>
 
       <ConfirmSheet
         open={confirm !== null}

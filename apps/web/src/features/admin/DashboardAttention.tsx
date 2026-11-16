@@ -83,7 +83,7 @@ export function DashboardAttention({ dash }: { dash: AdminDashboardDto }) {
               <Link
                 to={it.to}
                 className={cn(
-                  'press hover-lift flex min-h-16 items-center gap-3 rounded-card border p-3',
+                  'press hover-lift flex min-h-16 items-center gap-3 rounded-card border p-3.5 shadow-soft',
                   TONE[it.tone].card,
                 )}
               >
@@ -105,7 +105,7 @@ export function DashboardAttention({ dash }: { dash: AdminDashboardDto }) {
           ))}
         </ul>
       ) : (
-        <p className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3 text-ink-2">
+        <p className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-ink-2 shadow-soft">
           <CircleCheck size={20} aria-hidden className="shrink-0 text-success-ink" />
           {t('admin.dash.allClear')}
         </p>

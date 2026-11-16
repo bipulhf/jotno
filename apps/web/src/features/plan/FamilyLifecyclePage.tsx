@@ -8,6 +8,7 @@ import { Button } from '~/components/ui/Button'
 import { ConfirmSheet } from '~/components/ui/ConfirmSheet'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { OnlineButton } from '~/components/ui/OnlineButton'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { Sheet } from '~/components/ui/Sheet'
 import { useI18n } from '~/i18n/context'
 import { api, errorMessage } from '~/lib/api'
@@ -49,7 +50,7 @@ export function FamilyLifecyclePage() {
         title={t('lifecycle.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="narrow" className="space-y-4">
         {isOwner ? (
           <>
             <section className="space-y-3 rounded-card border border-line bg-surface p-4">
@@ -89,7 +90,7 @@ export function FamilyLifecyclePage() {
             </OnlineButton>
           </section>
         )}
-      </div>
+      </PageContainer>
 
       <Sheet
         open={sheet === 'transfer'}

@@ -53,7 +53,10 @@ export function HomeStats() {
       <h2 id="home-stats" className="sr-only">
         {t(u.quotaPeriod === 'lifetime' ? 'home.stats.titleLifetime' : 'home.stats.title')}
       </h2>
-      <ul aria-labelledby="home-stats" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:gap-3">
+      <ul
+        aria-labelledby="home-stats"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:gap-3 lg:grid-cols-2 xl:grid-cols-4"
+      >
         {tiles.map(({ key, icon: Icon, tone, value, of, ratio }, i) => (
           <li key={key} className="min-w-0">
             <Link
@@ -69,7 +72,7 @@ export function HomeStats() {
                   <span className="block font-heading text-xl font-semibold tracking-tight text-ink tabular md:text-2xl">
                     {value}
                   </span>
-                  <span className="block text-sm text-ink-2">{t(`home.stats.${key}`, { of })}</span>
+                  <span className="block text-sm leading-snug text-ink-2">{t(`home.stats.${key}`, { of })}</span>
                 </span>
                 <span aria-hidden className="block h-1.5 w-full overflow-hidden rounded-full bg-sunken">
                   <span

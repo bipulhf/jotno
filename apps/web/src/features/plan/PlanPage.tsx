@@ -7,6 +7,7 @@ import { PlanSkeleton } from '~/components/skeletons/AppSkeletons'
 import { AppBar } from '~/components/ui/AppBar'
 import { buttonClass } from '~/components/ui/Button'
 import { ErrorState } from '~/components/ui/ErrorState'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { useI18n } from '~/i18n/context'
 import { errorMessage } from '~/lib/api'
 import { cn } from '~/lib/cn'
@@ -33,7 +34,7 @@ export function PlanPage() {
         title={t('plan.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/settings' }))}
       />
-      <div className="w-full px-4 py-5 md:px-6 lg:px-8">
+      <PageContainer size="wide" className="py-5">
         {q.isPending ? (
           <PlanSkeleton />
         ) : q.isError ? (
@@ -253,7 +254,7 @@ export function PlanPage() {
             ) : null}
           </div>
         )}
-      </div>
+      </PageContainer>
     </>
   )
 }

@@ -73,7 +73,7 @@ export function SpendingView({ memberId }: { memberId?: string | undefined }) {
   }
   return (
     <div className="space-y-5">
-      <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+      <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
         <legend className="sr-only">{t('health.spend.period')}</legend>
         {PERIODS.map((p) => (
           <ChoiceChip key={p} selected={period === p} onClick={() => setPeriod(p)}>

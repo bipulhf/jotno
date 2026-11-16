@@ -14,6 +14,7 @@ import { EmptyState } from '~/components/ui/EmptyState'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { MemberAvatar } from '~/components/ui/MemberAvatar'
 import { OverflowMenu } from '~/components/ui/OverflowMenu'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Sheet } from '~/components/ui/Sheet'
 import { TextField } from '~/components/ui/TextField'
@@ -116,7 +117,7 @@ export function DirectoryPage() {
           ) : null
         }
       />
-      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="wide" className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2 md:items-end">
           <SegmentedControl
             label={t('health.dir.kind')}
@@ -133,16 +134,13 @@ export function DirectoryPage() {
             })}
           />
           {entries.length > 3 ? (
-            <div className="relative">
-              <Search size={20} aria-hidden className="pointer-events-none absolute bottom-3.5 left-3.5 text-ink-2" />
-              <TextField
-                label={t(kind === 'doctors' ? 'health.dir.searchDoctors' : 'health.dir.searchFacilities')}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="[&_input]:pl-11"
-              />
-            </div>
+            <TextField
+              label={t(kind === 'doctors' ? 'health.dir.searchDoctors' : 'health.dir.searchFacilities')}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              leading={<Search size={20} />}
+            />
           ) : null}
         </div>
         {selecting ? (
@@ -157,7 +155,13 @@ export function DirectoryPage() {
             >
               {t('health.dir.mergeSelected', { n: picked.length })}
             </Button>
-            <Button variant="ghost" onClick={() => (setSelecting(false), setPicked([]))}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSelecting(false)
+                setPicked([])
+              }}
+            >
               {t('action.cancel')}
             </Button>
           </div>
@@ -245,7 +249,7 @@ export function DirectoryPage() {
             })}
           </ul>
         )}
-      </div>
+      </PageContainer>
 
       <DirectoryEntrySheet
         kind={kind}

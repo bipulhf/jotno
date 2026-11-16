@@ -1,5 +1,6 @@
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { AppBar } from '~/components/ui/AppBar'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { useT } from '~/i18n/context'
 import { SpendingView } from './SpendingView'
 
@@ -14,9 +15,9 @@ export function SpendingPage() {
         title={t('health.spend.title')}
         onBack={() => (router.history.length > 1 ? router.history.back() : void navigate({ to: '/app/family' }))}
       />
-      <div className="w-full px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="default">
         <SpendingView />
-      </div>
+      </PageContainer>
     </>
   )
 }

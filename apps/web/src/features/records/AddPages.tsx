@@ -81,9 +81,9 @@ export function PharmacyPage({ member }: { member: string }) {
   return (
     <>
       <AppBar title={t('add.pharmacy.title')} onBack={back} />
-      <div className="w-full grid items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8">
+      <div className="mx-auto grid w-full max-w-5xl items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8">
         {family.data ? (
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <p className="mb-1 font-medium">{t('add.forWhom')}</p>
             <MemberStrip
               label={t('add.forWhom')}
@@ -256,9 +256,9 @@ export function VaccinePage({ member }: { member: string }) {
   return (
     <>
       <AppBar title={t('add.vaccine.title')} onBack={back} />
-      <div className="w-full grid items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8">
+      <div className="mx-auto grid w-full max-w-5xl items-start gap-6 px-4 py-5 md:px-6 lg:grid-cols-2 lg:gap-x-8 lg:px-8">
         {family.data ? (
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <p className="mb-1 font-medium">{t('add.forWhom')}</p>
             <MemberStrip
               label={t('add.forWhom')}

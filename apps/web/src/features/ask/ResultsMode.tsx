@@ -111,7 +111,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
     <div
       className={cn(
         twoPane &&
-          'grid items-start gap-6 grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,580px)_minmax(0,1fr)]',
+          'grid grid-cols-[minmax(0,340px)_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]',
       )}
     >
       <div className="min-w-0 space-y-3">
@@ -131,7 +131,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
           <Search
             size={20}
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-2"
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-2"
           />
           <input
             ref={input}
@@ -142,7 +142,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('ask.searchPlaceholder')}
-            className="min-h-12 w-full rounded-input border border-line-strong/60 bg-surface pr-12 pl-10 [&::-webkit-search-cancel-button]:appearance-none text-base text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="min-h-12 w-full rounded-input border border-line-strong/60 bg-surface pr-12 pl-10 text-base text-ink shadow-soft/40 placeholder:text-ink-3 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
           {q ? (
             <button
@@ -162,8 +162,8 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
 
         <div
           className={cn(
-            '-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]',
-            twoPane && 'mx-0 flex-wrap overflow-visible px-0',
+            '-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:px-6',
+            twoPane && 'mx-0 flex-wrap overflow-visible px-0 md:mx-0 md:px-0',
           )}
         >
           <ChoiceChip selected={filters.members.length > 0} onClick={() => setSheet('member')}>
@@ -203,7 +203,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
                   {t('ask.clearRecent')}
                 </Button>
               </div>
-              <ul className="-mx-4">
+              <ul className="-mx-4 md:-mx-6 lg:mx-0">
                 {recent.map((r) => (
                   <li key={r}>
                     <button
@@ -212,7 +212,7 @@ export function ResultsMode({ selected }: { selected?: string | undefined }) {
                         setQ(r)
                         setDebounced(r)
                       }}
-                      className="press flex min-h-12 w-full items-center gap-3 px-4 text-left hover:bg-sunken"
+                      className="press flex min-h-12 w-full items-center gap-3 px-4 text-left hover:bg-sunken md:px-6 lg:rounded-xl lg:px-3"
                     >
                       <Clock size={18} aria-hidden className="shrink-0 text-ink-2" />
                       <span className="truncate">{r}</span>

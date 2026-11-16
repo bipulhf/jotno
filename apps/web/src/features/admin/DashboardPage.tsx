@@ -31,13 +31,19 @@ type Row = { key: string; label: string; value: string; hint?: string | undefine
 /** A titled card of label → number rows; every row opens the screen where that number lives. */
 function StatPanel({ id, title, rows }: { id: string; title: string; rows: Row[] }) {
   return (
-    <section aria-labelledby={id} className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
-      <h2 id={id} className="px-4 pt-3 pb-1 font-heading text-md font-semibold">
+    <section
+      aria-labelledby={id}
+      className="min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-soft"
+    >
+      <h2 id={id} className="px-4 pt-3.5 pb-1 font-heading text-md font-semibold">
         {title}
       </h2>
       <dl className="divide-y divide-line pb-1">
         {rows.map((r) => (
-          <div key={r.key} className="relative flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-sunken">
+          <div
+            key={r.key}
+            className="relative flex min-h-12 items-center gap-3 px-4 py-2 transition-colors hover:bg-sunken/60"
+          >
             <dt className="min-w-0 flex-1 text-sm text-ink-2">
               <Link to={r.to} className="after:absolute after:inset-0">
                 {r.label}
@@ -66,12 +72,18 @@ function NewestUsers() {
   const q = useAdmin<AdminUserPage>('/users?q=&page=0')
   const now = new Date()
   return (
-    <section aria-labelledby="newest-h" className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
-      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1">
+    <section
+      aria-labelledby="newest-h"
+      className="min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-soft"
+    >
+      <div className="flex items-center justify-between gap-2 px-4 pt-2.5 pb-1">
         <h2 id="newest-h" className="font-heading text-md font-semibold">
           {t('admin.dash.newest')}
         </h2>
-        <Link to="/admin/users" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+        <Link
+          to="/admin/users"
+          className="inline-flex min-h-11 items-center rounded-full px-2.5 text-sm font-semibold text-primary underline-offset-2 hover:bg-sunken hover:underline"
+        >
           {t('action.seeAll')}
         </Link>
       </div>

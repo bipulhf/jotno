@@ -39,9 +39,12 @@ export function ChatModelSettings() {
     }
   }
   return (
-    <section aria-labelledby="chat-model" className="space-y-3 rounded-card border border-line bg-surface p-4">
+    <section
+      aria-labelledby="chat-model"
+      className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-soft"
+    >
       <div className="flex items-center gap-3">
-        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-lilac text-on-accent">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-lilac text-on-accent">
           <Bot size={20} aria-hidden />
         </span>
         <div>
@@ -74,7 +77,11 @@ export function ChatModelSettings() {
                   key={m}
                   type="button"
                   onClick={() => setS({ ...s, chatModel: m })}
-                  className="min-h-9 rounded-full border border-line px-3 text-xs font-medium text-ink-2 hover:border-primary hover:text-ink"
+                  className={
+                    s.chatModel === m
+                      ? 'press min-h-11 rounded-full border border-primary bg-tint px-3.5 text-sm font-semibold text-primary'
+                      : 'press min-h-11 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-ink-2 hover:border-primary hover:text-ink'
+                  }
                 >
                   {m}
                 </button>

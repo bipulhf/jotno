@@ -19,9 +19,9 @@ export function MemberTabs({ memberId, tab }: { memberId: string; tab: MemberTab
   return (
     <nav
       aria-label={t('health.tabs.label')}
-      className="sticky top-[56px] z-20 -mx-4 border-b border-line bg-bg/95 backdrop-blur-sm"
+      className="sticky top-14 z-20 -mx-4 border-b border-line bg-bg/92 backdrop-blur-md md:-mx-6 lg:top-16 lg:-mx-8"
     >
-      <ul ref={bar} className="flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+      <ul ref={bar} className="flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:px-6 lg:px-8">
         {MEMBER_TABS.map((k) => (
           <li key={k} className="shrink-0">
             <Link
@@ -31,8 +31,10 @@ export function MemberTabs({ memberId, tab }: { memberId: string; tab: MemberTab
               replace
               aria-current={tab === k ? 'page' : undefined}
               className={cn(
-                'press inline-flex min-h-12 items-center border-b-[3px] px-3 font-medium whitespace-nowrap',
-                tab === k ? 'border-primary text-primary' : 'border-transparent text-ink-2',
+                'press inline-flex min-h-12 items-center border-b-[3px] px-3 whitespace-nowrap transition-colors',
+                tab === k
+                  ? 'border-primary font-semibold text-ink'
+                  : 'border-transparent font-medium text-ink-2 hover:text-ink',
               )}
             >
               {t(`health.tabs.${k}`)}

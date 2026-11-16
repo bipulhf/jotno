@@ -156,10 +156,10 @@ export function RecordDetailPage({ recordId, embedded = false }: { recordId: str
         className={cn(
           'mx-auto px-4 py-4',
           split
-            ? 'grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6 lg:px-8'
+            ? 'grid max-w-[1400px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6 lg:px-8'
             : embedded
               ? 'space-y-6'
-              : 'space-y-6 md:px-6 lg:px-8',
+              : 'max-w-3xl space-y-6 md:px-6 lg:px-8',
         )}
       >
         {rec.isPending ? (

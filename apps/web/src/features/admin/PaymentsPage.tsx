@@ -109,7 +109,7 @@ export function PaymentsPage() {
                   <Link
                     to="/admin/families/$familyId"
                     params={{ familyId: r.familyId }}
-                    className="font-semibold text-primary underline-offset-2 hover:underline"
+                    className="inline-flex min-h-11 min-w-11 items-center font-semibold text-primary underline-offset-2 hover:underline lg:-my-2"
                   >
                     {r.familyName}
                   </Link>

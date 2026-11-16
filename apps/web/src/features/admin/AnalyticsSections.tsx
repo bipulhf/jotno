@@ -38,7 +38,7 @@ function ChartSlot({ children }: { children: ReactNode }) {
 
 function Box({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 space-y-3 rounded-card border border-line bg-surface p-3">
+    <div className="min-w-0 space-y-3 rounded-card border border-line bg-surface p-3.5 shadow-soft">
       <h3 className="font-semibold">{title}</h3>
       {children}
     </div>
@@ -197,7 +197,7 @@ export function MoneySection({ a }: { a: A }) {
               <Link
                 to="/admin/families/$familyId"
                 params={{ familyId: r.familyId }}
-                className="font-semibold text-primary underline-offset-2 hover:underline"
+                className="inline-flex min-h-11 min-w-11 items-center font-semibold text-primary underline-offset-2 hover:underline lg:-my-2"
               >
                 {r.name}
               </Link>

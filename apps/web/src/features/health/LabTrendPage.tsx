@@ -9,6 +9,7 @@ import { Card } from '~/components/ui/Card'
 import { ChoiceChip } from '~/components/ui/Chip'
 import { ErrorState } from '~/components/ui/ErrorState'
 import { FlagPill } from '~/components/ui/FlagPill'
+import { PageContainer } from '~/components/ui/PageContainer'
 import { SegmentedControl } from '~/components/ui/SegmentedControl'
 import { Skeleton } from '~/components/ui/Skeleton'
 import { useI18n } from '~/i18n/context'
@@ -66,7 +67,7 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
             : void navigate({ to: '/app/family/$memberId', params: { memberId }, search: { tab: 'tests' } })
         }
       />
-      <div className="w-full space-y-4 px-4 py-4 md:px-6 lg:px-8">
+      <PageContainer size="default" className="space-y-4">
         {q.isPending ? (
           <ChartSkeleton />
         ) : q.isError || !s ? (
@@ -98,7 +99,7 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
                 </p>
               </section>
             ) : null}
-            <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+            <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
               <legend className="sr-only">{t('health.tests.range')}</legend>
               {PRESETS.map((p) => (
                 <ChoiceChip key={p} selected={preset === p} onClick={() => setPreset(p)}>
@@ -133,13 +134,13 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
                   <caption className="sr-only">{s.test.name}</caption>
                   <thead className="bg-sunken text-sm text-ink-2">
                     <tr>
-                      <th scope="col" className="px-3 py-2 font-semibold">
+                      <th scope="col" className="px-3 py-2.5 font-semibold">
                         {t('records.date')}
                       </th>
-                      <th scope="col" className="px-3 py-2 font-semibold">
+                      <th scope="col" className="px-3 py-2.5 font-semibold">
                         {t('records.test.value')}
                       </th>
-                      <th scope="col" className="px-3 py-2 font-semibold">
+                      <th scope="col" className="px-3 py-2.5 font-semibold">
                         <span className="sr-only">{t('health.tests.flag')}</span>
                       </th>
                     </tr>
@@ -147,19 +148,19 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
                   <tbody className="divide-y divide-line">
                     {[...pts].reverse().map((p) => (
                       <tr key={`${p.recordId}-${p.date}`}>
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-1">
                           <Link
                             to="/app/records/$recordId"
                             params={{ recordId: p.recordId }}
-                            className="text-primary underline"
+                            className="inline-flex min-h-11 items-center font-medium text-primary underline"
                           >
                             {formatDate(p.date, locale)}
                           </Link>
                         </td>
-                        <td className="tabular px-3 py-2">
+                        <td className="tabular px-3 py-1">
                           {shown(p)} {p.unit ?? ''}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-1">
                           {p.flag !== 'unknown' && p.flag !== 'normal' ? <FlagPill flag={p.flag as Flag} /> : null}
                         </td>
                       </tr>
@@ -190,7 +191,7 @@ export function LabTrendPage({ memberId, testKey }: { memberId: string; testKey:
             ) : null}
           </>
         )}
-      </div>
+      </PageContainer>
     </>
   )
 }
