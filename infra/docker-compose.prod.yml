@@ -68,6 +68,8 @@ services:
   worker:
     <<: *app
     command: ["bun", "run", "apps/api/src/worker.ts"]
+    # a job reading a document may run for 8 minutes; let it finish when the worker is stopped
+    stop_grace_period: 8m30s
     depends_on:
       migrate:
         condition: service_completed_successfully
