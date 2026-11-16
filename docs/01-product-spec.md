@@ -248,7 +248,7 @@ The **Ask** tab has a segmented toggle at the top: **Chat** | **Results**. The l
 - Results mode **does not** consume the AI-questions quota.
 
 ### 6.2 Chat mode (AI)
-- Answers are written by Claude using tools that query only the records this user may see.
+- Answers are written by the AI model (OpenAI, the same provider that reads documents) using tools that query only the records this user may see.
 - Each answer shows **citation chips** under the relevant sentences; tapping a chip opens the record in a bottom sheet.
 - Answers stream token by token.
 - Language: reply in the language/script of the question (Bangla script → Bangla; English → English; romanized Bangla "amar sugar koto" → Bangla script).

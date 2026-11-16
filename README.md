@@ -47,7 +47,7 @@ Then log in with that number and open `/admin`.
 
 Copy `.env.example` to `.env` and fill in:
 
-- AI: `AI_PROVIDER=live`, `OPENAI_API_KEY`, `OPENAI_EXTRACTION_MODEL`, `OPENAI_SMALL_MODEL`, `ANTHROPIC_API_KEY`
+- AI: `AI_PROVIDER=live`, `OPENAI_API_KEY`, `OPENAI_EXTRACTION_MODEL`, `OPENAI_SMALL_MODEL`, optionally `OPENAI_CHAT_MODEL`
 - Push: `PUSH_MODE=webpush` and the `VAPID_*` keys
 
 Live AI and real push have not been exercised yet; see "Known limitations" in `docs/PROGRESS.md`.

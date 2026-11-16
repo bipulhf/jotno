@@ -17,7 +17,7 @@
 | Image processing | `sharp` (worker), `pdftoppm` from poppler-utils (worker container) | |
 | Push | Web Push (VAPID) via `web-push` library | |
 | Email | SMTP via `nodemailer` (Mailpit in dev/test) | Only for email verification + password reset |
-| AI | OpenAI (document extraction, embeddings, query parsing), Anthropic Claude (chat answers, share summaries) | Provider interfaces + deterministic fake provider for tests (`05-ai-pipeline.md`) |
+| AI | OpenAI (document extraction, embeddings, chat answers, reranking, thread titles, share summaries) | Provider interfaces + deterministic fake provider for tests (`05-ai-pipeline.md`) |
 | Lint/format | **Biome** | |
 | Tests | `bun test` (backend & packages), Vitest + Testing Library (web), Playwright (e2e) + `@axe-core/playwright`, Lighthouse CI | See `06-testing.md` |
 
@@ -53,7 +53,7 @@ jotno/
 ├─ packages/
 │  ├─ db/                     ← Drizzle schema, migrations, seed scripts, seed data
 │  ├─ shared/                 ← zod schemas, types, enums, phone/digits/date utils, dose-pattern parser, unit conversion
-│  └─ ai/                     ← provider interfaces, OpenAI/Anthropic/fake impls, prompts, JSON schemas, eval harness
+│  └─ ai/                     ← provider interfaces, OpenAI/fake impls, prompts, JSON schemas, reading eval
 ├─ e2e/                       ← Playwright tests, fixtures (synthetic documents), helpers
 ├─ infra/
 │  ├─ docker-compose.dev.yml  ← postgres(pgvector), minio, mailpit
@@ -76,7 +76,7 @@ Nginx (TLS, gzip/brotli, security headers, client_max_body_size 2m)
 
 api ──► PostgreSQL (pgvector)
  │  └─► S3/R2 (presigned URLs only; browser uploads/downloads directly)
- │  └─► OpenAI / Anthropic (only from worker & chat endpoint)
+ │  └─► OpenAI (only from worker & chat endpoint)
 worker ──► same DB/S3/AI; runs jobs + every-minute scheduler tick
 ```
 
@@ -133,7 +133,7 @@ Job types:
 | `index_record` | build search chunk text + embedding for a confirmed record (re-run on edit/visibility change); the text is saved even when the embedding service is down |
 | `reindex_missing` | hourly: queue `index_record` for searchable records with no search text or no vectors |
 | `reminder_tick` | scheduled every minute by the worker's scheduler: find due reminder occurrences (idempotent via unique `(reminder_id, scheduled_for)`), send push to recipients' subscriptions |
-| `share_summary` | generate doctor summary (Claude) |
+| `share_summary` | generate doctor summary (OpenAI, the chat model) |
 | `build_export` | create ZIP, upload, notify |
 | `plan_expiry` | daily 09:00 Asia/Dhaka: expiry warnings, downgrade after grace |
 | `cleanup` | hourly: orphan objects, expired shares' cached data, expired exports, old idempotency keys, revoked sessions > 30 days |
@@ -199,8 +199,7 @@ OPENAI_SMALL_MODEL=              # cheaper model for query parsing / name matchi
 OPENAI_EXTRACTION_EFFORT=medium  # reasoning effort for document reading; none = model without reasoning
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 EMBEDDING_DIMENSIONS=1536
-ANTHROPIC_API_KEY=
-ANTHROPIC_MODEL=claude-sonnet-5-5
+OPENAI_CHAT_MODEL=               # chat and summaries until the admin picks one; empty = OPENAI_EXTRACTION_MODEL
 PUSH_MODE=webpush|sink           # sink = store notifications in DB (tests)
 TEST_ROUTES=0|1                  # only honoured when NODE_ENV=test
 PLATFORM_ADMIN_PHONE=01XXXXXXXXX

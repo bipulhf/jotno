@@ -41,8 +41,8 @@ Placeholders: `jotno.example.com` = your domain, `SERVER_IP` = your VPS IP.
 
 1. Go to platform.openai.com → **API keys** → **Create new secret key**. Copy it.
 2. In OpenAI billing settings, set a **monthly budget limit** you are comfortable with.
-3. Go to console.anthropic.com → **API Keys** → **Create Key**. Copy it.
-4. In the Anthropic console, set a **spend limit** under billing/limits.
+3. One provider is used for everything (reading documents, answering questions, summaries): there is no second key to create.
+4. Note the model names you will use: one for reading (`OPENAI_EXTRACTION_MODEL`), one small one (`OPENAI_SMALL_MODEL`), and optionally one for chat (`OPENAI_CHAT_MODEL`).
 
 ## Part D — Prepare the server
 
@@ -69,7 +69,7 @@ Placeholders: `jotno.example.com` = your domain, `SERVER_IP` = your VPS IP.
 6. Set `S3_ENDPOINT` to the R2 endpoint, `S3_REGION=auto`, `S3_BUCKET=jotno-files`, and the two R2 keys.
 7. Generate VAPID keys (run in another terminal on the server): `docker run --rm node:22-alpine npx -y web-push generate-vapid-keys`
 8. Paste the two keys into `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Set `VAPID_SUBJECT=mailto:you@yourdomain`.
-9. Set `AI_PROVIDER=live`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, and check the model names match the ones recorded in `docs/DECISIONS.md`.
+9. Set `AI_PROVIDER=live`, `OPENAI_API_KEY`, `OPENAI_EXTRACTION_MODEL`, `OPENAI_SMALL_MODEL` (and `OPENAI_CHAT_MODEL` if chat should use another model).
 10. Set `SMTP_URL` and `MAIL_FROM` (any SMTP provider, e.g. Brevo, Resend SMTP, or Zoho Mail).
 11. Set `PUSH_MODE=webpush` and `TEST_ROUTES=0`.
 12. Set `PLATFORM_ADMIN_PHONE` (your number) and a temporary `PLATFORM_ADMIN_PASSWORD`.

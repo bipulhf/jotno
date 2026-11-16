@@ -8,7 +8,7 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 1. Jotno (যত্ন) is a mobile-first, Bangla-first PWA: a family's plastic medical-file folder made digital, calm and searchable.
 2. Families (≤15 members, owner/admins/login members/profile-only) capture prescriptions, test reports, bills, pharmacy medicines and vaccines in under 30 s on a phone.
 3. OpenAI reads each document; a human reviews and confirms; the result becomes structured data (medicines, lab values with canonical units, costs, doctors).
-4. The Ask tab searches (hybrid FTS + trigram + vector, no quota) or answers questions via Claude with tools scoped by authz, citing exact records, in the question's language.
+4. The Ask tab searches (hybrid FTS + trigram + vector, no quota) or answers questions via the chat model (OpenAI) with tools scoped by authz, citing exact records, in the question's language.
 5. Around that: health tracking (medicines, lab trends, spending, EPI vaccines), push reminders, doctor share links, public emergency QR, offline, app lock, freemium plans with manual bKash, and a platform admin that can never see medical data.
 
 **10 riskiest parts and how they are de-risked**
@@ -50,6 +50,18 @@ Claude Code keeps this file current. It is the resumable state of the build: aft
 | 7 Share, emergency, offline, lock | done | phase-7 | pass | 114 | 99.6% / 93.8% | done (25 issues; 12 major fixed, 1 major deferred, 10 minor fixed, 2 no change) | / perf 99, /login 98, /s 97, /e 98 (median of 3); a11y 100; bp 100 |
 | 8 Plans, admin, lifecycle | done | phase-8 | pass | 130 | 99.6% / 94.0% | done (25 issues; 3 blocking + 13 major fixed, 1 major deferred, 3 minor fixed, 5 minor deferred) | / perf 98, /login 95, /s 95, /e 95 (median of 3, re-run under load avg ~3.6); a11y 100; bp 100 |
 | 9 Polish & deploy | done | phase-9 | pass | 133 | 99.6% / 94.0% | done (final review of all 126 screen groups; 5 major fixed, 1 major harness artifact, 1 minor fixed, 9 minor deferred) | / perf 99, /login 90, /s 98, /e 96, /app 61, /app/records 60 (median of 3; app routes below the 0.85 target — Known limitations); a11y 100; bp ≥ 96 |
+
+## After v1.0.0: AI pipeline review fixes (2026-11-16, owner request)
+
+Review of the AI calls, data handling and question answering scored 78/100; every issue it listed is fixed (details in `DECISIONS.md`, same date).
+- Reading: each job type has its own time limit and is told to stop when it ends; a reading is counted once even when the worker dies; network trouble is retried and no longer recorded as "unreadable".
+- Chat: an answer is written to the end and saved when the phone loses its connection (the app waits for it), Stop is its own request, a thread takes one question at a time, a question with no answer is given back, a failed model round is tried again when none of its text was shown, tool results are kept to about 4k tokens.
+- Search: records stay searchable by keyword when embeddings are down; an hourly pass fills in missing vectors.
+- Cost: every model call is logged with the tokens the provider reported (failed chats, titles, query embeddings too); cached input has its own price.
+- Evaluation: `bun run eval:chat` is real (38 questions, rule-scored). Not yet run against a live model: no key was available.
+- Migrations 0025 (thread answering marks) and 0026 (cached input price) must be applied on deploy. The worker's stop grace is 8.5 min in `docker-compose.prod.yml`; a pm2 worker needs `--kill-timeout 510000` to match (it was 130000).
+- Checked: targeted unit, API and e2e tests for each fix (new: E2E-410, E2E-411, E2E-809). The full `bun run verify` gate and the screenshot review were not re-run for this round.
+- Left as they were: no database row-level security (access is enforced in the API's `authz` module and its matrix test), one server, data export built in memory. An API restart in the middle of an answer still loses that answer and keeps the question counted.
 
 ## Owner instructions received during the build
 - 2026-11-09: uploaded images always stored as resized JPEG, plus a small-but-clear JPEG variant in object storage (see DECISIONS).
@@ -184,7 +196,7 @@ _(item · what was tried · next idea)_
 - Lab-trend value label close to the selected point; plan-pay amount below the form; records 1366 list pane width · various · phase 9
 
 ## Known limitations
-- No live AI run was possible during the build (no API keys). All AI features run on deterministic fake providers in tests and local use; the OpenAI extractor, embedder and Claude chat/summary code paths exist and fall back cleanly (`AI_NOT_CONFIGURED`, documents saved without reading). Run the evals with real keys before launch (checklist below).
+- No live AI run was possible during the build (no API keys). All AI features run on deterministic fake providers in tests and local use; the OpenAI extractor, embedder, chat and summary code paths exist and fall back cleanly (`AI_NOT_CONFIGURED`, documents saved without reading). Run the evals with real keys before launch (checklist below).
 - Real web push delivery wasn't exercised (no VAPID keys, test mode stores notifications in a sink). `PUSH_MODE=webpush` with keys enables it; reminders and plan notices are fully tested through the sink.
 - Landing ships ≈ 165 KB gz JS (guideline 90 KB) while scoring 0.99; a non-hydrated landing would be needed to go lower.
 - Data export builds the ZIP in memory — fine for family-sized data; very large families would need a streaming export.
@@ -197,10 +209,10 @@ _(item · what was tried · next idea)_
 - [x] Real Bangladeshi drug dataset: DrugX dataset imported (23,550 brands with prices and prescribing information, replacing the DGDA register). Refresh with a new export: `bun run db:import:drugs:drugx <csv>`
 - [ ] Add Bangla names/aliases for the most common brands (only the sample brands have them)
 - [ ] Verify the EPI schedule against current DGHS guidance
-- [ ] Run `bun run eval:extraction` and `bun run eval:chat` with real API keys and review results
+- [ ] Run `bun run eval:extraction` and `bun run eval:chat` with real API keys and review results (`eval:chat` asks 38 scripted questions and writes `apps/api/eval-chat-report.md`; it has only been run on the fake model so far, so expect to adjust a few expectations after the first live run)
 - [ ] Set `OPENAI_EXTRACTION_MODEL` (current OpenAI flagship vision model) and `OPENAI_SMALL_MODEL` — see developers.openai.com/api/docs/models
 - [ ] Create R2 buckets, VAPID keys, SMTP, domain (see `docs/08-deployment.md`; try it locally first with Part K)
-- [ ] Live AI run: set `AI_PROVIDER=live` with OpenAI and Anthropic keys, run both evals, spot-check Ask and a doctor summary
+- [ ] Live AI run: set `AI_PROVIDER=live` with the OpenAI key and model names, run both evals, spot-check Ask and a doctor summary
 - [ ] Turn on real push (`PUSH_MODE=webpush`, VAPID keys) and send a test from Settings → Notifications
 - [ ] Point nginx at the domain, get HTTPS, confirm HSTS and the CSP bucket origin (`S3_PUBLIC_ENDPOINT`) for R2
 - [ ] Set up the nightly backup (Part H) and practise one restore

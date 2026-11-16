@@ -173,7 +173,7 @@ Index `(member_id, test_id, measured_on)`.
 
 **search_chunks**: id, record_id cascade, family_id, member_id, visibility, status (denorm; only confirmed/file_only rows are indexed), record_type, record_date, chunk_index, content text, tsv tsvector (generated, `simple` config over `unaccent(content)`), embedding vector(1536). Indexes: GIN(tsv), GIN(content gin_trgm_ops), HNSW(embedding vector_cosine_ops), btree(family_id).
 
-**chat_threads**: id, user_id cascade, family_id, title, created_at, updated_at.
+**chat_threads**: id, user_id cascade, family_id, title, answering_since null (set while an answer is being written), stop_requested_at null (the person tapped Stop), created_at, updated_at.
 **chat_messages**: id, thread_id cascade, role enum(user, assistant), content text, citations jsonb (`[{recordId, label}]`), charts jsonb, usage jsonb, created_at.
 On member move / record deletion, citations to inaccessible records render as "Record no longer available".
 
