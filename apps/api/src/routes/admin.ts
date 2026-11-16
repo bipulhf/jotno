@@ -237,6 +237,8 @@ export const adminRoutes = new Hono<AppEnv>()
         model: z.string().trim().min(1).max(80),
         inputPerMtokUsd: z.number().min(0).max(10_000),
         outputPerMtokUsd: z.number().min(0).max(10_000),
+        /** Left out or null: cached input is charged like any input. */
+        cachedInputPerMtokUsd: z.number().min(0).max(10_000).nullable().default(null),
       }),
     ),
     async (c) => {

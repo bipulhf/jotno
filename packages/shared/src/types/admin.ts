@@ -236,7 +236,13 @@ export type AdminAiQualityDto = {
   downTools: { tool: string; count: number }[]
 }
 
-export type AdminModelPrice = { model: string; inputPerMtokUsd: number; outputPerMtokUsd: number }
+export type AdminModelPrice = {
+  model: string
+  inputPerMtokUsd: number
+  outputPerMtokUsd: number
+  /** Price of input read from the provider's prompt cache; null = same as the input price. */
+  cachedInputPerMtokUsd: number | null
+}
 
 export type AdminJob = {
   id: string

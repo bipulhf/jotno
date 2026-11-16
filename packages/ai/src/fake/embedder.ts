@@ -1,5 +1,5 @@
 import { toLatinDigits } from '@jotno/shared/digits'
-import type { Embedder } from '../types'
+import type { Embedder, Usage } from '../types'
 
 /** FNV-1a 32-bit. */
 function hash(s: string): number {
@@ -24,8 +24,8 @@ export function tokens(text: string): string[] {
  */
 export class FakeEmbedder implements Embedder {
   constructor(readonly dimensions = 1536) {}
-  async embed(texts: string[]): Promise<number[][]> {
-    return texts.map((t) => {
+  async embed(texts: string[]): Promise<{ vectors: number[][]; usage: Usage }> {
+    const vectors = texts.map((t) => {
       const v = new Array<number>(this.dimensions).fill(0)
       for (const tok of tokens(t)) {
         const h = hash(tok)
@@ -34,5 +34,6 @@ export class FakeEmbedder implements Embedder {
       const norm = Math.hypot(...v) || 1
       return v.map((x) => x / norm)
     })
+    return { vectors, usage: { inputTokens: 0, outputTokens: 0, model: 'fake-embedder', provider: 'fake' } }
   }
 }

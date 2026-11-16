@@ -1,4 +1,4 @@
-import type { Titler } from '../types'
+import type { Titler, Usage } from '../types'
 
 /** ≤ 6-word thread title with the small model (05 §6.4); not counted against the quota. */
 export class OpenAITitler implements Titler {
@@ -16,7 +16,7 @@ export class OpenAITitler implements Titler {
     question: string
     answer: string
     locale: 'bn' | 'en'
-  }): Promise<string> {
+  }): Promise<{ title: string; usage: Usage }> {
     const res = await this.fetchImpl('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
@@ -34,13 +34,26 @@ export class OpenAITitler implements Titler {
       }),
       signal: AbortSignal.timeout(15_000),
     })
-    const json = (await res.json()) as { output?: { content?: { type: string; text?: string }[] }[] }
+    const json = (await res.json()) as {
+      output?: { content?: { type: string; text?: string }[] }[]
+      usage?: { input_tokens?: number; output_tokens?: number; input_tokens_details?: { cached_tokens?: number } }
+    }
     const text = json.output?.flatMap((o) => o.content ?? []).find((c) => c.type === 'output_text')?.text ?? ''
-    return text
+    const title = text
       .replace(/["“”।.]+$/u, '')
       .trim()
       .split(/\s+/)
       .slice(0, 6)
       .join(' ')
+    return {
+      title,
+      usage: {
+        inputTokens: json.usage?.input_tokens ?? 0,
+        outputTokens: json.usage?.output_tokens ?? 0,
+        cachedTokens: json.usage?.input_tokens_details?.cached_tokens ?? 0,
+        model: this.model,
+        provider: 'openai',
+      },
+    }
   }
 }

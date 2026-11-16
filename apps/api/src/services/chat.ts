@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { CHAT_PROMPT_VERSION, CHAT_PROMPT as PROMPT } from '@jotno/ai/prompts/chat'
+import { ChatRunFailed } from '@jotno/ai/types'
 import { chatAnswerRatings } from '@jotno/db/schema/ai'
 import { type ChatRef, chatMessages, chatThreads } from '@jotno/db/schema/chat'
 import { members, users } from '@jotno/db/schema/identity'
@@ -408,6 +409,8 @@ async function writeAnswer(
     })
     usage = { ...res.usage, promptVersion: CHAT_PROMPT_VERSION }
   } catch (e) {
+    // rounds that finished before the failure (or the Stop) were paid for
+    if (e instanceof ChatRunFailed) usage = { ...e.usage, promptVersion: CHAT_PROMPT_VERSION }
     failed = wasStopped() ? 'ABORTED' : 'AI_ERROR'
     if (failed === 'AI_ERROR')
       logger().warn('chat failed', {
@@ -421,6 +424,10 @@ async function writeAnswer(
     const line = doctorLineFor(out, actor.locale)
     if (line) await flush({ text: `\n\n${line}`, cited: [] })
   }
+
+  // what the model used is recorded whether or not an answer came of it
+  if (usage && usage.inputTokens + usage.outputTokens > 0)
+    await logAiUsage(usage, 'chat', { familyId: actor.familyId, userId: actor.userId })
 
   if (!out.trim()) {
     // nothing to show. A question the person stopped is not given back (the model has already been working on
@@ -464,13 +471,13 @@ async function writeAnswer(
       msg.id,
       (ctx.actions ?? []).map((a) => a.id),
     )
-  if (usage) await logAiUsage(usage, 'chat', { familyId: actor.familyId, userId: actor.userId })
-
   const thread = await ownThread(actor, threadId)
   let title = thread.title
   if (!title) {
     try {
-      title = (await getTitler().title({ question: text, answer: out, locale: actor.locale })) || null
+      const named = await getTitler().title({ question: text, answer: out, locale: actor.locale })
+      await logAiUsage(named.usage, 'title', { familyId: actor.familyId, userId: actor.userId })
+      title = named.title || null
     } catch {
       title = null
     }

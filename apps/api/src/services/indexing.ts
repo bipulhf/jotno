@@ -7,7 +7,6 @@ import { buildChunkText, type ChunkRecord, splitChunks } from '@jotno/shared/sea
 import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import type { Actor } from '../authz/actor'
 import { VISIBLE_STATUSES } from '../authz/records'
-import { env } from '../config'
 import { db } from '../db'
 import { enqueue } from '../jobs/queue'
 import { getEmbedder, logAiUsage } from './ai'
@@ -131,19 +130,12 @@ export async function indexRecord(recordId: string): Promise<void> {
   let vectors: number[][] = []
   let pending: string | null = null
   try {
-    vectors = await getEmbedder().embed(parts)
-    if (vectors.length !== parts.length) throw new Error('embedding count mismatch')
+    const embedded = await getEmbedder().embed(parts)
+    await logAiUsage(embedded.usage, 'embedding', { familyId: rec.familyId })
+    if (embedded.vectors.length !== parts.length) throw new Error('embedding count mismatch')
+    vectors = embedded.vectors
   } catch (e) {
-    vectors = []
     pending = e instanceof Error ? e.message : 'embedding failed'
-  }
-  if (!pending && env().AI_PROVIDER === 'live') {
-    const chars = parts.reduce((n, p) => n + p.length, 0)
-    await logAiUsage(
-      { inputTokens: Math.ceil(chars / 4), outputTokens: 0, model: env().OPENAI_EMBEDDING_MODEL, provider: 'openai' },
-      'embedding',
-      { familyId: rec.familyId },
-    )
   }
   await db().transaction(async (tx) => {
     await tx.delete(searchChunks).where(eq(searchChunks.recordId, recordId))

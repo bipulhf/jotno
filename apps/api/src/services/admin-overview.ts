@@ -250,6 +250,7 @@ export async function modelPrices(): Promise<AdminModelPrice[]> {
     model: r.model,
     inputPerMtokUsd: Number(r.inputPerMtokUsd),
     outputPerMtokUsd: Number(r.outputPerMtokUsd),
+    cachedInputPerMtokUsd: r.cachedInputPerMtokUsd === null ? null : Number(r.cachedInputPerMtokUsd),
   }))
 }
 
@@ -258,6 +259,7 @@ export async function setModelPrice(p: AdminModelPrice): Promise<void> {
     model: p.model,
     inputPerMtokUsd: String(p.inputPerMtokUsd),
     outputPerMtokUsd: String(p.outputPerMtokUsd),
+    cachedInputPerMtokUsd: p.cachedInputPerMtokUsd === null ? null : String(p.cachedInputPerMtokUsd),
     updatedAt: clock.now(),
   }
   await db().insert(aiModelPrices).values(values).onConflictDoUpdate({ target: aiModelPrices.model, set: values })

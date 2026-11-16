@@ -1,0 +1,1 @@
+ALTER TABLE "ai_model_prices" ADD COLUMN "cached_input_per_mtok_usd" numeric(10, 4);

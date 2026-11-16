@@ -62,6 +62,8 @@ export const aiModelPrices = pgTable('ai_model_prices', {
   model: text('model').primaryKey(),
   inputPerMtokUsd: numeric('input_per_mtok_usd', { precision: 10, scale: 4 }).notNull().default('0'),
   outputPerMtokUsd: numeric('output_per_mtok_usd', { precision: 10, scale: 4 }).notNull().default('0'),
+  /** Price of input tokens read from the provider's prompt cache; null = charged like any input. */
+  cachedInputPerMtokUsd: numeric('cached_input_per_mtok_usd', { precision: 10, scale: 4 }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 

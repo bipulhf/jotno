@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
-import type { ChatModel } from '@jotno/ai/types'
+import { type ChatModel, ChatRunFailed } from '@jotno/ai/types'
 import type { AdminAiQualityDto } from '@jotno/shared/types/admin'
 import type { ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto, LabSeriesDto } from '@jotno/shared/types/chat'
 import type { SearchResultDto, UsageDto } from '@jotno/shared/types/records'
@@ -267,6 +267,35 @@ describe('chat', () => {
     const r = await ask(owner, t, 'Abbu has chest pain right now')
     expect(r.text.startsWith('Call 999')).toBe(true)
     expect(r.events.some((e) => e.type === 'citation')).toBe(false)
+  })
+
+  test('what a chat used is recorded even when no answer came of it, at the cached price where it applies', async () => {
+    await seed('platform_admin')
+    const admin = await loginAs('01999000000')
+    const priced = await admin.put<{ prices: { model: string; cachedInputPerMtokUsd: number | null }[] }>(
+      '/api/v1/admin/ai-prices',
+      { model: 'gpt-test', inputPerMtokUsd: 2, outputPerMtokUsd: 8, cachedInputPerMtokUsd: 0.5 },
+    )
+    expect(priced.body.prices.find((p) => p.model === 'gpt-test')?.cachedInputPerMtokUsd).toBe(0.5)
+    const used = { inputTokens: 1_000_000, outputTokens: 100_000, cachedTokens: 600_000 }
+    setChatModelForTests({
+      run: async () => {
+        throw new ChatRunFailed('boom', { ...used, model: 'gpt-test', provider: 'openai' })
+      },
+    })
+    const t = await newThread(owner)
+    const f = await ask(owner, t, 'napa')
+    expect(f.events.at(-1)).toMatchObject({ type: 'error', code: 'AI_ERROR' })
+    const [row] = await sql()<{ purpose: string; input_tokens: number; cached_tokens: number; cost: string }[]>`
+      select purpose, input_tokens, cached_tokens, est_cost_usd as cost from ai_usage_log where model = 'gpt-test'`
+    expect(row).toMatchObject({ purpose: 'chat', input_tokens: 1_000_000, cached_tokens: 600_000 })
+    expect(Number(row?.cost)).toBeCloseTo(0.4 * 2 + 0.6 * 0.5 + 0.1 * 8, 5)
+    // a price saved without a cached price charges cached input like any input
+    const plain = await admin.put<{ prices: { model: string; cachedInputPerMtokUsd: number | null }[] }>(
+      '/api/v1/admin/ai-prices',
+      { model: 'gpt-plain', inputPerMtokUsd: 2, outputPerMtokUsd: 8 },
+    )
+    expect(plain.body.prices.find((p) => p.model === 'gpt-plain')?.cachedInputPerMtokUsd).toBeNull()
   })
 
   test('quota: each question takes one AI question; at the limit the API refuses; model failure refunds', async () => {

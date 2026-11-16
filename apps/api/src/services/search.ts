@@ -17,9 +17,9 @@ const CANDIDATES = 50
 /** Cosine similarity below this is noise (hashed fake vectors and real embeddings alike). */
 const MIN_VECTOR_SIMILARITY = 0.3
 
-/** 10-minute LRU of query embeddings (05 §4.3). */
+/** 10-minute LRU of query embeddings (05 §4.3). A query embedded anew is logged as usage of the person searching. */
 const embedCache = new Map<string, { at: number; v: number[] }>()
-async function embedQuery(q: string): Promise<number[] | null> {
+async function embedQuery(q: string, actor: Actor): Promise<number[] | null> {
   const now = clock.nowMs()
   const hit = embedCache.get(q)
   if (hit && now - hit.at < 600_000) {
@@ -28,7 +28,9 @@ async function embedQuery(q: string): Promise<number[] | null> {
     return hit.v
   }
   try {
-    const [v] = await getEmbedder().embed([q])
+    const { vectors, usage } = await getEmbedder().embed([q])
+    await logAiUsage(usage, 'embedding', { familyId: actor.familyId, userId: actor.userId })
+    const v = vectors[0]
     if (!v) return null
     embedCache.set(q, { at: now, v })
     if (embedCache.size > 500) embedCache.delete(embedCache.keys().next().value as string)
@@ -137,7 +139,7 @@ async function hybridSearch(
   }
   if (q.split(' ').length <= 3)
     lists.push(await ranked(and(scope, sql`${q} <% lower(content)`) as SQL, sql`word_similarity(${q}, lower(content))`))
-  const v = await embedQuery(q)
+  const v = await embedQuery(q, actor)
   if (v) {
     const vec = sql`${JSON.stringify(v)}::vector`
     lists.push(

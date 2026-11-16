@@ -53,7 +53,9 @@ export function AiUsagePage() {
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => setEdit({ model: '', inputPerMtokUsd: 0, outputPerMtokUsd: 0 })}
+              onClick={() =>
+                setEdit({ model: '', inputPerMtokUsd: 0, outputPerMtokUsd: 0, cachedInputPerMtokUsd: null })
+              }
             >
               {t('admin.ai.addPrice')}
             </Button>
@@ -66,6 +68,12 @@ export function AiUsagePage() {
             columns={[
               { key: 'model', label: t('admin.col.model'), cell: (r) => r.model },
               { key: 'in', label: t('admin.ai.input'), cell: (r) => `$${r.inputPerMtokUsd}` },
+              {
+                key: 'cached',
+                label: t('admin.ai.cachedInput'),
+                cell: (r) =>
+                  r.cachedInputPerMtokUsd === null ? t('admin.ai.cachedSame') : `$${r.cachedInputPerMtokUsd}`,
+              },
               { key: 'out', label: t('admin.ai.output'), cell: (r) => `$${r.outputPerMtokUsd}` },
             ]}
             actions={(r) => (
@@ -113,6 +121,16 @@ export function AiUsagePage() {
               inputMode="decimal"
               value={String(edit.inputPerMtokUsd)}
               onChange={(e) => setEdit({ ...edit, inputPerMtokUsd: Number(e.target.value || 0) })}
+            />
+            <TextField
+              label={t('admin.ai.cachedInput')}
+              hint={t('admin.ai.cachedHint')}
+              type="number"
+              inputMode="decimal"
+              value={edit.cachedInputPerMtokUsd === null ? '' : String(edit.cachedInputPerMtokUsd)}
+              onChange={(e) =>
+                setEdit({ ...edit, cachedInputPerMtokUsd: e.target.value === '' ? null : Number(e.target.value) })
+              }
             />
             <TextField
               label={t('admin.ai.output')}

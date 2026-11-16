@@ -197,7 +197,7 @@ On member move / record deletion, citations to inaccessible records render as "R
 
 **ai_usage_log**: id, family_id null, user_id null, purpose enum(extraction, embedding, query_parse, chat, share_summary, eval), provider, model, input_tokens, output_tokens, cached_tokens, est_cost_usd numeric(10,5), created_at. (No content.)
 
-**ai_model_prices**: model pk, input_per_mtok_usd, output_per_mtok_usd, updated_at (admin-editable; used for estimates).
+**ai_model_prices**: model pk, input_per_mtok_usd, output_per_mtok_usd, cached_input_per_mtok_usd null (price of input read from the provider's prompt cache; null = the input price), updated_at (admin-editable; used for estimates).
 
 **app_settings**: key pk, value jsonb (`bkash_number`, `grace_days`, `support_contact`, …).
 

@@ -165,6 +165,7 @@ projects: [
 - E2E-806 ★ Leave family → user lands in own new family with all own records; the old family no longer shows them.
 - E2E-807 Export (self & family) → ZIP downloaded; contains index.html and files.
 - E2E-808 Delete account with typed confirmation; delete family by owner.
+- E2E-809 The admin sets model prices, with or without a cached input price; the page fits a 320 px phone.
 
 **Phase 9 — polish**
 - E2E-901 ★ Full regression on all projects.

@@ -148,6 +148,22 @@ export function setChatModelForTests(m: ChatModel | null): void {
 
 type Purpose = (typeof aiUsageLog.$inferInsert)['purpose']
 
+type Price = { inputPerMtokUsd: string; outputPerMtokUsd: string; cachedInputPerMtokUsd: string | null }
+
+/**
+ * Estimated cost of one call in USD. `inputTokens` counts every input token, the cached ones among them; those
+ * are charged at the model's cached price when one is set.
+ */
+export function estimateCost(u: Pick<Usage, 'inputTokens' | 'outputTokens' | 'cachedTokens'>, price: Price): number {
+  const cached = Math.min(u.cachedTokens ?? 0, u.inputTokens)
+  const input = Number(price.inputPerMtokUsd)
+  const cachedPrice = price.cachedInputPerMtokUsd === null ? input : Number(price.cachedInputPerMtokUsd)
+  return (
+    ((u.inputTokens - cached) * input + cached * cachedPrice + u.outputTokens * Number(price.outputPerMtokUsd)) /
+    1_000_000
+  )
+}
+
 /** One row per live call: tokens + estimated cost, never content. */
 export async function logAiUsage(
   u: Usage,
@@ -156,9 +172,7 @@ export async function logAiUsage(
 ): Promise<void> {
   if (u.provider === 'fake') return
   const [price] = await db().select().from(aiModelPrices).where(eq(aiModelPrices.model, u.model))
-  const cost = price
-    ? (u.inputTokens * Number(price.inputPerMtokUsd) + u.outputTokens * Number(price.outputPerMtokUsd)) / 1_000_000
-    : 0
+  const cost = price ? estimateCost(u, price) : 0
   await db()
     .insert(aiUsageLog)
     .values({

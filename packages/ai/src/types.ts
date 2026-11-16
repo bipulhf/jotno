@@ -38,7 +38,8 @@ export interface DocumentExtractor {
 }
 
 export interface Embedder {
-  embed(texts: string[]): Promise<number[][]>
+  /** One vector per text, in order, with the tokens the call used. */
+  embed(texts: string[]): Promise<{ vectors: number[][]; usage: Usage }>
   readonly dimensions: number
 }
 
@@ -77,6 +78,20 @@ export interface ChatModel {
 }
 
 /**
+ * A chat run that ended early (the model failed, or the run was stopped). Carries the tokens of the rounds that
+ * did finish, so their cost is still recorded.
+ */
+export class ChatRunFailed extends Error {
+  constructor(
+    message: string,
+    readonly usage: Usage,
+    options?: ErrorOptions,
+  ) {
+    super(message, options)
+  }
+}
+
+/**
  * Orders search hits by relevance to the query. `order` holds indexes into `docs`, best first, at most `top`
  * of them; documents left out were judged not relevant.
  */
@@ -86,7 +101,7 @@ export interface Reranker {
 
 /** ≤ 6-word thread title from the first exchange (05 §6.4). */
 export interface Titler {
-  title(input: { question: string; answer: string; locale: 'bn' | 'en' }): Promise<string>
+  title(input: { question: string; answer: string; locale: 'bn' | 'en' }): Promise<{ title: string; usage: Usage }>
 }
 
 /** Input to the doctor share summary (05 §7): structured facts only, never images or free AI text. */

@@ -323,4 +323,8 @@ Input: member profile (age, sex, blood group, allergies, conditions), active med
 - People can rate an answer thumbs up or down (`chat_answer_ratings`: rating, tool names, model, prompt version;
   no text). The rating stays when the thread is deleted.
 - Admin → AI shows both for the last 90 days per model and prompt version.
-- `ai_usage_log` → admin cost dashboard with `ai_model_prices`.
+- `ai_usage_log` → admin cost dashboard with `ai_model_prices`. Every live call is logged with the tokens the
+  provider reported: readings, second looks, reranks, summaries, thread titles (`title`), embeddings for indexing
+  and for a search query embedded anew (`embedding`), and chats, including the rounds that finished before a chat
+  failed or was stopped. Cost counts cached input at the model's cached price (`cached_input_per_mtok_usd`; unset =
+  the input price) and the rest of the input at the full price.

@@ -247,6 +247,31 @@ test.describe('@phase8 lifecycle', () => {
     expect((await page.request.get('/api/v1/me')).status()).toBe(401)
   })
 
+  test('E2E-809 the admin sets model prices, with or without a cached input price; the page fits a small phone', async ({
+    browser,
+  }) => {
+    const admin = await adminPage(browser)
+    await admin.goto('/admin/ai-usage')
+    const add = async (model: string, cached: string | null) => {
+      await admin.getByRole('button', { name: 'মডেলের দাম যোগ করুন' }).click()
+      const sheet = admin.getByRole('dialog')
+      await sheet.getByLabel('মডেল', { exact: true }).fill(model)
+      await sheet.getByLabel('ইনপুট দাম', { exact: true }).fill('2')
+      if (cached) await sheet.getByLabel('ক্যাশ করা ইনপুটের দাম', { exact: true }).fill(cached)
+      await sheet.getByLabel('আউটপুট দাম', { exact: true }).fill('8')
+      await sheet.getByRole('button', { name: 'সেভ করুন' }).click()
+      await expect(sheet).toBeHidden()
+      return admin.locator('li, tr').filter({ hasText: model }).filter({ visible: true }).first()
+    }
+    await expect(await add('gpt-cached', '0.5')).toContainText('$0.5')
+    // left empty: cached input is charged like any input
+    await expect(await add('gpt-plain', null)).toContainText('ইনপুটের সমান')
+    await admin.setViewportSize({ width: 320, height: 640 })
+    await admin.waitForLoadState('networkidle')
+    expect(await admin.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+    await admin.context().close()
+  })
+
   test('plan, data, family and admin screens fit small phones @layout', async ({ visit, browser }) => {
     await visit('/app/settings/plan')
     await visit('/app/settings/plan/pay?plan=plus')
