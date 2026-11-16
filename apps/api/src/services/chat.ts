@@ -17,7 +17,7 @@ import type {
   ChatThreadDetailDto,
   ChatThreadDto,
 } from '@jotno/shared/types/chat'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm'
 import { takeToken } from '../auth/rate-limit'
 import type { Actor } from '../authz/actor'
 import { db } from '../db'
@@ -30,6 +30,44 @@ import { recordForModel, runTool, stepDetail, type ToolContext, toolDefs } from 
 import { refundQuota, takeQuota } from './quota'
 
 const HISTORY_TURNS = 10
+/**
+ * Longest one answer may take, tool rounds included. An answer no longer ends with the connection that asked for
+ * it, so it has its own limit.
+ */
+export const ANSWER_BUDGET_MS = 240_000
+/** An "answering" mark older than this was left by a process that died while answering. */
+const ANSWER_STALE_MS = ANSWER_BUDGET_MS + 60_000
+/** How often an answer in progress looks for the person's Stop. */
+const STOP_CHECK_MS = 1000
+let stopCheckMs = STOP_CHECK_MS
+export function setStopCheckForTests(ms: number | null): void {
+  stopCheckMs = ms ?? STOP_CHECK_MS
+}
+
+const isAnswering = (t: { answeringSince: Date | null }) =>
+  t.answeringSince !== null && clock.nowMs() - t.answeringSince.getTime() < ANSWER_STALE_MS
+
+/** Mark the thread as being answered; false when an answer is already under way there. */
+async function beginAnswer(threadId: string): Promise<boolean> {
+  const now = clock.now()
+  const rows = await db()
+    .update(chatThreads)
+    .set({ answeringSince: now, stopRequestedAt: null })
+    .where(
+      and(
+        eq(chatThreads.id, threadId),
+        or(
+          isNull(chatThreads.answeringSince),
+          lt(chatThreads.answeringSince, new Date(now.getTime() - ANSWER_STALE_MS)),
+        ),
+      ),
+    )
+    .returning({ id: chatThreads.id })
+  return rows.length > 0
+}
+
+const endAnswer = (threadId: string) =>
+  db().update(chatThreads).set({ answeringSince: null, stopRequestedAt: null }).where(eq(chatThreads.id, threadId))
 /** At most this many records attached to one question. */
 export const MAX_REFS = 5
 
@@ -127,6 +165,7 @@ export async function getThread(actor: Actor, id: string): Promise<ChatThreadDet
     id: t.id,
     title: t.title,
     updatedAt: t.updatedAt.toISOString(),
+    answering: isAnswering(t),
     messages: msgs.map((m) => toDto(m, actions.get(m.id), ratings.get(m.id) ?? null)),
   }
 }
@@ -185,26 +224,78 @@ async function systemPrompt(actor: Actor): Promise<{
   return { prompt, memberNames: new Map(fam.map((m) => [m.id, m.name])), family: fam }
 }
 
-/** Checks done before the stream opens, so the client gets a normal JSON error (limit sheet). */
+/**
+ * Checks done before the stream opens, so the client gets a normal JSON error (limit sheet). On success the
+ * thread is marked as being answered and one AI question is taken; `answerQuestion` must follow.
+ */
 export async function prepareQuestion(actor: Actor, threadId: string): Promise<void> {
   await ownThread(actor, threadId)
   const wait = await takeToken(`chat:${actor.userId}`, 30, 60_000)
   if (wait) throw new AppError(429, 'RATE_LIMITED', 'Too many questions', { retryAfterSec: wait })
   if (!isAiReady()) throw new AppError(503, 'AI_NOT_CONFIGURED')
-  if (!(await takeQuota(actor.familyId, 'ai_questions'))) throw new AppError(429, 'AI_QUESTION_LIMIT')
+  if (!(await beginAnswer(threadId))) throw new AppError(409, 'ANSWER_IN_PROGRESS', 'An answer is being written')
+  if (!(await takeQuota(actor.familyId, 'ai_questions'))) {
+    await endAnswer(threadId)
+    throw new AppError(429, 'AI_QUESTION_LIMIT')
+  }
+}
+
+/** The person tapped Stop: the answer in progress ends at its next check and what it has written is kept. */
+export async function stopAnswer(actor: Actor, threadId: string): Promise<{ stopping: boolean }> {
+  await ownThread(actor, threadId)
+  const rows = await db()
+    .update(chatThreads)
+    .set({ stopRequestedAt: clock.now() })
+    .where(and(eq(chatThreads.id, threadId), isNotNull(chatThreads.answeringSince)))
+    .returning({ id: chatThreads.id })
+  return { stopping: rows.length > 0 }
 }
 
 /**
- * One question → streamed answer (05 §6). Quota was taken in `prepareQuestion`; it is refunded when
- * the model fails before producing any text. Tools see only what this user may see.
+ * One question → streamed answer (05 §6). The answer is written to the end whether or not anyone is still
+ * listening (`emit` may go nowhere once a phone has lost its connection) and is saved in the thread; only the
+ * person's Stop or the time limit ends it early. Quota was taken in `prepareQuestion`.
  */
 export async function answerQuestion(
   actor: Actor,
   threadId: string,
   text: string,
   emit: (e: ChatStreamEvent) => Promise<void>,
-  signal: AbortSignal,
   recordIds: string[] = [],
+): Promise<void> {
+  const ctrl = new AbortController()
+  let stopped = false
+  const budget = setTimeout(() => ctrl.abort(new Error('answer time limit')), ANSWER_BUDGET_MS)
+  const watch = setInterval(() => {
+    void db()
+      .select({ at: chatThreads.stopRequestedAt })
+      .from(chatThreads)
+      .where(eq(chatThreads.id, threadId))
+      .then(([t]) => {
+        if (!t?.at) return
+        stopped = true
+        ctrl.abort(new Error('stopped'))
+      })
+      .catch(() => {})
+  }, stopCheckMs)
+  try {
+    await writeAnswer(actor, threadId, text, emit, recordIds, ctrl.signal, () => stopped)
+  } finally {
+    clearTimeout(budget)
+    clearInterval(watch)
+    await endAnswer(threadId)
+  }
+}
+
+/** The answer itself. Tools see only what this user may see. */
+async function writeAnswer(
+  actor: Actor,
+  threadId: string,
+  text: string,
+  emit: (e: ChatStreamEvent) => Promise<void>,
+  recordIds: string[],
+  signal: AbortSignal,
+  wasStopped: () => boolean,
 ): Promise<void> {
   const prior = (
     await db()
@@ -317,8 +408,12 @@ export async function answerQuestion(
     })
     usage = { ...res.usage, promptVersion: CHAT_PROMPT_VERSION }
   } catch (e) {
-    failed = signal.aborted ? 'ABORTED' : 'AI_ERROR'
-    if (!signal.aborted) logger().warn('chat failed', { threadId, err: e instanceof Error ? e.name : 'error' })
+    failed = wasStopped() ? 'ABORTED' : 'AI_ERROR'
+    if (failed === 'AI_ERROR')
+      logger().warn('chat failed', {
+        threadId,
+        err: signal.aborted ? 'time limit' : e instanceof Error ? e.name : 'error',
+      })
   }
   await pending
   await flush(cs.finish(), true)
@@ -327,9 +422,11 @@ export async function answerQuestion(
     if (line) await flush({ text: `\n\n${line}`, cited: [] })
   }
 
-  if (failed && !out.trim()) {
-    // a question stopped by the person is not given back: the model has already been working on it
+  if (!out.trim()) {
+    // nothing to show. A question the person stopped is not given back (the model has already been working on
+    // it); any other answer that came out empty is, whether the model failed or only wrote nothing.
     if (failed !== 'ABORTED') {
+      if (!failed) logger().warn('chat answer was empty', { threadId })
       await refundQuota(actor.familyId, 'ai_questions')
       await emit({ type: 'error', code: 'AI_ERROR' })
     }

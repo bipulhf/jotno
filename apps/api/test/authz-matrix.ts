@@ -326,6 +326,12 @@ export const CASES: Case[] = [
     mutates: true,
   },
   {
+    route: 'POST /api/v1/chat/threads/:id/stop',
+    path: (f) => `/api/v1/chat/threads/${f.ownerThread}/stop`,
+    expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },
+    mutates: true,
+  },
+  {
     route: 'DELETE /api/v1/chat/threads/:id',
     path: (f) => `/api/v1/chat/threads/${f.ownerThread}`,
     expect: { owner: 200, admin: 404, member: 404, other: 404, platform: 404 },

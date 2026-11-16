@@ -103,6 +103,55 @@ test.describe('@phase4 search & ask', () => {
     await expect(down()).toHaveAttribute('aria-pressed', 'false')
   })
 
+  test('E2E-410 the connection drops while asking: the answer is still shown and the question is not asked twice', async ({
+    page,
+    visit,
+    consoleErrors,
+  }) => {
+    await visit('/app/ask?mode=chat')
+    // the question reaches the server, but nothing comes back to the phone
+    await page.route(
+      '**/api/v1/chat/threads/*/messages',
+      async (route) => {
+        await route.fetch()
+        await route.abort('connectionreset')
+      },
+      { times: 1 },
+    )
+    await page.getByLabel('আপনার প্রশ্ন').fill("Show Abbu's last ECG report")
+    await page.getByRole('button', { name: 'পাঠান' }).click()
+    await expect(lastAnswer(page)).toContainText('ECG', { timeout: 20_000 })
+    await expect(page.getByRole('button', { name: 'পাঠান' })).toBeVisible()
+    await expect(page.getByLabel('আপনার প্রশ্ন')).toHaveValue('')
+    await expect(page.getByRole('list', { name: 'কথোপকথন' }).locator('> li')).toHaveCount(2)
+    // the browser reports the dropped connection itself; nothing else may be logged
+    expect(consoleErrors.filter((e) => !/^Failed to load resource/.test(e))).toEqual([])
+    consoleErrors.length = 0
+  })
+
+  test('E2E-411 a chat opened while its answer is still being written waits for it, with Stop', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/app/ask?mode=chat')
+    await ask(page, "Show Abbu's last ECG report")
+    await expect(page).toHaveURL(/thread=/)
+    // opened again while the answer is being written: the server says so once, then has the answer
+    let first = true
+    await page.route('**/api/v1/chat/threads/*', async (route) => {
+      if (route.request().method() !== 'GET' || !first) return route.fallback()
+      first = false
+      const res = await route.fetch()
+      const body = (await res.json()) as { messages: unknown[] }
+      await route.fulfill({ response: res, json: { ...body, answering: true, messages: body.messages.slice(0, 1) } })
+    })
+    await page.reload()
+    await expect(page.getByText('উত্তর এখনো লেখা হচ্ছে। তৈরি হলে এখানেই দেখতে পাবেন।')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'উত্তর থামান' })).toBeVisible()
+    await expect(lastAnswer(page)).toContainText('ECG', { timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'পাঠান' })).toBeVisible()
+  })
+
   test('E2E-404 Chat cost question returns the spending total with sources', async ({ page, visit }) => {
     await visit('/app/ask?mode=chat')
     await ask(page, 'How much did we spend in 2026?')

@@ -34,6 +34,7 @@ export const ERROR_CODES = [
   'TRXID_INVALID',
   'TRXID_DUPLICATE',
   'AI_NOT_CONFIGURED',
+  'ANSWER_IN_PROGRESS',
   'INTERNAL',
 ] as const
 

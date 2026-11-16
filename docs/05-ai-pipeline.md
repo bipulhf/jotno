@@ -202,11 +202,22 @@ Endpoint `GET /search?q=&members=&types=&from=&to=&cursor=`.
 
 ## 6. Chat — Claude with tools
 Endpoint `POST /chat/threads/:id/messages` (SSE). Flow:
-1. Check & increment `ai_questions` quota atomically (refund if the model call fails before producing output).
+1. Mark the thread as being answered (`chat_threads.answering_since`; a second question on the same thread gets
+   `409 ANSWER_IN_PROGRESS` until it ends), then check & increment `ai_questions` quota atomically. The question is
+   given back when no answer comes out: the model failed before writing, wrote nothing, or ran out of time.
 2. Build context: family members list (id, name, relation, age, sex), today's date (Asia/Dhaka), user's language preference, the last 10 turns of the thread.
 3. Call `ChatModel.run` (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`; max 8 tool rounds; max output 1,500 tokens; stream deltas).
 4. Tools execute **server-side with the requesting user's authz context** — the model can only ever see what `visibleRecordsWhere` allows.
 5. Post-process citations, persist the assistant message, emit `done`.
+
+The answer does not depend on the connection that asked for it. When the phone loses its signal or the app goes to
+the background, the server writes the answer to the end and saves it; `GET /chat/threads/:id` reports
+`answering: true` meanwhile, and the app keeps what it already showed, says the answer is still being written and
+reads the thread every 2 s until it is there. Only the person's Stop ends an answer early:
+`POST /chat/threads/:id/stop` sets `stop_requested_at`, which the answer in progress checks every second (so it
+works whichever API process is writing). What was written before a stop is kept, and a stopped question stays
+counted. One answer gets 4 min in all (`ANSWER_BUDGET_MS`); a mark older than 5 min was left by a process that died
+and no longer holds the thread.
 
 ### 6.1 Tools
 | Tool | Args | Returns |

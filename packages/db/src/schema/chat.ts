@@ -36,6 +36,13 @@ export const chatThreads = pgTable(
       .notNull()
       .references(() => families.id, { onDelete: 'cascade' }),
     title: text('title'),
+    /**
+     * Set while an answer is being written, cleared when it is saved. The answer goes on when the phone loses its
+     * connection, so this is how the app knows to wait for it; it also keeps a thread to one answer at a time.
+     */
+    answeringSince: timestamp('answering_since', { withTimezone: true }),
+    /** The person tapped Stop: the answer in progress ends at the next check, in whichever process writes it. */
+    stopRequestedAt: timestamp('stop_requested_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

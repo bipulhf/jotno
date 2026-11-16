@@ -30,6 +30,35 @@ import { threadsKey } from './ThreadList'
 
 type Live = ChatMessageDto & { streaming?: boolean; failed?: boolean }
 
+/**
+ * After a request that got no response: whether the question reached the server all the same. `known` is how many
+ * messages the thread held before it was sent.
+ */
+async function questionArrived(threadId: string, question: string, known: number): Promise<boolean> {
+  try {
+    const th = await api.get<ChatThreadDetailDto>(`/chat/threads/${threadId}`)
+    const asked = th.messages.findLast((m) => m.role === 'user')?.content === question
+    return th.answering || (th.messages.length > known && asked)
+  } catch {
+    return false
+  }
+}
+
+/** The place an answer goes while it is being written. */
+const pendingAnswer = (at: string): Live => ({
+  id: `a-${at}`,
+  role: 'assistant',
+  content: '',
+  citations: [],
+  charts: [],
+  steps: [],
+  actions: [],
+  refs: [],
+  rating: null,
+  createdAt: at,
+  streaming: true,
+})
+
 /** Chat mode (01 §6.2): streamed answers with citation chips, inline charts, Stop, quota meter. */
 export function ChatMode({
   threadId,
@@ -58,11 +87,20 @@ export function ChatMode({
   const area = useRef<HTMLTextAreaElement>(null)
   const end = useRef<HTMLDivElement>(null)
   const skipLoad = useRef<string | null>(null)
+  /** When the last question sent from here stopped streaming: that thread's data fetched before it is out of date. */
+  const settled = useRef<{ id: string | undefined; at: number }>({ id: undefined, at: 0 })
+  /** This screen is waiting for an answer it is not receiving (the connection dropped, or the chat was reopened). */
+  const waited = useRef(false)
+  const userStopped = useRef(false)
+  /** The thread being answered, known before the address has it (a chat started with this question). */
+  const liveThread = useRef<string | undefined>(undefined)
 
   const thread = useQuery({
     queryKey: ['chat', 'thread', threadId],
     enabled: Boolean(threadId) && skipLoad.current !== threadId,
     queryFn: () => api.get<ChatThreadDetailDto>(`/chat/threads/${threadId}`),
+    // an answer still being written at the server is watched until it is saved
+    refetchInterval: (q) => (q.state.data?.answering ? 2000 : false),
   })
   useEffect(() => {
     if (threadId) return
@@ -71,8 +109,32 @@ export function ChatMode({
     skipLoad.current = null
   }, [threadId])
   useEffect(() => {
-    if (thread.data && !busy) setMessages(thread.data.messages)
-  }, [thread.data, busy])
+    const data = thread.data
+    if (!data || busy) return
+    if (data.id === settled.current.id && thread.dataUpdatedAt < settled.current.at) return
+    if (data.answering) {
+      // keep what is on screen (the part that arrived before the connection dropped), or show the thread with a
+      // place for the answer
+      waited.current = true
+      setMessages((ms) =>
+        ms.some((m) => m.streaming) ? ms : [...data.messages, pendingAnswer(new Date().toISOString())],
+      )
+      return
+    }
+    // waited for an answer that never came (and was not stopped here): say so under the question
+    const unanswered = waited.current && !userStopped.current && data.messages.at(-1)?.role === 'user'
+    waited.current = false
+    userStopped.current = false
+    setMessages(
+      unanswered
+        ? [...data.messages, { ...pendingAnswer(new Date().toISOString()), streaming: false, failed: true }]
+        : data.messages,
+    )
+  }, [thread.data, thread.dataUpdatedAt, busy])
+  // the thread can't be reached while waiting: stop showing the answer as being written
+  useEffect(() => {
+    if (thread.isError && !busy) setMessages((ms) => ms.map((m) => (m.streaming ? { ...m, streaming: false } : m)))
+  }, [thread.isError, busy])
   // biome-ignore lint/correctness/useExhaustiveDependencies: follow the newest text
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
@@ -110,10 +172,31 @@ export function ChatMode({
   const nearLimit = u ? u.aiQuestions >= u.aiQuestionsLimit * 0.8 : false
   const patchLast = (fn: (m: Live) => Live) => setMessages((ms) => ms.map((m, i) => (i === ms.length - 1 ? fn(m) : m)))
 
+  // an answer is under way: one sent from here, or one still being written at the server
+  const working = busy || messages.some((m) => m.streaming)
+  const waiting = !busy && Boolean(thread.data?.answering)
+
+  /** Read the answer from the thread once the server has saved it. */
+  const awaitSaved = (lost: boolean) => {
+    waited.current = lost
+    skipLoad.current = null
+  }
+
+  const stop = () => {
+    // the thread a question sent from here is streaming into, else the open one
+    const id = busy ? liveThread.current : threadId
+    userStopped.current = true
+    // the answer is written at the server whether or not this screen listens, so stopping is asked for there
+    if (id) void api.post(`/chat/threads/${id}/stop`).catch(() => {})
+    abort.current?.abort()
+  }
+
   const send = async (raw: string) => {
     const question = raw.trim()
-    if (!question || busy) return
+    if (!question || working) return
     const attached = refs
+    // messages the thread already holds (a "couldn't answer" line is only on this screen)
+    const known = messages.filter((m) => !m.failed).length
     setBusy(true)
     let id = threadId
     try {
@@ -140,19 +223,7 @@ export function ChatMode({
           rating: null,
           createdAt: now,
         },
-        {
-          id: `a-${now}`,
-          role: 'assistant',
-          content: '',
-          citations: [],
-          charts: [],
-          steps: [],
-          actions: [],
-          refs: [],
-          rating: null,
-          createdAt: now,
-          streaming: true,
-        },
+        pendingAnswer(now),
       ])
       // what kind of question, never its words
       track('question_asked', {
@@ -163,7 +234,9 @@ export function ChatMode({
       })
       const ctrl = new AbortController()
       abort.current = ctrl
-      await streamAnswer(
+      liveThread.current = id
+      userStopped.current = false
+      const outcome = await streamAnswer(
         id,
         question,
         attached.map((r) => r.recordId),
@@ -196,8 +269,16 @@ export function ChatMode({
         },
         ctrl.signal,
       )
-      patchLast((m) => ({ ...m, streaming: false }))
+      if (outcome === 'finished') patchLast((m) => ({ ...m, streaming: false }))
+      // stopped or cut off: the server saves what it wrote (a dropped connection does not end the answer), so the
+      // answer stays marked as being written until the thread is read again
+      else awaitSaved(outcome === 'interrupted')
     } catch (e) {
+      // the question may have arrived although nothing came back: then it is in the thread, being answered
+      if (e instanceof ApiError && e.code === 'NETWORK' && id && (await questionArrived(id, question, known))) {
+        awaitSaved(true)
+        return
+      }
       setMessages((ms) => ms.filter((m) => !(m.role === 'assistant' && m.streaming && !m.content)))
       if (e instanceof ApiError && e.code === 'AI_QUESTION_LIMIT') setLimit(true)
       else toast.error(errorMessage(e, t))
@@ -205,6 +286,7 @@ export function ChatMode({
       setRefs(attached)
     } finally {
       abort.current = null
+      settled.current = { id, at: Date.now() }
       setBusy(false)
       await qc.invalidateQueries({ queryKey: rk.usage })
       await qc.invalidateQueries({ queryKey: threadsKey })
@@ -280,6 +362,7 @@ export function ChatMode({
               ) : (
                 <li key={m.id} className="space-y-3">
                   <ChatSteps steps={m.steps} working={Boolean(m.streaming)} />
+                  {m.streaming && waiting ? <p className="text-sm text-ink-2">{t('ask.stillAnswering')}</p> : null}
                   {m.failed && !m.content ? (
                     <p className="text-high">{t('ask.failed')}</p>
                   ) : m.content || !m.streaming ? (
@@ -360,7 +443,7 @@ export function ChatMode({
             <button
               type="button"
               onClick={() => setPicker(true)}
-              disabled={busy}
+              disabled={working}
               aria-label={t('ask.attach')}
               className="press inline-flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-sunken hover:text-ink disabled:text-ink-3"
             >
@@ -390,10 +473,10 @@ export function ChatMode({
               placeholder={t('ask.inputPlaceholder')}
               className="max-h-[154px] min-h-12 flex-1 resize-none rounded-input border border-line-strong/60 bg-surface px-3 py-2.5 text-base leading-[26px] text-ink placeholder:text-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 md:border-transparent md:bg-transparent md:px-1 md:focus:border-transparent md:focus:ring-0"
             />
-            {busy ? (
+            {working ? (
               <button
                 type="button"
-                onClick={() => abort.current?.abort()}
+                onClick={stop}
                 aria-label={t('ask.stop')}
                 className="press inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-surface text-primary"
               >

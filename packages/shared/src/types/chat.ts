@@ -76,7 +76,11 @@ export type ChatMessageDto = {
 }
 
 export type ChatThreadDto = { id: string; title: string | null; updatedAt: string }
-export type ChatThreadDetailDto = ChatThreadDto & { messages: ChatMessageDto[] }
+export type ChatThreadDetailDto = ChatThreadDto & {
+  messages: ChatMessageDto[]
+  /** An answer is being written right now (it goes on when the connection drops); the app waits for it. */
+  answering: boolean
+}
 
 /** Server-sent events of `POST /chat/threads/:id/messages`. */
 export type ChatStreamEvent =

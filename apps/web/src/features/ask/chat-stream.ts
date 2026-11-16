@@ -23,6 +23,13 @@ export function parseSseBlocks(buffer: string): { events: ChatStreamEvent[]; res
   return { events, rest }
 }
 
+/**
+ * How a streamed answer ended for this screen: `finished` (the server sent its last event), `stopped` (the person
+ * stopped it here) or `interrupted` (the connection dropped; the answer goes on at the server and is picked up
+ * from the thread).
+ */
+export type StreamOutcome = 'finished' | 'stopped' | 'interrupted'
+
 /** POST a question and feed streamed events to `on`. Quota / rate limits arrive as ApiError before streaming. */
 export async function streamAnswer(
   threadId: string,
@@ -30,7 +37,7 @@ export async function streamAnswer(
   recordIds: string[],
   on: (e: ChatStreamEvent) => void,
   signal: AbortSignal,
-): Promise<void> {
+): Promise<StreamOutcome> {
   let res: Response
   try {
     res = await fetch(`/api/v1/chat/threads/${threadId}/messages`, {
@@ -40,8 +47,8 @@ export async function streamAnswer(
       credentials: 'same-origin',
       signal,
     })
-  } catch (e) {
-    if ((e as Error).name === 'AbortError') return
+  } catch {
+    if (signal.aborted) return 'stopped'
     throw new ApiError(0, 'NETWORK', 'Network error')
   }
   if (!res.ok || !res.body) {
@@ -55,6 +62,7 @@ export async function streamAnswer(
   const reader = res.body.getReader()
   const dec = new TextDecoder()
   let buf = ''
+  let finished = false
   try {
     for (;;) {
       const { value, done } = await reader.read()
@@ -62,9 +70,14 @@ export async function streamAnswer(
       buf += dec.decode(value, { stream: true })
       const { events, rest } = parseSseBlocks(buf)
       buf = rest
-      for (const e of events) on(e)
+      for (const e of events) {
+        if (e.type === 'done' || e.type === 'error') finished = true
+        on(e)
+      }
     }
-  } catch (e) {
-    if ((e as Error).name !== 'AbortError') throw new ApiError(0, 'NETWORK', 'Stream interrupted')
+  } catch {
+    // a read that fails is a dropped connection unless the person stopped it
   }
+  if (finished) return 'finished'
+  return signal.aborted ? 'stopped' : 'interrupted'
 }

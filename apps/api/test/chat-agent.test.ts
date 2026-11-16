@@ -1,7 +1,12 @@
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import type { ChatModel, ChatRunInput } from '@jotno/ai/types'
+import { clock } from '@jotno/shared/clock'
 import type { ChatActionDto, ChatStreamEvent, ChatThreadDetailDto, ChatThreadDto } from '@jotno/shared/types/chat'
+import type { UsageDto } from '@jotno/shared/types/records'
 import type { ReminderDto } from '@jotno/shared/types/reminders'
-import { chatCacheKey, doctorLineFor } from '../src/services/chat'
+import { sql } from '../src/db'
+import { setChatModelForTests } from '../src/services/ai'
+import { chatCacheKey, doctorLineFor, setStopCheckForTests } from '../src/services/chat'
 import { type Client, errCode, type FamilyBasic, loginAs, resetAll, seed } from './helpers'
 
 type Fam = FamilyBasic & { records: { bipulNapa: string; abbuPrivate: string; abbuEcg: string } }
@@ -142,5 +147,113 @@ describe('agentic chat', () => {
       recordIds: Array.from({ length: 6 }, () => fam.records.bipulNapa),
     })
     expect(res.status).toBe(400)
+  })
+})
+
+describe('an answer outlives the connection that asked for it', () => {
+  const usage = { inputTokens: 10, outputTokens: 5, model: 'fake-chat', provider: 'fake' as const }
+  const events = (body: string) =>
+    body
+      .split('\n')
+      .filter((l) => l.startsWith('data: '))
+      .map((l) => JSON.parse(l.slice(6)) as ChatStreamEvent)
+  const questions = async () => (await owner.get<UsageDto>('/api/v1/family/usage')).body.aiQuestions
+  const thread = async (t: string) => (await owner.get<ChatThreadDetailDto>(`/api/v1/chat/threads/${t}`)).body
+  const saved = async (t: string) => {
+    for (let i = 0; i < 100 && (await thread(t)).answering; i++) await Bun.sleep(20)
+    return thread(t)
+  }
+  /** Writes its first part, then waits to be let go (or stopped) before the second. */
+  const slowModel = () => {
+    const go = Promise.withResolvers<void>()
+    const model: ChatModel = {
+      run: async (input: ChatRunInput) => {
+        input.onText('First part. ')
+        await Promise.race([
+          go.promise,
+          new Promise((_, reject) => input.signal?.addEventListener('abort', () => reject(input.signal?.reason))),
+        ])
+        input.onText('Second part.')
+        return { text: 'First part. Second part.', usage }
+      },
+    }
+    setChatModelForTests(model)
+    return go
+  }
+  afterEach(() => {
+    setChatModelForTests(null)
+    setStopCheckForTests(null)
+  })
+
+  test('the connection drops mid-answer: the answer is still written in full, saved and counted once', async () => {
+    const go = slowModel()
+    const before = await questions()
+    const t = await newThread(owner)
+    const res = await owner.raw('POST', `/api/v1/chat/threads/${t}/messages`, { text: 'napa' })
+    const reader = res.body!.getReader()
+    const dec = new TextDecoder()
+    let seen = ''
+    while (!seen.includes('First part')) {
+      const { value, done } = await reader.read()
+      if (done) break
+      seen += dec.decode(value, { stream: true })
+    }
+    await reader.cancel() // the phone lost its signal
+    const during = await thread(t)
+    expect(during.answering).toBe(true)
+    expect(during.messages.map((m) => m.role)).toEqual(['user'])
+    // a second question has to wait, and is not counted
+    const second = await owner.post(`/api/v1/chat/threads/${t}/messages`, { text: 'again' })
+    expect(second.status).toBe(409)
+    expect(errCode(second)).toBe('ANSWER_IN_PROGRESS')
+    go.resolve()
+    const after = await saved(t)
+    expect(after.answering).toBe(false)
+    expect(after.messages.map((m) => m.role)).toEqual(['user', 'assistant'])
+    expect(after.messages[1]?.content).toContain('First part. Second part.')
+    expect(await questions()).toBe(before + 1)
+  })
+
+  test('Stop ends the answer at the server; what was written is kept and the question stays counted', async () => {
+    slowModel()
+    setStopCheckForTests(20)
+    const before = await questions()
+    const t = await newThread(owner)
+    const res = await owner.raw('POST', `/api/v1/chat/threads/${t}/messages`, { text: 'napa' })
+    const stop = await owner.post<{ stopping: boolean }>(`/api/v1/chat/threads/${t}/stop`)
+    expect(stop.body.stopping).toBe(true)
+    const ev = events(await res.text())
+    const text = ev.map((e) => (e.type === 'delta' ? e.text : '')).join('')
+    expect(text).toContain('First part.')
+    expect(text).not.toContain('Second part.')
+    expect(ev.at(-1)).toMatchObject({ type: 'done' })
+    const after = await thread(t)
+    expect(after.answering).toBe(false)
+    expect(after.messages[1]?.content).toContain('First part.')
+    expect(await questions()).toBe(before + 1)
+    // nothing is being answered now, so there is nothing to stop
+    expect((await owner.post<{ stopping: boolean }>(`/api/v1/chat/threads/${t}/stop`)).body.stopping).toBe(false)
+    expect((await abbu.post(`/api/v1/chat/threads/${t}/stop`)).status).toBe(404)
+  })
+
+  test('an answer that comes out empty is not saved or counted, and the person is told', async () => {
+    setChatModelForTests({ run: async () => ({ text: '', usage }) })
+    const before = await questions()
+    const t = await newThread(owner)
+    const r = await ask(owner, t, 'napa')
+    expect(r.events.at(-1)).toMatchObject({ type: 'error', code: 'AI_ERROR' })
+    const after = await thread(t)
+    expect(after.messages.map((m) => m.role)).toEqual(['user'])
+    expect(await questions()).toBe(before)
+  })
+
+  test('a mark left by a process that died while answering stops holding the thread after a while', async () => {
+    const t = await newThread(owner)
+    const longAgo = new Date(clock.nowMs() - 10 * 60_000).toISOString()
+    await sql()`update chat_threads set answering_since = ${longAgo}::timestamptz where id = ${t}`
+    expect((await thread(t)).answering).toBe(false)
+    const r = await ask(owner, t, 'napa')
+    expect(r.events.at(-1)).toMatchObject({ type: 'done' })
+    expect((await thread(t)).answering).toBe(false)
   })
 })

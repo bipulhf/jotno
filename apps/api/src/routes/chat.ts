@@ -15,6 +15,7 @@ import {
   listThreads,
   prepareQuestion,
   rateAnswer,
+  stopAnswer,
 } from '../services/chat'
 import { cancelAction, confirmAction } from '../services/chat-actions'
 import { chartSeries } from '../services/chat-tools'
@@ -42,14 +43,15 @@ export const chatRoutes = new Hono<AppEnv>()
     await prepareQuestion(actor, id)
     const { text, recordIds } = c.req.valid('json')
     return streamSSE(c, async (stream) => {
-      const ctrl = new AbortController()
-      stream.onAbort(() => ctrl.abort())
+      // a connection that drops (a phone losing signal, the app put in the background) does not end the answer:
+      // it is written to the end and saved, and the app picks it up from the thread. Only Stop ends it early.
       const emit = async (e: ChatStreamEvent) => {
         if (!stream.aborted) await stream.writeSSE({ event: e.type, data: JSON.stringify(e) })
       }
-      await answerQuestion(actor, id, text, emit, ctrl.signal, recordIds ?? [])
+      await answerQuestion(actor, id, text, emit, recordIds ?? [])
     })
   })
+  .post('/threads/:id/stop', uuidParams, async (c) => c.json(await stopAnswer(actorOf(c), c.req.param('id'))))
   .put('/threads/:id/messages/:messageId/rating', uuidParams, v('json', AnswerRatingInput), async (c) => {
     const p = c.req.param()
     await rateAnswer(actorOf(c), p.id, p.messageId, c.req.valid('json').rating)

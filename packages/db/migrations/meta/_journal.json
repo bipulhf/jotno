@@ -176,6 +176,13 @@
       "when": 1794486852264,
       "tag": "0024_sms_codes_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794828272625,
+      "tag": "0025_chat_answer_in_progress",
+      "breakpoints": true
     }
   ]
 }
