@@ -21,6 +21,7 @@ import { visibleRecordsWhere } from '../authz/records'
 import { db } from '../db'
 import { notFound } from '../http/errors'
 import { ACTION_TOOLS, isActionTool, proposeAction } from './chat-actions'
+import { fitResult } from './chat-result-fit'
 import { drugLookup } from './drugs'
 import { labSeries as seriesFor } from './labs'
 import { getRecordDetail } from './record-queries'
@@ -498,7 +499,10 @@ export function stepDetail(raw: Record<string, unknown>, memberNames: Map<string
   return out.length > 60 ? `${out.slice(0, 59)}…` : out
 }
 
-/** Validate and run one tool call for this user; results are tagged as record data, never instructions. */
+/**
+ * Validate and run one tool call for this user; results are tagged as record data, never instructions, and kept
+ * to a size the model can read cheaply.
+ */
 export async function runTool(ctx: ToolContext, name: string, raw: Record<string, unknown>): Promise<unknown> {
   if (isActionTool(name)) {
     if (!ctx.threadId) throw new Error('actions are not available here')
@@ -515,7 +519,7 @@ export async function runTool(ctx: ToolContext, name: string, raw: Record<string
   const args = t.args.safeParse(raw ?? {})
   if (!args.success) throw new Error(`invalid arguments: ${args.error.issues.map((i) => i.path.join('.')).join(', ')}`)
   const out = await t.run(ctx, args.data)
-  return { source: 'family_records', ...(out as object) }
+  return fitResult({ source: 'family_records', ...(out as object) })
 }
 
 /** Lab series for the inline chart (normal API, same authz). */

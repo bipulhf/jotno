@@ -248,7 +248,7 @@ Questions that take several steps (trends, comparisons, interactions, summaries,
 questions, two or more attached records) run at least at medium reasoning effort; the admin's setting is never
 lowered.
 
-Tool results are wrapped as JSON with a top-level note `"source": "family_records"` and never include free-text fields longer than 2,000 chars (truncate).
+Tool results are wrapped as JSON with a top-level note `"source": "family_records"` and never include free-text fields longer than 2,000 chars (truncate). A whole result is kept to about 4k tokens (12,000 characters of JSON, `fitResult`): past that, the list taking the most room loses its second half until the result fits, and the result carries a `truncated` note telling the model to ask for a narrower set.
 
 ### 6.2 Citations protocol
 The model cites with `[[rec:<record_id>]]` markers right after the sentence they support. The server validates each id is in the set of ids returned by tools in this turn (drop invalid ones), replaces markers with `{{c:n}}` placeholders, and sends `citation` events `{n, recordId, label: "Prescription · 12 Mar 2026", type, memberName}`. The client renders chips. `show_lab_chart` produces a `chart` event; the client renders `LabTrendChart` inline using `get_lab_series` data fetched via the normal API.
@@ -308,7 +308,7 @@ Input: member profile (age, sex, blood group, allergies, conditions), active med
 ## 10. Cost & abuse controls
 - Quotas (plans) checked before calls; per-user rate limits (`03-architecture.md` §5.1).
 - Image downscaling before sending; max 10 pages per extraction.
-- Embedding cache for repeated queries; chat history trimmed to last 10 turns + tool results summarised to ≤ 4k tokens.
+- Embedding cache for repeated queries; chat history trimmed to last 10 turns; each tool result kept to about 4k tokens (§6.1).
 - Prompt caching: the chat prompt ends with the per-conversation context (date, user, members) so the static part
   is a shared prefix; requests send `prompt_cache_key` (chat: per family, hashed; extraction, second look, rerank
   and summary: per prompt version).
